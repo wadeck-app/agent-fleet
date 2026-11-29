@@ -60,4 +60,4 @@ Two independent tests, declared in code (`StepPanelExperiment.ts`, dsl-ui `useAb
 
 Not built: a bottom dock (steals height from a 420 px chart; the drawer covers the resizable case). Needs a shell dsl-ui that exports `useAbTest`, `useRegisterAbTests` and `useAbExperiments`; `manifest.json` declares `>=2026.10.24-153` for dsl-ui and dsl-renderer.
 
-Keep one: fix `layout` / `density` in `useStepPanelExperiment`, delete `StepPanelExperiment.ts`, the unused layouts (`StepPanelTabs`, `StepPanelAccordion`, `DrawerResizeHandle`, the drawer branch of `StepPanelDock`) and their tests.
+Keep one: fix `layout` / `density` in `useStepPanelExperiment`, delete `StepPanelExperiment.ts`, the unused layouts (`StepPanelTabs`, `StepPanelAccordion`, `ResizeHandle`, the drawer branch of `StepPanelDock`) and their tests.

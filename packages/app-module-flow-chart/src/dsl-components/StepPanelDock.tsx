@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
-import { DrawerResizeHandle } from './DrawerResizeHandle.js';
+import { ResizeHandle } from './ResizeHandle.js';
 import type { StepPanelLayout } from './StepPanelExperiment.js';
 
 export const DRAWER_DEFAULT_WIDTH = 360;
@@ -39,10 +39,15 @@ export function StepPanelDock({
 				<div className="min-w-0 flex-1">{canvas}</div>
 				{panel !== undefined && (
 					<div data-testid="panel-slot" className={DRAWER_SLOT_CLASS} style={slotStyle}>
-						<DrawerResizeHandle
+						<ResizeHandle
 							value={drawerWidth}
 							min={DRAWER_MIN_WIDTH}
 							max={DRAWER_MAX_WIDTH}
+							edge="left"
+							defaultValue={DRAWER_DEFAULT_WIDTH}
+							label="Resize the step panel"
+							// Hidden below lg, where the panel is not a drawer.
+							className="hidden lg:block"
 							onChange={setDrawerWidth}
 						/>
 						<div data-testid="panel-fill" className={DRAWER_FILL_CLASS}>

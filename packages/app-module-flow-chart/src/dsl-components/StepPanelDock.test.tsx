@@ -94,11 +94,24 @@ describe('StepPanelDock drawer', () => {
 		renderDock('drawer');
 		const handle = screen.getByRole('separator');
 		fireEvent.pointerDown(handle, { clientX: 900, pointerId: 1 });
-		fireEvent.pointerMove(window, { clientX: 840, pointerId: 1 });
+		fireEvent.pointerMove(handle, { clientX: 840, pointerId: 1 });
 		expect(handle).toHaveAttribute('aria-valuenow', String(DRAWER_DEFAULT_WIDTH + 60));
-		fireEvent.pointerUp(window, { clientX: 840, pointerId: 1 });
-		fireEvent.pointerMove(window, { clientX: 700, pointerId: 1 });
+		fireEvent.pointerUp(handle, { clientX: 840, pointerId: 1 });
+		fireEvent.pointerMove(handle, { clientX: 700, pointerId: 1 });
 		expect(handle).toHaveAttribute('aria-valuenow', String(DRAWER_DEFAULT_WIDTH + 60));
+	});
+
+	it('goes back to the default width on a double-click', () => {
+		renderDock('drawer');
+		const handle = screen.getByRole('separator');
+		fireEvent.keyDown(handle, { key: 'End' });
+		fireEvent.doubleClick(handle);
+		expect(handle).toHaveAttribute('aria-valuenow', String(DRAWER_DEFAULT_WIDTH));
+	});
+
+	it('is hidden below the lg breakpoint, where the panel is not a drawer', () => {
+		renderDock('drawer');
+		expect(screen.getByRole('separator')).toHaveClass('hidden', 'lg:block');
 	});
 
 	it('keeps the width chosen while the panel is closed and reopened', () => {

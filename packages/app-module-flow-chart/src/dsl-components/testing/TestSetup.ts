@@ -22,7 +22,7 @@ Object.defineProperties(HTMLElement.prototype, {
 	offsetHeight: { configurable: true, get: () => 600 },
 });
 
-// jsdom has no PointerEvent: without it a fired pointer event loses clientX / pointerId, which the drawer resize reads.
+// jsdom has no PointerEvent: without it a fired pointer event loses clientX / pointerId, which the resize handle reads.
 if (typeof globalThis.PointerEvent === 'undefined') {
 	class PointerEventStub extends MouseEvent {
 		pointerId: number;
@@ -33,3 +33,29 @@ if (typeof globalThis.PointerEvent === 'undefined') {
 	}
 	globalThis.PointerEvent = PointerEventStub as unknown as typeof PointerEvent;
 }
+
+// jsdom has no pointer capture; the resize handle captures the pointer on press. The stub remembers which element holds it.
+const capturedPointers = new WeakMap<Element, Set<number>>();
+Object.defineProperties(Element.prototype, {
+	setPointerCapture: {
+		configurable: true,
+		writable: true,
+		value(this: Element, pointerId: number) {
+			capturedPointers.set(this, (capturedPointers.get(this) ?? new Set()).add(pointerId));
+		},
+	},
+	hasPointerCapture: {
+		configurable: true,
+		writable: true,
+		value(this: Element, pointerId: number) {
+			return capturedPointers.get(this)?.has(pointerId) ?? false;
+		},
+	},
+	releasePointerCapture: {
+		configurable: true,
+		writable: true,
+		value(this: Element, pointerId: number) {
+			capturedPointers.get(this)?.delete(pointerId);
+		},
+	},
+});

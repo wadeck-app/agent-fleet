@@ -43,7 +43,7 @@ function ErrorBlock({ error, heightClass, showHeading }: { error: string; height
 		<section aria-label="Error">
 			<div className="mb-1 flex flex-wrap items-center justify-between gap-2">
 				{showHeading ? <div className="text-xs font-semibold text-danger-text">Error</div> : <span />}
-				<CopyButton text={error} what="error" />
+				<CopyButton text={error} label="Copy error" />
 			</div>
 			<pre className={`${heightClass} ${ERROR_BLOCK_CLASS}`} aria-label="Error text">
 				{error}

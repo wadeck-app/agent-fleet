@@ -32,7 +32,7 @@ export function CappedBlock({
 		<div>
 			<div className="mb-1 flex flex-wrap items-center justify-between gap-2">
 				<div className="text-xs font-semibold text-muted">{title}</div>
-				<CopyButton text={capped.text} what={stream} />
+				<CopyButton text={capped.text} label={`Copy ${stream}`} />
 			</div>
 			{note !== undefined && <div className="mb-1 text-xs font-semibold text-warning-text">{note}</div>}
 			<pre className={`${heightClass} ${BLOCK_CLASS}`} aria-label={title}>
