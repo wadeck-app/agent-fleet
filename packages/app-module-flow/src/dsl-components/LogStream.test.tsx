@@ -177,6 +177,13 @@ describe('LogStream lines', () => {
 		expect(screen.queryByText('PROMPT-BODY')).toBeNull();
 	});
 
+	it('caps a very long markdown panel at 20000 characters behind a "Show more" control', () => {
+		const long = 'x'.repeat(20_050);
+		show({ entries: [{ ...ENTRIES[0]!, expandable: true, markdown: long }] }, BASE);
+		fireEvent.click(screen.getByRole('button', { name: 'Show the whole message' }));
+		expect(screen.getByRole('button', { name: /Show more \(50 more characters\)/ })).toBeInTheDocument();
+	});
+
 	it('shows the empty message when there is no line', () => {
 		show({ entries: [] }, BASE);
 		expect(screen.getByText('Nothing logged')).toBeInTheDocument();

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
-import { ResizeHandle } from './ResizeHandle.js';
+import { ResizeHandle } from '@wadeck-app/dsl-ui';
+
 import type { StepPanelLayout } from './StepPanelExperiment.js';
 
 export const DRAWER_DEFAULT_WIDTH = 360;

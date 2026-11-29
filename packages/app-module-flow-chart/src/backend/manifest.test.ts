@@ -86,18 +86,20 @@ describe('manifest.json (source manifest of the app-core-cli layout)', () => {
 	});
 
 	// app-core checks these ranges against the build-info.json of its SERVER and refuses the whole module when it is
-	// older ("built for ... but the shell provides"). 2026.11.6-307 is the first shell build with HorizontalStack `wrap` and nowrap button labels (the header rows of these modules); 2026.10.26-290 added the central date
+	// older ("built for ... but the shell provides"). 2026.11.29-429 is the first shell build these modules were tested with that has dsl-ui CopyButton, ResizeHandle and Markdown `maxChars` (422, served before, has none of them). 2026.11.6-307 added HorizontalStack `wrap`, 2026.10.26-290 the central date
 	// formatter (DateFormatProvider, useDateFormat, DateText) these components call. The range ends in "-0" on purpose:
-	// semver ranks the numeric prerelease "307" BELOW any alphanumeric one such as "306-a8a6cc98" (CI stamps
-	// <build>-<hash>), so ">=2026.11.6-307" or "^2026.11.6-307" would accept the older builds of that day.
+	// semver ranks the numeric prerelease "429" BELOW any alphanumeric one such as "428-a8a6cc98" (CI stamps
+	// <build>-<hash>), so ">=2026.11.29-429" or "^2026.11.29-429" would accept the older builds of that day.
 	it.each(['@wadeck-app/dsl-ui', '@wadeck-app/dsl-renderer'])(
 		'%s accepts the server build and refuses older shells',
 		name => {
 			const range = manifest.dslLib?.shared?.[name] ?? '';
-			expect(satisfies('2026.11.6-307-0136621b', range, { includePrerelease: true })).toBe(true);
-			expect(satisfies('2026.11.6-308-abcdef12', range, { includePrerelease: true })).toBe(true);
-			expect(satisfies('2026.11.7-1-abcdef12', range, { includePrerelease: true })).toBe(true);
-			expect(satisfies('2026.11.6-306-abcdef12', range, { includePrerelease: true })).toBe(false);
+			expect(satisfies('2026.11.29-429-4bd534a8', range, { includePrerelease: true })).toBe(true);
+			expect(satisfies('2026.11.29-430-abcdef12', range, { includePrerelease: true })).toBe(true);
+			expect(satisfies('2026.11.30-1-abcdef12', range, { includePrerelease: true })).toBe(true);
+			expect(satisfies('2026.11.29-428-abcdef12', range, { includePrerelease: true })).toBe(false);
+			expect(satisfies('2026.11.29-422-ba105b9c', range, { includePrerelease: true })).toBe(false);
+			expect(satisfies('2026.11.6-307-0136621b', range, { includePrerelease: true })).toBe(false);
 			expect(satisfies('2026.10.26-295-e3eadd21', range, { includePrerelease: true })).toBe(false);
 			expect(satisfies('2026.10.26-290-52b6493c', range, { includePrerelease: true })).toBe(false);
 			expect(satisfies('2026.10.26-289-a8a6cc98', range, { includePrerelease: true })).toBe(false);

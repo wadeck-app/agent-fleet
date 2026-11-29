@@ -4,8 +4,6 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import entries from './index.js';
-
 const view = load(
 	readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../dsl-views/execution-logs-page.yaml'), 'utf8')
 ) as { sections: Record<string, unknown>[] };
@@ -22,9 +20,10 @@ describe('execution logs page: messages rendered as markdown', () => {
 	it('opens a row panel with the markdown the route serves, only for rows the route marks expandable', () => {
 		expect(table['expansionCondition']).toBe('expandable');
 		expect(table['expansion']).toEqual({
-			$type: 'flow:MarkdownText',
+			$type: 'Markdown',
 			text: '$ctx.row.markdown',
 			maxHeight: '30rem',
+			maxChars: 20000,
 		});
 	});
 
@@ -34,11 +33,9 @@ describe('execution logs page: messages rendered as markdown', () => {
 		expect(columns.map(column => column.key)).not.toContain('message');
 	});
 
-	it('uses a component the dsl-lib registers, with only keys it declares', () => {
-		const entry = entries.find(candidate => candidate.name === 'MarkdownText');
-		expect(entry).toBeDefined();
+	// The keys are checked against dsl-ui's own list by views.test.ts (the unknown-key walker of the dev shell).
+	it('uses the dsl-ui Markdown node, not a module component', () => {
 		const expansion = table['expansion'] as Record<string, unknown>;
-		const used = Object.keys(expansion).filter(key => !key.startsWith('$'));
-		expect(used.sort()).toEqual([...(entry?.knownKeys ?? [])].sort());
+		expect(expansion['$type']).toBe('Markdown');
 	});
 });

@@ -1,9 +1,8 @@
 import { useState } from 'react';
 
-import { ButtonAction } from '@wadeck-app/dsl-ui';
+import { ButtonAction, CopyButton } from '@wadeck-app/dsl-ui';
 import type { CappedText } from 'flow-core';
 
-import { CopyButton } from './CopyButton.js';
 import { PREVIEW_CHARS, previewOf } from './StepIODetails.js';
 
 // The height cap (`max-h-*`) comes from the density, whose classes are written out in full in PanelDensity.ts.

@@ -42,7 +42,7 @@ function escapeMarkdown(text: string): string {
 }
 
 /**
- * What the detail page says about a paused run, as markdown for flow:MarkdownText: since when, what it means, the reason
+ * What the detail page says about a paused run, as markdown for the dsl-ui Markdown node: since when, what it means, the reason
  * (typed by whoever ran `flow pause`, so escaped) and how to resume. '' when the run is not paused.
  */
 function pausedTextOf(detail: ExecutionDetailView): string {

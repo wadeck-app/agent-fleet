@@ -788,9 +788,13 @@ describe('execution detail page', () => {
 				String(variant)
 			).toEqual(['n', 'origin', 'duration', 'cost', 'tokens', 'turns', 'toolCalls', 'endReason']);
 			// The reason of an unknown cost is a text under the table: a column would widen the whole steps table.
-			const notes = collectNodes(steps['expansion'], 'flow:MarkdownText');
+			const notes = collectNodes(steps['expansion'], 'Markdown');
 			expect(notes, String(variant)).toHaveLength(1);
-			expect(notes[0], String(variant)).toMatchObject({ $if: '$ctx.row.costNotes', text: '$ctx.row.costNotes' });
+			expect(notes[0], String(variant)).toMatchObject({
+				$if: '$ctx.row.costNotes',
+				text: '$ctx.row.costNotes',
+				maxChars: 20000,
+			});
 		}
 	});
 

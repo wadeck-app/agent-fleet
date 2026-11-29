@@ -6,7 +6,7 @@ Routes (`/api/modules/flow/...`): `GET /executions`, `/executions/:id`, `/execut
 
 Pages: `src/dsl-views/*.yaml`, referenced by `manifest.json`. `views.test.ts` checks that every `$sources` url has a route and every link lands on a manifest page.
 
-Components: `src/dsl-components` makes this a dslLib module; `flow:MarkdownText` renders log messages (the prompt of a model step) as safe markdown, see [.docs/markdown-text.md](.docs/markdown-text.md).
+Components: `src/dsl-components` makes this a dslLib module; log messages (the prompt of a model step) are rendered by the dsl-ui `Markdown` node, see [.docs/logs-markdown.md](.docs/logs-markdown.md).
 
 Slots other modules fill: `flow:execution-links` / `flow:execution-actions` (detail header buttons; Logs is a tab there; `execution-actions` has no contributor, flow-chart is the Chart tab), `flow:execution-row-links` / `flow:execution-row-actions` (row panel, before / after Logs), `flow:executions-actions` (list page). See `FlowModuleContract` in flow-core.
 

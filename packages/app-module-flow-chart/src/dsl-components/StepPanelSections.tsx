@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 
-import { DateText } from '@wadeck-app/dsl-ui';
+import { CopyButton, DateText } from '@wadeck-app/dsl-ui';
 import type { FlowGraphNode } from 'flow-core';
 
-import { CopyButton } from './CopyButton.js';
 import { InputsSection } from './InputsSection.js';
 import { LinksSection } from './LinksSection.js';
 import { OutputsSection } from './OutputsSection.js';

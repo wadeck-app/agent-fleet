@@ -9,8 +9,7 @@
 # The notice (hasNotice/notice) explains an empty table or a damaged log; it is also the table's empty message.
 # The Message column is a one-line plain preview (a cell cannot hold markdown). A rendered prompt and any multi-line or
 # over-long message also get the row chevron (expansionCondition: expandable, set by the route) and, once opened, the whole
-# message rendered as markdown by flow:MarkdownText (this module's dsl-lib component: a stand-in for a dsl-ui Markdown
-# node, swap the $type when it ships). The route serves `markdown`: a prompt as is, other messages as a code block.
+# message rendered as markdown by the dsl-ui Markdown node (maxChars: 20000, the rest waits behind "Show more"). The route serves `markdown`: a prompt as is, other messages as a code block.
 # The recorded failure text is what the execution record kept of failed steps (error, stdout, stderr): it outlives the
 # daily files, which rotate away.
 $sources:
@@ -92,9 +91,10 @@ sections:
                         emptyMessage: $sources.logs.notice
                         expansionCondition: expandable
                         expansion:
-                            $type: flow:MarkdownText
+                            $type: Markdown
                             text: $ctx.row.markdown
                             maxHeight: 30rem
+                            maxChars: 20000
                         columns:
                             - { key: 'timestamp', label: 'Time', format: time, dateStyle: medium, nowrap: true }
                             - key: level

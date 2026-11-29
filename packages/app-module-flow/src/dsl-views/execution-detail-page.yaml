@@ -92,16 +92,18 @@ sections:
             $if: $sources.execution.workspaceWaitText
             title: Waiting for a workspace
             items:
-                - $type: flow:MarkdownText
+                - $type: Markdown
                   text: $sources.execution.workspaceWaitText
+                  maxChars: 20000
 
           # A paused run says since when, why and how to resume (flow unpause); '' = it is not paused, nothing shown.
           - $type: Section
             $if: $sources.execution.pausedText
             title: Paused
             items:
-                - $type: flow:MarkdownText
+                - $type: Markdown
                   text: $sources.execution.pausedText
+                  maxChars: 20000
 
           - $type: DataTable
             rows: $sources.execution.timing
@@ -137,9 +139,10 @@ sections:
                                 - { key: 'toolCalls', label: 'Tools', nowrap: true, muted: true }
                                 - { key: 'endReason', label: 'End', muted: true }
                           # The reason of an unknown cost is a long sentence: text under the table, not a column that widens the page.
-                          - $type: flow:MarkdownText
+                          - $type: Markdown
                             $if: $ctx.row.costNotes
                             text: $ctx.row.costNotes
+                            maxChars: 20000
                   columns:
                       - { key: 'stepId', label: 'Step', truncate: true, mono: true }
                       - key: statusLabel

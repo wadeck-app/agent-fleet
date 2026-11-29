@@ -5,8 +5,8 @@
 		"shared": {
 			"react": "^19",
 			"react-router-dom": "^7",
-			"@wadeck-app/dsl-ui": ">=2026.11.6-307-0",
-			"@wadeck-app/dsl-renderer": ">=2026.11.6-307-0"
+			"@wadeck-app/dsl-ui": ">=2026.11.29-429-0",
+			"@wadeck-app/dsl-renderer": ">=2026.11.29-429-0"
 		}
 	},
 	"expose": {

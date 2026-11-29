@@ -1,11 +1,13 @@
-import { Badge, type DateFormatter, useDateFormat } from '@wadeck-app/dsl-ui';
+import { Badge, type DateFormatter, Markdown, useDateFormat } from '@wadeck-app/dsl-ui';
 
 import type { Density, Identity, TimeMode } from './LogStreamChoices.js';
 import { formatSigned, ownerOf, stepColor, stepHue } from './LogStreamModel.js';
 import { type LogLevel, type LogStreamEntry, RUN_EVENTS_STEP } from './LogStreamProps.js';
-import { MarkdownText } from './MarkdownText.js';
 import { SCROLL_TARGET_CLASS } from './ScrollTargetClass.js';
 import { StepLabel } from './StepLabel.js';
+
+// A prompt can be hundreds of KB: only the first characters are rendered until the reader asks for the rest.
+const MARKDOWN_MAX_CHARS = 20_000;
 
 const LEVEL_BADGE: Record<LogLevel, 'default' | 'info' | 'warning' | 'danger'> = {
 	debug: 'default',
@@ -135,7 +137,7 @@ export function LogLine({ entry, identity, time, density, showStep, open, onTogg
 			</div>
 			{open ? (
 				<div className="ml-6 mt-1">
-					<MarkdownText text={entry.markdown} maxHeight="30rem" unexpectedKeys={[]} />
+					<Markdown text={entry.markdown} maxHeight="30rem" maxChars={MARKDOWN_MAX_CHARS} />
 				</div>
 			) : null}
 		</li>

@@ -5,22 +5,13 @@ import type { ComponentRegistryEntry } from '@wadeck-app/dsl-renderer';
 
 import { LogStream } from './LogStream.js';
 import { LOG_STREAM_KEYS, readLogStreamProps } from './LogStreamProps.js';
-import { MarkdownText } from './MarkdownText.js';
-import { MARKDOWN_TEXT_KEYS, readMarkdownTextProps } from './MarkdownTextProps.js';
 import { RunBars } from './RunBars.js';
 import { RUN_BARS_KEYS, readRunBarsProps } from './RunBarsProps.js';
 import { RunList } from './RunList.js';
 import { RUN_LIST_KEYS, readRunListProps } from './RunListProps.js';
 
-// Registered by app-core as `flow:MarkdownText`, `flow:RunList`, `flow:RunBars` and `flow:LogStream`.
+// Registered by app-core as `flow:RunList`, `flow:RunBars` and `flow:LogStream`.
 const entries: ComponentRegistryEntry[] = [
-	{
-		name: 'MarkdownText',
-		category: 'atomic',
-		tags: ['flow', 'markdown', 'text'],
-		knownKeys: [...MARKDOWN_TEXT_KEYS],
-		render: ({ node, ctx }) => createElement(MarkdownText, readMarkdownTextProps(node, ctx)),
-	},
 	{
 		name: 'LogStream',
 		category: 'composite',
