@@ -388,6 +388,34 @@ describe('StepDispatcher - worker readiness', () => {
 		});
 	});
 
+	describe('a timer that fires before the wall clock reaches its target', () => {
+		it('arms again for the remainder: the deferred step is asked again at its retry time instead of staying queued', () => {
+			// Node timers can fire up to 1 ms before Date.now() reaches the target. The clock is read at construction, so the
+			// spy is installed before build().
+			let lagMs = 0;
+			const clock = Date.now;
+			vi.spyOn(Date, 'now').mockImplementation(() => clock() - lagMs);
+			const { dispatcher, enqueue, workers, requestsTo, lastRequestId } = build({
+				...SETTINGS,
+				notReadyMaxWaitMs: 60_000,
+			});
+			const w1 = askable('w1');
+			workers.push(w1);
+			enqueue('run-1', 's1');
+			dispatcher.tryDispatch();
+			dispatcher.onReadinessAnswer(w1.ws, lastRequestId(w1), notReady('sso-expired', 30));
+			expect(requestsTo(w1)).toHaveLength(1);
+			lagMs = 1;
+
+			// The timer of the retry time fires, the clock reads 1 ms short of it.
+			vi.advanceTimersByTime(30_000);
+			expect(requestsTo(w1)).toHaveLength(1);
+
+			vi.advanceTimersByTime(1);
+			expect(requestsTo(w1)).toHaveLength(2);
+		});
+	});
+
 	describe('bounded wait of a step kept queued (worker.notReadyMaxWaitSeconds)', () => {
 		it('fails the step with the last reason, the worker and the config key', () => {
 			const { dispatcher, enqueue, workers, failed, lastRequestId, queue } = build({

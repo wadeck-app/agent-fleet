@@ -440,6 +440,12 @@ export class WorkerReadiness {
 		const next = Math.min(deferral.since + this.settings.notReadyMaxWaitMs, ...deferral.retryAt.values());
 		deferral.timer = this.startTimer(Math.max(0, next - this.now()), () => {
 			deferral.timer = undefined;
+			// A Node timer may fire a millisecond before the wall clock reaches its target: the step would still be held and
+			// nothing else would wake it. Arm again for the remainder instead of asking for a pass that changes nothing.
+			if (this.deferrals.get(stepKey) === deferral && this.now() < next) {
+				this.schedule(stepKey);
+				return;
+			}
 			this.notify();
 		});
 	}
