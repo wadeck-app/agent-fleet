@@ -12,7 +12,11 @@ import { recordDaemonStartError } from '../../daemon/DaemonStartError';
 import { armLauncherScriptLeakGuard } from '../../test-utils/LauncherScriptLeakGuard';
 import { spawnDaemonBackground } from './DaemonBackgroundSpawner';
 
-const harness = vi.hoisted(() => ({ spawn: vi.fn(), tmpdirOverride: null as string | null, randomBytes: null as Buffer | null }));
+const harness = vi.hoisted(() => ({
+	spawn: vi.fn(),
+	tmpdirOverride: null as string | null,
+	randomBytes: null as Buffer | null,
+}));
 vi.mock('node:child_process', () => ({ spawn: harness.spawn }));
 // The launcher script is written to os.tmpdir(); the mocked wscript never runs it, so it would never delete itself.
 // Lets one test force the random suffix of the script name, to provoke a name clash.
@@ -166,7 +170,9 @@ describe('spawnDaemonBackground while the daemon process is alive but slow', () 
 			return fakeChild();
 		});
 
-		await expect(spawnDaemonBackground(dir, 10_000, { ...clock, isProcessAlive: alive, env: {} })).resolves.toBe(true);
+		await expect(spawnDaemonBackground(dir, 10_000, { ...clock, isProcessAlive: alive, env: {} })).resolves.toBe(
+			true
+		);
 
 		expect(clock.now()).toBeGreaterThanOrEqual(25_000);
 	});
@@ -191,9 +197,11 @@ describe('spawnDaemonBackground while the daemon process is alive but slow', () 
 			return fakeChild();
 		});
 
-		const failure = await spawnDaemonBackground(dir, 10_000, { ...clock, isProcessAlive: () => false, env: {} }).catch(
-			(err: unknown) => err as Error
-		);
+		const failure = await spawnDaemonBackground(dir, 10_000, {
+			...clock,
+			isProcessAlive: () => false,
+			env: {},
+		}).catch((err: unknown) => err as Error);
 
 		expect((failure as Error).message).toContain('pid 999999');
 		expect((failure as Error).message).toContain('exited');
@@ -268,14 +276,17 @@ describe('spawnDaemonBackground while the daemon process is alive but slow', () 
 		expect(clock.now()).toBeLessThan(4500);
 	});
 
-	it.each(['abc', '0', '-1', '2.5'])('refuses FLOW_DAEMON_START_TIMEOUT_MS=%s before spawning anything', async value => {
-		const failure = await spawnDaemonBackground(dir, 10_000, { env: { FLOW_DAEMON_START_TIMEOUT_MS: value } }).catch(
-			(err: unknown) => err as Error
-		);
+	it.each(['abc', '0', '-1', '2.5'])(
+		'refuses FLOW_DAEMON_START_TIMEOUT_MS=%s before spawning anything',
+		async value => {
+			const failure = await spawnDaemonBackground(dir, 10_000, {
+				env: { FLOW_DAEMON_START_TIMEOUT_MS: value },
+			}).catch((err: unknown) => err as Error);
 
-		expect((failure as Error).message).toContain('FLOW_DAEMON_START_TIMEOUT_MS');
-		expect(harness.spawn).not.toHaveBeenCalled();
-	});
+			expect((failure as Error).message).toContain('FLOW_DAEMON_START_TIMEOUT_MS');
+			expect(harness.spawn).not.toHaveBeenCalled();
+		}
+	);
 });
 
 // Elsewhere than Windows the spawned process IS the daemon (on Windows it is the short-lived wscript wrapper), so its exit is a signal.
@@ -296,13 +307,40 @@ describe('spawnDaemonBackground when the spawned process exits before the daemon
 			return child;
 		});
 
-		const failure = await spawnDaemonBackground(dir, 10_000, { ...clock, env: {} }).catch((err: unknown) => err as Error);
+		const failure = await spawnDaemonBackground(dir, 10_000, { ...clock, env: {} }).catch(
+			(err: unknown) => err as Error
+		);
 
 		expect((failure as Error).message).toContain('pid 4242');
 		expect((failure as Error).message).toContain('exit code 3');
 		expect((failure as Error).message).toContain('flow logs');
 		expect(clock.now()).toBeLessThan(1000);
 	});
+
+	it.each(['linux', 'darwin'])(
+		'starts the node bundle detached (own session) on %s, not through wscript',
+		async platformName => {
+			Object.defineProperty(process, 'platform', { ...platform, value: platformName });
+			harness.spawn.mockImplementation(() => {
+				void delay(30).then(bringUpDaemon);
+				return fakeChild();
+			});
+
+			await spawnDaemonBackground(dir, 5000);
+
+			expect(harness.spawn).toHaveBeenCalledTimes(1);
+			const [command, args, options] = harness.spawn.mock.calls[0] as [
+				string,
+				string[],
+				{ detached?: boolean; env: NodeJS.ProcessEnv },
+			];
+			expect(command).toBe(process.execPath);
+			expect(command).not.toContain('wscript');
+			expect(args).toHaveLength(1);
+			expect(options.detached).toBe(true);
+			expect(options.env['FLOW_DAEMON_MODE']).toBe('1');
+		}
+	);
 
 	it('prefers the recorded start-up error when there is one', async () => {
 		const clock = fakeClock();
@@ -313,7 +351,9 @@ describe('spawnDaemonBackground when the spawned process exits before the daemon
 			return child;
 		});
 
-		const failure = await spawnDaemonBackground(dir, 10_000, { ...clock, env: {} }).catch((err: unknown) => err as Error);
+		const failure = await spawnDaemonBackground(dir, 10_000, { ...clock, env: {} }).catch(
+			(err: unknown) => err as Error
+		);
 
 		expect((failure as Error).message).toContain('config is invalid');
 	});

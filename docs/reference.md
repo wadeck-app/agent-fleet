@@ -58,7 +58,7 @@ flow cli update                         # manual update
 | Command            | Description                                                  |
 | ------------------ | ------------------------------------------------------------ |
 | `flow start/stop`  | Manage the background daemon                                 |
-| `flow status`      | Show daemon state (running/stopped/pid)                      |
+| `flow status`      | Show daemon state (running/stopped/pid); headless Linux: [linux-daemon.md](linux-daemon.md) |
 | `flow run`         | Execute a flow YAML                                          |
 | `flow validate`    | Validate a flow YAML without running                         |
 | `flow show`        | Inspect a past execution                                     |

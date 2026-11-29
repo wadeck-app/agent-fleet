@@ -10,7 +10,11 @@ import { writeDaemonLog } from '../../daemon/DaemonLog';
 import { DAEMON_START_LOCK_FILE, clearDaemonStartError, readDaemonStartError } from '../../daemon/DaemonStartError';
 import { ExclusiveFileLock } from '../../daemon/ExclusiveFileLock';
 import { findLiveDaemon } from '../../daemon/LiveDaemonProbe';
-import { buildLauncherScriptName, realSweepDeps, sweepStaleLauncherScripts } from '../../daemon/StaleLauncherScriptSweeper';
+import {
+	buildLauncherScriptName,
+	realSweepDeps,
+	sweepStaleLauncherScripts,
+} from '../../daemon/StaleLauncherScriptSweeper';
 import { resolveFlowBashPath } from '../../daemon/WindowsDaemonEnv';
 import { buildWindowsDaemonLauncherScript } from '../../daemon/WindowsDaemonLauncherScript';
 import { isProcessAlive } from '../../utils/isProcessAlive';
@@ -31,7 +35,8 @@ import { DAEMON_START_TIMEOUT_ENV, resolveDaemonStartCapMs } from './DaemonStart
  * process is seen alive (it holds its start lock) the wait goes on up to the hard cap of {@link resolveDaemonStartCapMs}
  * (60 s, `FLOW_DAEMON_START_TIMEOUT_MS`). A daemon that is gone is reported at once.
  *
- * Not on Windows, the daemon's stderr (stdout stays ignored) goes to `<daemonDir>/daemon-start.stderr`, truncated at each
+ * Not on Windows, the daemon runs in its own session (`detached`), so closing the terminal or ssh session that started it
+ * does not stop it, and its stderr (stdout stays ignored) goes to `<daemonDir>/daemon-start.stderr`, truncated at each
  * spawn, mode 0o600. When the daemon exits before publishing its port file without recording a start-up error, the last
  * 1500 characters of that file are appended to the error. If the file cannot be opened the daemon is spawned with
  * stdio 'ignore' and the daemon log says so; the start does not fail for it.
@@ -81,7 +86,10 @@ interface DaemonWaitLimits {
 /** What the wait knows about the process it started. */
 interface SpawnedDaemon {
 	/** Only where the spawned process IS the daemon (not Windows, where it is the wscript wrapper that ends at once). */
-	directChild: { pid: number | undefined; exit: () => { code: number | null; signal: NodeJS.Signals | null } | null } | null;
+	directChild: {
+		pid: number | undefined;
+		exit: () => { code: number | null; signal: NodeJS.Signals | null } | null;
+	} | null;
 	/** Content of the start lock before the spawn: a lock left by an older, crashed daemon is not this daemon's. */
 	lockBefore: string | null;
 }
@@ -283,6 +291,9 @@ async function launchDaemon(daemonDir: string, limits: DaemonWaitLimits, deps: D
 		const stderrFd = openDaemonStartStderr(daemonDir);
 		// violations-suppress: cli/no-spawn-without-windows-hide this is the non-Windows branch (win32 uses wscript.exe above), where windowsHide has no effect
 		const child = spawn(process.execPath, [resolvedBundle], {
+			// POSIX: setsid() makes the daemon its own session and process group leader, so the hangup or the
+			// group kill sent when an ssh session ends does not reach it. stdio below is already cut from the terminal.
+			detached: true,
 			stdio: stderrFd === null ? 'ignore' : ['ignore', 'ignore', stderrFd],
 			env: daemonEnv,
 		});
