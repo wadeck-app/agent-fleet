@@ -201,6 +201,25 @@ describe('SimulationValidator', () => {
 			expect(syntaxErrors(issueCollector)).toHaveLength(0);
 		});
 
+		// Offline: the validator checks the form only, it needs no real directory (nothing runs)
+		it('should accept context.flowDir in a prompt and in a script, without any path to exist', () => {
+			const { flow, stepIds } = makeFlow('Flow files: ${{ context.flowDir }}/lib');
+			flow.steps.push({
+				id: 'step2',
+				name: 'Step 2',
+				type: 'script',
+				script: 'node "${{ context.flowDir }}/lib/x.mjs"',
+			});
+			validator.validateSimulation(flow, new Set([...stepIds, 'step2']));
+			expect(syntaxErrors(issueCollector)).toHaveLength(0);
+		});
+
+		it('should list context.flowDir among the valid forms of the rejection suggestion', () => {
+			const { flow, stepIds } = makeFlow('Bad: ${{ nope.value }}');
+			validator.validateSimulation(flow, stepIds);
+			expect(syntaxErrors(issueCollector)[0]?.suggestion).toContain('${{ context.flowDir }}');
+		});
+
 		it('should accept context.workspaceDir', () => {
 			const { flow, stepIds } = makeFlow('Workspace: ${{ context.workspaceDir }}');
 			validator.validateSimulation(flow, stepIds);

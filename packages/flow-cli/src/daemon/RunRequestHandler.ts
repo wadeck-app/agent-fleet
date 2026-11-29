@@ -5,6 +5,7 @@ import type { ResolvedDefinition } from 'flow-core';
 import { FlowScheduler, ReadOnlyWorkspaceRules } from 'flow-engine';
 import type { FlowDefinition, SchedulerContext, SchedulerStep } from 'flow-engine';
 import type { FlowStep } from 'flow-engine';
+import * as path from 'node:path';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
 
 import type { ClientCommand, DaemonResponse, ExecutionContext } from '../ipc/Protocol';
@@ -483,6 +484,9 @@ export class RunRequestHandler {
 			...(readOnly ? { workspaceReadOnly: true } : {}),
 			cwd: runCwd,
 			...(flow.workingDir ? { flowWorkingDir: flow.workingDir } : {}),
+			// `flowFile` is the original file (never the definitions snapshot) and is kept on the record, so a waiting run started again
+			// after a restart gets the same directory (see PausedRunRestorer for the paused case).
+			flowDir: path.dirname(flowFile),
 			flowId: flow.id,
 			flowVersion: flow.version,
 		};

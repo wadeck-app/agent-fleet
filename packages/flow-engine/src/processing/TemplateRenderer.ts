@@ -63,7 +63,7 @@ export interface TemplateContext {
 	/** Claude environment variables */
 	claudeEnv?: Record<string, string>;
 
-	/** Execution context variables (e.g. cwd) accessible via ${{ context.* }} */
+	/** Execution context variables (e.g. cwd, flowDir: directory of the flow file the run was loaded from) accessible via ${{ context.* }} */
 	context?: Record<string, string>;
 
 	/** Sub-step results accessible by sub-step ID when parent step is restarting */
@@ -249,6 +249,15 @@ export class TemplateRenderer {
 				throw new TemplateRenderError('context requires a property: context.cwd', expression, root);
 			}
 			const path = parts.slice(1);
+			// flowDir is supplied by the daemon from the flow file the run was loaded from: when it is absent, say why and what to do
+			// instead of the generic "Property 'flowDir' not found".
+			if (path[0] === 'flowDir' && !(context.context !== undefined && 'flowDir' in context.context)) {
+				throw new TemplateRenderError(
+					'context.flowDir is not set for this step. It is the directory of the flow file the run was loaded from, recorded by the daemon when the run is accepted; a daemon or a worker older than this variable does not provide it. Update flow-cli on the daemon and on the worker host (flow cli update), then run the flow again from its file: flow run <path-to-flow.yml>',
+					expression,
+					'flowDir'
+				);
+			}
 			return this.resolveNested(context.context ?? {}, path, expression);
 		} else if (root === 'subStepFeedback') {
 			// ${{ subStepFeedback }} -- bare root, no further path. Empty string before any

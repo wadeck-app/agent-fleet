@@ -5,7 +5,7 @@ import { getErrorMessage } from 'shared-common/utils/getErrorMessage';
 
 // violations-suppress: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
 import { ProjectScopeError, ProjectScopeResolver, type ResolvedProject } from '../../config/ProjectScopeResolver';
-import { listRegisteredFlowIds } from './RegisteredFlowIds';
+import { FlowRegistryFiles } from './FlowRegistryFiles';
 
 /** What `flow run <ref>` points at: a flow file (runs as it is) or a flow id, optionally pinned to a version. */
 export type FlowReference =
@@ -77,10 +77,9 @@ function hasSnapshots(configDir: string, flowId: string): boolean {
 function unregisteredFlowError(
 	flowId: string,
 	project: ResolvedProject,
-	registryFile: string,
+	ids: string[] | undefined,
 	configDir: string
 ): FlowReference | undefined {
-	const ids = listRegisteredFlowIds(registryFile);
 	if (ids === undefined || ids.includes(flowId) || hasSnapshots(configDir, flowId)) {
 		return undefined;
 	}
@@ -100,8 +99,10 @@ function unregisteredFlowError(
  * An existing file always wins (so a path containing an `@` still works). A reference that can only be a path
  * ({@link isFileLikeReference}) and does not exist is a missing-file error. Otherwise `<ref>` is a flow id, with an
  * optional `@<semver>` suffix pinning the version: `flow run my-flow@1.2.0`. The registry file is the project's
- * `.flow/flows.yml`; when `selection.configDir` is given, an id found neither there nor in a snapshot of an earlier
- * run is refused here, naming the registered ids (an unreadable registry is left to the daemon to report).
+ * `.flow/flows.yml`, or the `flows.yml` of the project's registry config folder when that is where the id is declared
+ * (see {@link FlowRegistryFiles}: both files are read, an id declared in both is refused). When `selection.configDir` is
+ * given, an id found in neither file nor in a snapshot of an earlier run is refused here, naming the registered ids
+ * (an unreadable project registry is left to the daemon to report).
  */
 export function resolveFlowReference(ref: string, cwd: string, selection: FlowProjectSelection = {}): FlowReference {
 	const resolvedPath = path.isAbsolute(ref) ? ref : path.resolve(cwd, ref);
@@ -138,12 +139,21 @@ export function resolveFlowReference(ref: string, cwd: string, selection: FlowPr
 		// The resolver's message already says what to do (register the folder, fix the reference): surface it as it is.
 		return { kind: 'error', error: `Flow '${ref}' not found as a file.\n${getErrorMessage(err)}` };
 	}
-	const flowFile = path.join(projectRoot, '.flow', 'flows.yml');
+	// The repository's `.flow/flows.yml` and the `flows.yml` of the project's registry config folder are both read
+	// (see FlowRegistryFiles for the precedence); the daemon is handed the one that holds the id.
+	const chosen = FlowRegistryFiles.select(flowId, {
+		projectFile: FlowRegistryFiles.projectFileOf(projectRoot),
+		registryFile: FlowRegistryFiles.registryFileOf(project.registryDir, project.id),
+		projectLabel: `${project.name} (${project.id})`,
+	});
+	if (!chosen.ok) {
+		return { kind: 'error', error: chosen.error };
+	}
 	if (selection.configDir !== undefined) {
-		const unregistered = unregisteredFlowError(flowId, project, flowFile, selection.configDir);
+		const unregistered = unregisteredFlowError(flowId, project, chosen.knownIds, selection.configDir);
 		if (unregistered !== undefined) {
 			return unregistered;
 		}
 	}
-	return { kind: 'registered', flowFile, flowId, flowVersion };
+	return { kind: 'registered', flowFile: chosen.file, flowId, flowVersion };
 }

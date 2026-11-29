@@ -247,6 +247,9 @@ ${TMPL} steps.<stepId>.outputs.<variableName> }}
 \`\`\`
 Example: \`${TMPL} steps.analyze.outputs.recommendation }}\`
 
+### Execution context
+\`${TMPL} context.cwd }}\` (launch directory), \`${TMPL} context.workspaceDir }}\`, \`${TMPL} context.flowDir }}\` (directory of the flow file the run was loaded from, e.g. to call \`node "${TMPL} context.flowDir }}/lib/x.mjs"\`; usable in script text and \`env:\`, not in \`workspace:\`/\`requires\`/\`hostTools\`).
+
 ### Accessing step execution metadata
 Every step populates a \`meta\` scope with execution metadata (strongly typed per step type).
 \`\`\`

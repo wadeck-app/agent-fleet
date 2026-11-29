@@ -69,6 +69,13 @@ export interface ExecutionContext {
 	/** Default working directory from the flow definition (FlowDefinition.workingDir). */
 	flowWorkingDir?: string;
 
+	/**
+	 * Directory of the flow file the run was loaded from (the `flowFile` of the execution record: the flow file, or the
+	 * `flows.yml` holding the entry of a flow id) -- exposed as ${{ context.flowDir }}. A host path, absent on an assignment
+	 * from a daemon older than the variable (the template then fails with an actionable message).
+	 */
+	flowDir?: string;
+
 	/** Flow definition's own id/version (FlowDefinition.id/.version) -- printed once per
 	 * execution in the worker's own log, next to its connection-state messages, so a diagnosis
 	 * started from worker output alone always knows which flow version actually ran. */

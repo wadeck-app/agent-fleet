@@ -1,6 +1,7 @@
 import type { HookDispatcher } from '@wadeck-app/shared-cli/HookDispatcher';
 import { FlowScheduler } from 'flow-engine';
 import type { ReadyItem, SchedulerContext } from 'flow-engine';
+import * as path from 'node:path';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
 
 import type { AssignableStep, ClientCommand, ExecutionContext } from '../ipc/Protocol';
@@ -145,7 +146,15 @@ export class PausedRunRestorer {
 		}
 
 		daemonSecrets.activate(executionId, flow, secrets, project.runCwd);
-		const context = this.contextOf(executionId, snapshot, publicInputs, adopted, project.runCwd, flow);
+		const context = this.contextOf(
+			executionId,
+			snapshot,
+			publicInputs,
+			adopted,
+			project.runCwd,
+			flow,
+			state.flowFile
+		);
 		const steps = Object.values(snapshot.scheduler.steps) as unknown as AssignableStep[];
 		executions.start(executionId, scheduler, context, steps);
 		try {
@@ -215,7 +224,9 @@ export class PausedRunRestorer {
 		inputs: Record<string, string>,
 		workspace: { workspaceDir: string; workspaceMetaDir: string; readOnly: boolean },
 		cwd: string,
-		flow: { id: string; version: string; workingDir?: string }
+		flow: { id: string; version: string; workingDir?: string },
+		// The `flowFile` of the execution record: the original file, not the definitions snapshot the run was restored from.
+		flowFile: string
 	): ExecutionContext {
 		const saved = snapshot.context;
 		return {
@@ -228,6 +239,7 @@ export class PausedRunRestorer {
 			...(workspace.readOnly ? { workspaceReadOnly: true } : {}),
 			cwd,
 			...(flow.workingDir ? { flowWorkingDir: flow.workingDir } : {}),
+			flowDir: path.dirname(flowFile),
 			flowId: flow.id,
 			flowVersion: flow.version,
 			...(saved.subStepErrors === undefined ? {} : { subStepErrors: saved.subStepErrors }),

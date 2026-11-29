@@ -295,6 +295,45 @@ describe('a paused run survives a daemon restart', () => {
 		expect(stored.workspaceDir).toBe(moved);
 	});
 
+	it('keeps context.flowDir (the directory of the ORIGINAL flow file, not of the definitions snapshot) through the restart', async () => {
+		const flowsDir = path.join(tmpDir, 'registry-config', 'flows');
+		fs.mkdirSync(flowsDir, { recursive: true });
+		const flowFile = path.join(flowsDir, 'chain.yml');
+		fs.writeFileSync(flowFile, CHAIN_FLOW);
+		const before = boot();
+		const oldWorker = connect(before);
+		const started = await before.handler.handleRun(
+			{ type: 'run', flowFile, cwd: tmpDir } as never,
+			{ dispatch: vi.fn().mockResolvedValue(undefined) } as unknown as HookDispatcher
+		);
+		if (started.type !== 'execution_started') {
+			throw new Error(`run was refused: ${JSON.stringify(started)}`);
+		}
+		const id = started.executionId;
+		const flowDirOf = (ws: FakeSocket, stepId: string): string | undefined =>
+			ws.send.mock.calls
+				.map(
+					call =>
+						JSON.parse(String(call[0])) as {
+							type: string;
+							stepId?: string;
+							executionContext?: { flowDir?: string };
+						}
+				)
+				.find(message => message.type === 'assign' && message.stepId === stepId)?.executionContext?.flowDir;
+		expect(flowDirOf(oldWorker, 's1')).toBe(flowsDir);
+		complete(before, oldWorker, id, 's1');
+		pause(before, id);
+
+		const after = await restart(before);
+		const newWorker = connect(after);
+		unpause(after, id);
+
+		// The record names the original file; the restored run derives the same directory from it
+		expect(after.store.read(id).flowFile).toBe(flowFile);
+		expect(flowDirOf(newWorker, 's2')).toBe(flowsDir);
+	});
+
 	it('a graceful daemon stop with a step running in a paused run keeps the run and its snapshot: the step is a new attempt after the restart', async () => {
 		const before = boot();
 		const oldWorker = connect(before);

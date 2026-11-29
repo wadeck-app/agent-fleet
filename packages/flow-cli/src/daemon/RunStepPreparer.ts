@@ -110,7 +110,7 @@ export class RunStepPreparer {
 		return prepared;
 	}
 
-	/** Resolves global flow env templates (context.* available: cwd, projectDir, workspaceDir). */
+	/** Resolves global flow env templates (context.* available: cwd, projectDir, workspaceDir, flowDir). */
 	private resolveGlobalEnv(
 		flow: FlowDefinition,
 		cwd: string,
@@ -124,7 +124,13 @@ export class RunStepPreparer {
 			inputs: context.inputs,
 			stepOutputs: new Map<string, Record<string, unknown>>(),
 			taskMetadata: {},
-			context: { cwd, projectDir: cwd, workspaceDir: context.workspaceDir },
+			context: {
+				cwd,
+				projectDir: cwd,
+				workspaceDir: context.workspaceDir,
+				// The daemon always sets it for a run it accepted; absent only for a context built by hand
+				...(context.flowDir === undefined ? {} : { flowDir: context.flowDir }),
+			},
 		};
 		return Object.fromEntries(
 			Object.entries(flow.env as Record<string, string>).map(([k, v]) => [

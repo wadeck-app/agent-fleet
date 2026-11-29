@@ -18,7 +18,7 @@ const SAMPLES: Record<string, string[]> = {
 	inputs: ['inputs.name', 'inputs.config.deep'],
 	steps: ['steps.build.outputs.result', 'steps.build.outputs.obj.deep', 'steps.build.meta.durationMs'],
 	task: ['task.priority', 'task.metadata.key'],
-	context: ['context.cwd', 'context.nested.value'],
+	context: ['context.cwd', 'context.flowDir', 'context.nested.value'],
 	subSteps: ['subSteps.child.outputs.stderr', 'subSteps.child.status.failed'],
 	subStepFeedback: ['subStepFeedback'],
 };
@@ -32,7 +32,7 @@ function buildContext(): TemplateContext {
 		stepOutputs: new Map([['build', { result: 'r', obj: { deep: 'x' } }]]),
 		stepMeta: new Map([['build', { durationMs: 1 }]]),
 		taskMetadata: { priority: 'high', metadata: { key: 'k' } },
-		context: { cwd: '/tmp', nested: { value: 'v' } },
+		context: { cwd: '/tmp', flowDir: '/flows', nested: { value: 'v' } },
 		subSteps: new Map([['child', { outputs: { stderr: 'boom' }, status: 'failed' }]]),
 		subStepFeedback: 'fb',
 	} as TemplateContext;

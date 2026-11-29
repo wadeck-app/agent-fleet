@@ -180,6 +180,8 @@ export class WorkerAdapter {
 				workspaceDir: context.workspaceDir,
 				outputsDir: context.outputsDir,
 				...(context.flowWorkingDir ? { workingDir: context.flowWorkingDir } : {}),
+				// Absent (not empty) when the daemon did not send it, so the renderer can tell and fail with its actionable message
+				...(context.flowDir ? { flowDir: context.flowDir } : {}),
 				// Sub-step re-run error context: parent model step can reference these in its prompt
 				// via ${{ context.lastSubStepError }} or ${{ context.subStepErrors }}
 				lastSubStepError: (context.subStepErrors?.[step.id] ?? []).at(-1) ?? '',

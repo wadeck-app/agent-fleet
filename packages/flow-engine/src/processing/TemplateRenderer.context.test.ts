@@ -32,6 +32,30 @@ describe('TemplateRenderer - context.*', () => {
 		expect(() => renderer.render('${{ context.cwd }}', ctx)).toThrow();
 	});
 
+	it('resolves ${{ context.flowDir }} when the context carries it', () => {
+		const ctx: TemplateContext = {
+			...baseContext,
+			context: { cwd: '/p', flowDir: '/registry/projects/ab/flow/config' },
+		};
+		expect(renderer.render('${{ context.flowDir }}/flows/lib/x.mjs', ctx)).toBe(
+			'/registry/projects/ab/flow/config/flows/lib/x.mjs'
+		);
+	});
+
+	it.each([
+		['a context without flowDir', { ...baseContext, context: { cwd: '/p' } }],
+		['no context at all', { ...baseContext }],
+	])('fails with an actionable message on ${{ context.flowDir }} with %s', (_label, ctx) => {
+		expect(() => renderer.render('${{ context.flowDir }}', ctx as TemplateContext)).toThrow(
+			/context\.flowDir is not set for this step.*flow cli update/s
+		);
+	});
+
+	it('treats {% if context.flowDir %} as false when flowDir is absent (conditions never fail)', () => {
+		const ctx: TemplateContext = { ...baseContext, context: { cwd: '/p' } };
+		expect(renderer.render('{% if context.flowDir %}has{% else %}none{% endif %}', ctx)).toBe('none');
+	});
+
 	it('throws on ${{ context }} with no property', () => {
 		const ctx: TemplateContext = { ...baseContext, context: { cwd: '/tmp' } };
 		expect(() => renderer.render('${{ context }}', ctx)).toThrow();

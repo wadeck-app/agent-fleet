@@ -1388,6 +1388,7 @@ steps:
 | `context.cwd`              | Directory the run was launched from.                                                                                   |
 | `context.projectDir`       | The main project folder only when the run was launched through the main path (`RunProjectResolver`); otherwise the launch directory. |
 | `context.workspaceDir`     | The workspace the steps run in.                                                                                        |
+| `context.flowDir`          | Directory of the flow file the run was loaded from (for a flow id: the `flows.yml` holding the entry); fails loudly when not provided. Usable in `script`, step and flow `env:`; not in `workspace:`, `requires` or `hostTools`. |
 | `context.outputsDir`       | `<project>/.flow/runs/<executionId>.meta/outputs`; relative `writeOutput` paths land here, not in the workspace.       |
 | `context.workingDir`       | Only when the flow declares `workingDir`.                                                                              |
 | `context.lastSubStepError` | Last sub-step error, in the re-queued parent's prompt.                                                                 |
