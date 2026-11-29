@@ -1,3 +1,4 @@
+import type { HostFacts } from './HostFacts';
 import { PINNED_SBX_VERSION, sbxReleaseUrl } from './PinnedSbxVersion';
 import { SandboxError } from './SandboxError';
 import type { SbxDiagnoseCheck, SbxIntrospection, SettingValue } from './SbxIntrospection';
@@ -5,6 +6,9 @@ import type { SbxDiagnoseCheck, SbxIntrospection, SettingValue } from './SbxIntr
 export type PrerequisiteSeverity = 'ok' | 'info' | 'warning' | 'error';
 
 export type PrerequisiteFindingId =
+	| 'kvm-device-missing'
+	| 'kvm-no-access'
+	| 'kvm-ok'
 	| 'binary-missing'
 	| 'version-unreadable'
 	| 'version-mismatch'
@@ -44,6 +48,7 @@ export interface SbxPrerequisiteOptions {
 }
 
 const SSH_SETTING = 'ssh.agentForwardingEnabled';
+const KVM_DEVICE = '/dev/kvm';
 
 /**
  * Checks that this machine can run sandboxes, and REPORTS (never changes) the settings that decide how
@@ -55,11 +60,16 @@ const SSH_SETTING = 'ssh.agentForwardingEnabled';
 export class SbxPrerequisiteCheck {
 	constructor(
 		private readonly sbx: SbxIntrospection,
-		private readonly options: SbxPrerequisiteOptions
+		private readonly options: SbxPrerequisiteOptions,
+		/** When given, a Linux host is checked for /dev/kvm. Absent: no host check (tests of the sbx findings only). */
+		private readonly host?: HostFacts
 	) {}
 
 	async run(): Promise<PrerequisiteReport> {
 		const findings: PrerequisiteFinding[] = [];
+
+		// Independent of sbx: reported first and never stops the other checks, so one run shows every fix.
+		this.checkKvm(findings);
 
 		if (!(await this.checkVersion(findings))) return this.report(findings);
 		await this.checkDiagnose(findings);
@@ -68,6 +78,36 @@ export class SbxPrerequisiteCheck {
 		}
 		await this.reportSshAgentForwarding(findings);
 		return this.report(findings);
+	}
+
+	/** Local sandboxes on Linux run in a KVM virtual machine: the device must exist and this user must be able to open it. */
+	private checkKvm(findings: PrerequisiteFinding[]): void {
+		if (this.host === undefined || this.host.platform !== 'linux') return;
+		const access = this.host.deviceAccess(KVM_DEVICE);
+		if (access === 'missing') {
+			findings.push({
+				id: 'kvm-device-missing',
+				severity: 'error',
+				message:
+					`${KVM_DEVICE} does not exist: sbx runs sandboxes in a KVM virtual machine. Enable virtualization (Intel VT-x / AMD-V) in the BIOS/UEFI, ` +
+					'then check "lsmod | grep kvm" (kvm_intel or kvm_amd must be loaded) and "kvm-ok" (package cpu-checker). ' +
+					'On a virtual machine, nested virtualization must be enabled by the hypervisor.',
+			});
+		} else if (access === 'no-access') {
+			findings.push({
+				id: 'kvm-no-access',
+				severity: 'error',
+				message:
+					`This user cannot open ${KVM_DEVICE} for read and write. Add it to the kvm group with "sudo usermod -aG kvm $USER", then log in again (or run "newgrp kvm" in the shell that starts the worker). ` +
+					'A process started BEFORE the group change keeps the old groups: restart the sbx daemon ("sbx daemon restart") and the flow daemon, then run the check again.',
+			});
+		} else {
+			findings.push({
+				id: 'kvm-ok',
+				severity: 'info',
+				message: `${KVM_DEVICE} is readable and writable by this user.`,
+			});
+		}
 	}
 
 	/** Returns false when nothing else can be checked. */

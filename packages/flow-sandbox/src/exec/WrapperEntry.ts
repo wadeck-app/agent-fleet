@@ -1,5 +1,6 @@
 import os from 'node:os';
 
+import { hostFactsFor } from '../HostFacts';
 import { runLeftover } from '../LeftoverMain';
 import { PresenceDirectory } from '../PresenceDirectory';
 import { SbxBinaryLocator } from '../SbxBinaryLocator';
@@ -36,7 +37,11 @@ export async function runWrapperEntry(argv: readonly string[], env: NodeJS.Proce
 	const runtime = new SbxCliRuntime();
 	await new WrapperPreflight({
 		prerequisites: () =>
-			new SbxPrerequisiteCheck(runtime, { acceptSshAgentForwarding: config.acceptSshAgentForwarding }).run(),
+			new SbxPrerequisiteCheck(
+				runtime,
+				{ acceptSshAgentForwarding: config.acceptSshAgentForwarding },
+				hostFactsFor(env)
+			).run(),
 		templateListing: async () => {
 			const binary = new SbxBinaryLocator({
 				binaryPath: undefined,

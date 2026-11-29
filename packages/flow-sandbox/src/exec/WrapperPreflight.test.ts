@@ -158,3 +158,42 @@ describe('WrapperPreflight (what "flow-sandbox preflight" checks before a worker
 		expect(log.text()).toContain('sbx template ls failed');
 	});
 });
+
+describe('WrapperPreflight: KVM findings of a Linux box', () => {
+	function preflightOf(report: PrerequisiteReport): { preflight: WrapperPreflight; log: RecordingSandboxLog } {
+		const log = new RecordingSandboxLog();
+		return {
+			log,
+			preflight: new WrapperPreflight({
+				prerequisites: () => Promise.resolve(report),
+				templateListing: () => Promise.resolve(LISTING),
+				log,
+			}),
+		};
+	}
+
+	it('prints the kvm-ok line as info and passes', async () => {
+		const { preflight, log } = preflightOf({
+			ok: true,
+			findings: [{ id: 'kvm-ok', severity: 'info', message: '/dev/kvm is readable and writable by this user.' }],
+		});
+
+		await preflight.run(CONFIG);
+
+		expect(log.lines).toContain('info: kvm-ok: /dev/kvm is readable and writable by this user.');
+	});
+
+	it.each([
+		['kvm-device-missing', 'lsmod | grep kvm'],
+		['kvm-no-access', 'sudo usermod -aG kvm $USER'],
+	] as const)('prints %s as a warning and refuses with its text', async (id, fix) => {
+		const { preflight, log } = preflightOf({
+			ok: false,
+			findings: [{ id, severity: 'error', message: `fix: ${fix}` }],
+		});
+
+		await expect(preflight.run(CONFIG)).rejects.toThrow(fix);
+
+		expect(log.lines).toContain(`warn: ${id}: fix: ${fix}`);
+	});
+});

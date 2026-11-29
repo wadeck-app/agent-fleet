@@ -52,6 +52,7 @@ import { DaemonIsolationGuard } from '../../src/testing/DaemonIsolationGuard.ts'
 import { LeftoverSandboxes } from '../../src/LeftoverSandboxes.ts';
 import { NodeCommandRunner } from '../../src/NodeCommandRunner.ts';
 import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
+import { defaultSbxPath } from './DefaultSbxPath.mjs';
 import { SystemClock } from '../../src/SystemClock.ts';
 import { WrapperPresence } from '../../src/WrapperPresence.ts';
 
@@ -79,8 +80,8 @@ const keep = process.env.HARNESS_KEEP === '1';
 const park = process.env.HARNESS_PARK !== '0';
 const outputFile =
 	process.env.HARNESS_OUTPUT ?? path.join(repositoryRoot, '.claude', 'temp', 'm4', 'live-results.json');
-const realSbx = path.join(process.env.LOCALAPPDATA ?? '', 'DockerSandboxes', 'bin', 'sbx.exe');
-const sbxPath = process.env.SBX_PATH ?? (fs.existsSync(realSbx) ? realSbx : undefined);
+const realSbx = defaultSbxPath();
+const sbxPath = realSbx;
 
 const forward = value => value.replaceAll('\\', '/');
 const evidence = { startedAt: new Date().toISOString(), image, hostProfile, notes: [], timings: {} };

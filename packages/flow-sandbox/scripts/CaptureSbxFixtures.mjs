@@ -10,7 +10,7 @@
  * sandbox-scoped rule, so a populated fixture can never silently become an empty one.
  *
  * Usage: node scripts/CaptureSbxFixtures.mjs [--sbx <path to sbx>] [--only <id>[,<id>...]]
- *   --sbx   default: SBX_PATH, then the Windows install dir
+ *   --sbx   default: SBX_PATH, then the Windows install dir, then sbx on PATH
  *   --only  capture just these command ids and merge them into the existing manifest (the other fixtures stay as they are)
  *
  * The user name is replaced by <user> in every captured text. Review `git diff` before committing.
@@ -22,13 +22,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { requireDefaultSbxPath } from './live/DefaultSbxPath.mjs';
+
 const packageDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
 const sbxFlag = argv.indexOf('--sbx');
-const sbx =
-	(sbxFlag >= 0 ? argv[sbxFlag + 1] : undefined) ??
-	process.env.SBX_PATH ??
-	path.join(process.env.LOCALAPPDATA ?? '', 'DockerSandboxes', 'bin', 'sbx.exe');
+const sbx = (sbxFlag >= 0 ? argv[sbxFlag + 1] : undefined) ?? requireDefaultSbxPath();
 
 // A name that cannot exist: the probes below must fail with "not found" and touch nothing.
 const MISSING = 'fs-capture-missing';

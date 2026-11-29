@@ -40,6 +40,7 @@ import { HostEnvironment } from '../../src/HostEnvironment.ts';
 import { NodeCommandRunner } from '../../src/NodeCommandRunner.ts';
 import { PluginBundler } from '../../src/PluginBundler.ts';
 import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
+import { requireDefaultSbxPath } from './DefaultSbxPath.mjs';
 import { DaemonIsolationGuard } from '../../src/testing/DaemonIsolationGuard.ts';
 
 function refuse(message) {
@@ -55,7 +56,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(here, '..', '..', '..', '..');
 const flowIndex = path.join(repositoryRoot, 'packages', 'flow-cli', 'src', 'cli', 'FlowIndex.ts');
 const tsxUrl = pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href;
-const realSbx = process.env.SBX_PATH ?? path.join(process.env.LOCALAPPDATA ?? '', 'DockerSandboxes', 'bin', 'sbx.exe');
+const realSbx = requireDefaultSbxPath();
 const image = process.env.PLUGIN_IMAGE ?? 'flow-sandbox:m6';
 const profile = process.env.PLUGIN_PROFILE ?? process.env.AWS_PROFILE;
 if (!profile) refuse('no AWS profile: set PLUGIN_PROFILE or AWS_PROFILE (the SSO session must be valid).');

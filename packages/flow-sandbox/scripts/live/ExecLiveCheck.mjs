@@ -55,6 +55,7 @@ import { DaemonIsolationGuard } from '../../src/testing/DaemonIsolationGuard.ts'
 import { LeftoverSandboxes } from '../../src/LeftoverSandboxes.ts';
 import { NodeCommandRunner } from '../../src/NodeCommandRunner.ts';
 import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
+import { defaultSbxPath } from './DefaultSbxPath.mjs';
 import { SystemClock } from '../../src/SystemClock.ts';
 import { WrapperPresence } from '../../src/WrapperPresence.ts';
 import { McpCallbackRules } from '../../src/exec/McpCallbackRules.ts';
@@ -84,8 +85,8 @@ const park = process.env.EXEC_PARK !== '0';
 const mcpModel = process.env.EXEC_MCP_MODEL === '1';
 const outputFile = process.env.EXEC_OUTPUT ?? path.join(repositoryRoot, '.claude', 'temp', 'm7', 'live-results.json');
 const timingsFile = path.join(path.dirname(outputFile), 'timings.json');
-const realSbx = path.join(process.env.LOCALAPPDATA ?? '', 'DockerSandboxes', 'bin', 'sbx.exe');
-const sbxPath = process.env.SBX_PATH ?? (fs.existsSync(realSbx) ? realSbx : undefined);
+const realSbx = defaultSbxPath();
+const sbxPath = realSbx;
 
 const forward = value => value.replaceAll('\\', '/');
 const evidence = { startedAt: new Date().toISOString(), variant: 'exec', image, hostProfile, notes: [], timings: {} };

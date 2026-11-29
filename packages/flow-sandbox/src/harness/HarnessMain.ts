@@ -6,6 +6,7 @@ import { AwsCredentialExporter } from '../AwsCredentialExporter';
 import { CleanupStack } from '../CleanupStack';
 import { CrashGuard } from '../CrashGuard';
 import { HostCredentialEndpoint } from '../HostCredentialEndpoint';
+import { hostFactsFor } from '../HostFacts';
 import { LeftoverSandboxes } from '../LeftoverSandboxes';
 import { NodeCommandRunner } from '../NodeCommandRunner';
 import { PresenceDirectory } from '../PresenceDirectory';
@@ -171,7 +172,11 @@ async function requirePrerequisites(
 	log: SandboxLog,
 	acceptSshAgentForwarding: boolean
 ): Promise<void> {
-	const report = await new SbxPrerequisiteCheck(runtime, { acceptSshAgentForwarding }).run();
+	const report = await new SbxPrerequisiteCheck(
+		runtime,
+		{ acceptSshAgentForwarding },
+		hostFactsFor(process.env)
+	).run();
 	for (const finding of report.findings) {
 		if (finding.severity === 'warning' || finding.severity === 'error')
 			log.warn(`${finding.id}: ${finding.message}`);

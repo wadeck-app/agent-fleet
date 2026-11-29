@@ -2,6 +2,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import type { DeviceAccess, HostFacts } from './HostFacts';
+import { SandboxError } from './SandboxError';
 import type {
 	NetworkPolicySummary,
 	SbxDiagnoseCheck,
@@ -375,5 +377,78 @@ describe('SbxPrerequisiteCheck on a given state', () => {
 			'`sbx diagnose --json` no longer reports a "Authentication" check (found: CLI binary, Binary version'
 		);
 		expect(missing.message).toContain('refresh the fixtures');
+	});
+});
+
+describe('SbxPrerequisiteCheck: KVM on a Linux host', () => {
+	function hostFacts(platform: NodeJS.Platform, access: DeviceAccess): HostFacts & { asked: string[] } {
+		const asked: string[] = [];
+		return {
+			platform,
+			asked,
+			deviceAccess: device => {
+				asked.push(device);
+				return access;
+			},
+		};
+	}
+
+	function checkOn(host: HostFacts): Promise<PrerequisiteReport> {
+		return new SbxPrerequisiteCheck(new StateIntrospection(), { acceptSshAgentForwarding: true }, host).run();
+	}
+
+	it('reports /dev/kvm missing as an error that names the BIOS, lsmod, kvm-ok and nested virtualization', async () => {
+		const host = hostFacts('linux', 'missing');
+		const report = await checkOn(host);
+
+		const found = finding(report, 'kvm-device-missing');
+		expect(found.severity).toBe('error');
+		for (const text of ['/dev/kvm', 'BIOS', 'lsmod | grep kvm', 'kvm-ok', 'nested virtualization']) {
+			expect(found.message).toContain(text);
+		}
+		expect(report.ok).toBe(false);
+		expect(host.asked).toEqual(['/dev/kvm']);
+	});
+
+	it('reports /dev/kvm that cannot be opened as an error with the group fix and the daemon restart', async () => {
+		const report = await checkOn(hostFacts('linux', 'no-access'));
+
+		const found = finding(report, 'kvm-no-access');
+		expect(found.severity).toBe('error');
+		for (const text of ['sudo usermod -aG kvm $USER', 'newgrp kvm', 'log in again', 'daemon', 'restart']) {
+			expect(found.message).toContain(text);
+		}
+		expect(report.ok).toBe(false);
+	});
+
+	it('reports an accessible /dev/kvm as info and keeps the report ok', async () => {
+		const report = await checkOn(hostFacts('linux', 'ok'));
+
+		expect(finding(report, 'kvm-ok').severity).toBe('info');
+		expect(report.ok).toBe(true);
+	});
+
+	it.each(['win32', 'darwin'] as const)(
+		'makes no KVM finding and does not look at /dev/kvm on %s',
+		async platform => {
+			const host = hostFacts(platform, 'missing');
+			const report = await checkOn(host);
+
+			expect(report.findings.filter(f => f.id.startsWith('kvm'))).toEqual([]);
+			expect(host.asked).toEqual([]);
+			expect(report.ok).toBe(true);
+		}
+	);
+
+	it('still reports the KVM error when sbx itself is missing, so both fixes are shown at once', async () => {
+		const state = new StateIntrospection();
+		state.readVersion = () => Promise.reject(new SandboxError('binary-missing', 'sbx not found'));
+		const report = await new SbxPrerequisiteCheck(
+			state,
+			{ acceptSshAgentForwarding: true },
+			hostFacts('linux', 'missing')
+		).run();
+
+		expect(report.findings.map(f => f.id)).toEqual(['kvm-device-missing', 'binary-missing']);
 	});
 });

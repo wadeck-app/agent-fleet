@@ -321,6 +321,34 @@ The host node is recognised wherever it lives. A `workingDir` or `flowWorkingDir
 
 Proof level: platform-injected unit tests (every case for both flavours) and the Windows host runs. NOT yet shown on a real Linux or macOS machine: the CI job `unit-tests` (ubuntu) is the first real run, and `PluginLiveCheck` has only been run on Windows.
 
+### Linux box (Ubuntu)
+
+Target: headless Ubuntu 26.04, x86_64, KVM, sbx 0.51.0. **Never run there yet**: proof is unit tests with the platform injected (`HostFacts`, both flavours on any host) and the CI Linux job against the sbx mock. No real Linux run, no real sbx on Linux.
+
+Prerequisites (from docs.docker.com/ai/sandboxes/install):
+
+| Need                | How                                                                                                                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| KVM in the CPU      | `lsmod \| grep kvm`, `kvm-ok`. In a VM: nested virtualization enabled by the hypervisor                                                                                 |
+| User in group `kvm` | `sudo usermod -aG kvm $USER`, then log in again or `newgrp kvm`. A daemon started before the change keeps the old groups: `sbx daemon restart`, restart the flow daemon |
+| sbx 0.51.0          | `curl -fsSL https://get.docker.com \| sudo REPO_ONLY=1 sh`, then `sudo apt install docker-sbx`                                                                          |
+| Sign-in             | `sbx login` once                                                                                                                                                        |
+| Network policy      | `sbx policy init balanced` once per machine (the choice is yours, see the `network-mode` finding)                                                                       |
+| AWS CLI v2          | a profile whose `aws configure export-credentials --profile <p>` works without a person (no interactive SSO login at run time)                                          |
+| node >= 24, git     | on the PATH of the flow daemon                                                                                                                                          |
+
+Version: only sbx 0.51.0 is accepted. Another version fails the check with `sbx <found> found at <path>, but flow-sandbox is pinned to sbx 0.51.0. Install v0.51.0 (<release URL>) or point SBX_PATH / the "binaryPath" option to it.` A missing `sbx` lists where it looked and says to install it, put it on PATH or set `SBX_PATH`; an `sbx` file that cannot be started (for example no exec bit) fails with `Cannot start sbx (<path>): ... Check that the file exists and is executable, or set SBX_PATH / the "binaryPath" option.`
+
+Preflight (`wrapper.cjs preflight`, run when the source is built; an error refuses the source with the text). On Linux it prints, first, one of:
+
+| Finding              | Severity | Meaning                                                                                           |
+| -------------------- | -------- | ------------------------------------------------------------------------------------------------- |
+| `kvm-device-missing` | error    | `/dev/kvm` absent: BIOS/UEFI virtualization, `lsmod \| grep kvm`, `kvm-ok`, nested virtualization |
+| `kvm-no-access`      | error    | this user cannot open `/dev/kvm` read and write: group `kvm`, re-login, daemon restart            |
+| `kvm-ok`             | info     | `/dev/kvm` readable and writable                                                                  |
+
+Then the usual findings (version, daemon, signed-in, policy, ssh forwarding). No KVM finding on Windows or macOS. With `SBX_MOCK_PATH` set (tests) the KVM check is not run.
+
 ### Mounts use the resolved directories
 
 The wrapper resolves the workspace and `.meta` paths of an assignment (links, junctions, 8.3 names) ONCE, runs the layout check on the resolved directories (`.meta` outside the workspace, pool only) and gives `sbx create` exactly those resolved paths: nothing is resolved again between the check and the mount. The engine keeps its own spelling in the execution context and in the paths it passes to the launcher; `PathTranslator` accepts both spellings and translates them to the sandbox form of the mounted directory, and paths reported back by the VM come out in the mounted (resolved) form. Limit: a real directory replaced or renamed after the resolution is not detected, which needs the same host access as editing the directory itself. Proof: unit tests with an injected resolver that answers differently the second time (`SandboxableWorkspace.test.ts`, `ExecWrapper.test.ts`) and a `PluginLiveCheck` step on real sbx with the pool reached through a junction in an ancestor directory (the core refuses a link as the pool folder itself; whether the core already resolves the slot path before the wrapper sees it was not established, so that step proves no regression with a link, not that the aliasing was needed).

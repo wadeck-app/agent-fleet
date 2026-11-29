@@ -16,6 +16,7 @@ import { createIsolatedCliEnv } from '../../../flow-cli/src/test-utils/IsolatedC
 import { HostEnvironment } from '../../src/HostEnvironment.ts';
 import { NodeCommandRunner } from '../../src/NodeCommandRunner.ts';
 import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
+import { defaultSbxPath } from '../live/DefaultSbxPath.mjs';
 import { DaemonIsolationGuard } from '../../src/testing/DaemonIsolationGuard.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -79,8 +80,8 @@ export function saveJson(name, data) {
 	return file;
 }
 
-const realSbx = path.join(process.env.LOCALAPPDATA ?? '', 'DockerSandboxes', 'bin', 'sbx.exe');
-export const sbxPath = process.env.SBX_PATH ?? (fs.existsSync(realSbx) ? realSbx : undefined);
+const realSbx = defaultSbxPath();
+export const sbxPath = realSbx;
 export const runtime = new SbxCliRuntime(sbxPath ? { binaryPath: sbxPath } : undefined);
 
 export function sbx(args, timeoutMs = 60_000) {
