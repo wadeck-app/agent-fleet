@@ -5,6 +5,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import { RegisteredProjectFixture } from '../../test-utils/RegisteredProjectFixture';
+import { FlowRegistryFiles } from './FlowRegistryFiles';
 import { registerVersionsCommand } from './VersionsCommand';
 
 describe('VersionsCommand', () => {
@@ -63,6 +64,37 @@ describe('VersionsCommand', () => {
 		const out = logged.join('\n');
 		expect(out).toMatch(/1\.0\.0\s+[0-9a-f]{12}.*snapshot/);
 		expect(out).toMatch(/1\.1\.0 \*.*registry \(not run yet\)/);
+	});
+
+	describe('registry kept outside the repository (<registry>/projects/<id>/flow/config/flows.yml)', () => {
+		let registryFile: string;
+		beforeEach(async () => {
+			const project = await fixture.register('registry-project');
+			registryFile = FlowRegistryFiles.registryFileOf(fixture.registryDir, project.id);
+			fs.mkdirSync(path.dirname(registryFile), { recursive: true });
+			cwd = project.folder!;
+			fs.mkdirSync(path.join(cwd, '.flow'), { recursive: true });
+			fs.writeFileSync(path.join(cwd, '.flow', 'flows.yml'), yaml.dump({ other: entry('9.0.0') }));
+		});
+
+		it('lists the registry version of an id declared only in that file', () => {
+			fs.writeFileSync(registryFile, yaml.dump({ listed: entry('4.0.0', 'outside') }));
+
+			run('listed');
+
+			expect(logged.join('\n')).toMatch(/4\.0\.0 \*.*registry \(not run yet\)/);
+		});
+
+		it('refuses an id declared in both files, naming both', () => {
+			fs.writeFileSync(registryFile, yaml.dump({ listed: entry('4.0.0') }));
+			fs.writeFileSync(path.join(cwd!, '.flow', 'flows.yml'), yaml.dump({ listed: entry('5.0.0') }));
+
+			expect(() => run('listed')).toThrow('exit');
+
+			const out = errored.join('\n');
+			expect(out).toContain('declared in both');
+			expect(out).toContain(registryFile);
+		});
 	});
 
 	it('prints JSON rows with --json', () => {

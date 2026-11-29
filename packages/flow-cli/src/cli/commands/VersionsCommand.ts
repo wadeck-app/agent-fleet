@@ -6,7 +6,6 @@ import {
 	listFlowVersions,
 	renderVersionTable,
 } from 'flow-core';
-import * as path from 'node:path';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
 
 // violations-suppress-start: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
@@ -14,6 +13,7 @@ import { flowConfigDir } from '../../config/FlowConfigDir.js';
 import { FLOW_PROJECT_ENV, ProjectScopeError, ProjectScopeResolver } from '../../config/ProjectScopeResolver';
 // violations-suppress-end: ts/no-deep-relative
 import { isFileLikeReference } from './FlowReference';
+import { FlowRegistryFiles } from './FlowRegistryFiles';
 import { singleProjectValue } from './SingleProjectOption';
 
 /**
@@ -21,14 +21,24 @@ import { singleProjectValue } from './SingleProjectOption';
  * project (only the snapshots are listed then, and the reason goes to stderr). A project that was NAMED (`--project`,
  * `FLOW_PROJECT`) and cannot be resolved is an error: listing something else would answer a different question.
  */
-function registryFileOf(projectRef: string | undefined, cwd: string): string | undefined {
+function registryFileOf(flowId: string, projectRef: string | undefined, cwd: string): string | undefined {
 	const resolver = new ProjectScopeResolver();
 	const named = projectRef !== undefined || (process.env[FLOW_PROJECT_ENV] ?? '').trim() !== '';
 	try {
-		const folder = resolver.requirePath(
-			resolver.resolve({ cwd, ...(projectRef === undefined ? {} : { projectRef }) })
-		);
-		return path.join(folder, '.flow', 'flows.yml');
+		const project = resolver.resolve({ cwd, ...(projectRef === undefined ? {} : { projectRef }) });
+		const folder = resolver.requirePath(project);
+		// Same choice as `flow run`: the repository's `.flow/flows.yml` or the registry's flow/config/flows.yml, whichever
+		// declares the id; an id declared in both is an error naming both files.
+		const chosen = FlowRegistryFiles.select(flowId, {
+			projectFile: FlowRegistryFiles.projectFileOf(folder),
+			registryFile: FlowRegistryFiles.registryFileOf(project.registryDir, project.id),
+			projectLabel: `${project.name} (${project.id})`,
+		});
+		if (!chosen.ok) {
+			console.error(chosen.error);
+			process.exit(1);
+		}
+		return chosen.file;
 	} catch (err) {
 		if (err instanceof ProjectScopeError && !named && err.code === 'NO_PROJECT_IN_SCOPE') {
 			console.error(
@@ -67,7 +77,7 @@ export function registerVersionsCommand(
 			}
 			let rows;
 			try {
-				const registryFile = registryFileOf(opts.project, getCwd());
+				const registryFile = registryFileOf(flowId, opts.project, getCwd());
 				rows = listFlowVersions(
 					new DefinitionSnapshotStore(definitionsDirOf(getConfigDir())),
 					flowId,
