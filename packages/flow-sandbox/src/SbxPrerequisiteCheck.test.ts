@@ -421,6 +421,23 @@ describe('SbxPrerequisiteCheck: KVM on a Linux host', () => {
 		expect(report.ok).toBe(false);
 	});
 
+	it.each([
+		['ENOTDIR', 'ENOTDIR: not a directory, access /dev/kvm'],
+		['EIO', 'EIO: i/o error'],
+	])(
+		'reports an unreadable /dev/kvm (%s) as the error kvm-unreadable with the OS code, text and a hint, without throwing',
+		async (code, message) => {
+			const report = await checkOn(hostFacts('linux', { state: 'unreadable', code, message }));
+
+			expect(report.ok).toBe(false);
+			const found = finding(report, 'kvm-unreadable');
+			expect(found.severity).toBe('error');
+			for (const text of [code, message, '/dev/kvm', 'ls -l /dev/kvm']) {
+				expect(found.message).toContain(text);
+			}
+		}
+	);
+
 	it('reports an accessible /dev/kvm as info and keeps the report ok', async () => {
 		const report = await checkOn(hostFacts('linux', 'ok'));
 

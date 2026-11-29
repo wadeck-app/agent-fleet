@@ -35,12 +35,13 @@ export async function runWrapperEntry(argv: readonly string[], env: NodeJS.Proce
 		PresenceDirectory.defaultPath(os.homedir())
 	);
 	const runtime = new SbxCliRuntime();
+	const log = new WrapperLog('preflight', undefined);
 	await new WrapperPreflight({
 		prerequisites: () =>
 			new SbxPrerequisiteCheck(
 				runtime,
 				{ acceptSshAgentForwarding: config.acceptSshAgentForwarding },
-				hostFactsFor(env)
+				hostFactsFor(env, message => log.warn(message))
 			).run(),
 		templateListing: async () => {
 			const binary = new SbxBinaryLocator({
@@ -60,6 +61,6 @@ export async function runWrapperEntry(argv: readonly string[], env: NodeJS.Proce
 			}
 			return result.stdout;
 		},
-		log: new WrapperLog('preflight', undefined),
+		log,
 	}).run(config);
 }

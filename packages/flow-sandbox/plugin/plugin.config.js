@@ -12,6 +12,8 @@
 //   FLOW_SANDBOX_PLUGIN_DISPOSE_MS  total bound of dispose() instead of 25 s
 //   FLOW_SANDBOX_AWS_STUB           absolute path of a node script that stands in for the `aws` CLI inside the wrapper (forwarded to it by INHERITED;
 //                                   the wrapper logs a WARNING, and refuses a path that is not an existing file)
+//   FLOW_SANDBOX_SKIP_HOST_CHECKS   exactly 1: the wrapper does not check the host (/dev/kvm on Linux) and logs a WARNING; any other non-empty value stops it
+//                                   (forwarded to it by INHERITED; for a test that injects a mock sbx with the sbxPath option)
 // FLOW_SANDBOX_PRESENCE_DIR (the wrapper's own setting) is honoured when looking for a wrapper that is already alive.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';

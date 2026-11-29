@@ -8,6 +8,7 @@ export type PrerequisiteSeverity = 'ok' | 'info' | 'warning' | 'error';
 export type PrerequisiteFindingId =
 	| 'kvm-device-missing'
 	| 'kvm-no-access'
+	| 'kvm-unreadable'
 	| 'kvm-ok'
 	| 'binary-missing'
 	| 'version-unreadable'
@@ -100,6 +101,14 @@ export class SbxPrerequisiteCheck {
 				message:
 					`This user cannot open ${KVM_DEVICE} for read and write. Add it to the kvm group with "sudo usermod -aG kvm $USER", then log in again (or run "newgrp kvm" in the shell that starts the worker). ` +
 					'A process started BEFORE the group change keeps the old groups: restart the sbx daemon ("sbx daemon restart") and the flow daemon, then run the check again.',
+			});
+		} else if (access !== 'ok') {
+			findings.push({
+				id: 'kvm-unreadable',
+				severity: 'error',
+				message:
+					`${KVM_DEVICE} could not be checked: the system answered ${access.code} (${access.message}). ` +
+					`Look at it with "ls -l ${KVM_DEVICE}" (it must be a character device, readable and writable by the kvm group) and check that this user is in that group ("id").`,
 			});
 		} else {
 			findings.push({

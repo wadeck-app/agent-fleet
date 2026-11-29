@@ -117,6 +117,9 @@ class FlowWorld {
 			FLOW_SANDBOX_E2E_CANARY: CANARY,
 			// The wrapper's readiness check must not run the developer's real AWS CLI (it would answer not ready for mock-profile and defer every model step).
 			FLOW_SANDBOX_AWS_STUB: AWS_STUB,
+			// The mock is injected by the source option sbxPath (SBX_MOCK_PATH is deleted below), so the wrapper cannot tell it from a real sbx and would
+			// check /dev/kvm: a Linux CI runner has the device but this user is not in its group. The mock starts no virtual machine.
+			FLOW_SANDBOX_SKIP_HOST_CHECKS: '1',
 			// In the environment of EVERY flow command of the world (a daemon `flow run` starts by itself inherits it from the CLI): the daemon
 			// never stops on idleness (no message-triggered check, no 1 s grace stop, no watchdog), only on `flow stop`, an update or a signal.
 			// A daemon that stops itself between two tests made the next `flow run` start a second one while the first was still shutting down.

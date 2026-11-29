@@ -1,7 +1,18 @@
 import * as fs from 'node:fs';
 
-/** `missing`: the path does not exist. `no-access`: it exists but this process cannot read and write it. */
-export type DeviceAccess = 'missing' | 'no-access' | 'ok';
+/** The system answered with an error that is neither "does not exist" nor "not allowed" (ENOTDIR, EIO, ELOOP, EMFILE...). */
+export interface DeviceUnreadable {
+	state: 'unreadable';
+	/** The OS error code (`unknown` when the thrown value has none). */
+	code: string;
+	message: string;
+}
+
+/**
+ * `missing`: the path does not exist. `no-access`: it exists but this process cannot read and write it. `ok`: it can.
+ * {@link DeviceUnreadable}: any other error, reported as it is (this answer never throws, so the preflight cannot crash on it).
+ */
+export type DeviceAccess = 'missing' | 'no-access' | 'ok' | DeviceUnreadable;
 
 /** What the prerequisite check needs to know about the machine it runs on (injected so tests run both platforms anywhere). */
 export interface HostFacts {
@@ -20,19 +31,41 @@ export class NodeHostFacts implements HostFacts {
 			this.access(devicePath, fs.constants.R_OK | fs.constants.W_OK);
 			return 'ok';
 		} catch (error) {
-			const code = (error as NodeJS.ErrnoException).code;
+			const code = (error as NodeJS.ErrnoException | undefined)?.code;
 			if (code === 'ENOENT') return 'missing';
 			if (code === 'EACCES' || code === 'EPERM') return 'no-access';
-			throw error;
+			return {
+				state: 'unreadable',
+				code: typeof code === 'string' ? code : 'unknown',
+				message: error instanceof Error ? error.message : String(error),
+			};
 		}
 	}
 }
 
+/** Name of the TEST-ONLY variable that turns the host (KVM) check off. */
+export const SKIP_HOST_CHECKS_VARIABLE = 'FLOW_SANDBOX_SKIP_HOST_CHECKS';
+
 /**
- * The host to check for the machine requirements of a REAL sbx. `SBX_MOCK_PATH` (test only) replaces sbx by a script that
- * starts no virtual machine, so there is nothing to check and the result is undefined.
+ * The host to check for the machine requirements of a REAL sbx, or undefined when nothing is to be checked:
+ * - `SBX_MOCK_PATH` (test only) replaces sbx by a script that starts no virtual machine;
+ * - `FLOW_SANDBOX_SKIP_HOST_CHECKS=1` (test only) is for a test that injects the mock another way (the plugin option sbxPath), on a machine
+ *   whose /dev/kvm this user cannot open. It calls `warn` once, the caller being responsible for calling this once per start.
+ * Any other non-empty value of the skip variable is an error: it is never read as "false" or "true".
  */
-export function hostFactsFor(env: NodeJS.ProcessEnv): HostFacts | undefined {
+export function hostFactsFor(env: NodeJS.ProcessEnv, warn: (message: string) => void): HostFacts | undefined {
+	const skip = env[SKIP_HOST_CHECKS_VARIABLE];
+	if (skip !== undefined && skip !== '') {
+		if (skip !== '1') {
+			throw new Error(
+				`${SKIP_HOST_CHECKS_VARIABLE} is set to "${skip}", but the only accepted value is exactly 1. This variable is for tests only: unset it in production (to check the host), or set it to 1.`
+			);
+		}
+		warn(
+			`WARNING: ${SKIP_HOST_CHECKS_VARIABLE}=1 is set, so the host prerequisites (/dev/kvm) are NOT checked. This is for tests only: unset it in production.`
+		);
+		return undefined;
+	}
 	const mock = env['SBX_MOCK_PATH'];
 	return mock !== undefined && mock !== '' ? undefined : new NodeHostFacts();
 }

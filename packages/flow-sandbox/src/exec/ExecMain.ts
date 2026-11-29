@@ -294,7 +294,7 @@ async function requirePrerequisites(
 	const report = await new SbxPrerequisiteCheck(
 		runtime,
 		{ acceptSshAgentForwarding },
-		hostFactsFor(process.env)
+		hostFactsFor(process.env, message => log.warn(message))
 	).run();
 	for (const finding of report.findings) {
 		if (finding.severity === 'warning' || finding.severity === 'error')
