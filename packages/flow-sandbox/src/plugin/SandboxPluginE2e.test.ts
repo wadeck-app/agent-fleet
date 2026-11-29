@@ -462,12 +462,21 @@ class FlowWorld {
 
 	/** Waits until an execution settles. */
 	async settle(executionId: string, timeoutMs = 90_000): Promise<ExecutionRecord> {
-		return waitFor(`execution ${executionId} to settle`, timeoutMs, async () => {
-			const shown = await this.flowAsync(['show', executionId, '--json']);
-			if (shown.status !== 0) return undefined;
-			const parsed = JSON.parse(shown.stdout) as ExecutionRecord;
-			return ['completed', 'failed', 'cancelled'].includes(parsed.status ?? '') ? parsed : undefined;
-		});
+		let lastShow = '(flow show was never answered)';
+		try {
+			return await waitFor(`execution ${executionId} to settle`, timeoutMs, async () => {
+				const shown = await this.flowAsync(['show', executionId, '--json']);
+				lastShow = `status ${String(shown.status)}: ${shown.stdout.slice(0, 600)}${shown.stderr.slice(0, 600)}`;
+				if (shown.status !== 0) return undefined;
+				const parsed = JSON.parse(shown.stdout) as ExecutionRecord;
+				return ['completed', 'failed', 'cancelled'].includes(parsed.status ?? '') ? parsed : undefined;
+			});
+		} catch (error) {
+			// The CI keeps no world directory: the timeout must carry what the daemon and the execution said, or it explains nothing.
+			throw new Error(
+				`${String(error instanceof Error ? error.message : error)}\nlast "flow show": ${lastShow}\nexecution log:\n${this.executionLog(executionId).join('\n')}\n${this.describeDaemon()}`
+			);
+		}
 	}
 
 	/**
