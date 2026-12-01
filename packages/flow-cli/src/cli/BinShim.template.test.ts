@@ -6,6 +6,8 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { createIsolatedCliEnv } from '../test-utils/IsolatedCliEnv';
+
 // The shim published as bin/flow.js is ci/templates/bin-shim.js.tmpl with three placeholders filled in by
 // ci/scripts/generate-dist-package.sh. It is rendered here the same way and run, so a change of the template is tested.
 const TEMPLATE = path.resolve(
@@ -201,13 +203,23 @@ describe('bin shim template (bin/flow.js of @wadeck-app/flow-cli)', () => {
 		fs.writeFileSync(path.join(binDir, 'flow.js'), render(HOST_KEY));
 		fs.writeFileSync(path.join(dir, 'flow.cjs'), 'process.stdout.write(JSON.stringify(process.argv.slice(2)));');
 
-		const result = spawnSync(process.execPath, [path.join(binDir, 'flow.js'), 'start', '--cli-foreground', 'x'], {
-			encoding: 'utf8',
-			windowsHide: true,
-		});
+		const isolated = createIsolatedCliEnv();
+		try {
+			const result = spawnSync(
+				process.execPath,
+				[path.join(binDir, 'flow.js'), 'start', '--cli-foreground', 'x'],
+				{
+					encoding: 'utf8',
+					windowsHide: true,
+					env: isolated.env,
+				}
+			);
 
-		expect(result.stderr).toBe('');
-		expect(result.status).toBe(0);
-		expect(JSON.parse(result.stdout)).toEqual(['start', 'x']);
+			expect(result.stderr).toBe('');
+			expect(result.status).toBe(0);
+			expect(JSON.parse(result.stdout)).toEqual(['start', 'x']);
+		} finally {
+			isolated.cleanup();
+		}
 	});
 });
