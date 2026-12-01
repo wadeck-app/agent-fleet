@@ -25,6 +25,7 @@ import { FlowConfigLoader } from '../../config/FlowConfig.js';
 import { flowConfigDir } from '../../config/FlowConfigDir.js';
 import { PluginLoader } from '../../config/PluginLoader.js';
 import { FLOW_BUNDLE_NAME } from '../FlowBundleName.js';
+import { findLeftoverPlatformPackages, leftoverPlatformPackageWarnings } from '../LeftoverPlatformPackages.js';
 // violations-suppress-end: ts/no-deep-relative
 import { classifyDaemonContactFailure, DAEMON_TIMEOUT_TEXT } from './DaemonContactFailure';
 import { logsCommand } from './LogsCommand.js';
@@ -293,6 +294,26 @@ export function buildCliCommand(): Command {
 					} catch (err) {
 						return { name: 'Workspace config', ok: false, detail: String(err) };
 					}
+				},
+				// Check 8: an old platform package (the unsigned Go executable) installed on its own survives an update.
+				// Never fails: the check stays ok, the warning names the command that removes it (nothing is deleted here).
+				async () => {
+					const bundlePath = resolveOwnBundlePath(FLOW_BUNDLE_NAME, fileURLToPath(import.meta.url));
+					// <node_modules>/@wadeck-app/flow-cli/flow.cjs -> <node_modules>/@wadeck-app
+					const leftovers = findLeftoverPlatformPackages(path.dirname(path.dirname(bundlePath)));
+					if (process.env['CLI_SELF_CHECK_QUIET'] !== '1') {
+						for (const line of leftoverPlatformPackageWarnings(leftovers)) {
+							process.stderr.write(`[warn] platform package -- ${line}\n`);
+						}
+					}
+					return {
+						name: 'Platform package',
+						ok: true,
+						detail:
+							leftovers.length === 0
+								? 'no old platform package installed'
+								: `${leftovers.length} old platform package(s) found`,
+					};
 				},
 			]);
 		});

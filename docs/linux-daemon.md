@@ -43,7 +43,7 @@ ExecStart=/usr/local/bin/flow
 Environment=FLOW_DAEMON_MODE=1
 # Without it the daemon exits when idle and, being a clean exit, is not restarted.
 Environment=FLOW_DAEMON_NO_IDLE_STOP=1
-# Only if `node` is not in /usr/bin (nvm, fnm): the launcher looks `node` up in PATH.
+# Only if `node` is not in /usr/bin (nvm, fnm): the shim (`#!/usr/bin/env node`) looks `node` up in PATH.
 # Environment=PATH=/home/<user>/.nvm/versions/node/<version>/bin:/usr/local/bin:/usr/bin:/bin
 Restart=on-failure
 RestartSec=5
@@ -79,4 +79,4 @@ sudo reboot                                  # then, without logging in interact
 ssh <box> flow status                        # running?
 ```
 
-Not known: whether the Go launcher (`flow`) passes SIGTERM to its node child on `systemctl stop` (systemd also signals the whole cgroup, so it should end either way), and the exit code of the foreground daemon after `flow stop`.
+Not known: whether the shim (`flow`, `bin/flow.js`, a node process that waits for its node child; it installs no signal handler, so it does not forward SIGTERM) leaves the daemon running when it is itself terminated by `systemctl stop` (systemd also signals the whole cgroup, so the daemon should end either way), and the exit code of the foreground daemon after `flow stop`.

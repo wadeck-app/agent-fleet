@@ -1,7 +1,0 @@
-{
-	"appName": "flow",
-	"displayName": "Flow CLI",
-	"nodeScript": "flow.cjs",
-	"defaultConfigDir": "flow",
-	"cliFlags": ["--quit", "--restart", "--queue-status", "--cancel"]
-}

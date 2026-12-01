@@ -10,7 +10,6 @@
 		"build": "tsc --build tsconfig.json",
 		"postbuild": "node -e \"require('fs').copyFileSync('src/worker/mcp-server.cjs','dist/worker/mcp-server.cjs')\"",
 		"pretest": "tsc --build tsconfig.json",
-		"build-launcher": "node ci/scripts/build-launcher.mjs",
 		"dev": "tsx src/cli.ts",
 		"test": "vitest run",
 		"test:watch": "vitest",

@@ -63,9 +63,7 @@ describe('bundle layout: the MCP helper of the worker', () => {
 	});
 
 	it('is copied into the published package: packaging script and workflow both name it', () => {
-		expect(readFileSync(resolve(agentFleetRoot, 'ci/scripts/copy-binaries.sh'), 'utf8')).toContain(
-			'mcp-server.cjs'
-		);
+		expect(readFileSync(resolve(agentFleetRoot, 'ci/scripts/copy-bundles.sh'), 'utf8')).toContain('mcp-server.cjs');
 		expect(readFileSync(resolve(agentFleetRoot, '.github/workflows/publish-flow-cli.yml'), 'utf8')).toContain(
 			'flow:worker.cjs:mcp-server.cjs:'
 		);

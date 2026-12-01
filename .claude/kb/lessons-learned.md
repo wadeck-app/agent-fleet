@@ -12,7 +12,7 @@ The `flow` CLI drives a long-running daemon (queue of steps, WebSocket workers, 
 - mtime-based heartbeat → detect zombie daemons without TCP polling
 - Auth token → secure CLI→daemon loopback communication
 - Idle timer → daemon exits cleanly when queue is empty
-- Go launcher → native binary, no visible Node dependency for end users
+- ~~Go launcher → native binary~~ (removed 2026-12: flow-cli is one plain-JavaScript package, `bin/flow.js` runs the bundle with node)
 
 **When the SDK is NOT needed -- `task`**:
 `task` is purely file-based: reads/writes JSON under `.flows/tasks/`, dispatches hooks via `HookDispatcher`. No daemon, no long-running process, no network. Using the SDK would be architecturally wrong -- no singleton to manage, no port file, no idle timer relevant.
@@ -6729,3 +6729,5 @@ flow-cli and app-module-* (flow-chart's package.json dependency on app-module-fl
 **Problem:** The sandbox plugin passed its whole mock suite and had never run on a real sbx. The first `PluginLiveCheck` failed on the image preflight (template names), and measuring a completed TCP handshake as "the connection left the VM" produced a wrong claim for weeks (the egress gateway completes any handshake).
 **Fix:** Keep one gated live check per claim, and judge by the receiving side (a server on the host that logs the connection), not by the sender's success. A table-driven RED with the REAL captured output (a fixture) replaces the guess in the mock.
 **Context:** A mock fixture is only as real as its capture; mark everything synthetic in the mock.
+
+- 2026-12-01: flow-cli dropped its Go launcher and the 3 platform packages (one JS package, shim from ci/templates/bin-shim.js.tmpl). packages/flow-cli-dist/ is GENERATED and gitignored (ci/scripts/generate-dist-package.sh): edit the template, never packages/flow-cli-dist/bin/flow.js. The self-check (`flow cli self-check`) only warns about a leftover top-level @wadeck-app/flow-cli-<platform>.

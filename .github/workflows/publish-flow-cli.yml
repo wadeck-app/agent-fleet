@@ -43,9 +43,6 @@ jobs:
             - name: Build TypeScript
               run: npm run build --workspaces --if-present
 
-            - name: Build Go launchers
-              run: npm run build-launcher --workspace packages/flow-cli
-
             - name: Compute version
               id: version
               uses: wadeck-app/ci-templates/.github/actions/compute-version@main
@@ -58,31 +55,47 @@ jobs:
               env:
                   BUNDLE_VERSION: ${{ steps.version.outputs.version }}
 
-            - name: Generate platform package directories
-              run: bash ci/scripts/generate-platform-packages.sh flow:worker.cjs:mcp-server.cjs:app-module/:app-module-flow-chart/
+            # ONE plain-JavaScript package (a company MDM flags an unsigned executable): the shim bin/flow.js runs flow.cjs with the Node that runs it.
+            - name: Generate the package directory
+              run: bash ci/scripts/generate-dist-package.sh flow:worker.cjs:mcp-server.cjs:app-module/:app-module-flow-chart/
               env:
                   PLATFORMS: win32-x64,darwin-arm64,linux-x64
-                  # Pins the optionalDependencies of the main package to this exact version (the range >=0.0.0-0 does not match a prerelease).
-                  PKG_VERSION: ${{ steps.version.outputs.version }}
 
-            - name: Copy artifacts to platform packages
-              run: bash ci/scripts/copy-binaries.sh
+            - name: Copy the bundles into the package
+              run: bash ci/scripts/copy-bundles.sh
 
-            - name: Set version in all packages
-              run: |
-                  for pkg in flow-cli-dist flow-cli-win32-x64 flow-cli-darwin-arm64 flow-cli-linux-x64; do
-                    (cd "packages/$pkg" && npm pkg set version="${{ steps.version.outputs.version }}")
-                  done
+            - name: Set the version
+              run: (cd packages/flow-cli-dist && npm pkg set version="${{ steps.version.outputs.version }}")
 
-            # The generator (ci/scripts/generate-platform-packages.sh) writes no `engines`; the bundles target node24.
+            # The generator (ci/scripts/generate-dist-package.sh) writes no `engines`; the bundles target node24.
             - name: Declare the Node minimum of the main package
               run: (cd packages/flow-cli-dist && npm pkg set engines.node=">=24")
 
+            # Refuse to publish a tarball that holds a native file, by name or by magic bytes (PE "MZ", ELF, Mach-O), or that declares
+            # a dependency on a platform package: it would bring the unsigned executable back.
+            - name: Check that the package carries no native file
+              run: |
+                  out="$(mktemp -d)"
+                  (cd packages/flow-cli-dist && npm pack --silent --pack-destination "$out" >/dev/null)
+                  tgz="$(ls "$out"/*.tgz)"
+                  tar -tvzf "$tgz"
+                  mkdir "$out/unpacked"
+                  tar -xzf "$tgz" -C "$out/unpacked"
+                  fail=0
+                  if tar -tzf "$tgz" | grep -E '\.(exe|node|dll|dylib|so|a|lib)$'; then echo "FAIL the tarball carries a native file (by name)" >&2; fail=1; fi
+                  while IFS= read -r -d '' f; do
+                    magic="$(head -c 4 "$f" | od -An -tx1 | tr -d ' \n')"
+                    case "$magic" in 4d5a??00|7f454c46|feedface|feedfacf|cefaedfe|cffaedfe|cafebabe|bebafeca) echo "FAIL native file (magic $magic): $f" >&2; fail=1 ;; esac
+                  done < <(find "$out/unpacked" -type f -print0)
+                  if grep -q 'optionalDependencies' "$out/unpacked/package/package.json"; then echo "FAIL package.json declares optionalDependencies (a platform package)" >&2; fail=1; fi
+                  test "$fail" = 0
+
+            # A single directory: the artifact root is that directory itself (it is downloaded into the same path).
             - name: Upload artifacts
               uses: actions/upload-artifact@v4
               with:
                   name: flow-cli-packages
-                  path: packages/flow-cli-*
+                  path: packages/flow-cli-dist
                   retention-days: 1
 
     # Runs in parallel with build-and-test and is NOT a dependency of publish: a red test job never blocks a
@@ -144,28 +157,17 @@ jobs:
               uses: actions/download-artifact@v4
               with:
                   name: flow-cli-packages
-                  path: packages
+                  path: packages/flow-cli-dist
 
-            # upload/download-artifact do not keep file modes: without this the darwin and linux binaries are packed as 0644.
-            - name: Restore executable bits
-              run: bash ci/scripts/restore-exec-bits.sh packages flow win32-x64,darwin-arm64,linux-x64
-
-            - name: Publish platform packages
-              run: |
-                  for pkg in flow-cli-win32-x64 flow-cli-darwin-arm64 flow-cli-linux-x64; do
-                    (cd "packages/$pkg" && npm publish --tag ${{ needs.build-and-test.outputs.dist_tag }})
-                  done
-              env:
-                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
+            # No exec-bit step: npm makes the `bin` entry executable at install, so the file modes lost by the artifact transfer do not matter.
             - name: Publish main package
               working-directory: packages/flow-cli-dist
               run: npm publish --tag ${{ needs.build-and-test.outputs.dist_tag }}
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-    # Installs the package that was just published on a real macOS arm64 runner and runs it: a launcher that cannot be
-    # executed (lost exec bit) once exited in ~60 ms with no output. Nothing depends on it and it cannot fail the run
+    # Installs the package that was just published on a real macOS arm64 runner and runs it (the shim must start under npm's bin
+    # link on that platform). Nothing depends on it and it cannot fail the run
     # (continue-on-error). Runner label: `macos-latest` (the label project-owner's pipeline gets a runner with); the
     # previous attempt on `macos-14` was cancelled after 1 s, cause unproven. If this job is cancelled again, remove it:
     # a cancelled job turned the whole run into `cancelled` (runs 432-435) and broke `queue wait ci`.
@@ -185,15 +187,6 @@ jobs:
               run: npm install -g "@wadeck-app/flow-cli@${{ needs.build-and-test.outputs.version }}"
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-            - name: The platform binary is executable
-              run: |
-                  bin="$(find "$(npm root -g)" -path '*flow-cli-darwin-arm64/flow' -type f | head -n 1)"
-                  test -n "$bin" || { echo "::error::the darwin arm64 platform binary was not installed"; exit 1; }
-                  if [ ! -x "$bin" ]; then
-                    echo "::error::$bin is not executable (mode: $(stat -f '%Sp' "$bin" 2>&1))"
-                    exit 1
-                  fi
 
             - name: flow --version prints the published version
               run: |
@@ -223,15 +216,6 @@ jobs:
               run: npm install -g "@wadeck-app/flow-cli@${{ needs.build-and-test.outputs.version }}"
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-            - name: The platform binary is executable
-              run: |
-                  bin="$(find "$(npm root -g)" -path '*flow-cli-linux-x64/flow' -type f | head -n 1)"
-                  test -n "$bin" || { echo "::error::the linux x64 platform binary was not installed"; exit 1; }
-                  if [ ! -x "$bin" ]; then
-                    echo "::error::$bin is not executable (mode: $(stat -c '%A' "$bin" 2>&1))"
-                    exit 1
-                  fi
 
             - name: flow --version prints the published version
               run: |

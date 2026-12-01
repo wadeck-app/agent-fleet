@@ -24,12 +24,12 @@
 | T-01 | Leaked npm WRITE token                             | Mitigated | Token lives in CI secrets only; never committed to repo.            |
 | T-02 | Legacy migration tampering                         | Mitigated | `migrateIfNeeded` exits early if target directory already exists.   |
 | T-05 | Auto-updater runs with elevated privileges         | **OPEN**  | Self-check must verify non-root/non-admin before applying update.   |
-| T-07 | `launcher.config.json` `UpdateCmd` injection       | **OPEN**  | Deferred — wdrive T8 scope.                                         |
+| T-07 | `launcher.config.json` `UpdateCmd` injection       | Mitigated | flow-cli no longer ships a Go launcher nor `launcher.config.json`.  |
 | T-08 | VBScript injection via user-controlled config args | **OPEN**  | All user-controlled args passed to `VbsLauncher` must be sanitized. |
 
 ## Notes
 
-- Open threats (T-06, T-05, T-07, T-08) must not be shipped in features that depend on them until resolved.
+- Open threats (T-06, T-05, T-08) must not be shipped in features that depend on them until resolved.
 - CORS: custom headers require explicit `allowedHeaders` configuration and extraction in the lazy-controller-plugin — missing this is a reliability failure, not a security escalation.
 
 ## From lessons learned

@@ -162,6 +162,37 @@ describe('cli self-check', () => {
 		expect(stderrHasOk).toBe(true);
 		expect(exitSpy).not.toHaveBeenCalled();
 	});
+
+	it('warns, without failing, about an old platform package installed on its own, with the uninstall command', async () => {
+		const realFs = await vi.importActual<typeof import('node:fs')>('node:fs');
+		vi.mocked(fs.existsSync).mockImplementation(
+			(target: fs.PathLike) => String(target).endsWith('flow-cli-linux-x64') || realFs.existsSync(target)
+		);
+		const stderrLines: string[] = [];
+		vi.spyOn(process.stderr, 'write').mockImplementation((chunk: unknown) => {
+			stderrLines.push(String(chunk));
+			return true;
+		});
+
+		await runCliArgs(['self-check']);
+
+		const warning = stderrLines.find(line => line.includes('[warn]'));
+		expect(warning).toContain('npm uninstall -g @wadeck-app/flow-cli-linux-x64');
+		expect(stderrLines.some(line => line.includes('[ok]') && line.includes('Platform package'))).toBe(true);
+		expect(exitSpy).not.toHaveBeenCalled();
+	});
+
+	it('prints no warning when there is no old platform package', async () => {
+		const stderrLines: string[] = [];
+		vi.spyOn(process.stderr, 'write').mockImplementation((chunk: unknown) => {
+			stderrLines.push(String(chunk));
+			return true;
+		});
+
+		await runCliArgs(['self-check']);
+
+		expect(stderrLines.some(line => line.includes('[warn]'))).toBe(false);
+	});
 });
 
 const sendMock = vi.fn();

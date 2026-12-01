@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * CJS-compatible entry point for the Go launcher.
+ * CJS-compatible entry point of the bundle (`flow.cjs`), run by the bin shim with `node`.
  * FlowIndex.ts uses a top-level `await` which is not supported in CJS output.
  * This wrapper avoids TLA by using `void (async () => { ... })()`.
  * `createRequire(__filename)` is used instead of `createRequire(import.meta.url)`

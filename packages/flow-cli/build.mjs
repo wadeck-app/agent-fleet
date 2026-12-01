@@ -33,7 +33,7 @@ await esbuild.build({
 	outdir: path.join(__dirname, 'dist'),
 });
 
-// CJS bundle for Go launcher — the Go binary spawns `node flow.cjs`
+// CJS bundle: the production entry point, run by `node flow.cjs` (bin/flow.js of the published package runs it with the Node that runs the shim)
 // This is the production entry point; the ESM builds are for direct node usage.
 // FlowCjsEntry.ts avoids top-level await (unsupported in CJS) via an async IIFE wrapper.
 // define shims import.meta.url to a __filename-based URL so WorkerPool resolves correctly.
