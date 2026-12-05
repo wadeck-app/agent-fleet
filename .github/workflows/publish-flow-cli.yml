@@ -90,6 +90,17 @@ jobs:
                   if grep -q 'optionalDependencies' "$out/unpacked/package/package.json"; then echo "FAIL package.json declares optionalDependencies (a platform package)" >&2; fail=1; fi
                   test "$fail" = 0
 
+            # Refuse to publish a package that carries no real version, or whose shim does not run: both are cheaper to catch here
+            # than after `npm publish` (a published version cannot be replaced).
+            - name: Guard the version and run the packed shim
+              run: |
+                  version="$(cd packages/flow-cli-dist && node -p "require('./package.json').version")"
+                  echo "package version: $version"
+                  case "$version" in ""|0.0.0*) echo "::error::the package has no real version ($version)"; exit 1;; esac
+                  out="$(node packages/flow-cli-dist/bin/flow.js --version)"
+                  echo "bin/flow.js --version: $out"
+                  case "$out" in *"$version"*) ;; *) echo "::error::the shim prints '$out', not the package version $version"; exit 1;; esac
+
             # A single directory: the artifact root is that directory itself (it is downloaded into the same path).
             - name: Upload artifacts
               uses: actions/upload-artifact@v4
@@ -247,6 +258,59 @@ jobs:
               env:
                   HOME: ${{ runner.temp }}/flow-smoke-home
                   XDG_CONFIG_HOME: ${{ runner.temp }}/flow-smoke-home/.config
+              run: |
+                  flow stop
+                  out="$(flow status)"
+                  echo "flow status after stop: $out"
+                  case "$out" in *stopped*) ;; *) echo "::error::the daemon is still up after flow stop: $out"; exit 1;; esac
+
+    # Same checks as smoke-linux on a real Windows runner: the shim must start under npm's flow.cmd, and `flow start` must
+    # leave a daemon through the hidden-VBS path (DaemonBackgroundSpawner) that outlives the step. The daemon files go to a
+    # config directory in the runner temp directory (FLOW_CONFIG_DIR), never to the runner profile. Like the other smokes:
+    # nothing depends on it and it cannot fail the run (continue-on-error): the publish already happened when it runs.
+    smoke-windows:
+        needs: [build-and-test, publish]
+        runs-on: windows-latest
+        timeout-minutes: 15
+        continue-on-error: true
+        defaults:
+            run:
+                shell: bash
+        env:
+            FLOW_CONFIG_DIR: ${{ runner.temp }}\flow-smoke-config
+            FLOW_DAEMON_PORT: '0'
+            FLOW_QUEUE_EVENTS: '0'
+            APP_CORE_PORT: '1'
+        steps:
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: '24'
+                  registry-url: 'https://npm.pkg.github.com'
+                  scope: '@wadeck-app'
+
+            - name: Install the published CLI
+              run: npm install -g "@wadeck-app/flow-cli@${{ needs.build-and-test.outputs.version }}"
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: flow --version prints the published version
+              run: |
+                  out="$(flow --version)"
+                  echo "flow --version: $out"
+                  test -n "$out" || { echo "::error::flow --version printed nothing"; exit 1; }
+                  case "$out" in *"${{ needs.build-and-test.outputs.version }}"*) ;; *) echo "::error::unexpected version: $out"; exit 1;; esac
+
+            - name: flow start starts a daemon
+              run: flow start
+
+            - name: flow status says running
+              run: |
+                  out="$(flow status)"
+                  echo "flow status: $out"
+                  case "$out" in *running*) ;; *) echo "::error::flow status does not say running: $out"; exit 1;; esac
+
+            - name: flow stop stops the daemon
+              if: always()
               run: |
                   flow stop
                   out="$(flow status)"
