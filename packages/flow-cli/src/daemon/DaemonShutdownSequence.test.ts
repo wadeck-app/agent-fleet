@@ -25,6 +25,7 @@ function build(overrides: { runtime?: DaemonRuntime; port?: number; flush?: () =
 		stopUpdateCheck: () => calls.push('updateCheck'),
 		disposeIdleShutdown: () => calls.push('idle'),
 		stopStalledSweep: () => calls.push('sweep'),
+		disposeSleepInhibitor: () => undefined,
 		terminateForkedWorkers: graceMs => calls.push(`terminate:${String(graceMs)}`),
 		getWorkerListenerPort: () => overrides.port,
 	});

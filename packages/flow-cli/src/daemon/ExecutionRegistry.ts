@@ -50,6 +50,7 @@ export class ExecutionRegistry {
 	/** Executions paused with `flow pause`: the dispatcher hands out none of their steps (the record's `paused` is what is shown). */
 	private readonly pausedExecutions = new Set<string>();
 	private activeCount = 0;
+	private activeChangeListener: ((runningCount: number) => void) | undefined;
 
 	/** Registers a started execution. */
 	start(executionId: string, scheduler: FlowScheduler, context: ExecutionContext, steps: AssignableStep[]): void {
@@ -58,6 +59,31 @@ export class ExecutionRegistry {
 		this.stepDefinitions.set(executionId, new Map(steps.map(s => [s.id, s])));
 		this.stepCounts.set(executionId, steps.length);
 		this.activeCount++;
+		this.notifyActiveChange();
+	}
+
+	/**
+	 * Calls the listener, after every start, removal, pause and unpause, with the number of executions that are running and
+	 * not paused. One listener per registry: a second call is a wiring mistake and throws.
+	 */
+	onActiveChange(listener: (runningCount: number) => void): void {
+		if (this.activeChangeListener !== undefined) {
+			throw new Error('ExecutionRegistry.onActiveChange: a listener is already registered.');
+		}
+		this.activeChangeListener = listener;
+	}
+
+	private notifyActiveChange(): void {
+		if (this.activeChangeListener === undefined) {
+			return;
+		}
+		let running = 0;
+		for (const executionId of this.schedulers.keys()) {
+			if (!this.pausedExecutions.has(executionId)) {
+				running++;
+			}
+		}
+		this.activeChangeListener(running);
 	}
 
 	/** Forgets everything held for an execution that is over. */
@@ -73,6 +99,7 @@ export class ExecutionRegistry {
 		this.runCommands.delete(executionId);
 		this.pausedExecutions.delete(executionId);
 		this.activeCount--;
+		this.notifyActiveChange();
 	}
 
 	scheduler(executionId: string): FlowScheduler | undefined {
@@ -95,10 +122,12 @@ export class ExecutionRegistry {
 	/** Stops handing out the steps of an execution until {@link unpause}. */
 	pause(executionId: string): void {
 		this.pausedExecutions.add(executionId);
+		this.notifyActiveChange();
 	}
 
 	unpause(executionId: string): void {
 		this.pausedExecutions.delete(executionId);
+		this.notifyActiveChange();
 	}
 
 	isPaused(executionId: string): boolean {

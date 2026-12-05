@@ -1,6 +1,7 @@
 import { HookDispatcher } from '@wadeck-app/shared-cli/HookDispatcher';
 import { type DaemonHandle, createDaemon } from '@wadeck-app/singleton-daemon-kit';
 import { executionsDirOf, logsDirOf, workerLogsDirOf } from 'flow-core';
+import { spawn } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { getErrorMessage } from 'shared-common/utils/getErrorMessage';
@@ -37,6 +38,7 @@ import { RelayRegistry } from './RelayRegistry.js';
 import { runEndSettingsOf } from './RunEndCoordinator.js';
 import type { RunProject } from './RunProjectResolver.js';
 import { SharedTokenAuthenticator } from './SharedTokenAuthenticator.js';
+import { SleepInhibitor } from './SleepInhibitor.js';
 import { removeStaleDaemonFiles } from './StaleDaemonFiles.js';
 import { type StartDaemonOptions, assertValidStartDaemonOptions } from './StartDaemonOptions.js';
 import { guardRunAgainstStop } from './StoppingDaemonRunGuard.js';
@@ -149,6 +151,8 @@ async function startOwningDaemon(
 	 * `startPeriodicUpdateCheck`.
 	 */
 	let updateCheckTimer: ReturnType<typeof setInterval> | undefined;
+	/** Only when `options.inhibitSleep`; built by onStart, disposed at shutdown. */
+	let sleepInhibitor: SleepInhibitor | undefined;
 
 	const startupTasks = new DaemonStartupTasks(logsDir, eventPublisher);
 	const shutdown = new DaemonShutdownSequence({
@@ -169,6 +173,9 @@ async function startOwningDaemon(
 			if (stalledSweep !== undefined) {
 				clearInterval(stalledSweep);
 			}
+		},
+		disposeSleepInhibitor: () => {
+			sleepInhibitor?.dispose();
 		},
 		terminateForkedWorkers: graceMs => terminateForkedWorkers?.(graceMs),
 		getWorkerListenerPort: () => workerListener?.boundPort,
@@ -385,6 +392,19 @@ async function startOwningDaemon(
 					},
 					HostToolsPolicyResolver.of(config)
 				);
+				if (options.inhibitSleep === true) {
+					const inhibitor = new SleepInhibitor({
+						spawn: (command, args) => spawn(command, args, { stdio: 'ignore' }),
+						daemonPid: process.pid,
+						log: (level, message) => {
+							writeDaemonLog(logsDir, level, message);
+						},
+					});
+					sleepInhibitor = inhibitor;
+					commandHandler.onRunningExecutionsChange(count => {
+						inhibitor.setActiveCount(count);
+					});
+				}
 				runtime = {
 					commandHandler,
 					workerRegistry,

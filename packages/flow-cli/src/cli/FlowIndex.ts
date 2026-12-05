@@ -15,6 +15,7 @@ import { clearDaemonStartError, recordDaemonStartError } from '../daemon/DaemonS
 import { resolveDaemonPort } from '../daemon/resolveDaemonPort.js';
 import { resolveIdleCheckInterval } from '../daemon/resolveIdleCheckInterval.js';
 import { resolveIdleStopDisabled } from '../daemon/resolveIdleStopDisabled.js';
+import { resolveSleepInhibit } from '../daemon/resolveSleepInhibit.js';
 import { createFlowEventPublisher } from '../events/createFlowEventPublisher.js';
 import { describeCommandLine } from './CommandLineLog';
 import { consumeDaemonModeFlag } from './DaemonModeFlag';
@@ -67,6 +68,7 @@ Environment variables:
   FLOW_DAEMON_PORT  Daemon command port, 0 to let the OS pick one (default: standard range 47823-47833)
   FLOW_DAEMON_IDLE_CHECK_MS  Internal - how often the daemon checks whether it is idle and can stop (default: 30000)
   FLOW_DAEMON_NO_IDLE_STOP  Internal - set to "1" to keep the daemon alive when idle, for tests that must not depend on the idle stop
+  FLOW_DAEMON_INHIBIT_SLEEP  Linux only - set to "1" to hold a systemd sleep inhibitor while a run is active (0 or unset: off)
 
 Daemon-required commands: run, start, stop, status
 Standalone commands:      show, validate, history, cost, prune, versions, docs, logs, cli`;
@@ -133,6 +135,10 @@ async function main(): Promise<void> {
 		const port = resolveDaemonPort(process.env);
 		const idleCheckIntervalMs = resolveIdleCheckInterval(process.env);
 		const idleStopDisabled = resolveIdleStopDisabled(process.env);
+		const sleepInhibit = resolveSleepInhibit(process.env, process.platform);
+		if (sleepInhibit.problem !== undefined) {
+			writeDaemonLog(logsDirOf(DAEMON_DIR), 'error', sleepInhibit.problem);
+		}
 		await Daemon.start(config, DAEMON_DIR, {
 			// Started by `flow run` / `flow start` because none answered: if one answers by now (concurrent runs each
 			// start one), it stays, with its executions.
@@ -142,6 +148,7 @@ async function main(): Promise<void> {
 			...(port === undefined ? {} : { port }),
 			...(idleCheckIntervalMs === undefined ? {} : { idleCheckIntervalMs }),
 			...(idleStopDisabled ? { idleStopDisabled } : {}),
+			...(sleepInhibit.enabled ? { inhibitSleep: true } : {}),
 		});
 		// Up: the reason of an earlier failed start no longer describes anything.
 		clearDaemonStartError(DAEMON_DIR);

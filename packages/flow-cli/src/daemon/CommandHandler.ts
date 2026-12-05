@@ -371,6 +371,11 @@ export class CommandHandler {
 		this.pipeline.tryDispatch();
 	}
 
+	/** Told how many executions are running and not paused, after every change; see {@link ExecutionRegistry.onActiveChange}. */
+	onRunningExecutionsChange(listener: (runningCount: number) => void): void {
+		this.executions.onActiveChange(listener);
+	}
+
 	/** Drops work scheduled for later, when the daemon is shutting down; see {@link UnmetDemandCoverage.stop}. */
 	stopBackgroundWork(): void {
 		// First: the stop releases slots (the workers go, the runs end); no waiting run may take one on its way out.

@@ -25,6 +25,8 @@ export interface DaemonShutdownSequenceDeps {
 	/** Stops the idle watchdog and any pending debounced stop. */
 	disposeIdleShutdown: () => void;
 	stopStalledSweep: () => void;
+	/** Releases the sleep inhibitor, if one was enabled. */
+	disposeSleepInhibitor: () => void;
 	/** Ends forked workers that ignored the request to exit, once the grace has passed. */
 	terminateForkedWorkers: (graceMs: number) => void;
 	/** The port the worker listener bound, or undefined if it never did. */
@@ -56,6 +58,7 @@ export class DaemonShutdownSequence {
 		// work must not outlive the decision to stop (they would run against a torn-down daemon).
 		this.deps.disposeIdleShutdown();
 		this.deps.stopStalledSweep();
+		this.deps.disposeSleepInhibitor();
 		const runtime = this.deps.getRuntimeIfStarted();
 		runtime?.commandHandler.stopBackgroundWork();
 		// Every stop path releases the worker listener, not only the idle one. An open listener and

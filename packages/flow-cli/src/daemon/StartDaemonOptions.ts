@@ -27,6 +27,11 @@ export interface StartDaemonOptions {
 	 */
 	idleStopDisabled?: boolean;
 	/**
+	 * Hold a logind sleep inhibitor while an execution is running (`FLOW_DAEMON_INHIBIT_SLEEP=1`, Linux only, see
+	 * `resolveSleepInhibit`). Omitted means false.
+	 */
+	inhibitSleep?: boolean;
+	/**
 	 * The packaged app-module to register with app-core on start. Omitted means the daemon does not
 	 * talk to app-core at all (tests and embedders); the CLI entry always passes it.
 	 */
