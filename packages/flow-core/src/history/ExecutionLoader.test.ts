@@ -1,10 +1,16 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeExec } from '../testing/makeExec.js';
-import { describeSkippedExecutions, loadExecutionReport, loadExecutions } from './ExecutionLoader.js';
+import {
+	type SlowLoadDetails,
+	describeSkippedExecutions,
+	describeSlowLoad,
+	loadExecutionReport,
+	loadExecutions,
+} from './ExecutionLoader.js';
 
 describe('loadExecutions', () => {
 	let tmpDir: string;
@@ -108,6 +114,67 @@ describe('loadExecutionReport', () => {
 		const { skipped } = loadExecutionReport(tmpDir);
 		expect(skipped).toHaveLength(1);
 		expect(skipped[0]!.reason).toMatch(/^unreadable: /);
+	});
+
+	describe('slow load report', () => {
+		// Every clock() call advances by `stepMs`: a load that makes N calls "takes" N * stepMs.
+		const steppingClock = (stepMs: number) => {
+			let now = 0;
+			return () => (now += stepMs);
+		};
+
+		it('reports a load over the threshold once, with the measures, the largest file and the way to shorten it', () => {
+			fs.writeFileSync(path.join(tmpDir, 'small.json'), JSON.stringify(makeExec({ executionId: 'small' })));
+			fs.writeFileSync(
+				path.join(tmpDir, 'big.json'),
+				JSON.stringify({ ...makeExec({ executionId: 'big' }), padding: 'x'.repeat(5000) })
+			);
+			const reports: SlowLoadDetails[] = [];
+
+			loadExecutionReport(tmpDir, {
+				slowLoadMs: 100,
+				clock: steppingClock(50),
+				onSlowLoad: details => reports.push(details),
+			});
+
+			expect(reports).toHaveLength(1);
+			expect(reports[0]).toMatchObject({ files: 2, largestFile: path.join(tmpDir, 'big.json') });
+			expect(reports[0]!.largestBytes).toBeGreaterThan(5000);
+			expect(reports[0]!.totalMs).toBeGreaterThan(100);
+			expect(reports[0]!.readMs).toBeGreaterThan(0);
+			expect(reports[0]!.parseMs).toBeGreaterThan(0);
+			const text = describeSlowLoad(reports[0]!);
+			expect(text).toContain('Loading 2 execution records');
+			expect(text).toContain('big.json');
+			expect(text).toContain('flow prune --before <date> --dry-run');
+		});
+
+		it('says nothing for a load under the threshold', () => {
+			fs.writeFileSync(path.join(tmpDir, 'a.json'), JSON.stringify(makeExec({ executionId: 'a' })));
+			const reports: SlowLoadDetails[] = [];
+
+			loadExecutionReport(tmpDir, {
+				slowLoadMs: 10_000,
+				clock: steppingClock(1),
+				onSlowLoad: d => reports.push(d),
+			});
+
+			expect(reports).toEqual([]);
+		});
+
+		it('writes the report to stderr when no handler is given, never to stdout (flow history output stays clean)', () => {
+			fs.writeFileSync(path.join(tmpDir, 'a.json'), JSON.stringify(makeExec({ executionId: 'a' })));
+			const stderr = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+			const stdout = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+
+			loadExecutionReport(tmpDir, { slowLoadMs: 1, clock: steppingClock(50) });
+
+			expect(stderr).toHaveBeenCalledOnce();
+			expect(String(stderr.mock.calls[0]![0])).toContain('Loading 1 execution records');
+			expect(stdout).not.toHaveBeenCalled();
+			stderr.mockRestore();
+			stdout.mockRestore();
+		});
 	});
 });
 
