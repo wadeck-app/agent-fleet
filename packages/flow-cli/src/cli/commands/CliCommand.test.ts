@@ -9,6 +9,7 @@ vi.mock('node:fs', async () => {
 	return {
 		...real,
 		existsSync: vi.fn().mockImplementation(real.existsSync),
+		statSync: vi.fn().mockImplementation(real.statSync),
 		readFileSync: vi.fn().mockImplementation(real.readFileSync),
 		unlinkSync: vi.fn().mockImplementation(real.unlinkSync),
 	};
@@ -114,6 +115,7 @@ describe('cli self-check', () => {
 	beforeEach(async () => {
 		const realFs = await vi.importActual<typeof import('node:fs')>('node:fs');
 		vi.mocked(fs.existsSync).mockImplementation(realFs.existsSync);
+		vi.mocked(fs.statSync).mockImplementation(realFs.statSync as typeof fs.statSync);
 		vi.mocked(fs.readFileSync).mockImplementation(realFs.readFileSync);
 		vi.mocked(fs.unlinkSync).mockImplementation(realFs.unlinkSync);
 
@@ -165,9 +167,14 @@ describe('cli self-check', () => {
 
 	it('warns, without failing, about an old platform package installed on its own, with the uninstall command', async () => {
 		const realFs = await vi.importActual<typeof import('node:fs')>('node:fs');
-		vi.mocked(fs.existsSync).mockImplementation(
-			(target: fs.PathLike) => String(target).endsWith('flow-cli-linux-x64') || realFs.existsSync(target)
-		);
+		// The leftover scan stats each candidate folder: report the linux-x64 one as present, everything else as the real file system says.
+		vi.mocked(fs.statSync).mockImplementation(((target: fs.PathLike, options?: unknown) =>
+			String(target).endsWith('flow-cli-linux-x64')
+				? realFs.statSync(process.cwd())
+				: (realFs.statSync as (p: fs.PathLike, o?: unknown) => fs.Stats)(
+						target,
+						options
+					)) as typeof fs.statSync);
 		const stderrLines: string[] = [];
 		vi.spyOn(process.stderr, 'write').mockImplementation((chunk: unknown) => {
 			stderrLines.push(String(chunk));
@@ -251,7 +258,9 @@ describe('cli update --drain / --cancel-drain', () => {
 
 	it('--drain does NOT update directly when the daemon only timed out: reports it and exits non-zero', async () => {
 		const { DaemonNotRunningError } = await import('@wadeck-app/singleton-daemon-kit');
-		sendMock.mockRejectedValue(new DaemonNotRunningError('Daemon is not running (connection failed: HTTP timeout after 5s)'));
+		sendMock.mockRejectedValue(
+			new DaemonNotRunningError('Daemon is not running (connection failed: HTTP timeout after 5s)')
+		);
 		vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
 		const stderrSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
 		const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => {
