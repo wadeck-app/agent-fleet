@@ -224,7 +224,9 @@ describe('CodexModelProvider against codex-mock', () => {
 			const { finalText, toolUses, result } = await run('use_patch', { tools: ['read', 'bash'] });
 
 			expect(finalText).toContain('read-only sandbox blocked');
-			expect(toolUses).toEqual([]);
+			// The real codex still reports the attempted patch, as a failed file_change.
+			expect(toolUses).toHaveLength(1);
+			expect(toolUses[0]).toMatchObject({ tool: 'apply_patch', status: 'failed' });
 			expect(result.exitCode).toBe(0);
 			expect(fs.existsSync(path.join(workDir, 'note.txt'))).toBe(false);
 		});

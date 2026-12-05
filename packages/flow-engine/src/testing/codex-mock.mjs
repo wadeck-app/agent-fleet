@@ -517,6 +517,17 @@ if (prompt.includes('use_patch')) {
 	}
 	if (sandbox === 'read-only') {
 		routerError('patch rejected: writing is blocked by read-only sandbox; rejected by user approval settings');
+		// codex 0.174.0 still emits the file_change item, with status 'failed' and no file written (verified against the real CLI 2026-12-05).
+		const rejectedId = nextItemId();
+		const rejectedChanges = [{ path: join(process.cwd(), 'note.txt'), kind: 'add' }];
+		emit({
+			type: 'item.started',
+			item: { id: rejectedId, type: 'file_change', changes: rejectedChanges, status: 'in_progress' },
+		});
+		emit({
+			type: 'item.completed',
+			item: { id: rejectedId, type: 'file_change', changes: rejectedChanges, status: 'failed' },
+		});
 		finish('It did not succeed: the read-only sandbox blocked creation of note.txt.');
 	}
 	const id = nextItemId();

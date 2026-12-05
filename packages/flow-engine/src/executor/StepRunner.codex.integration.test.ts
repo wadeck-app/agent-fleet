@@ -282,7 +282,8 @@ const SCENARIOS: Scenario[] = [
 		options: { tools: ['read'], skipPermissions: true },
 		check: run => {
 			expect(run.result.exitCode, run.result.stderr).toBe(0);
-			expect(noToolUse(run, 'apply_patch')).toBe(true);
+			// codex 0.174.0 still reports the attempted patch, as a failed file_change; the file must not exist.
+			expect(toolUse(run, 'apply_patch')?.['status']).not.toBe('completed');
 			expect(existsSync(join(run.dir, 'note.txt'))).toBe(false);
 		},
 	},
