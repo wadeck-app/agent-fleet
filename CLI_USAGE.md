@@ -43,6 +43,25 @@ The project is resolved, in order, from `-p/--project <name|alias|id>`, then `FL
 - Safe with the daemon running: records are plain files read on demand, no index or cache.
 - `--json`: `{ schema: 1, dryRun, deleted | wouldDelete: [{executionId, flowId, status, startedAt}], refused: [{executionId, reason}] }`.
 
+## flow remote
+
+`flow remote <machine> [--shell sh|bash|cmd|ps] [--json] <command>` runs a flow command on another machine through the `machine` CLI (`machine run <machine> --json -- "<command>"`). The target must have an allow entry for the exact command string (see the machine docs); `machine` must be on PATH.
+
+| Remote command                                                    | Command string sent                                                        |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `status`                                                          | `flow status`                                                              |
+| `history [-n N] [--offset N] [--status S] [--flow F] [--id H]`    | `flow history --json [-n N] [--offset N] [--status S] [--flow F] [--id H]` |
+| `show <flowId>`                                                   | `flow show <flowId> --json`                                                |
+| `versions <flowId>`                                               | `flow versions <flowId>`                                                   |
+| `run <flowId[@x.y.z]> [-i k=v ...] [-p P] [--wait] [--timeout D]` | `flow run <ref> [-i k=v ...] [-p P] [--wait] [--timeout D] --json`         |
+
+- Option order in the string is fixed (as above): allow entries match it byte-exact. `--timeout` needs `--wait`. `start`, `stop`, `prune` are refused.
+- Values are checked before anything is sent and never quoted or escaped: flow id, `--flow`, `-p`, input value `[A-Za-z0-9_][A-Za-z0-9_.-]*` (64 chars max, no `..`); input key `[A-Za-z0-9_-]`; `-n`, `--offset` int 0..2147483647; `--status` completed|failed|running|queued; `--id` `[0-9a-f]{1,64}`; version `x.y.z`; `--timeout` `<digits>s|m|h|d` up to 365d. The string is at most 2048 characters.
+- Output: remote stdout on stdout; a non-zero remote exit code is returned as is (stderr printed). Output above 1 MiB is cut and the command stopped: the call fails (page with `history -n 20 --offset 0`, or filter). `--json` prints the `machine run --json` document unchanged.
+- A command the target does not allow is refused (`refused:not-allowed`) and shows in the target's requests: after approval, run it again.
+- Exit codes: remote exit code, 2 usage or validation, 1 any other failure (refusal, timeout, unreachable, unreadable answer: raw text printed).
+- A pinned `id@x.y.z` or `-i` value cannot be covered by a typed machine parameter (no `@` or free-text type): allow those commands as exact entries.
+
 ## Starting the stack
 
 ```bash

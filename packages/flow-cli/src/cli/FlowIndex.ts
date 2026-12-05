@@ -37,6 +37,7 @@ import { registerRunCommand } from './commands/RunCommand';
 import { registerShowCommand } from './commands/ShowCommand';
 import { startDaemonCommand } from './commands/StartCommand';
 import { registerValidateCommand } from './commands/ValidateCommand';
+import { registerRemoteCommand } from './commands/RemoteCommand';
 import { registerVersionsCommand } from './commands/VersionsCommand';
 import { registerWorkerCommand } from './commands/WorkerCommand';
 import { registerWorkerSourceCommand } from './commands/WorkerSourceCommand';
@@ -206,6 +207,7 @@ async function main(): Promise<void> {
 	registerCostCommand(program);
 	registerPruneCommand(program);
 	registerVersionsCommand(program);
+	registerRemoteCommand(program);
 	registerWorkerCommand(registerWorkerSourceCommand(program));
 	registerPluginsCommand(program);
 	program.addCommand(buildCliCommand());

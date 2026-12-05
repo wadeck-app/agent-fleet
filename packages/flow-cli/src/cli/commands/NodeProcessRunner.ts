@@ -1,0 +1,77 @@
+import { spawn } from 'node:child_process';
+
+export interface ProcessResult {
+	/** Exit code of the process, null when it was killed by a signal. */
+	exitCode: number | null;
+	stdout: string;
+	stderr: string;
+}
+
+/** Spawns a program and collects its output; injected so tests never start a real process. */
+export interface ProcessRunner {
+	/** Rejects with a ProgramNotFoundError when the program cannot be found. */
+	run(program: string, args: string[]): Promise<ProcessResult>;
+}
+
+export class ProgramNotFoundError extends Error {
+	constructor(readonly program: string) {
+		super(`Program "${program}" was not found on PATH`);
+		this.name = 'ProgramNotFoundError';
+	}
+}
+
+// Characters that cmd.exe would interpret: refused rather than escaped, the arguments of `machine run` never need them.
+const WINDOWS_SHELL_METACHARACTERS = /["%^&|<>()!\r\n]/;
+
+/**
+ * Real runner. On Windows, npm installs `machine` as a `.cmd` shim that cannot be spawned without a shell, so the arguments are
+ * handed to cmd.exe: an argument holding a cmd.exe metacharacter is refused (never escaped), and one with a space is double quoted.
+ */
+export class NodeProcessRunner implements ProcessRunner {
+	constructor(private readonly platform: NodeJS.Platform = process.platform) {}
+
+	run(program: string, args: string[]): Promise<ProcessResult> {
+		const useShell = this.platform === 'win32';
+		if (useShell) {
+			for (const argument of [program, ...args]) {
+				if (WINDOWS_SHELL_METACHARACTERS.test(argument)) {
+					return Promise.reject(
+						new Error(
+							`Argument ${JSON.stringify(argument)} holds a character cmd.exe interprets; it is not passed to ${program}.`
+						)
+					);
+				}
+			}
+		}
+		const finalArgs = useShell ? args.map(argument => (/\s/.test(argument) ? `"${argument}"` : argument)) : args;
+		return new Promise((resolve, reject) => {
+			const options: { windowsHide: true; stdio: ['ignore', 'pipe', 'pipe'] } = {
+				windowsHide: true,
+				stdio: ['ignore', 'pipe', 'pipe'],
+			};
+			// One command line for cmd.exe (arguments were checked and quoted above), so node does not warn about unescaped shell arguments.
+			const child = useShell
+				? spawn([/\s/.test(program) ? `"${program}"` : program, ...finalArgs].join(' '), {
+						...options,
+						shell: true,
+					})
+				: spawn(program, finalArgs, options);
+			const out: Buffer[] = [];
+			const err: Buffer[] = [];
+			child.stdout.on('data', (chunk: Buffer) => out.push(chunk));
+			child.stderr.on('data', (chunk: Buffer) => err.push(chunk));
+			child.on('error', (error: NodeJS.ErrnoException) => {
+				reject(error.code === 'ENOENT' ? new ProgramNotFoundError(program) : error);
+			});
+			child.on('close', exitCode => {
+				const stderr = Buffer.concat(err).toString('utf8');
+				// cmd.exe answers "is not recognized" (English) or "n'est pas reconnu" (French), exit 1, instead of ENOENT for a missing program.
+				if (useShell && exitCode === 1 && out.length === 0 && /not recognized|pas reconnu/i.test(stderr)) {
+					reject(new ProgramNotFoundError(program));
+					return;
+				}
+				resolve({ exitCode, stdout: Buffer.concat(out).toString('utf8'), stderr });
+			});
+		});
+	}
+}
