@@ -288,18 +288,20 @@ describe('BackendEventBridge', () => {
 		});
 
 		it('should support async handler with delays', async () => {
+			// The bridge must wait for the handler: proved by a flag the handler sets after its delay, not by the wall clock
+			// (a 10 ms timer can fire after 9 ms by the clock Date.now reads, which made this test flaky on CI).
+			let finishedDelay = false;
 			const handler: BackendEventHandler = vi.fn().mockImplementation(async () => {
 				await new Promise(resolve => setTimeout(resolve, 10));
+				finishedDelay = true;
 			});
 
 			bridge.registerHandler(handler);
 
-			const startTime = Date.now();
 			await bridge.sendToBackend('task_started', { taskId: 't1' });
-			const duration = Date.now() - startTime;
 
 			expect(handler).toHaveBeenCalledOnce();
-			expect(duration).toBeGreaterThanOrEqual(10);
+			expect(finishedDelay).toBe(true);
 		});
 	});
 });
