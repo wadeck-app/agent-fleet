@@ -276,11 +276,6 @@ jobs:
         defaults:
             run:
                 shell: bash
-        env:
-            FLOW_CONFIG_DIR: ${{ runner.temp }}\flow-smoke-config
-            FLOW_DAEMON_PORT: '0'
-            FLOW_QUEUE_EVENTS: '0'
-            APP_CORE_PORT: '1'
         steps:
             - uses: actions/setup-node@v5
               with:
@@ -292,6 +287,14 @@ jobs:
               run: npm install -g "@wadeck-app/flow-cli@${{ needs.build-and-test.outputs.version }}"
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            # The runner context is not available in a job-level `env`, so the isolation is exported from a step.
+            - name: Point the daemon files at the runner temp directory
+              run: |
+                  echo "FLOW_CONFIG_DIR=$RUNNER_TEMP\\flow-smoke-config" >> "$GITHUB_ENV"
+                  echo "FLOW_DAEMON_PORT=0" >> "$GITHUB_ENV"
+                  echo "FLOW_QUEUE_EVENTS=0" >> "$GITHUB_ENV"
+                  echo "APP_CORE_PORT=1" >> "$GITHUB_ENV"
 
             - name: flow --version prints the published version
               run: |
