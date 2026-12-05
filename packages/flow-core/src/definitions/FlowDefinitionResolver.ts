@@ -59,7 +59,8 @@ export function findVersionConflict(
 export function versionConflictMessage(version: string, existing: KnownVersion, label: string): string {
 	return (
 		`${label} has the same version ${version} but different content than the snapshot ${existing.hash} ` +
-		`(first seen ${existing.firstSeen}): bump the version in ${label}. Versions are immutable once a flow ran.`
+		`(first seen ${existing.firstSeen}): bump the version in ${label}. Versions are immutable once a flow ran. ` +
+		'Snapshots are kept per flow id for the whole daemon, not per project: if the snapshot comes from another project that uses the same flow id, give one of the two flows another id or version.'
 	);
 }
 
