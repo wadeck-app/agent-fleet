@@ -174,10 +174,8 @@ export function buildCliCommand(): Command {
 			if (opts.drain) {
 				await setDaemonDraining(true);
 			}
-			// Flag manual invocation so the updater bypasses autoUpdate:false in config
-			process.env['UPDATER_MANUAL'] = '1';
+			// cliUpdateCommand sets UPDATER_FORCE=1, which shared-updater lets override autoUpdate: false
 			await cliUpdateCommand(updaterPath, PKG_NAME);
-			delete process.env['UPDATER_MANUAL'];
 		}
 	);
 	cli.addCommand(updateCmd);

@@ -8,14 +8,12 @@ import {
 	execNpm,
 	readCache,
 	readState,
-	readUpdateConfig,
 	runUpdater,
 	stateFilePath,
 } from '@wadeck-app/shared-updater';
 import { FLOW_CONFIG_DIR_NAME, logFilePath, todayLogDate } from 'flow-core';
-import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import * as http from 'node:http';
-import * as os from 'node:os';
 import { join } from 'node:path';
 
 import { registerWithAppCore } from '../daemon/AppCoreRegistration';
@@ -34,7 +32,7 @@ const currentVersion = typeof __FLOW_CLI_VERSION__ !== 'undefined' ? __FLOW_CLI_
 
 // A repo-built bundle (version not CalVer) must never modify the global install: an interrupted
 // `npm install -g` leaves the CLI uninstalled (incident 2026-10-25). Runs before anything with a side
-// effect (including the temp config copy below). Exit 1 when the user explicitly asked (`cli update`
+// effect. Exit 1 when the user explicitly asked (`cli update`
 // sets UPDATER_FORCE=1) so the refusal is not mistaken for "already up to date"; exit 0 for a
 // background invocation.
 if (!isReleaseVersion(currentVersion)) {
@@ -48,27 +46,9 @@ if (!isReleaseVersion(currentVersion)) {
 	process.exit(process.env['UPDATER_FORCE'] === '1' ? 1 : 0);
 }
 
-// When UPDATER_MANUAL=1 (explicit `flow cli update`), bypass autoUpdate:false by
-// running the updater against a temp config copy with the flag removed.
-const configDir = (() => {
-	if (!process.env['UPDATER_MANUAL']) {
-		return baseConfigDir;
-	}
-	try {
-		const configFile = join(baseConfigDir, 'config.yml');
-		const content = readFileSync(configFile, 'utf8');
-		if (!/^autoUpdate:\s*false/m.test(content)) {
-			return baseConfigDir;
-		}
-		const tempDir = join(os.tmpdir(), `flow-update-manual-${Date.now()}`);
-		mkdirSync(tempDir, { recursive: true });
-		cpSync(baseConfigDir, tempDir, { recursive: true });
-		writeFileSync(join(tempDir, 'config.yml'), content.replace(/^autoUpdate:\s*false/m, 'autoUpdate: true'));
-		return tempDir;
-	} catch {
-		return baseConfigDir;
-	}
-})();
+// `flow cli update` sets UPDATER_FORCE=1, which shared-updater lets override `autoUpdate: false` (it logs the override). The updater
+// therefore runs on the real config folder, so update-state.json and blocked-versions.json land where `flow cli rollback` reads them.
+const configDir = baseConfigDir;
 
 let npmRoot: string | undefined;
 try {
@@ -199,11 +179,7 @@ function reportOutcome(startedAt: number, logEntries: LogEntry[]): void {
 	const latest = cache?.latestVersion ?? 'unknown (no cache file)';
 
 	let status: string;
-	if (readUpdateConfig(configDir).disabled) {
-		status =
-			`skipped -- autoUpdate is disabled in ${join(configDir, 'config.yml')}. ` +
-			'Run `flow cli update` to update anyway, or set `autoUpdate: true` in that file.';
-	} else if (state && state.timestamp >= startedAt) {
+	if (state && state.timestamp >= startedAt) {
 		// This run wrote a terminal state -- it is authoritative over any older state file left
 		// over from a previous run.
 		status = describeUpdateState(state);

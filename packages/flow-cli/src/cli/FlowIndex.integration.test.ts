@@ -123,14 +123,14 @@ describe('flow-updater -- produces output', () => {
 		expect(combined).not.toContain('unexpected');
 	});
 
-	it('reports autoUpdate disabled explicitly, not a silent/vague message', () => {
-		// UPDATER_FORCE without UPDATER_MANUAL: force bypasses the check-interval, but the
-		// autoUpdate:false flag in config.yml is only bypassed by UPDATER_MANUAL.
+	it('an explicit update overrides autoUpdate: false and says so', () => {
 		const combined = runUpdater(configDir => {
 			fs.writeFileSync(path.join(configDir, 'config.yml'), 'autoUpdate: false\n');
 		});
-		expect(combined).toContain('[flow-updater] status:  skipped -- autoUpdate is disabled in');
-		expect(combined).not.toContain('unexpected');
+		// The update is attempted (the registry is unreachable here): never reported as skipped.
+		expect(combined).toContain('[flow-updater] status:  update check failed --');
+		expect(combined).not.toContain('skipped -- autoUpdate is disabled');
+		expect(combined).toContain('overriding autoUpdate: false');
 	});
 
 	it('ignores a stale state file left over from a previous run', () => {
