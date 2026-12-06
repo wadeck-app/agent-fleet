@@ -199,15 +199,34 @@ jobs:
                   test -n "$out" || { echo "::error::flow --version printed nothing"; exit 1; }
                   case "$out" in *"${{ needs.build-and-test.outputs.version }}"*) ;; *) echo "::error::unexpected version: $out"; exit 1;; esac
 
-            # Replaces the global install by the previous published version, updates, rolls back (see the script); the config folder is private.
-            - name: flow cli update and flow cli rollback
+            # The shared post-publish gate (shared-cli ci/verify, single home since ci-templates 06a055b): installs the previous published
+            # version in a private prefix and config folder (the runner's global install is untouched), updates, checks that the state record
+            # survives a command, rolls back, checks blocked-versions.json and that a plain update is refused, then lifts the block and
+            # updates again. It comes from node_modules, hence the install (no lifecycle script runs).
+            - name: Install dependencies (the shared verify scripts come from node_modules)
+              run: npm ci --ignore-scripts
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  XDG_CONFIG_HOME: ${{ runner.temp }}/flow-smoke-update-config
+
+            - name: flow cli update and flow cli rollback
+              run: |
+                  set -o pipefail
+                  bash node_modules/@wadeck-app/shared-cli/ci/verify/verify-update.sh "${{ needs.build-and-test.outputs.version }}" 2>&1 | tee "${{ runner.temp }}/verify-update.log"
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  VERIFY_PACKAGE: '@wadeck-app/flow-cli'
+                  VERIFY_BIN: flow
+                  # The previous published build has no --allow-blocked and a shared-updater older than 025, so the block is removed by
+                  # deleting blocked-versions.json. Switch to `flag` once the previous published build has the flag.
+                  VERIFY_UNBLOCK: remove
+                  # The updater registers with app-core and the daemon opens ports unless these are set.
                   FLOW_DAEMON_PORT: '0'
                   FLOW_QUEUE_EVENTS: '0'
                   APP_CORE_PORT: '1'
-              run: bash ci/scripts/smoke-update-rollback.sh "${{ needs.build-and-test.outputs.version }}"
+
+            - name: Annotate the failure
+              if: failure()
+              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "verify-update (${{ runner.os }})" "${{ runner.temp }}/verify-update.log"
 
     # Same check as smoke-macos on a real Linux x64 runner, plus the daemon: `flow start` must leave a daemon that
     # outlives the step that started it (own session, see DaemonBackgroundSpawner), `flow status` must see it and
@@ -269,14 +288,34 @@ jobs:
                   echo "flow status after stop: $out"
                   case "$out" in *stopped*) ;; *) echo "::error::the daemon is still up after flow stop: $out"; exit 1;; esac
 
-            - name: flow cli update and flow cli rollback
+            # The shared post-publish gate (shared-cli ci/verify, single home since ci-templates 06a055b): installs the previous published
+            # version in a private prefix and config folder (the runner's global install is untouched), updates, checks that the state record
+            # survives a command, rolls back, checks blocked-versions.json and that a plain update is refused, then lifts the block and
+            # updates again. It comes from node_modules, hence the install (no lifecycle script runs).
+            - name: Install dependencies (the shared verify scripts come from node_modules)
+              run: npm ci --ignore-scripts
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  XDG_CONFIG_HOME: ${{ runner.temp }}/flow-smoke-update-config
+
+            - name: flow cli update and flow cli rollback
+              run: |
+                  set -o pipefail
+                  bash node_modules/@wadeck-app/shared-cli/ci/verify/verify-update.sh "${{ needs.build-and-test.outputs.version }}" 2>&1 | tee "${{ runner.temp }}/verify-update.log"
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  VERIFY_PACKAGE: '@wadeck-app/flow-cli'
+                  VERIFY_BIN: flow
+                  # The previous published build has no --allow-blocked and a shared-updater older than 025, so the block is removed by
+                  # deleting blocked-versions.json. Switch to `flag` once the previous published build has the flag.
+                  VERIFY_UNBLOCK: remove
+                  # The updater registers with app-core and the daemon opens ports unless these are set.
                   FLOW_DAEMON_PORT: '0'
                   FLOW_QUEUE_EVENTS: '0'
                   APP_CORE_PORT: '1'
-              run: bash ci/scripts/smoke-update-rollback.sh "${{ needs.build-and-test.outputs.version }}"
+
+            - name: Annotate the failure
+              if: failure()
+              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "verify-update (${{ runner.os }})" "${{ runner.temp }}/verify-update.log"
 
     # Same checks as smoke-linux on a real Windows runner: the shim must start under npm's flow.cmd, and `flow start` must
     # leave a daemon through the hidden-VBS path (DaemonBackgroundSpawner) that outlives the step. The daemon files go to a
@@ -337,8 +376,31 @@ jobs:
                   echo "flow status after stop: $out"
                   case "$out" in *stopped*) ;; *) echo "::error::the daemon is still up after flow stop: $out"; exit 1;; esac
 
-            # XDG_CONFIG_HOME, FLOW_DAEMON_PORT, FLOW_QUEUE_EVENTS and APP_CORE_PORT come from the isolation step above.
-            - name: flow cli update and flow cli rollback
+            # The shared post-publish gate (shared-cli ci/verify, single home since ci-templates 06a055b): installs the previous published
+            # version in a private prefix and config folder (the runner's global install is untouched), updates, checks that the state record
+            # survives a command, rolls back, checks blocked-versions.json and that a plain update is refused, then lifts the block and
+            # updates again. It comes from node_modules, hence the install (no lifecycle script runs).
+            - name: Install dependencies (the shared verify scripts come from node_modules)
+              run: npm ci --ignore-scripts
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: bash ci/scripts/smoke-update-rollback.sh "${{ needs.build-and-test.outputs.version }}"
+
+            - name: flow cli update and flow cli rollback
+              run: |
+                  set -o pipefail
+                  bash node_modules/@wadeck-app/shared-cli/ci/verify/verify-update.sh "${{ needs.build-and-test.outputs.version }}" 2>&1 | tee "${{ runner.temp }}/verify-update.log"
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  VERIFY_PACKAGE: '@wadeck-app/flow-cli'
+                  VERIFY_BIN: flow
+                  # The previous published build has no --allow-blocked and a shared-updater older than 025, so the block is removed by
+                  # deleting blocked-versions.json. Switch to `flag` once the previous published build has the flag.
+                  VERIFY_UNBLOCK: remove
+                  # The updater registers with app-core and the daemon opens ports unless these are set.
+                  FLOW_DAEMON_PORT: '0'
+                  FLOW_QUEUE_EVENTS: '0'
+                  APP_CORE_PORT: '1'
+
+            - name: Annotate the failure
+              if: failure()
+              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "verify-update (${{ runner.os }})" "${{ runner.temp }}/verify-update.log"
