@@ -1,3 +1,4 @@
+import { isReleaseVersion } from '@wadeck-app/shared-cli/ReleaseVersion';
 import { readPortFile } from '@wadeck-app/singleton-daemon-kit';
 import { createRemoteDaemonClient } from 'flow-core';
 import * as fs from 'node:fs';
@@ -5,6 +6,7 @@ import * as http from 'node:http';
 import * as path from 'node:path';
 
 // violations-suppress-start: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
+import { VERSION } from '../version.js';
 import { describeCliFailure } from './CliFailureText';
 import { daemonLogHint, isDaemonUnavailable } from './DaemonContactFailure';
 
@@ -62,11 +64,17 @@ export async function runStopCommand(daemonDir: string): Promise<void> {
 }
 
 /**
- * `flow status`: running state, version and pid.
+ * `flow status`: running state, version and pid. A daemon started before an update keeps running the old code (nothing restarts it):
+ * when its version differs from the installed one (this CLI), a warning on stderr says so and names the restart; `--json` gains
+ * `installedVersion` and `stale: true` in that case only.
  *
  * @exits 1 when the daemon fails in a way other than "not serving"; the cause is printed.
  */
-export async function runStatusCommand(daemonDir: string, useJson: boolean): Promise<void> {
+export async function runStatusCommand(
+	daemonDir: string,
+	useJson: boolean,
+	installedVersion: string = VERSION
+): Promise<void> {
 	const client = createRemoteDaemonClient(daemonDir);
 
 	let running: boolean;
@@ -86,11 +94,25 @@ export async function runStatusCommand(daemonDir: string, useJson: boolean): Pro
 
 	try {
 		const info = await client.version();
+		// Dev builds have no CalVer version: nothing to compare.
+		const stale =
+			isReleaseVersion(info.version) && isReleaseVersion(installedVersion) && info.version !== installedVersion;
 		process.stdout.write(
 			useJson
-				? JSON.stringify({ running: true, version: info.version, pid: info.pid }) + '\n'
+				? JSON.stringify({
+						running: true,
+						version: info.version,
+						pid: info.pid,
+						...(stale ? { installedVersion, stale: true } : {}),
+					}) + '\n'
 				: `[flow] running  pid=${info.pid}  version=${info.version}\n`
 		);
+		if (stale) {
+			process.stderr.write(
+				`[warn] The daemon runs ${info.version} but the installed flow is ${installedVersion}: the daemon still runs the old code, an update does not restart it.\n` +
+					'       Restart it when no execution is running: flow stop, then flow start (flow history shows what is running).\n'
+			);
+		}
 	} catch (err) {
 		// violations-suppress: security/no-raw-err-in-cli describeCliFailure prints the message only (stack under FLOW_DEBUG=1)
 		process.stderr.write(`[flow] version query failed: ${describeCliFailure(err)}\n`);

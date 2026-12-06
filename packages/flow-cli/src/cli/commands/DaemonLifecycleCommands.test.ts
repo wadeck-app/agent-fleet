@@ -113,6 +113,45 @@ describe('flow status', () => {
 		await runStatusCommand(dir, true);
 		expect(JSON.parse(out.join(''))).toEqual({ running: true, version: '1.2.3', pid: 42 });
 	});
+
+	const OLD = '2026.12.6-1167-cf5ab342';
+	const NEW = '2026.12.6-1168-73250108';
+
+	it('warns on stderr when the daemon runs another release than the installed one, naming the restart', async () => {
+		daemon.isRunning.mockResolvedValue(true);
+		daemon.version.mockResolvedValue({ version: OLD, pid: 42 });
+		await runStatusCommand(dir, false, NEW);
+		expect(out.join('')).toBe(`[flow] running  pid=42  version=${OLD}\n`);
+		expect(err.join('')).toContain(`The daemon runs ${OLD} but the installed flow is ${NEW}`);
+		expect(err.join('')).toContain('flow stop, then flow start');
+	});
+
+	it('adds installedVersion and stale to the JSON only when the versions differ', async () => {
+		daemon.isRunning.mockResolvedValue(true);
+		daemon.version.mockResolvedValue({ version: OLD, pid: 42 });
+		await runStatusCommand(dir, true, NEW);
+		expect(JSON.parse(out.join(''))).toEqual({
+			running: true,
+			version: OLD,
+			pid: 42,
+			installedVersion: NEW,
+			stale: true,
+		});
+	});
+
+	it('says nothing when the daemon runs the installed release', async () => {
+		daemon.isRunning.mockResolvedValue(true);
+		daemon.version.mockResolvedValue({ version: NEW, pid: 42 });
+		await runStatusCommand(dir, false, NEW);
+		expect(err.join('')).toBe('');
+	});
+
+	it('says nothing for a dev build (no release version to compare)', async () => {
+		daemon.isRunning.mockResolvedValue(true);
+		daemon.version.mockResolvedValue({ version: '0.0.0-dev', pid: 42 });
+		await runStatusCommand(dir, false, NEW);
+		expect(err.join('')).toBe('');
+	});
 });
 
 describe('flow --pid', () => {

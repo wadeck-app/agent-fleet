@@ -82,7 +82,7 @@ Config dir: `~/.config/flow/` (override: set `XDG_CONFIG_HOME`, the folder holds
 
 **Updates wait for the daemon to have nothing to lose**: no queued step, active execution, busy worker or resumable intervention. Idle connected workers do not block an update. The check retries every 2 minutes.
 
-If executions keep arriving, `flow cli update --drain` makes the daemon refuse new `flow run` (error `DAEMON_DRAINING`) while running executions finish, then the update applies. `flow cli update --cancel-drain` undoes it. Runs are refused rather than queued because execution state lives only in daemon memory and the update restarts the daemon.
+If executions keep arriving, `flow cli update --drain` makes the daemon refuse new `flow run` (error `DAEMON_DRAINING`) while running executions finish, then the update applies. `flow cli update --cancel-drain` undoes it. Runs are refused rather than queued because execution state lives only in daemon memory, which a restart loses. An update does NOT restart a running daemon: it keeps running the old code until `flow stop` then `flow start`, and `flow status` prints a warning (and `stale: true` in `--json`) when its version differs from the installed one.
 
 After `flow cli rollback` the version rolled back from is blocked: a plain `flow cli update` refuses it and says why. `flow cli update --allow-blocked` installs it anyway.
 
