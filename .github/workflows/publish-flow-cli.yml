@@ -62,9 +62,18 @@ jobs:
               env:
                   BUNDLE_VERSION: ${{ steps.version.outputs.version }}
 
+            # The image build kit (sandbox-image/): the worker inside the image is built from this checkout, like the plugin. A box with node
+            # and sbx runs `node build-image.bundle.mjs --tag flow-sandbox:m9` from that folder.
+            - name: Bundle the sandbox image kit
+              run: |
+                  node --import tsx packages/flow-sandbox/scripts/BuildInnerBundles.mjs
+                  node --import tsx packages/flow-sandbox/scripts/BundleImageBuilder.mjs
+              env:
+                  BUNDLE_VERSION: ${{ steps.version.outputs.version }}
+
             # ONE plain-JavaScript package (a company MDM flags an unsigned executable): the shim bin/flow.js runs flow.cjs with the Node that runs it.
             - name: Generate the package directory
-              run: bash ci/scripts/generate-dist-package.sh flow:worker.cjs:mcp-server.cjs:app-module/:app-module-flow-chart/:sandbox-plugin/
+              run: bash ci/scripts/generate-dist-package.sh flow:worker.cjs:mcp-server.cjs:app-module/:app-module-flow-chart/:sandbox-plugin/:sandbox-image/
               env:
                   PLATFORMS: win32-x64,darwin-arm64,linux-x64
 

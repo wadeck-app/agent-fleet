@@ -14,4 +14,12 @@ cp -r packages/flow-cli/dist-bundle/app-module                packages/flow-cli-
 cp -r packages/flow-cli/dist-bundle/app-module-flow-chart     packages/flow-cli-dist/app-module-flow-chart
 # The sandbox plugin (flow-sandbox "npm run bundle"): the folder is the value of --plugins-dir, it holds plugin-sandbox/.
 cp -r packages/flow-sandbox/dist-plugin                       packages/flow-cli-dist/sandbox-plugin
+# The image build kit: only what a box needs to build the image (the root .gitignore ignores package-lock.json, hence the explicit copies).
+image=packages/flow-sandbox/image
+kit=packages/flow-cli-dist/sandbox-image
+mkdir -p "$kit/browser" "$kit/opt-flow"
+for f in Dockerfile package.json package-lock.json mcp-callback-forwarder.cjs build-image.bundle.mjs browser/package.json browser/package-lock.json   opt-flow/worker.cjs opt-flow/inner-bridge.cjs opt-flow/mcp-server.cjs; do
+  [ -f "$image/$f" ] || { echo "::error::the image kit file $image/$f is missing"; exit 1; }
+  cp "$image/$f" "$kit/$f"
+done
 echo "flow bundles copied"
