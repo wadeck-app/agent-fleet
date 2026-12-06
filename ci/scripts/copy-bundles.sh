@@ -12,4 +12,6 @@ cp packages/flow-cli/dist-bundle/mcp-server.cjs    packages/flow-cli-dist/mcp-se
 # Folder names must match src/daemon/AppModules.ts.
 cp -r packages/flow-cli/dist-bundle/app-module                packages/flow-cli-dist/app-module
 cp -r packages/flow-cli/dist-bundle/app-module-flow-chart     packages/flow-cli-dist/app-module-flow-chart
+# The sandbox plugin (flow-sandbox "npm run bundle"): the folder is the value of --plugins-dir, it holds plugin-sandbox/.
+cp -r packages/flow-sandbox/dist-plugin                       packages/flow-cli-dist/sandbox-plugin
 echo "flow bundles copied"

@@ -55,9 +55,16 @@ jobs:
               env:
                   BUNDLE_VERSION: ${{ steps.version.outputs.version }}
 
+            # The sandbox plugin ships inside the flow-cli package (sandbox-plugin/, the folder to pass as --plugins-dir), so a machine that
+            # updates flow gets the plugin built from the same sources: the wrapper embeds flow code that must match the box's flow protocol.
+            - name: Bundle the sandbox plugin
+              run: npm run bundle --workspace flow-sandbox
+              env:
+                  BUNDLE_VERSION: ${{ steps.version.outputs.version }}
+
             # ONE plain-JavaScript package (a company MDM flags an unsigned executable): the shim bin/flow.js runs flow.cjs with the Node that runs it.
             - name: Generate the package directory
-              run: bash ci/scripts/generate-dist-package.sh flow:worker.cjs:mcp-server.cjs:app-module/:app-module-flow-chart/
+              run: bash ci/scripts/generate-dist-package.sh flow:worker.cjs:mcp-server.cjs:app-module/:app-module-flow-chart/:sandbox-plugin/
               env:
                   PLATFORMS: win32-x64,darwin-arm64,linux-x64
 
