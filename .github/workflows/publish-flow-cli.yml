@@ -67,15 +67,14 @@ jobs:
             - name: Set the version
               run: (cd packages/flow-cli-dist && npm pkg set version="${{ steps.version.outputs.version }}")
 
-            # The generator (ci/scripts/generate-dist-package.sh) writes no `engines`; the bundles target node24.
-            - name: Declare the Node minimum of the main package
-              run: (cd packages/flow-cli-dist && npm pkg set engines.node=">=24")
-
             # The shared pre-publish gate (ci/scripts/verify-dist-package.sh, copied from ci-templates): no native file (by name or magic
             # bytes), the version is stamped and equal to the computed one, no optionalDependencies or dependencies, and the packed shim
             # prints exactly that version. Cheaper to catch here than after `npm publish` (a published version cannot be replaced).
             - name: Verify the package before publishing
-              run: bash ci/scripts/verify-dist-package.sh packages/flow-cli-dist flow "${{ steps.version.outputs.version }}"
+              run: |
+                  bash ci/scripts/verify-dist-package.sh packages/flow-cli-dist flow "${{ steps.version.outputs.version }}"
+                  # The generator writes engines.node (>=24, the bundles target node24); the shared gate does not check it.
+                  grep -q '"node": ">=24"' packages/flow-cli-dist/package.json || { echo "::error::package.json has no engines.node >=24"; exit 1; }
 
             # A single directory: the artifact root is that directory itself (it is downloaded into the same path).
             - name: Upload artifacts

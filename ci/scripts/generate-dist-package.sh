@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Copied from C:/Workspace_Tooling/ci-templates commit e03a0ac (scripts/generate-dist-package.sh): re-sync from there, do not edit here.
+# Copied from C:/Workspace_Tooling/ci-templates at revision 3f94890 (scripts/generate-dist-package.sh): re-sync from there, do not edit here.
 # Generates the ONE package directory of a launcher-less CLI (JS shim + package.json) for npm publish. No platform package, no
-# optionalDependencies, no native file.
+# optionalDependencies, no native file. For a CLI that still ships the Go launcher use generate-platform-packages.sh instead.
 # Called by CI before the job copies the bundles into packages/<cli>-cli-dist/. Not needed locally.
 #
 # Usage:
@@ -25,6 +25,10 @@
 #   PLATFORMS       Comma list of the hosts the shim accepts, among win32-x64, darwin-arm64, darwin-x64, linux-x64. REQUIRED (no
 #                   default: a new CLI states what it supports). Baked into the shim as {{PLATFORMS}}: any other host is refused
 #                   by the shim with "unsupported platform".
+#   NODE_ENGINE     engines.node range written in the package.json (default ">=24", the Node of the whole workspace; the shim
+#                   runs the bundle with the Node that runs it, so the published package must say which one it needs).
+#   INJECT_BUNDLE_OVERRIDE  0 (default) or 1: baked into the shim as {{INJECT_BUNDLE_OVERRIDE}}. On, the shim sets
+#                   LAUNCHER_BUNDLE_OVERRIDE=<its own bundle> in the child environment (replaces a value leaked by a parent CLI).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -46,6 +50,11 @@ check_platform() {
       ;;
   esac
 }
+case "${INJECT_BUNDLE_OVERRIDE:-0}" in
+  1|true) INJECT_VALUE="true" ;;
+  0|false) INJECT_VALUE="false" ;;
+  *) echo "Error: INJECT_BUNDLE_OVERRIDE='${INJECT_BUNDLE_OVERRIDE}' is not 0, 1, true or false." >&2; exit 1 ;;
+esac
 IFS=',' read -ra PLATFORM_LIST <<< "$PLATFORMS"
 for p in "${PLATFORM_LIST[@]}"; do check_platform "$p"; done
 
@@ -76,6 +85,7 @@ generate_dist() {
 
   # '|' as the sed delimiter: the package name holds a '/'.
   sed -e "s|{{CLI_NAME}}|${cli}|g" -e "s|{{PKG_NAME}}|${pkg_name}|g" -e "s|{{PLATFORMS}}|${PLATFORMS}|g" \
+      -e "s|{{INJECT_BUNDLE_OVERRIDE}}|${INJECT_VALUE}|g" \
       "${SHIM_TMPL}" > "$dir/bin/${cli}.js"
   echo "generated $dir/bin/${cli}.js"
 
@@ -87,6 +97,9 @@ generate_dist() {
 	"type": "commonjs",
 	"bin": {
 		"${cli}": "./bin/${cli}.js"
+	},
+	"engines": {
+		"node": "${NODE_ENGINE:->=24}"
 	},
 	"files": [
 		"bin/",
