@@ -3,6 +3,7 @@ import {
 	ConfigDir,
 	HookDispatcher,
 	leftoverPlatformPackageWarnings,
+	nestedScopeDir,
 	runSelfCheck,
 	scanLeftoverPlatformPackages,
 	unreadableLeftoverWarnings,
@@ -305,8 +306,12 @@ export function buildCliCommand(): Command {
 				// Never fails: the check stays ok, the warning names the command that removes it (nothing is deleted here).
 				async () => {
 					const bundlePath = resolveOwnBundlePath(FLOW_BUNDLE_NAME, fileURLToPath(import.meta.url));
-					// <node_modules>/@wadeck-app/flow-cli/flow.cjs -> <node_modules>/@wadeck-app
-					const scan = scanLeftoverPlatformPackages(path.dirname(path.dirname(bundlePath)), { cliName: 'flow-cli' });
+					// <node_modules>/@wadeck-app/flow-cli/flow.cjs -> <node_modules>/@wadeck-app (next to the package) and
+					// <node_modules>/@wadeck-app/flow-cli/node_modules/@wadeck-app (nested, where npm put the old optional dependencies)
+					const packageDir = path.dirname(bundlePath);
+					const scan = scanLeftoverPlatformPackages([path.dirname(packageDir), nestedScopeDir(packageDir)], {
+						cliName: 'flow-cli',
+					});
 					if (process.env['CLI_SELF_CHECK_QUIET'] !== '1') {
 						for (const line of [
 							...leftoverPlatformPackageWarnings(scan.found, 'flow-cli'),
