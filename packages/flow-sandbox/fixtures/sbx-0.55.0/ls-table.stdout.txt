@@ -1,0 +1,2 @@
+SANDBOX                     AGENT   STATUS      PORTS   WORKSPACE                      CREATED
+<sandbox>   shell   ● running           /tmp/flow-sbx-capture-grD7pV   4s

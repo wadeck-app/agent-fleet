@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import { PINNED_SBX_VERSION, sbxReleaseUrl } from './PinnedSbxVersion';
+import { describeSupportedSbxVersions, supportedSbxReleaseUrls } from './PinnedSbxVersion';
 import { SandboxError } from './SandboxError';
 
 /** A runnable sbx: script mocks (`.mjs`, `.js`, `.cjs`) run through node because they are not executable on Windows. */
@@ -59,7 +59,7 @@ export class SbxBinaryLocator {
 		throw new SandboxError(
 			'binary-missing',
 			`The sbx executable (Docker Sandboxes) was not found. Looked in: ${tried.join(', ') || '(nothing to search)'}. ` +
-				`Install sbx ${PINNED_SBX_VERSION} (${sbxReleaseUrl(PINNED_SBX_VERSION)}), then either add it to PATH, ` +
+				`Install sbx ${describeSupportedSbxVersions()} (${supportedSbxReleaseUrls()}), then either add it to PATH, ` +
 				'set the SBX_PATH environment variable to the executable, or pass the "binaryPath" option.'
 		);
 	}

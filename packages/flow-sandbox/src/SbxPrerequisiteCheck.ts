@@ -1,5 +1,5 @@
 import type { HostFacts } from './HostFacts';
-import { PINNED_SBX_VERSION, sbxReleaseUrl } from './PinnedSbxVersion';
+import { describeSupportedSbxVersions, isSupportedSbxVersion, supportedSbxReleaseUrls } from './PinnedSbxVersion';
 import { SandboxError } from './SandboxError';
 import type { SbxDiagnoseCheck, SbxIntrospection, SettingValue } from './SbxIntrospection';
 
@@ -123,13 +123,13 @@ export class SbxPrerequisiteCheck {
 	private async checkVersion(findings: PrerequisiteFinding[]): Promise<boolean> {
 		try {
 			const info = await this.sbx.readVersion();
-			if (info.version !== PINNED_SBX_VERSION) {
+			if (!isSupportedSbxVersion(info.version)) {
 				findings.push({
 					id: 'version-mismatch',
 					severity: 'error',
 					message:
-						`sbx ${info.version} found at ${info.binaryPath}, but flow-sandbox is pinned to sbx ${PINNED_SBX_VERSION}. ` +
-						`Install v${PINNED_SBX_VERSION} (${sbxReleaseUrl(PINNED_SBX_VERSION)}) or point SBX_PATH / the "binaryPath" option to it.`,
+						`sbx ${info.version} found at ${info.binaryPath}, but flow-sandbox is validated against sbx ${describeSupportedSbxVersions()} only. ` +
+						`Install one of them (${supportedSbxReleaseUrls()}) or point SBX_PATH / the "binaryPath" option to it.`,
 				});
 				// Every other command refuses to run on a wrong version, so checking further would only repeat this error.
 				return false;
@@ -219,7 +219,7 @@ export class SbxPrerequisiteCheck {
 				severity: 'error',
 				message:
 					`\`sbx diagnose --json\` no longer reports a "${name}" check (found: ${checks.map(c => c.name).join(', ') || 'none'}). ` +
-					`The sbx output format differs from ${PINNED_SBX_VERSION}: run the gated live check and refresh the fixtures before relying on this machine.`,
+					`The sbx output format differs from the validated versions (${describeSupportedSbxVersions()}): run the gated live check and refresh the fixtures before relying on this machine.`,
 			});
 			return;
 		}
@@ -285,7 +285,7 @@ export class SbxPrerequisiteCheck {
 				id: 'ssh-setting-missing',
 				severity: 'error',
 				message:
-					`sbx has no setting "${SSH_SETTING}" (sbx ${PINNED_SBX_VERSION} has it), so SSH agent forwarding cannot be verified. ` +
+					`sbx has no setting "${SSH_SETTING}" (sbx ${describeSupportedSbxVersions()} have it), so SSH agent forwarding cannot be verified. ` +
 					'Run the gated live check and refresh the fixtures before relying on this machine.',
 			});
 			return;

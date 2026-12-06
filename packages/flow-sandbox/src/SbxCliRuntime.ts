@@ -2,7 +2,7 @@ import * as os from 'node:os';
 
 import { HostEnvironment } from './HostEnvironment';
 import { HostPathFormatter } from './HostPathFormatter';
-import { PINNED_SBX_VERSION, sbxReleaseUrl } from './PinnedSbxVersion';
+import { describeSupportedSbxVersions, isSupportedSbxVersion, supportedSbxReleaseUrls } from './PinnedSbxVersion';
 import { PrivateEnvFile } from './PrivateEnvFile';
 import { SandboxError } from './SandboxError';
 import { SandboxRequestValidator } from './SandboxRequestValidator';
@@ -65,7 +65,7 @@ const NO_TIMEOUT_MS = 2 ** 31 - 1;
  * - Policy rules and secrets always carry `--sandbox`; no method can add a machine-wide rule.
  * - Environment values go through a private `--env-file`, secrets are read by sbx from a command: neither
  *   appears on a command line.
- * - The sbx version must equal PINNED_SBX_VERSION, checked once per instance before the first command.
+ * - The sbx version must be one of SUPPORTED_SBX_VERSIONS, checked once per instance before the first command.
  */
 export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 	private readonly env: NodeJS.ProcessEnv;
@@ -372,13 +372,13 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 
 	private async verifyVersion(): Promise<void> {
 		const found = await this.readVersion();
-		if (found.version !== PINNED_SBX_VERSION) {
+		if (!isSupportedSbxVersion(found.version)) {
 			throw new SandboxError(
 				'version-mismatch',
-				`sbx ${found.version} found at ${found.binaryPath}, but flow-sandbox is pinned to sbx ${PINNED_SBX_VERSION}. ` +
-					`Install v${PINNED_SBX_VERSION} (${sbxReleaseUrl(PINNED_SBX_VERSION)}) or point SBX_PATH / the "binaryPath" option to it. ` +
+				`sbx ${found.version} found at ${found.binaryPath}, but flow-sandbox is validated against sbx ${describeSupportedSbxVersions()} only. ` +
+					`Install one of them (${supportedSbxReleaseUrls()}) or point SBX_PATH / the "binaryPath" option to it. ` +
 					'To adopt the newer sbx instead, refresh the fixtures (scripts/CaptureSbxFixtures.mjs), run the live check ' +
-					'(scripts/live/SbxLiveCheck.mjs) and update PINNED_SBX_VERSION in src/PinnedSbxVersion.ts.'
+					'(scripts/live/SbxLiveCheck.mjs) and add the version to SUPPORTED_SBX_VERSIONS in src/PinnedSbxVersion.ts.'
 			);
 		}
 	}

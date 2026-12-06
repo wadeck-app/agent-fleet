@@ -323,7 +323,7 @@ Proof level: platform-injected unit tests (every case for both flavours) and the
 
 ### Linux box (Ubuntu)
 
-Target: headless Ubuntu 26.04, x86_64, KVM, sbx 0.51.0. **Never run there yet**: proof is unit tests with the platform injected (`HostFacts`, both flavours on any host) and the CI Linux job against the sbx mock. No real Linux run, no real sbx on Linux.
+Target: headless Ubuntu 26.04, x86_64, KVM, sbx 0.55.0 (the package `docker-sbx` installs the latest; 0.51.0 is also accepted). **Never run the plugin there yet**: proof is unit tests with the platform injected (`HostFacts`, both flavours on any host) and the CI Linux job against the sbx mock. No real Linux run, no real sbx on Linux.
 
 Prerequisites (from docs.docker.com/ai/sandboxes/install):
 
@@ -337,7 +337,7 @@ Prerequisites (from docs.docker.com/ai/sandboxes/install):
 | AWS CLI v2          | a profile whose `aws configure export-credentials --profile <p>` works without a person (no interactive SSO login at run time)                                          |
 | node >= 24, git     | on the PATH of the flow daemon                                                                                                                                          |
 
-Version: only sbx 0.51.0 is accepted. Another version fails the check with `sbx <found> found at <path>, but flow-sandbox is pinned to sbx 0.51.0. Install v0.51.0 (<release URL>) or point SBX_PATH / the "binaryPath" option to it.` A missing `sbx` lists where it looked and says to install it, put it on PATH or set `SBX_PATH`; an `sbx` file that cannot be started (for example no exec bit) fails with `Cannot start sbx (<path>): ... Check that the file exists and is executable, or set SBX_PATH / the "binaryPath" option.`
+Version: only sbx 0.51.0 and 0.55.0 are accepted (`SUPPORTED_SBX_VERSIONS`, each with captured fixtures `fixtures/sbx-<version>/`; 0.55.0 was captured on the Ubuntu box, 2026-12-06, and only its output shapes are proven: the parsers read it, the plugin has not run on it). Another version fails the check with `sbx <found> found at <path>, but flow-sandbox is validated against sbx 0.51.0 and 0.55.0 only. Install one of them (<release URLs>) or point SBX_PATH / the "binaryPath" option to it.` A missing `sbx` lists where it looked and says to install it, put it on PATH or set `SBX_PATH`; an `sbx` file that cannot be started (for example no exec bit) fails with `Cannot start sbx (<path>): ... Check that the file exists and is executable, or set SBX_PATH / the "binaryPath" option.`
 
 Preflight (`wrapper.cjs preflight`, run when the source is built; an error refuses the source with the text). On Linux it prints, first, one of:
 

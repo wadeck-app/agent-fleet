@@ -1,0 +1,19 @@
+[
+  {
+    "name": "<sandbox>",
+    "id": "13c6ac27-0204-449c-a759-be36a045924f",
+    "agent": "shell",
+    "status": "running",
+    "last_used_at": "2026-12-06T09:57:48.097635333Z",
+    "mounts": [
+      "/tmp/flow-sbx-capture-grD7pV:/tmp/flow-sbx-capture-grD7pV"
+    ],
+    "workspaces": [
+      "/tmp/flow-sbx-capture-grD7pV"
+    ],
+    "cpus": 2,
+    "memory": "2g",
+    "memory_mib": 2048,
+    "created_at": "2026-12-06T09:57:45Z"
+  }
+]

@@ -27,14 +27,14 @@ function tailExcerpt(text: string): string {
  */
 export class SbxOutputParser {
 	parseVersion(output: string): { version: string; commit: string | undefined } {
-		const match = /^sbx version v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)(?:[ \t]+([0-9a-f]{7,40}))?\s*$/m.exec(
+		const match = /^sbx version v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)(?:[ \t]+([0-9a-f]{7,40}))?(?:[ \t]+\(build [0-9A-Za-z.-]+\))?\s*$/m.exec(
 			output
 		);
 		if (match?.[1] === undefined) {
 			throw new SandboxError(
 				'output-unparsable',
 				`Cannot read the sbx version from \`sbx version\` output: "${excerpt(output)}". ` +
-					'Expected a line like "sbx version v0.51.0 <commit>". The sbx output format changed or this is not sbx: ' +
+					'Expected a line like "sbx version v0.51.0 <commit>" (0.55.0 adds " (build <number>)").The sbx output format changed or this is not sbx: ' +
 					'check which executable is used (binaryPath option / SBX_PATH).'
 			);
 		}

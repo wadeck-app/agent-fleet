@@ -649,9 +649,10 @@ describe('SbxCliRuntime environment, version and binary', () => {
 			expect(error.kind).toBe('version-mismatch');
 			expect(error.message).toContain('sbx 0.50.0 found at');
 			expect(error.message).toContain(MOCK_SBX_PATH);
-			expect(error.message).toContain('pinned to sbx 0.51.0');
+			expect(error.message).toContain('validated against sbx 0.51.0 and 0.55.0 only');
 			expect(error.message).toContain('https://github.com/docker/sbx-releases/releases/tag/v0.51.0');
-			expect(error.message).toContain('PINNED_SBX_VERSION');
+			expect(error.message).toContain('https://github.com/docker/sbx-releases/releases/tag/v0.55.0');
+			expect(error.message).toContain('SUPPORTED_SBX_VERSIONS');
 			expect(harness.callsWithVerb('create')).toEqual([]);
 
 			await rejection(runtime.list());
