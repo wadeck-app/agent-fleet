@@ -84,6 +84,8 @@ Config dir: `~/.config/flow/` (override: set `XDG_CONFIG_HOME`, the folder holds
 
 If executions keep arriving, `flow cli update --drain` makes the daemon refuse new `flow run` (error `DAEMON_DRAINING`) while running executions finish, then the update applies. `flow cli update --cancel-drain` undoes it. Runs are refused rather than queued because execution state lives only in daemon memory and the update restarts the daemon.
 
+After `flow cli rollback` the version rolled back from is blocked: a plain `flow cli update` refuses it and says why. `flow cli update --allow-blocked` installs it anyway.
+
 ## Task CLI
 
 Moved to its own repo: [wadeck-app/task](https://github.com/wadeck-app/task). Install: `npm install -g @wadeck-app/task-cli`.

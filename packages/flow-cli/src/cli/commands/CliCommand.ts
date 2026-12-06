@@ -130,13 +130,20 @@ export function buildCliCommand(): Command {
 		'Refuse new flow runs until the update applies, so running executions can finish and the update is not deferred forever'
 	);
 	updateCmd.option('--cancel-drain', 'Stop refusing new flow runs (undo --drain)');
+	updateCmd.option(
+		'--allow-blocked',
+		'Install the newest version even when a `flow cli rollback` blocked it (the update is refused otherwise, and says why)'
+	);
 	updateCmd.allowUnknownOption(false);
 	updateCmd.action(
-		async (opts: { check?: boolean; log?: boolean; drain?: boolean; cancelDrain?: boolean }, cmd: Command) => {
+		async (
+			opts: { check?: boolean; log?: boolean; drain?: boolean; cancelDrain?: boolean; allowBlocked?: boolean },
+			cmd: Command
+		) => {
 			const rawArgs = cmd.args;
 			warnUnknownArgs(
 				rawArgs.filter(a => a.startsWith('-')),
-				['--check', '--log', '--drain', '--cancel-drain'],
+				['--check', '--log', '--drain', '--cancel-drain', '--allow-blocked'],
 				'flow cli update'
 			);
 			if (opts.cancelDrain) {
@@ -175,7 +182,8 @@ export function buildCliCommand(): Command {
 				await setDaemonDraining(true);
 			}
 			// cliUpdateCommand sets UPDATER_FORCE=1, which shared-updater lets override autoUpdate: false
-			await cliUpdateCommand(updaterPath, PKG_NAME);
+			// shared-cli reads the flag from rawArgs (it has no commander); the option is declared above so --help lists it
+			await cliUpdateCommand(updaterPath, PKG_NAME, { rawArgs: opts.allowBlocked ? ['--allow-blocked'] : [] });
 		}
 	);
 	cli.addCommand(updateCmd);

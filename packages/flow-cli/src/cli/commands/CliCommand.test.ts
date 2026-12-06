@@ -244,6 +244,18 @@ describe('cli update --drain / --cancel-drain', () => {
 		expect(written).toContain('--cancel-drain');
 	});
 
+	it('--allow-blocked is handed to the shared updater as rawArgs, and is absent without the flag', async () => {
+		vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+		const { cliUpdateCommand } = await import('@wadeck-app/shared-cli/CliMetaCommands');
+		vi.mocked(cliUpdateCommand).mockClear();
+
+		await runCliArgs(['update', '--allow-blocked']);
+		await runCliArgs(['update']);
+
+		expect(vi.mocked(cliUpdateCommand).mock.calls[0]?.[2]).toEqual({ rawArgs: ['--allow-blocked'] });
+		expect(vi.mocked(cliUpdateCommand).mock.calls[1]?.[2]).toEqual({ rawArgs: [] });
+	});
+
 	it('--drain still runs the updater when no daemon is running, since there is nothing to drain', async () => {
 		const { DaemonNotRunningError } = await import('@wadeck-app/singleton-daemon-kit');
 		sendMock.mockRejectedValue(new DaemonNotRunningError('no daemon'));
