@@ -1,5 +1,12 @@
 // flow cli <subcommand> -- meta-commands for managing the flow CLI itself.
-import { ConfigDir, HookDispatcher, runSelfCheck } from '@wadeck-app/shared-cli';
+import {
+	ConfigDir,
+	HookDispatcher,
+	leftoverPlatformPackageWarnings,
+	runSelfCheck,
+	scanLeftoverPlatformPackages,
+	unreadableLeftoverWarnings,
+} from '@wadeck-app/shared-cli';
 import { readChannelFromConfig } from '@wadeck-app/shared-cli/ChannelConfig';
 import {
 	cliRollbackCommand,
@@ -25,11 +32,6 @@ import { FlowConfigLoader } from '../../config/FlowConfig.js';
 import { flowConfigDir } from '../../config/FlowConfigDir.js';
 import { PluginLoader } from '../../config/PluginLoader.js';
 import { FLOW_BUNDLE_NAME } from '../FlowBundleName.js';
-import {
-	leftoverPlatformPackageWarnings,
-	scanLeftoverPlatformPackages,
-	unreadableLeftoverWarnings,
-} from '../LeftoverPlatformPackages.js';
 // violations-suppress-end: ts/no-deep-relative
 import { DAEMON_TIMEOUT_TEXT, classifyDaemonContactFailure } from './DaemonContactFailure';
 import { logsCommand } from './LogsCommand.js';
@@ -304,10 +306,10 @@ export function buildCliCommand(): Command {
 				async () => {
 					const bundlePath = resolveOwnBundlePath(FLOW_BUNDLE_NAME, fileURLToPath(import.meta.url));
 					// <node_modules>/@wadeck-app/flow-cli/flow.cjs -> <node_modules>/@wadeck-app
-					const scan = scanLeftoverPlatformPackages(path.dirname(path.dirname(bundlePath)));
+					const scan = scanLeftoverPlatformPackages(path.dirname(path.dirname(bundlePath)), { cliName: 'flow-cli' });
 					if (process.env['CLI_SELF_CHECK_QUIET'] !== '1') {
 						for (const line of [
-							...leftoverPlatformPackageWarnings(scan.found),
+							...leftoverPlatformPackageWarnings(scan.found, 'flow-cli'),
 							...unreadableLeftoverWarnings(scan.unreadable),
 						]) {
 							process.stderr.write(`[warn] platform package -- ${line}\n`);
