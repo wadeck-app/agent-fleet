@@ -1,0 +1,30 @@
+id: build-sandbox-image
+name: Build the flow sandbox image on this machine
+version: '1.0.0'
+workspace: in-place
+inputs:
+  tag:
+    type: text
+    required: false
+    default: 'flow-sandbox:m9'
+steps:
+  - id: build-image
+    type: script
+    # The image kit ships inside the global @wadeck-app/flow-cli package (flow cli update brings it).
+    # The build takes minutes: `machine run` only submits this flow (fire and forget), the daemon runs it.
+    timeout: 1800
+    env:
+      IMAGE_TAG: ${{ inputs.tag }}
+    script: |
+      set -eu
+      kit="$(npm root -g)/@wadeck-app/flow-cli/sandbox-image"
+      if [ ! -f "$kit/build-image.bundle.mjs" ]; then
+        echo "image kit not found at $kit: run 'flow cli update' (needs flow >= 2026.12.6-1163)" >&2
+        exit 1
+      fi
+      cd "$kit"
+      node build-image.bundle.mjs --tag "$IMAGE_TAG"
+      echo "--- sbx template ls"
+      sbx template ls
+      echo "--- sbx ls"
+      sbx ls

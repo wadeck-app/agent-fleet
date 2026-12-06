@@ -18,7 +18,7 @@ cp -r packages/flow-sandbox/dist-plugin                       packages/flow-cli-
 image=packages/flow-sandbox/image
 kit=packages/flow-cli-dist/sandbox-image
 mkdir -p "$kit/browser" "$kit/opt-flow"
-for f in Dockerfile package.json package-lock.json mcp-callback-forwarder.cjs build-image.bundle.mjs browser/package.json browser/package-lock.json   opt-flow/worker.cjs opt-flow/inner-bridge.cjs opt-flow/mcp-server.cjs; do
+for f in build-sandbox-image.yml Dockerfile package.json package-lock.json mcp-callback-forwarder.cjs build-image.bundle.mjs browser/package.json browser/package-lock.json   opt-flow/worker.cjs opt-flow/inner-bridge.cjs opt-flow/mcp-server.cjs; do
   [ -f "$image/$f" ] || { echo "::error::the image kit file $image/$f is missing"; exit 1; }
   cp "$image/$f" "$kit/$f"
 done
