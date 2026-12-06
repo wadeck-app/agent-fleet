@@ -27,7 +27,9 @@ import { describeUpdateState } from './UpdateStateStatus';
 declare const __FLOW_CLI_VERSION__: string;
 
 const PKG_NAME = '@wadeck-app/flow-cli';
-const baseConfigDir = process.env['FLOW_CONFIG_DIR'] ?? ConfigDir.get(FLOW_CONFIG_DIR_NAME);
+// The same folder as the CLI and the daemon (XDG_CONFIG_HOME or ~/.config, then flow/): a second variable here made the updater write its
+// state (update-state.json, blocked-versions.json) where `flow cli rollback` did not look.
+const baseConfigDir = ConfigDir.get(FLOW_CONFIG_DIR_NAME);
 const currentVersion = typeof __FLOW_CLI_VERSION__ !== 'undefined' ? __FLOW_CLI_VERSION__ : '0.0.0-dev';
 
 // A repo-built bundle (version not CalVer) must never modify the global install: an interrupted

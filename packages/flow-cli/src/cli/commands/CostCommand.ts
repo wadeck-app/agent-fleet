@@ -93,7 +93,7 @@ export function registerCostCommand(program: Command, getConfigDir: () => string
 				if (typeof code === 'string') {
 					console.error(
 						`Cannot read the executions directory under ${getConfigDir()} (${code}: ${normalizeError(err).message}). ` +
-							'Check that it exists and is readable, or that XDG_CONFIG_HOME points to the folder holding the flow config directory (FLOW_CONFIG_DIR is read only by the updater, not by this command).'
+							'Check that it exists and is readable, or that XDG_CONFIG_HOME points to the folder holding the flow config directory.'
 					);
 					process.exit(1);
 				}

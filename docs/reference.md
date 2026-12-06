@@ -70,7 +70,7 @@ flow cli update                         # manual update
 | `flow docs`        | Show flow YAML documentation                                 |
 | `flow cli update`  | Update to latest release                                     |
 
-Config dir: `~/.config/flow/` (override: set `XDG_CONFIG_HOME`, the folder holds `flow/`; `FLOW_CONFIG_DIR` is read only by the background updater, not by the CLI). Auto-updates in background on every invocation.
+Config dir: `~/.config/flow/` (override: set `XDG_CONFIG_HOME`, the folder holds `flow/`; the CLI, the daemon and the background updater all read it). Auto-updates in background on every invocation.
 
 **Project names**: `flow show` and `flow history` print an execution's project as `name (id)`; a soft-deleted project as `name (id, removed)`; an id the registry never knew (or an unreadable registry) as the bare id.
 

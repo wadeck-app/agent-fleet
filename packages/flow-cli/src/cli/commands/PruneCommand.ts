@@ -95,7 +95,7 @@ export function registerPruneCommand(program: Command, getConfigDir: () => strin
 			} catch (err) {
 				return fail(
 					`Cannot read the executions directory ${executionsDir} (${normalizeError(err).message}). ` +
-						'Check that it exists and is readable, or that XDG_CONFIG_HOME points to the folder holding the flow config directory (FLOW_CONFIG_DIR is read only by the updater, not by this command).'
+						'Check that it exists and is readable, or that XDG_CONFIG_HOME points to the folder holding the flow config directory.'
 				);
 			}
 			const warning = describeSkippedExecutions(report.skipped);

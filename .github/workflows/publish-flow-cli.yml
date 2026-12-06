@@ -241,7 +241,7 @@ jobs:
 
     # Same checks as smoke-linux on a real Windows runner: the shim must start under npm's flow.cmd, and `flow start` must
     # leave a daemon through the hidden-VBS path (DaemonBackgroundSpawner) that outlives the step. The daemon files go to a
-    # config directory in the runner temp directory (FLOW_CONFIG_DIR), never to the runner profile. Like the other smokes:
+    # config directory in the runner temp directory (XDG_CONFIG_HOME), never to the runner profile. Like the other smokes:
     # nothing depends on it and it cannot fail the run (continue-on-error): the publish already happened when it runs.
     smoke-windows:
         needs: [build-and-test, publish]
@@ -266,9 +266,8 @@ jobs:
             # The runner context is not available in a job-level `env`, so the isolation is exported from a step.
             - name: Point the daemon files at the runner temp directory
               run: |
-                  # The CLI and the daemon read XDG_CONFIG_HOME (<it>/flow); only the background updater reads FLOW_CONFIG_DIR: set both to the same place.
+                  # The CLI, the daemon and the updater all read XDG_CONFIG_HOME (the daemon files are under <it>/flow).
                   echo "XDG_CONFIG_HOME=$RUNNER_TEMP\\flow-smoke-config" >> "$GITHUB_ENV"
-                  echo "FLOW_CONFIG_DIR=$RUNNER_TEMP\\flow-smoke-config\\flow" >> "$GITHUB_ENV"
                   echo "FLOW_DAEMON_PORT=0" >> "$GITHUB_ENV"
                   echo "FLOW_QUEUE_EVENTS=0" >> "$GITHUB_ENV"
                   echo "APP_CORE_PORT=1" >> "$GITHUB_ENV"
