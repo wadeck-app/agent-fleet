@@ -266,7 +266,9 @@ jobs:
             # The runner context is not available in a job-level `env`, so the isolation is exported from a step.
             - name: Point the daemon files at the runner temp directory
               run: |
-                  echo "FLOW_CONFIG_DIR=$RUNNER_TEMP\\flow-smoke-config" >> "$GITHUB_ENV"
+                  # The CLI and the daemon read XDG_CONFIG_HOME (<it>/flow); only the background updater reads FLOW_CONFIG_DIR: set both to the same place.
+                  echo "XDG_CONFIG_HOME=$RUNNER_TEMP\\flow-smoke-config" >> "$GITHUB_ENV"
+                  echo "FLOW_CONFIG_DIR=$RUNNER_TEMP\\flow-smoke-config\\flow" >> "$GITHUB_ENV"
                   echo "FLOW_DAEMON_PORT=0" >> "$GITHUB_ENV"
                   echo "FLOW_QUEUE_EVENTS=0" >> "$GITHUB_ENV"
                   echo "APP_CORE_PORT=1" >> "$GITHUB_ENV"
