@@ -4,3 +4,4 @@ image/opt-flow/
 !image/package-lock.json
 # The sandbox plugin artifact built by `npm run bundle` (scripts/BundlePlugin.mjs)
 dist-plugin/
+image/build-image.bundle.mjs
