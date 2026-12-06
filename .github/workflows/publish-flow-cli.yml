@@ -163,6 +163,8 @@ jobs:
         timeout-minutes: 15
         continue-on-error: true
         steps:
+            - uses: actions/checkout@v5
+
             - uses: actions/setup-node@v5
               with:
                   node-version: '24'
@@ -181,6 +183,16 @@ jobs:
                   test -n "$out" || { echo "::error::flow --version printed nothing"; exit 1; }
                   case "$out" in *"${{ needs.build-and-test.outputs.version }}"*) ;; *) echo "::error::unexpected version: $out"; exit 1;; esac
 
+            # Replaces the global install by the previous published version, updates, rolls back (see the script); the config folder is private.
+            - name: flow cli update and flow cli rollback
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  XDG_CONFIG_HOME: ${{ runner.temp }}/flow-smoke-update-config
+                  FLOW_DAEMON_PORT: '0'
+                  FLOW_QUEUE_EVENTS: '0'
+                  APP_CORE_PORT: '1'
+              run: bash ci/scripts/smoke-update-rollback.sh "${{ needs.build-and-test.outputs.version }}"
+
     # Same check as smoke-macos on a real Linux x64 runner, plus the daemon: `flow start` must leave a daemon that
     # outlives the step that started it (own session, see DaemonBackgroundSpawner), `flow status` must see it and
     # `flow stop` must end it. HOME and XDG_CONFIG_HOME of the daemon steps point into the runner temp directory so the
@@ -192,6 +204,8 @@ jobs:
         timeout-minutes: 15
         continue-on-error: true
         steps:
+            - uses: actions/checkout@v5
+
             - uses: actions/setup-node@v5
               with:
                   node-version: '24'
@@ -239,6 +253,15 @@ jobs:
                   echo "flow status after stop: $out"
                   case "$out" in *stopped*) ;; *) echo "::error::the daemon is still up after flow stop: $out"; exit 1;; esac
 
+            - name: flow cli update and flow cli rollback
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  XDG_CONFIG_HOME: ${{ runner.temp }}/flow-smoke-update-config
+                  FLOW_DAEMON_PORT: '0'
+                  FLOW_QUEUE_EVENTS: '0'
+                  APP_CORE_PORT: '1'
+              run: bash ci/scripts/smoke-update-rollback.sh "${{ needs.build-and-test.outputs.version }}"
+
     # Same checks as smoke-linux on a real Windows runner: the shim must start under npm's flow.cmd, and `flow start` must
     # leave a daemon through the hidden-VBS path (DaemonBackgroundSpawner) that outlives the step. The daemon files go to a
     # config directory in the runner temp directory (XDG_CONFIG_HOME), never to the runner profile. Like the other smokes:
@@ -252,6 +275,8 @@ jobs:
             run:
                 shell: bash
         steps:
+            - uses: actions/checkout@v5
+
             - uses: actions/setup-node@v5
               with:
                   node-version: '24'
@@ -295,3 +320,9 @@ jobs:
                   out="$(flow status)"
                   echo "flow status after stop: $out"
                   case "$out" in *stopped*) ;; *) echo "::error::the daemon is still up after flow stop: $out"; exit 1;; esac
+
+            # XDG_CONFIG_HOME, FLOW_DAEMON_PORT, FLOW_QUEUE_EVENTS and APP_CORE_PORT come from the isolation step above.
+            - name: flow cli update and flow cli rollback
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: bash ci/scripts/smoke-update-rollback.sh "${{ needs.build-and-test.outputs.version }}"
