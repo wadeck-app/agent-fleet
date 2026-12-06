@@ -3,6 +3,7 @@ import type { Command } from 'commander';
 import { NodeProcessRunner, type ProcessResult, type ProcessRunner, ProgramNotFoundError } from './NodeProcessRunner';
 import { RemoteActionParser } from './RemoteActionParser';
 import { RemoteCommandLine, type RemoteInvocation, type RemoteRequest, RemoteUsageError } from './RemoteCommandLine';
+import { buildRemoteManifest, formatRemoteManifest } from './RemoteManifest';
 import { type RemoteOutcome, RemoteResultReader } from './RemoteResultReader';
 
 const MACHINE_PROGRAM = 'machine';
@@ -35,6 +36,11 @@ Command sent (option order is fixed so one allow entry matches every call):
   flow show <flowId> --json
   flow versions <flowId>
   flow run <ref> [-i k=v ...] [-p P] [--wait] [--timeout D] --json
+
+flow remote manifest [--project <name>]
+  Prints ONE JSON manifest (stdout only) listing the commands above as exact entries and typed templates, for the administrator of
+  a target: flow remote manifest | machine batch-allow <target> --manifest - --shell sh --why "flow remote"   (add --check to validate only).
+  --project <name> adds the exact entry of the sandbox image build (flow run on build-sandbox-image.yml) for that project.
 
 Values are checked before anything is sent and never quoted or escaped. start, stop and prune are not supported.
 --json prints the document of "machine run --json" as is.
@@ -179,33 +185,72 @@ export function registerRemoteCommand(
 	exit: (code: number) => void = code => void process.exit(code)
 ): void {
 	program
-		.command('remote <machine> <command> [args...]')
+		.command('remote <machine> [command] [args...]')
 		.description(
 			'Run a flow command on another machine through the machine CLI (status, history, show, versions, run)'
 		)
 		.option('--shell <shell>', 'Shell of the target: sh, bash, cmd or ps (default: the one machine picks)')
 		.option('--json', 'Print the JSON document of "machine run --json" as is')
+		.option(
+			'--project <name>',
+			'Only for "flow remote manifest": the project the sandbox image build runs in (adds that entry)'
+		)
 		// Options of the remote command (-n, -i, -p, ...) are read by RemoteActionParser, not by commander.
 		.allowUnknownOption()
 		.addHelpText('after', HELP_TEXT)
-		.action(async (machine: string, command: string, args: string[], opts: { shell?: string; json?: boolean }) => {
-			let action;
-			try {
-				action = RemoteActionParser.parse(command, args);
-			} catch (err) {
-				if (err instanceof RemoteUsageError) {
-					output.stderr(`[flow remote] ${err.message}\n`);
+		.action(
+			async (
+				machine: string,
+				command: string | undefined,
+				args: string[],
+				opts: { shell?: string; json?: boolean; project?: string }
+			) => {
+				// `flow remote manifest` (no command): the allow-set manifest for `machine batch-allow`, JSON only on stdout.
+				if (command === undefined) {
+					if (machine === 'manifest') {
+						let manifest;
+						try {
+							manifest = buildRemoteManifest(opts.project === undefined ? {} : { project: opts.project });
+						} catch (err) {
+							if (err instanceof RemoteUsageError) {
+								output.stderr(`[flow remote] ${err.message}\n`);
+								exit(REMOTE_EXIT_USAGE);
+								return;
+							}
+							throw err;
+						}
+						if (opts.project === undefined) {
+							output.stderr(
+								'[flow remote] The sandbox image build entry is NOT in this manifest: it is an exact command and needs its project (flow remote manifest --project <name>).\n'
+							);
+						}
+						output.stdout(formatRemoteManifest(manifest));
+						return;
+					}
+					output.stderr(
+						`[flow remote] Missing command after "${machine}": one of status, history, show, versions, run ("flow remote --help" shows the grammar).\n`
+					);
 					exit(REMOTE_EXIT_USAGE);
 					return;
 				}
-				throw err;
+				let action;
+				try {
+					action = RemoteActionParser.parse(command, args);
+				} catch (err) {
+					if (err instanceof RemoteUsageError) {
+						output.stderr(`[flow remote] ${err.message}\n`);
+						exit(REMOTE_EXIT_USAGE);
+						return;
+					}
+					throw err;
+				}
+				const code = await new RemoteExecutor(runner, output).execute(
+					{ machine, action, ...(opts.shell === undefined ? {} : { shell: opts.shell }) },
+					opts.json === true
+				);
+				if (code !== 0) {
+					exit(code);
+				}
 			}
-			const code = await new RemoteExecutor(runner, output).execute(
-				{ machine, action, ...(opts.shell === undefined ? {} : { shell: opts.shell }) },
-				opts.json === true
-			);
-			if (code !== 0) {
-				exit(code);
-			}
-		});
+		);
 }

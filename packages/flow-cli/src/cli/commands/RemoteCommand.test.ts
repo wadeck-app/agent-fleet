@@ -63,6 +63,37 @@ describe('RemoteCommand', () => {
 		exits = [];
 	});
 
+	it('manifest prints one JSON document on stdout, spawns nothing and says on stderr that the image build entry is left out', async () => {
+		const runner = answering(result());
+		await invoke(runner, 'manifest');
+		expect(runner.calls).toEqual([]);
+		const manifest = JSON.parse(out) as { v: number; entries: { id: string }[] };
+		expect(manifest.v).toBe(1);
+		expect(manifest.entries.map(entry => entry.id)).not.toContain('sandbox-image-build');
+		expect(err).toContain('sandbox image build entry is NOT in this manifest');
+		expect(exits).toEqual([]);
+	});
+
+	it('manifest --project adds the exact image build entry and stays silent on stderr', async () => {
+		await invoke(answering(result()), 'manifest', '--project', 'todo');
+		const manifest = JSON.parse(out) as { entries: { id: string; text: string }[] };
+		expect(manifest.entries.find(entry => entry.id === 'sandbox-image-build')?.text).toContain('-p todo');
+		expect(err).toBe('');
+	});
+
+	it('manifest --project with a bad name exits 2 and prints no manifest', async () => {
+		await invoke(answering(result()), 'manifest', '--project', 'to do');
+		expect(out).toBe('');
+		expect(err).toContain('--project');
+		expect(exits).toEqual([2]);
+	});
+
+	it('a machine without a command exits 2 with the grammar hint instead of a commander error', async () => {
+		await invoke(answering(result()), 'box');
+		expect(err).toContain('Missing command after "box"');
+		expect(exits).toEqual([2]);
+	});
+
 	it('prints the remote stdout and exits 0 on success, sending exactly the built command', async () => {
 		const runner = answering(result());
 		await invoke(runner, 'box', '--shell', 'sh', 'history', '-n', '20', '--offset', '0');

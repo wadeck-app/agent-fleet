@@ -151,7 +151,8 @@ export class RemoteCommandLine {
 		return RemoteCommandLine.enumeration('--shell', value, REMOTE_SHELLS);
 	}
 
-	private static name(label: string, value: string): string {
+	/** Validates a name (flow id, project, ...) against the `name(dot)` type of the machine; throws a RemoteUsageError naming the label. */
+	static name(label: string, value: string): string {
 		if (value.length > MAX_NAME_LENGTH || !NAME_PATTERN.test(value) || value.includes('..')) {
 			throw RemoteCommandLine.refusal(label, value, NAME_CHARSET);
 		}

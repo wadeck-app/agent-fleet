@@ -61,6 +61,7 @@ The project is resolved, in order, from `-p/--project <name|alias|id>`, then `FL
 - A command the target does not allow is refused (`refused:not-allowed`) and shows in the target's requests: after approval, run it again.
 - Exit codes: remote exit code, 2 usage or validation, 1 any other failure (refusal, timeout, unreachable, unreadable answer: raw text printed).
 - A pinned `id@x.y.z` or `-i` value cannot be covered by a typed machine parameter (no `@` or free-text type): allow those commands as exact entries.
+- `flow remote manifest [--project <name>]` prints ONE JSON manifest (stdout only) of these commands as exact entries and typed templates, for `machine batch-allow` (one signed card instead of one held request per call): `flow remote manifest --project todo | machine batch-allow <target> --manifest - --shell sh --why "flow remote"` (`--check` validates only). Option combinations not listed there (`-i`, `--id`, pinned `id@x.y.z`) need their own entries. `--project` adds the exact entry of the sandbox image build (`flow run "$(npm root -g)/@wadeck-app/flow-cli/sandbox-image/build-sandbox-image.yml" -p <name>`), which holds a shell substitution and cannot be a typed template; without it stderr says the entry is left out.
 
 ## Starting the stack
 
