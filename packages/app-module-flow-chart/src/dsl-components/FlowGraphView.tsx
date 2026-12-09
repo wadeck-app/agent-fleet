@@ -18,7 +18,6 @@ import { definitionNoteOf } from './DefinitionNote.js';
 import { FlowStepNode } from './FlowStepNode.js';
 import { pickFocusStep } from './FocusStep.js';
 import type { LayoutDirection } from './GraphLayout.js';
-import { GraphLegend } from './GraphLegend.js';
 import { InitialViewport } from './InitialViewport.js';
 import { nodeStyle } from './NodeAppearance.js';
 import { useShellColorMode } from './ShellColorMode.js';
@@ -27,6 +26,7 @@ import { StepDetailsPanel } from './StepDetailsPanel.js';
 import { StepPanelDock } from './StepPanelDock.js';
 import { useStepPanelExperiment } from './StepPanelExperiment.js';
 import { toFlowElements } from './ToFlowElements.js';
+import { GraphLegend } from './forks/GraphLegend.js';
 
 const NODE_TYPES = { step: FlowStepNode };
 

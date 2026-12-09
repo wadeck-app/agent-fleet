@@ -1,7 +1,14 @@
-import { EDGE_LEGEND } from './EdgeStyle.js';
-import { PATH_LEGEND } from './NodeAppearance.js';
-import { STATUS_LEGEND, statusStyle } from './StatusStyle.js';
-import { EdgeSample } from './forks/EdgeSample.js';
+import { EDGE_LEGEND } from '../EdgeStyle.js';
+import { PATH_LEGEND } from '../NodeAppearance.js';
+import { STATUS_LEGEND, statusStyle } from '../StatusStyle.js';
+import { EdgeSample } from './EdgeSample.js';
+
+/**
+ * @fork
+ * @upstream none
+ * @lacks the legend of a flow chart: swatches of the status, path and edge looks the graph uses, each with a glyph and a label; no dsl-ui component draws a swatch list
+ * @considered Badge, Tag, Text, HorizontalStack
+ */
 
 interface GraphLegendProps {
 	/** What the chart shows, in the words of the header (ChartMode). */

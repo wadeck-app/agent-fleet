@@ -1,7 +1,7 @@
 import { ButtonLink, HorizontalStack, VerticalStack } from '@wadeck-app/dsl-ui';
 
-import { IOLinkList } from './IOLinkList.js';
 import type { IOView } from './StepIODetails.js';
+import { IOLinkList } from './forks/IOLinkList.js';
 import { LabelledSection } from './forks/LabelledSection.js';
 
 /** Steps this one reads from and steps that read it; the Logs link of the step comes after them. */

@@ -1,19 +1,17 @@
 import type { ReactNode } from 'react';
 
-import { CopyButton, DateText } from '@wadeck-app/dsl-ui';
+import { DateText } from '@wadeck-app/dsl-ui';
 import type { FlowGraphNode } from 'flow-core';
 
 import { InputsSection } from './InputsSection.js';
 import { LinksSection } from './LinksSection.js';
 import { OutputsSection } from './OutputsSection.js';
-import type { DensityClasses } from './PanelDensity.js';
-import { RunFactsSection } from './RunFactsSection.js';
 import { describeStep } from './StepDetails.js';
 import { describeIO } from './StepIODetails.js';
-
-// Written out in full: Tailwind finds classes by scanning source text. The height cap comes from the density.
-const ERROR_BLOCK_CLASS =
-	'overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere] rounded-md border border-danger bg-danger-bg p-2 font-mono text-xs text-danger-text';
+import { ErrorTextBlock } from './forks/ErrorTextBlock.js';
+import type { DensityClasses } from './forks/PanelDensity.js';
+import { RunFactsSection } from './forks/RunFactsSection.js';
+import { StepSummary } from './forks/StepSummary.js';
 
 export type PanelSectionId = 'summary' | 'error' | 'inputs' | 'links' | 'outputs';
 
@@ -37,20 +35,6 @@ export interface PanelSectionsInput {
 	density: DensityClasses;
 }
 
-function ErrorBlock({ error, heightClass, showHeading }: { error: string; heightClass: string; showHeading: boolean }) {
-	return (
-		<section aria-label="Error">
-			<div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-				{showHeading ? <div className="text-xs font-semibold text-danger-text">Error</div> : <span />}
-				<CopyButton text={error} label="Copy error" />
-			</div>
-			<pre className={`${heightClass} ${ERROR_BLOCK_CLASS}`} aria-label="Error text">
-				{error}
-			</pre>
-		</section>
-	);
-}
-
 /** The blocks of the panel of a step, in reading order; a block without content is left out. */
 export function buildPanelSections({
 	step,
@@ -67,24 +51,16 @@ export function buildPanelSections({
 			title: 'Summary',
 			openByDefault: error === undefined,
 			render: () => (
-				<div className="flex flex-col gap-3">
-					{outcome !== undefined && (
-						<p className="text-xs">
-							{outcome.text} <span className="italic text-muted">({outcome.basis})</span>
-						</p>
-					)}
-					<dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-						{rows.map(row => (
-							<div key={row.label} className="contents">
-								<dt className="text-muted">{row.label}</dt>
-								<dd className="break-words" title={row.title}>
-									{row.isDate === true ? <DateText value={row.value} dateStyle="long" /> : row.value}
-								</dd>
-							</div>
-						))}
-					</dl>
+				<StepSummary
+					outcome={outcome}
+					facts={rows.map(row => ({
+						label: row.label,
+						title: row.title,
+						value: row.isDate === true ? <DateText value={row.value} dateStyle="long" /> : row.value,
+					}))}
+				>
 					{io !== undefined && <RunFactsSection view={io} />}
-				</div>
+				</StepSummary>
 			),
 		},
 	];
@@ -93,7 +69,9 @@ export function buildPanelSections({
 			id: 'error',
 			title: 'Error',
 			openByDefault: true,
-			render: showHeading => <ErrorBlock error={error} heightClass={density.block} showHeading={showHeading} />,
+			render: showHeading => (
+				<ErrorTextBlock error={error} heightClass={density.block} showHeading={showHeading} />
+			),
 		});
 	}
 	if (io !== undefined) {

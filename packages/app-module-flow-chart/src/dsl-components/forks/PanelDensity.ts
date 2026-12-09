@@ -1,4 +1,4 @@
-import type { StepPanelDensity } from './StepPanelExperiment.js';
+import type { StepPanelDensity } from '../StepPanelExperiment.js';
 
 /** Classes that differ between the densities, written out in full: Tailwind finds classes by scanning source text. */
 export interface DensityClasses {
@@ -19,3 +19,8 @@ export const DENSITY_CLASSES: Record<StepPanelDensity, DensityClasses> = {
 	comfortable: { text: 'text-sm', padding: 'px-4 py-3', gap: 'gap-3', block: 'max-h-56' },
 	compact: { text: 'text-xs', padding: 'px-3 py-2', gap: 'gap-2', block: 'max-h-32' },
 };
+
+/** The scrolling body of a block-per-tab or collapsible panel: scroll behaviour plus the padding of the density. */
+export function panelBodyClass(classes: DensityClasses): string {
+	return `${PANEL_BODY_SCROLL_CLASS} ${classes.padding}`;
+}
