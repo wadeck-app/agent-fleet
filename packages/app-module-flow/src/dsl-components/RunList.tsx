@@ -1,15 +1,16 @@
-import { Link } from 'react-router-dom';
-
 import { Badge, useDateFormat } from '@wadeck-app/dsl-ui';
 
 import { RUN_LIST_KEYS, type RunListProps, parseRunListRows, runLink, runStatusVariant } from './RunListProps.js';
+import { NoShrinkSlot } from './forks/NoShrinkSlot.js';
+import { RefusalMessage } from './forks/RefusalMessage.js';
+import { RunFlowName } from './forks/RunFlowName.js';
+import { RunListEmpty } from './forks/RunListEmpty.js';
+import { RunListFrame } from './forks/RunListFrame.js';
+import { RunRowLink } from './forks/RunRowLink.js';
+import { RunStartTime } from './forks/RunStartTime.js';
 
 function refusal(children: string) {
-	return (
-		<span role="alert" className="text-xs text-danger-text">
-			{children}
-		</span>
-	);
+	return <RefusalMessage>{children}</RefusalMessage>;
 }
 
 /**
@@ -44,37 +45,28 @@ export function RunList({ runs, to, emptyMessage, unexpectedKeys }: RunListProps
 		return refusal((err as Error).message);
 	}
 	if (rows.length === 0) {
-		return <p className="px-3 py-2 text-sm text-muted">{emptyMessage}</p>;
+		return <RunListEmpty>{emptyMessage}</RunListEmpty>;
 	}
 	return (
-		<ul className="min-w-0 divide-y divide-border overflow-hidden rounded-md border border-border">
+		<RunListFrame>
 			{rows.map(row => (
-				<li key={row.executionId} className="min-w-0">
-					<Link
-						to={runLink(to, row.executionId)}
-						className="flex min-w-0 items-center gap-2 px-2 py-1.5 text-sm hover:bg-surface-hover"
-					>
-						{/* A Badge has no tooltip prop: the title sits on its wrapper; empty = no title attribute. */}
-						<span className="shrink-0" title={row.statusHint === '' ? undefined : row.statusHint}>
-							<Badge
-								label={row.statusLabel}
-								variant={runStatusVariant(row.statusLabel)}
-								tone="subtle"
-								size="sm"
-							/>
-						</span>
-						<span className="min-w-0 flex-1 truncate" title={row.flowId}>
-							{row.flowId}
-						</span>
-						{/* The start is written by the central formatter; the exact timestamp is the tooltip of the date text itself (set here, not left to DateText: the link must not hide it and the host's DateText may not add it). */}
-						<span className="shrink-0 whitespace-nowrap text-xs text-muted">
-							<time dateTime={new Date(row.startedAt).toISOString()} title={dates.exact(row.startedAt)}>
-								{dates.format(row.startedAt, 'short')}
-							</time>
-						</span>
-					</Link>
-				</li>
+				<RunRowLink key={row.executionId} to={runLink(to, row.executionId)}>
+					{/* A Badge has no tooltip prop: the title sits on its wrapper; empty = no title attribute. */}
+					<NoShrinkSlot title={row.statusHint === '' ? undefined : row.statusHint}>
+						<Badge
+							label={row.statusLabel}
+							variant={runStatusVariant(row.statusLabel)}
+							tone="subtle"
+							size="sm"
+						/>
+					</NoShrinkSlot>
+					<RunFlowName>{row.flowId}</RunFlowName>
+					{/* The start is written by the central formatter; the exact timestamp is the tooltip of the date text itself (set here, not left to DateText: the link must not hide it and the host's DateText may not add it). */}
+					<RunStartTime dateTime={new Date(row.startedAt).toISOString()} title={dates.exact(row.startedAt)}>
+						{dates.format(row.startedAt, 'short')}
+					</RunStartTime>
+				</RunRowLink>
 			))}
-		</ul>
+		</RunListFrame>
 	);
 }

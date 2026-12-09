@@ -1,5 +1,11 @@
-import { stepColor, stepHue } from './LogStreamModel.js';
-import { orderedName } from './StepNames.js';
+/**
+ * @fork
+ * @upstream none
+ * @lacks a pill whose border and tint come from the execution order of a flow step, dashed for a run event; Tag and Badge take a fixed variant, not a computed hue
+ * @considered Tag, Badge, Text
+ */
+import { stepColor, stepHue } from '../LogStreamModel.js';
+import { orderedName } from '../StepNames.js';
 
 // A step has a hue from its execution order; the tint keeps the text readable in the light and the dark theme.
 const PILL_CLASS = 'inline-block max-w-full truncate rounded border px-1.5 align-middle font-mono text-xs leading-5';

@@ -2,12 +2,11 @@ import { ChipButton } from '@wadeck-app/dsl-ui';
 
 import { LOG_LEVELS, type LogStreamStep } from './LogStreamProps.js';
 import { displayStepName } from './StepNames.js';
-import { StepPill } from './StepPill.js';
 import type { UrlLogFilter } from './UrlLogFilter.js';
-
-const STRIP_CLASS =
-	'sticky top-shell-bar z-10 -mx-1 mb-2 flex flex-col gap-1 border-b border-border bg-bg px-1 pb-1.5 pt-1';
-const ROW_CLASS = 'flex flex-wrap gap-1';
+import { ChipRow } from './forks/ChipRow.js';
+import { StepChipContent } from './forks/StepChipContent.js';
+import { StepChipStrip } from './forks/StepChipStrip.js';
+import { StepPill } from './forks/StepPill.js';
 
 function linesText(count: number): string {
 	return `${count} ${count === 1 ? 'line' : 'lines'}`;
@@ -20,8 +19,8 @@ function linesText(count: number): string {
 export function StepChips({ steps, filter }: { steps: readonly LogStreamStep[]; filter: UrlLogFilter }) {
 	const shown = steps.filter(step => step.lineCount > 0 || step.stepId === filter.step);
 	return (
-		<div className={STRIP_CLASS}>
-			<nav aria-label="Steps" className={ROW_CLASS}>
+		<StepChipStrip>
+			<ChipRow label="Steps">
 				<ChipButton active={filter.step === null} aria-label="All steps" onClick={() => filter.setStep(null)}>
 					All steps
 				</ChipButton>
@@ -32,14 +31,14 @@ export function StepChips({ steps, filter }: { steps: readonly LogStreamStep[]; 
 						aria-label={`${displayStepName(step.stepId)}, ${linesText(step.lineCount)}`}
 						onClick={() => filter.setStep(filter.step === step.stepId ? null : step.stepId)}
 					>
-						<span className="inline-flex items-center gap-1">
-							<StepPill stepId={step.stepId} order={step.order} />
-							<span className="text-muted">{step.lineCount}</span>
-						</span>
+						<StepChipContent
+							pill={<StepPill stepId={step.stepId} order={step.order} />}
+							count={step.lineCount}
+						/>
 					</ChipButton>
 				))}
-			</nav>
-			<nav aria-label="Levels" className={ROW_CLASS}>
+			</ChipRow>
+			<ChipRow label="Levels">
 				<ChipButton active={filter.level === null} aria-label="Any level" onClick={() => filter.setLevel(null)}>
 					Any level
 				</ChipButton>
@@ -53,7 +52,7 @@ export function StepChips({ steps, filter }: { steps: readonly LogStreamStep[]; 
 						{level}
 					</ChipButton>
 				))}
-			</nav>
-		</div>
+			</ChipRow>
+		</StepChipStrip>
 	);
 }

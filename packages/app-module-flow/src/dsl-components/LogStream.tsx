@@ -7,13 +7,10 @@ import {
 	parseLogStreamSteps,
 } from './LogStreamProps.js';
 import { LogStreamView } from './LogStreamView.js';
+import { RefusalMessage } from './forks/RefusalMessage.js';
 
 function refusal(children: string) {
-	return (
-		<span role="alert" className="text-xs text-danger-text">
-			{children}
-		</span>
-	);
+	return <RefusalMessage>{children}</RefusalMessage>;
 }
 
 /**
