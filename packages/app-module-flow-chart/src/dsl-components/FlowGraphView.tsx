@@ -26,11 +26,15 @@ import { StepDetailsPanel } from './StepDetailsPanel.js';
 import { StepPanelDock } from './StepPanelDock.js';
 import { useStepPanelExperiment } from './StepPanelExperiment.js';
 import { toFlowElements } from './ToFlowElements.js';
+import { ChartCanvasFrame } from './forks/ChartCanvasFrame.js';
+import { ChartColumn } from './forks/ChartColumn.js';
+import { ChartHeader } from './forks/ChartHeader.js';
+import { ChartPageLayout } from './forks/ChartPageLayout.js';
+import { EmptyChartNotice } from './forks/EmptyChartNotice.js';
 import { GraphLegend } from './forks/GraphLegend.js';
+import { WarningBanner } from './forks/WarningBanner.js';
 
 const NODE_TYPES = { step: FlowStepNode };
-
-const WARNING_BANNER_CLASS = 'rounded-md border border-warning bg-warning-bg px-3 py-2 text-sm text-warning-text';
 
 type BadgeVariant = NonNullable<Parameters<typeof Badge>[0]['variant']>;
 
@@ -136,84 +140,70 @@ export function FlowGraphView({ result, refreshError }: { result: FlowGraphResul
 
 	if (graph.nodes.length === 0) {
 		return (
-			<div className="rounded-lg border border-border bg-surface p-6 text-sm text-content" role="status">
+			<EmptyChartNotice>
 				Flow '{result.flowName}' has no step to draw ({result.flowFile}). Add steps to the flow file, then
 				reload.
-			</div>
+			</EmptyChartNotice>
 		);
 	}
 
 	return (
-		<div className="flex flex-col gap-3">
-			<header className="flex flex-wrap items-center justify-between gap-3">
-				<div className="min-w-0">
-					<h2 className="truncate font-mono text-lg font-semibold text-content" title={result.flowFile}>
-						{result.flowId}
-					</h2>
-					<p className="text-xs text-muted">
-						{result.flowName !== result.flowId && <span>{result.flowName}</span>}
-						{' - '}
-						{summarizeStatuses(graph)}
-						{definitionNote !== undefined && ` - ${definitionNote}`}
-					</p>
-				</div>
-				<div className="flex flex-wrap items-center gap-2">
-					<div className="max-w-md">
-						<p className="flex items-center gap-2 text-sm font-semibold text-content">
-							<span>{mode.title}</span>
-							{execution && (
-								<Badge
-									label={
-										execution.paused
-											? PAUSED_LABEL
-											: execution.workspaceWait
-												? WAITING_FOR_WORKSPACE_LABEL
-												: execution.status
-									}
-									variant={
-										execution.paused || execution.workspaceWait
-											? 'warning'
-											: executionBadge(execution.status)
-									}
-								/>
-							)}
-						</p>
-						<p className="text-xs text-muted">{mode.hint}</p>
-					</div>
-				</div>
-			</header>
+		<ChartPageLayout>
+			<ChartHeader
+				title={result.flowId}
+				titleHint={result.flowFile}
+				alias={result.flowName !== result.flowId ? result.flowName : undefined}
+				summary={summarizeStatuses(graph)}
+				note={definitionNote}
+				modeTitle={mode.title}
+				modeBadge={
+					execution && (
+						<Badge
+							label={
+								execution.paused
+									? PAUSED_LABEL
+									: execution.workspaceWait
+										? WAITING_FOR_WORKSPACE_LABEL
+										: execution.status
+							}
+							variant={
+								execution.paused || execution.workspaceWait
+									? 'warning'
+									: executionBadge(execution.status)
+							}
+						/>
+					)
+				}
+				modeHint={mode.hint}
+			/>
 
 			{refreshError !== undefined && (
-				<div role="alert" className={WARNING_BANNER_CLASS}>
+				<WarningBanner role="alert">
 					The chart could not be refreshed: {refreshError} The last known state is shown; it is retried every
 					few seconds.
-				</div>
+				</WarningBanner>
 			)}
 
 			{execution?.paused && (
-				<div role="status" aria-label="Run paused" className={WARNING_BANNER_CLASS}>
+				<WarningBanner role="status" label="Run paused">
 					Paused: no new step starts, the steps already running finish.
 					{execution.paused.reason !== undefined && ` Reason: ${execution.paused.reason}.`} Resume with: flow
 					unpause {execution.executionId}
-				</div>
+				</WarningBanner>
 			)}
 
 			{execution?.workspaceWait && (
-				<div role="status" aria-label="Waiting for a workspace" className={WARNING_BANNER_CLASS}>
+				<WarningBanner role="status" label="Waiting for a workspace">
 					{execution.workspaceWait.message}
-				</div>
+				</WarningBanner>
 			)}
 
 			{graph.warnings && graph.warnings.length > 0 && (
-				<div role="status" aria-label="Chart warnings" className={WARNING_BANNER_CLASS}>
-					{graph.warnings.map(warning => (
-						<p key={warning}>{warning}</p>
-					))}
-				</div>
+				<WarningBanner role="status" label="Chart warnings" lines={graph.warnings} />
 			)}
 
-			<div className="flex flex-col gap-3">
-				<div ref={columnRef} className="flex min-w-0 flex-1 flex-col gap-2">
+			<ChartPageLayout>
+				<ChartColumn columnRef={columnRef}>
 					<ReactFlowProvider>
 						<ChartToolbar
 							onFit={() => setFocusedOnStep(false)}
@@ -234,11 +224,7 @@ export function FlowGraphView({ result, refreshError }: { result: FlowGraphResul
 							<StepPanelDock
 								layout={panelLayout}
 								canvas={
-									<div
-										className="relative min-h-[420px] overflow-hidden rounded-lg border border-border bg-bg"
-										style={{ height: plan.canvasHeight }}
-										data-testid="chart-canvas"
-									>
+									<ChartCanvasFrame height={plan.canvasHeight}>
 										<ReactFlow
 											// A new layout direction is a new chart: remounting re-runs the initial fit.
 											key={direction}
@@ -268,7 +254,7 @@ export function FlowGraphView({ result, refreshError }: { result: FlowGraphResul
 												onFocused={setFocusedOnStep}
 											/>
 										</ReactFlow>
-									</div>
+									</ChartCanvasFrame>
 								}
 								panel={
 									selected === undefined ? undefined : (
@@ -295,8 +281,8 @@ export function FlowGraphView({ result, refreshError }: { result: FlowGraphResul
 						pathLabels={pathLabels}
 						showPath={graph.nodes.some(node => node.path !== undefined)}
 					/>
-				</div>
-			</div>
-		</div>
+				</ChartColumn>
+			</ChartPageLayout>
+		</ChartPageLayout>
 	);
 }

@@ -1,8 +1,7 @@
 import { MemoryRouter } from 'react-router-dom';
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { ButtonLink } from '@wadeck-app/dsl-ui';
-import { FLOW_ACTION_BUTTON_STYLE, type FlowGraphResult } from 'flow-core';
+import type { FlowGraphResult } from 'flow-core';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { FlowGraphView } from './FlowGraphView.js';
