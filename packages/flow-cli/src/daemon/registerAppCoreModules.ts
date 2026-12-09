@@ -9,7 +9,7 @@ import { writeDaemonLog } from './DaemonLog.js';
  * its own reason if a requirement is missing.
  */
 export async function registerAppCoreModules(
-	modules: { id: string; manifestPath: string }[],
+	modules: { id: string; manifestPath: string; stageInto?: string }[],
 	logsDir: string
 ): Promise<void> {
 	for (const appModule of modules) {
@@ -17,7 +17,8 @@ export async function registerAppCoreModules(
 			await registerWithAppCore(
 				appModule.manifestPath,
 				entry => writeDaemonLog(logsDir, entry.level, `[${entry.source}] ${entry.message}`),
-				appModule.id
+				appModule.id,
+				appModule.stageInto
 			);
 		} catch (err) {
 			writeDaemonLog(

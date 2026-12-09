@@ -32,7 +32,7 @@ export class DaemonStartupTasks {
 	 * Fire-and-forget: app-core being absent or slow (the SDK waits up to 3 s) must not delay or break the
 	 * daemon start. Whatever app-core answers lands in the daemon log, `flow logs` shows it.
 	 */
-	registerWithAppCore(modules: { id: string; manifestPath: string }[] | undefined): void {
+	registerWithAppCore(modules: { id: string; manifestPath: string; stageInto?: string }[] | undefined): void {
 		if (modules && modules.length > 0) {
 			void registerAppCoreModules(modules, this.logsDir);
 		}

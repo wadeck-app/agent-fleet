@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 import { UpdateManager } from '@wadeck-app/shared-cli';
 import { cliLogsCommand } from '@wadeck-app/shared-cli/CliMetaCommands';
+import { isReleaseVersion } from '@wadeck-app/shared-cli/ReleaseVersion';
 import { resolveOwnBundlePath } from '@wadeck-app/shared-cli/resolveOwnBundlePath';
 import { Command } from 'commander';
 import { logsDirOf } from 'flow-core';
+import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { FlowConfigLoader } from '../config/FlowConfig.js';
@@ -20,24 +22,24 @@ import { createFlowEventPublisher } from '../events/createFlowEventPublisher.js'
 import { describeCommandLine } from './CommandLineLog';
 import { consumeDaemonModeFlag } from './DaemonModeFlag';
 import { FLOW_BUNDLE_NAME } from './FlowBundleName.js';
-import { registerCancelCommand } from './commands/CancelCommand';
-import { registerPauseCommand, registerUnpauseCommand } from './commands/PauseCommand';
 import { withVersionFlagAlias } from './VersionFlagAlias.js';
+import { registerCancelCommand } from './commands/CancelCommand';
 import { buildCliCommand } from './commands/CliCommand.js';
 import { formatCliError } from './commands/CliErrorOutput';
 import { describeCliFailure } from './commands/CliFailureText';
-import { printDaemonPid, runStatusCommand, runStopCommand } from './commands/DaemonLifecycleCommands';
 import { registerCostCommand } from './commands/CostCommand';
+import { printDaemonPid, runStatusCommand, runStopCommand } from './commands/DaemonLifecycleCommands';
 import { registerDocsCommand } from './commands/DocsCommand';
 import { registerHistoryCommand } from './commands/HistoryCommand';
+import { registerPauseCommand, registerUnpauseCommand } from './commands/PauseCommand';
 import { registerPluginsCommand } from './commands/PluginsCommand';
 import { registerPruneCommand } from './commands/PruneCommand';
+import { registerRemoteCommand } from './commands/RemoteCommand';
 import { registerResumeCommand } from './commands/ResumeCommand';
 import { registerRunCommand } from './commands/RunCommand';
 import { registerShowCommand } from './commands/ShowCommand';
 import { startDaemonCommand } from './commands/StartCommand';
 import { registerValidateCommand } from './commands/ValidateCommand';
-import { registerRemoteCommand } from './commands/RemoteCommand';
 import { registerVersionsCommand } from './commands/VersionsCommand';
 import { registerWorkerCommand } from './commands/WorkerCommand';
 import { registerWorkerSourceCommand } from './commands/WorkerSourceCommand';
@@ -127,8 +129,14 @@ async function main(): Promise<void> {
 		// two vars from this process's own env, never overriding an operator's explicit export.
 		FlowConfigLoader.applyOpenCodeEnvDefaults(config);
 		// The packaged app-modules (flow, flow-chart) are registered with app-core (best-effort) once the daemon is up.
+		// A release build registers a COPY under <config>/flow/app-module/<id>/<version> (app-core loads a module in place: the package
+		// folder must stay free for `flow cli update`); a dev build or a source checkout registers the folder it runs from.
 		const appCoreModules = appCoreModuleOptions(import.meta.url, message =>
 			writeDaemonLog(logsDirOf(DAEMON_DIR), 'error', `[AppCoreRegistration] ${message}`)
+		).map(module =>
+			isReleaseVersion(VERSION)
+				? { ...module, stageInto: path.join(DAEMON_DIR, 'app-module', module.id) }
+				: module
 		);
 		const eventPublisher = createFlowEventPublisher(process.env, (level, message) =>
 			writeDaemonLog(logsDirOf(DAEMON_DIR), level, message)
@@ -189,7 +197,10 @@ async function main(): Promise<void> {
 	}
 
 	const program = new Command();
-	program.name('flow').version(VERSION, '-V, --version', 'output the version number (-v works too)').description('CLI for running and validating agent flows');
+	program
+		.name('flow')
+		.version(VERSION, '-V, --version', 'output the version number (-v works too)')
+		.description('CLI for running and validating agent flows');
 	// Register --pid as a documented option (handled before parseAsync above)
 	program.option('--pid', 'Show the daemon PID and exit');
 	program.addHelpText('before', CONCEPTS_TEXT);

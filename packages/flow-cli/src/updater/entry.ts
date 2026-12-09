@@ -66,7 +66,9 @@ const registerAppModuleAfterUpdate = trackAppModuleUpdate({
 	npmRoot,
 	pkgName: PKG_NAME,
 	modules: APP_MODULES,
-	register: registerWithAppCore,
+	// The updater only runs for a release build (guard above): the copy under <config>/flow/app-module/<id> is what app-core is told.
+	register: (manifestPath, log, moduleId) =>
+		registerWithAppCore(manifestPath, log, moduleId, join(baseConfigDir, 'app-module', moduleId)),
 	log: line => process.stdout.write(`[flow-updater] ${line}\n`),
 	warn: line => process.stderr.write(`[flow-updater] ${line}\n`),
 });

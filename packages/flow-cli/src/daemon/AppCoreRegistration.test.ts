@@ -1,4 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type AppCoreDiagnostic, registerWithAppCore } from './AppCoreRegistration.js';
 
@@ -109,5 +112,57 @@ describe('registerWithAppCore', () => {
 				'flow'
 			)
 		).resolves.toBeUndefined();
+	});
+});
+
+describe('registerWithAppCore with a stage folder (packaged install)', () => {
+	let root: string;
+	let manifest: string;
+	let stageInto: string;
+
+	beforeEach(() => {
+		root = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-register-staged-'));
+		fs.mkdirSync(path.join(root, 'package', 'app-module'), { recursive: true });
+		manifest = path.join(root, 'package', 'app-module', 'manifest.json');
+		fs.writeFileSync(manifest, JSON.stringify({ id: 'flow', version: '2.0.0' }));
+		stageInto = path.join(root, 'config', 'app-module', 'flow');
+		sdk.registerModule.mockReset();
+		sdk.describeRegistration.mockReturnValue('registered');
+	});
+
+	afterEach(() => {
+		fs.rmSync(root, { recursive: true, force: true });
+	});
+
+	it('registers the COPY, never the package folder, and prunes the older copies once app-core accepted it', async () => {
+		fs.mkdirSync(path.join(stageInto, '1.0.0'), { recursive: true });
+		sdk.registerModule.mockResolvedValue({ status: 'registered', port: 4850 });
+
+		await registerWithAppCore(manifest, log, 'flow', stageInto);
+
+		const expected = path.join(stageInto, '2.0.0', 'manifest.json');
+		expect(sdk.registerModule).toHaveBeenCalledWith({ id: 'flow', manifestPath: expected });
+		expect(fs.readdirSync(stageInto)).toEqual(['2.0.0']);
+	});
+
+	it('keeps the older copies when app-core refuses the registration (it may still serve one of them)', async () => {
+		fs.mkdirSync(path.join(stageInto, '1.0.0'), { recursive: true });
+		sdk.registerModule.mockResolvedValue({ status: 'refused', reason: 'x' });
+
+		await registerWithAppCore(manifest, log, 'flow', stageInto);
+
+		expect(fs.readdirSync(stageInto).sort()).toEqual(['1.0.0', '2.0.0']);
+	});
+
+	it('does NOT register the package folder when the copy fails: an error says so, nothing is silently downgraded', async () => {
+		fs.writeFileSync(manifest, JSON.stringify({ id: 'flow' }));
+
+		await registerWithAppCore(manifest, log, 'flow', stageInto);
+
+		expect(sdk.registerModule).not.toHaveBeenCalled();
+		expect(lines).toHaveLength(1);
+		expect(lines[0]?.level).toBe('error');
+		expect(lines[0]?.message).toContain('"flow" NOT registered with app-core');
+		expect(lines[0]?.message).toContain('no usable "version"');
 	});
 });

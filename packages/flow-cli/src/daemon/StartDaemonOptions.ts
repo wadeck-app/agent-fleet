@@ -35,7 +35,7 @@ export interface StartDaemonOptions {
 	 * The packaged app-module to register with app-core on start. Omitted means the daemon does not
 	 * talk to app-core at all (tests and embedders); the CLI entry always passes it.
 	 */
-	appCoreModules?: { id: string; manifestPath: string }[];
+	appCoreModules?: { id: string; manifestPath: string; stageInto?: string }[];
 	/**
 	 * Where the lifecycle events (flow.execution.*, flow.step.*) go. Omitted means none are published,
 	 * which is what tests and embedders want; the CLI entry passes the queue-backed one.
