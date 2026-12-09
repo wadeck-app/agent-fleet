@@ -3,8 +3,16 @@ import { Badge, type DateFormatter, Markdown, useDateFormat } from '@wadeck-app/
 import type { Density, Identity, TimeMode } from './LogStreamChoices.js';
 import { formatSigned, ownerOf, stepColor, stepHue } from './LogStreamModel.js';
 import { type LogLevel, type LogStreamEntry, RUN_EVENTS_STEP } from './LogStreamProps.js';
-import { SCROLL_TARGET_CLASS } from './ScrollTargetClass.js';
 import { StepLabel } from './StepLabel.js';
+import { IndentedPanel } from './forks/IndentedPanel.js';
+import { LevelCode } from './forks/LevelCode.js';
+import { LevelSlot } from './forks/LevelSlot.js';
+import { LineDisclosure } from './forks/LineDisclosure.js';
+import { LogRow } from './forks/LogRow.js';
+import { LogRowLine } from './forks/LogRowLine.js';
+import { LogTime } from './forks/LogTime.js';
+import { MessageText } from './forks/MessageText.js';
+import { StepSlot } from './forks/StepSlot.js';
 
 // A prompt can be hundreds of KB: only the first characters are rendered until the reader asks for the rest.
 const MARKDOWN_MAX_CHARS = 20_000;
@@ -16,14 +24,13 @@ const LEVEL_BADGE: Record<LogLevel, 'default' | 'info' | 'warning' | 'danger'> =
 	error: 'danger',
 };
 // @formatter:off
-const LEVEL_CODE: Record<LogLevel, { text: string; className: string }> = {
-	debug: { text: 'DBG', className: 'text-muted' },
-	info: { text: 'INF', className: 'text-info-text' },
-	warning: { text: 'WRN', className: 'text-warning-text' },
-	error: { text: 'ERR', className: 'text-danger-text' },
+const LEVEL_CODE: Record<LogLevel, { text: string }> = {
+	debug: { text: 'DBG' },
+	info: { text: 'INF' },
+	warning: { text: 'WRN' },
+	error: { text: 'ERR' },
 };
 // @formatter:on
-const ROW_TINT: Partial<Record<LogLevel, string>> = { error: 'bg-danger-bg', warning: 'bg-warning-bg' };
 
 const CLOCK_FIELDS: Intl.DateTimeFormatOptions = {
 	hour: '2-digit',
@@ -70,53 +77,27 @@ export function LogLine({ entry, identity, time, density, showStep, open, onTogg
 	const stripe = identity === 'stripe' && hue !== null;
 	const level = LEVEL_CODE[entry.level];
 	return (
-		<li
-			data-level={entry.level}
-			data-log-step={anchor ? ownerOf(entry) : undefined}
-			className={`${anchor ? SCROLL_TARGET_CLASS : ''} ${ROW_TINT[entry.level] ?? ''} ${compact ? 'py-0.5 text-xs' : 'py-1.5 text-sm'} px-2`}
-			style={
-				stripe
-					? {
-							borderLeftStyle: 'solid',
-							borderLeftWidth: '3px',
-							borderLeftColor: stepColor(hue, isStepEvent ? 0.4 : 1),
-						}
-					: undefined
-			}
+		<LogRow
+			level={entry.level}
+			stepAnchor={anchor ? ownerOf(entry) : undefined}
+			anchor={anchor}
+			compact={compact}
+			stripeColor={stripe ? stepColor(hue, isStepEvent ? 0.4 : 1) : null}
 		>
-			<div className="flex items-start gap-2">
-				{entry.expandable ? (
-					// violations-suppress: react/no-raw-button a one-character disclosure toggle needs aria-expanded; ButtonAction takes a text label only
-					<button
-						type="button"
-						aria-expanded={open}
-						aria-label={open ? 'Hide the whole message' : 'Show the whole message'}
-						onClick={onToggle}
-						className={`w-4 shrink-0 text-muted hover:text-content ${open ? 'rotate-90' : ''}`}
-					>
-						{'>'}
-					</button>
-				) : (
-					<span className="w-4 shrink-0" />
-				)}
-				<time
-					dateTime={entry.timestamp}
-					title={dates.exact(entry.timestamp)}
-					className={`${time === 'absolute' ? 'w-28' : 'w-20'} shrink-0 whitespace-nowrap text-right font-mono tabular-nums text-muted`}
-				>
+			<LogRowLine>
+				<LineDisclosure expandable={entry.expandable} open={open} onToggle={onToggle} />
+				<LogTime dateTime={entry.timestamp} title={dates.exact(entry.timestamp)} wide={time === 'absolute'}>
 					{timeText(entry, time, dates)}
-				</time>
-				<span className={compact ? 'w-8 shrink-0' : 'w-16 shrink-0'}>
+				</LogTime>
+				<LevelSlot compact={compact}>
 					{compact ? (
-						<span className={`font-mono font-semibold ${level.className}`} title={entry.level}>
-							{level.text}
-						</span>
+						<LevelCode level={entry.level} text={level.text} />
 					) : (
 						<Badge label={entry.level} variant={LEVEL_BADGE[entry.level]} tone="subtle" size="sm" />
 					)}
-				</span>
+				</LevelSlot>
 				{showStep ? (
-					<span className="min-w-0 shrink-0 basis-56 overflow-hidden">
+					<StepSlot>
 						<StepLabel
 							identity={identity}
 							stepId={ownerOf(entry)}
@@ -126,20 +107,17 @@ export function LogLine({ entry, identity, time, density, showStep, open, onTogg
 							attempt={entry.attempt}
 							attempts={entry.attempts}
 						/>
-					</span>
+					</StepSlot>
 				) : null}
-				<span
-					className={`min-w-0 flex-1 font-mono ${compact ? 'truncate' : 'break-words'} ${isRunEvent ? 'italic text-muted' : ''}`}
-					title={entry.preview}
-				>
+				<MessageText truncate={compact} muted={isRunEvent} title={entry.preview}>
 					{entry.preview}
-				</span>
-			</div>
+				</MessageText>
+			</LogRowLine>
 			{open ? (
-				<div className="ml-6 mt-1">
+				<IndentedPanel>
 					<Markdown text={entry.markdown} maxHeight="30rem" maxChars={MARKDOWN_MAX_CHARS} />
-				</div>
+				</IndentedPanel>
 			) : null}
-		</li>
+		</LogRow>
 	);
 }

@@ -11,8 +11,19 @@ import { StepChips } from './StepChips.js';
 import { displayStepName } from './StepNames.js';
 import { StepRail } from './StepRail.js';
 import { useUrlLogFilter } from './UrlLogFilter.js';
+import { BorderedFrame } from './forks/BorderedFrame.js';
+import { EmptyLogNotice } from './forks/EmptyLogNotice.js';
+import { FoldRow } from './forks/FoldRow.js';
+import { LogLineList } from './forks/LogLineList.js';
+import { LogMainColumn } from './forks/LogMainColumn.js';
+import { LogNavLayout } from './forks/LogNavLayout.js';
+import { LogStreamRoot } from './forks/LogStreamRoot.js';
+import { SectionsLayout } from './forks/SectionsLayout.js';
+import { SectionsToolbar } from './forks/SectionsToolbar.js';
+import { TimeCaption } from './forks/TimeCaption.js';
 
-const FOLD_CLASS = 'ml-6 rounded border border-dashed border-border px-2 py-0.5 text-muted hover:text-content';
+const SECTIONS_CAPTION =
+	'Sections follow the execution order of the steps; the lines of this page stay chronological inside.';
 
 const TIME_CAPTION: Record<TimeMode, string> = {
 	absolute: 'Time column: clock time of each line.',
@@ -119,18 +130,13 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 			const isOpen = unfolded.has(key);
 			return (
 				<Fragment key={key}>
-					<li className="px-2 py-0.5 text-xs">
-						{/* violations-suppress: react/no-raw-button a disclosure that sits inline in the list needs aria-expanded and a text look; ButtonAction has neither */}
-						<button
-							type="button"
-							aria-expanded={isOpen}
-							aria-label={`${isOpen ? 'Fold' : 'Show'} ${label}`}
-							onClick={() => setUnfolded(current => toggled(current, key))}
-							className={FOLD_CLASS}
-						>
-							{isOpen ? `fold ${label}` : `${label} (click to show)`}
-						</button>
-					</li>
+					<FoldRow
+						open={isOpen}
+						ariaLabel={`${isOpen ? 'Fold' : 'Show'} ${label}`}
+						onToggle={() => setUnfolded(current => toggled(current, key))}
+					>
+						{isOpen ? `fold ${label}` : `${label} (click to show)`}
+					</FoldRow>
 					{isOpen ? item.entries.map(entry => renderLine(entry, showStep)) : null}
 				</Fragment>
 			);
@@ -142,22 +148,16 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 			: group.entries.map(entry => ({ kind: 'line', index: indexOf.get(entry)!, entry }));
 
 	const list = (group: LogGroup, showStep: boolean) => (
-		<ol aria-label="Log lines" className="divide-y divide-border">
-			{renderItems(group, itemsOf(group), showStep)}
-		</ol>
+		<LogLineList>{renderItems(group, itemsOf(group), showStep)}</LogLineList>
 	);
 
 	const body =
 		groups.length === 0 ? (
-			<p className="px-3 py-2 text-sm text-muted">{emptyMessage}</p>
+			<EmptyLogNotice>{emptyMessage}</EmptyLogNotice>
 		) : grouped ? (
-			<div className="flex flex-col gap-2">
-				<div className="flex items-center justify-between gap-2 text-xs text-muted">
-					<span>
-						Sections follow the execution order of the steps; the lines of this page stay chronological
-						inside.
-					</span>
-					<span className="flex gap-1">
+			<SectionsLayout>
+				<SectionsToolbar caption={SECTIONS_CAPTION}>
+					<>
 						<ButtonAction
 							label="Collapse all"
 							variant="secondary"
@@ -170,8 +170,8 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 							size="sm"
 							onClick={() => setCollapsed(new Set())}
 						/>
-					</span>
-				</div>
+					</>
+				</SectionsToolbar>
 				{groups.map(group => (
 					<LogGroupSection
 						key={group.key}
@@ -187,15 +187,15 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 						{list(group, false)}
 					</LogGroupSection>
 				))}
-			</div>
+			</SectionsLayout>
 		) : (
-			<div className="overflow-hidden rounded-md border border-border">{list(groups[0]!, true)}</div>
+			<BorderedFrame>{list(groups[0]!, true)}</BorderedFrame>
 		);
 
 	return (
-		<div ref={root} className="min-w-0">
+		<LogStreamRoot rootRef={root}>
 			{choices.navigation === 'chips' ? <StepChips steps={steps} filter={filter} /> : null}
-			<div className="flex items-start gap-3">
+			<LogNavLayout>
 				{choices.navigation === 'rail' ? (
 					<StepRail
 						steps={steps}
@@ -205,11 +205,11 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 						onSelect={selectStep}
 					/>
 				) : null}
-				<div className="min-w-0 flex-1">
-					<p className="mb-1 text-xs text-muted">{TIME_CAPTION[choices.time]}</p>
+				<LogMainColumn>
+					<TimeCaption>{TIME_CAPTION[choices.time]}</TimeCaption>
 					{body}
-				</div>
-			</div>
-		</div>
+				</LogMainColumn>
+			</LogNavLayout>
+		</LogStreamRoot>
 	);
 }

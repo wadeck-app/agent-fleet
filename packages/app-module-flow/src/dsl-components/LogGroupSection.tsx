@@ -5,9 +5,14 @@ import { Badge } from '@wadeck-app/dsl-ui';
 import type { Identity } from './LogStreamChoices.js';
 import { type LogGroup, formatSpan, spanBar, stepColor, stepHue } from './LogStreamModel.js';
 import { type LogStepStatus, type LogStreamStep } from './LogStreamProps.js';
-import { SCROLL_TARGET_CLASS } from './ScrollTargetClass.js';
 import { StepLabel } from './StepLabel.js';
 import { displayStepName } from './StepNames.js';
+import { HeaderCaption } from './forks/HeaderCaption.js';
+import { HeaderStepSlot } from './forks/HeaderStepSlot.js';
+import { SectionArrow } from './forks/SectionArrow.js';
+import { SectionFrame } from './forks/SectionFrame.js';
+import { SectionHeader } from './forks/SectionHeader.js';
+import { SpanBar } from './forks/SpanBar.js';
 
 const STATUS_BADGE: Record<LogStepStatus, 'default' | 'info' | 'success' | 'danger' | 'warning'> = {
 	pending: 'default',
@@ -19,9 +24,6 @@ const STATUS_BADGE: Record<LogStepStatus, 'default' | 'info' | 'success' | 'dang
 	skipped: 'default',
 	failed: 'danger',
 };
-
-const HEADER_CLASS =
-	'flex w-full flex-wrap items-center gap-2 bg-bg-secondary px-2 py-1.5 text-left text-sm hover:bg-surface-hover';
 
 function plural(count: number, word: string): string {
 	return `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -68,15 +70,14 @@ export function LogGroupSection({
 	const hue = stepHue(group.order);
 	const isFinalAttempt = group.attempt === null || group.attempt === group.attempts;
 	return (
-		<section
-			aria-label={sectionName(group, byAttempt)}
-			data-log-step={anchor ? group.stepId : undefined}
-			className={`${anchor ? SCROLL_TARGET_CLASS : ''} overflow-hidden rounded-md border border-border`}
+		<SectionFrame
+			label={sectionName(group, byAttempt)}
+			stepAnchor={anchor ? (group.stepId ?? undefined) : undefined}
+			anchor={anchor}
 		>
-			{/* violations-suppress: react/no-raw-button a section header holds badges and counts and needs aria-expanded; ButtonAction takes a text label only */}
-			<button type="button" aria-expanded={open} onClick={onToggle} className={HEADER_CLASS}>
-				<span className={`w-3 shrink-0 text-muted ${open ? 'rotate-90' : ''}`}>{'>'}</span>
-				<span className="min-w-0 basis-56">
+			<SectionHeader open={open} onToggle={onToggle}>
+				<SectionArrow open={open} />
+				<HeaderStepSlot>
 					<StepLabel
 						identity={identity}
 						stepId={group.stepId ?? ''}
@@ -85,7 +86,7 @@ export function LogGroupSection({
 						attempt={byAttempt ? 0 : (group.attempt ?? 0)}
 						attempts={byAttempt ? 0 : group.attempts}
 					/>
-				</span>
+				</HeaderStepSlot>
 				{byAttempt && group.attempt !== null && group.attempt > 0 ? (
 					<Badge
 						label={`attempt ${group.attempt}${group.attempts > 1 ? `/${group.attempts}` : ''}`}
@@ -97,34 +98,25 @@ export function LogGroupSection({
 				{step !== undefined && isFinalAttempt ? (
 					<Badge label={step.status} variant={STATUS_BADGE[step.status]} tone="subtle" size="sm" />
 				) : null}
-				<span className="text-xs text-muted">{plural(group.entries.length, 'line')}</span>
+				<HeaderCaption end={false}>{plural(group.entries.length, 'line')}</HeaderCaption>
 				{group.errors > 0 ? (
 					<Badge label={plural(group.errors, 'error')} variant="danger" tone="subtle" size="sm" />
 				) : null}
 				{group.warnings > 0 ? (
 					<Badge label={plural(group.warnings, 'warning')} variant="warning" tone="subtle" size="sm" />
 				) : null}
-				<span className="ml-auto text-xs text-muted">
+				<HeaderCaption end>
 					{byAttempt
 						? `span ${formatSpan(attemptSpan(group))}`
 						: step?.durationMs === null || step === undefined
 							? ''
 							: formatSpan(step.durationMs)}
-				</span>
+				</HeaderCaption>
 				{bar === null || hue === null ? null : (
-					<span className="block h-1.5 w-32 rounded bg-muted-bg">
-						<span
-							className="block h-1.5 rounded"
-							style={{
-								marginLeft: `${bar.left}%`,
-								width: `${bar.width}%`,
-								backgroundColor: stepColor(hue),
-							}}
-						/>
-					</span>
+					<SpanBar left={bar.left} width={bar.width} color={stepColor(hue)} />
 				)}
-			</button>
+			</SectionHeader>
 			{open ? children : null}
-		</section>
+		</SectionFrame>
 	);
 }
