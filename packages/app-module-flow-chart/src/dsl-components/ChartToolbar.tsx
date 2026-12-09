@@ -5,6 +5,11 @@ import { FIT_OPTIONS } from './ChartViewPlan.js';
 import type { LayoutDirection } from './GraphLayout.js';
 import { HintedToolbar } from './forks/HintedToolbar.js';
 
+// dsl-ui >= 2026.12.9-487 reads a STRING icon as an icon name (unknown names show the external-link icon): the text glyphs are passed as
+// elements, which dsl-ui renders as they are.
+const ZOOM_IN_GLYPH = <>+</>;
+const ZOOM_OUT_GLYPH = <>-</>;
+
 /** Above the canvas, not over it: a floating toolbar covers the first steps of the chart. */
 export function ChartToolbar({
 	direction,
@@ -21,14 +26,14 @@ export function ChartToolbar({
 	return (
 		<HintedToolbar hint={hint} label="Chart controls">
 			<IconButton
-				icon="+"
+				icon={ZOOM_IN_GLYPH}
 				aria-label="Zoom in"
 				variant="secondary"
 				size="icon-sm"
 				onClick={() => void flow.zoomIn()}
 			/>
 			<IconButton
-				icon="-"
+				icon={ZOOM_OUT_GLYPH}
 				aria-label="Zoom out"
 				variant="secondary"
 				size="icon-sm"
