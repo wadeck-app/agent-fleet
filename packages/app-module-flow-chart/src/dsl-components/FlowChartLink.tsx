@@ -7,13 +7,10 @@ import {
 } from 'flow-core/graph-tree';
 
 import { FLOW_CHART_LINK_KEYS, type FlowChartLinkProps } from './FlowChartLinkProps.js';
+import { RefusalMessage } from './forks/RefusalMessage.js';
 
 function refusal(children: string) {
-	return (
-		<span role="alert" className="text-xs text-danger-text">
-			{children}
-		</span>
-	);
+	return <RefusalMessage>{children}</RefusalMessage>;
 }
 
 /**

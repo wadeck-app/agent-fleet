@@ -1,8 +1,8 @@
 import { Handle, type NodeProps, Position } from '@xyflow/react';
 
 import { nodeStyle } from './NodeAppearance.js';
-import { SubStepToggle } from './SubStepToggle.js';
 import type { StepNode } from './ToFlowElements.js';
+import { SubStepToggle } from './forks/SubStepToggle.js';
 
 // Handles are the anchors of the edges, not controls: invisible, and not connectable (the chart is read-only).
 const ORDINAL_CLASS =

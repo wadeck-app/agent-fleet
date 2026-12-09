@@ -1,7 +1,8 @@
-import { ButtonLink } from '@wadeck-app/dsl-ui';
+import { ButtonLink, HorizontalStack, VerticalStack } from '@wadeck-app/dsl-ui';
 
 import { IOLinkList } from './IOLinkList.js';
 import type { IOView } from './StepIODetails.js';
+import { LabelledSection } from './forks/LabelledSection.js';
 
 /** Steps this one reads from and steps that read it; the Logs link of the step comes after them. */
 export function LinksSection({
@@ -15,18 +16,18 @@ export function LinksSection({
 }) {
 	const linked = view !== undefined && (view.usesOutputOf.length > 0 || view.usedBy.length > 0);
 	return (
-		<div className="flex flex-col gap-2">
+		<VerticalStack gap="gap-2">
 			{linked && (
-				<section aria-label="Data flow" className="flex flex-col gap-2">
+				<LabelledSection label="Data flow">
 					<IOLinkList title="Uses output of" links={view.usesOutputOf} onSelectStep={onSelectStep} />
 					<IOLinkList title="Used by" links={view.usedBy} onSelectStep={onSelectStep} />
-				</section>
+				</LabelledSection>
 			)}
 			{logsPath !== undefined && (
-				<div>
+				<HorizontalStack gap="gap-2">
 					<ButtonLink to={logsPath} label="Logs of this step" variant="secondary" size="sm" />
-				</div>
+				</HorizontalStack>
 			)}
-		</div>
+		</VerticalStack>
 	);
 }

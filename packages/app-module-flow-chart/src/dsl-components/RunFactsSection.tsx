@@ -1,5 +1,5 @@
-import { SectionHeading } from './SectionHeading.js';
 import type { IOView } from './StepIODetails.js';
+import { SectionHeading } from './forks/SectionHeading.js';
 
 /** Facts the record kept about the run of the step (exit code, session, tokens, cost, turns, tools, files), the attempts of a retried step and relaunch feedback. */
 export function RunFactsSection({ view }: { view: IOView }) {

@@ -6,10 +6,10 @@ import type { FlowGraphNode } from 'flow-core';
 
 import { nodeStyle } from './NodeAppearance.js';
 import { DENSITY_CLASSES, PANEL_BODY_SCROLL_CLASS } from './PanelDensity.js';
-import { StepPanelAccordion } from './StepPanelAccordion.js';
 import type { StepPanelDensity, StepPanelLayout } from './StepPanelExperiment.js';
 import { type PanelSection, buildPanelSections } from './StepPanelSections.js';
-import { StepPanelTabs } from './StepPanelTabs.js';
+import { StepPanelAccordion } from './forks/StepPanelAccordion.js';
+import { StepPanelTabs } from './forks/StepPanelTabs.js';
 
 const BADGE_BASE_CLASS = 'inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium';
 // Written out in full: Tailwind finds classes by scanning source text.

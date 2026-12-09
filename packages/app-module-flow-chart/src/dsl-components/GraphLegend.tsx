@@ -1,7 +1,7 @@
-import { EdgeSample } from './EdgeSample.js';
 import { EDGE_LEGEND } from './EdgeStyle.js';
 import { PATH_LEGEND } from './NodeAppearance.js';
 import { STATUS_LEGEND, statusStyle } from './StatusStyle.js';
+import { EdgeSample } from './forks/EdgeSample.js';
 
 interface GraphLegendProps {
 	/** What the chart shows, in the words of the header (ChartMode). */

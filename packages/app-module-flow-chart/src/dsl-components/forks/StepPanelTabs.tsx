@@ -1,7 +1,13 @@
+/**
+ * @fork
+ * @upstream none
+ * @lacks tabs with stable per-section ids, aria-controls and a data-testid panel body whose class the caller gives; Tabs does not take a body class or expose ids, its chrome (px-4 text-sm, mb-5 tablist) differs
+ * @considered Tabs, PageTabs
+ */
 import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 
-import type { PanelSection } from './StepPanelSections.js';
+import type { PanelSection } from '../StepPanelSections.js';
 
 const TAB_BASE_CLASS = 'whitespace-nowrap rounded-t-md border-b-2 px-2 py-1 text-xs font-medium';
 const TAB_ACTIVE_CLASS = 'border-primary-solid text-content';

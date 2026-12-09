@@ -1,3 +1,9 @@
+/**
+ * @fork
+ * @upstream DisclosureChevron
+ * @lacks a standalone 12px chevron that points right when folded and down when open, to put inside any toggle; Collapsible draws its own chevron at the end of its row
+ * @considered Collapsible, IconButton, TreeView
+ */
 /** Points right when folded, down when open. */
 export function ChevronIcon({ open }: { open: boolean }) {
 	return (

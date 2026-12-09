@@ -1,4 +1,10 @@
-import { type EDGE_LEGEND, edgeStyle } from './EdgeStyle.js';
+/**
+ * @fork
+ * @upstream none
+ * @lacks a 28px line drawn with the stroke and dash pattern of a flow-chart edge kind, domain-specific to this chart legend
+ * @considered Divider, Tag, Badge
+ */
+import { type EDGE_LEGEND, edgeStyle } from '../EdgeStyle.js';
 
 /** A short line drawn like the edges of the given kind, for the legend. */
 export function EdgeSample({ kind }: { kind: (typeof EDGE_LEGEND)[number]['kind'] }) {

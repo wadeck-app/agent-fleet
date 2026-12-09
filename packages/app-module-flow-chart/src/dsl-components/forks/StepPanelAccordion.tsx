@@ -1,7 +1,13 @@
+/**
+ * @fork
+ * @upstream none
+ * @lacks many sections each with a plain-text header carrying aria-expanded, a leading chevron and its own open state; Collapsible puts a boxed chevron at the end and exposes no ids or aria-expanded
+ * @considered Collapsible, Tabs, Section
+ */
 import { useState } from 'react';
 
+import type { PanelSection } from '../StepPanelSections.js';
 import { ChevronIcon } from './ChevronIcon.js';
-import type { PanelSection } from './StepPanelSections.js';
 
 // Written out in full: Tailwind finds classes by scanning source text.
 const HEADER_CLASS =

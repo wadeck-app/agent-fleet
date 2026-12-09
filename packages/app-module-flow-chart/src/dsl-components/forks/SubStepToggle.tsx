@@ -1,7 +1,13 @@
+/**
+ * @fork
+ * @upstream none
+ * @lacks a "N sub-steps" count label beside an optional fold chevron button that xyflow ignores (nodrag nopan); no dsl-ui component pairs a count with a fold control
+ * @considered IconButton, Badge, Tag, ChipButton
+ */
 import { IconButton } from '@wadeck-app/dsl-ui';
 
+import type { StepTreeData } from '../ToFlowElements.js';
 import { ChevronIcon } from './ChevronIcon.js';
-import type { StepTreeData } from './ToFlowElements.js';
 
 // xyflow would start a pan or select the step on a click that lands on the control.
 const TOGGLE_CLASS = 'nodrag nopan';
