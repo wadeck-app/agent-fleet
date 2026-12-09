@@ -141,9 +141,25 @@ describe('the project slots accept built-in link-like DSL types only', () => {
 		}
 	});
 
+	// A valid node of each type: the module check knows the keys of the dsl-ui components (Link and Badge link with `href`,
+	// IconButton has no link key at all and is named by `aria-label`), so a made-up `to`/`label` is reported as an unknown key.
+	function acceptedRootYaml(type: string): string {
+		switch (type) {
+			case 'IconButton':
+				return `$type: IconButton\nicon: plus\naria-label: Project\n`;
+			case 'ButtonLink':
+				return `$type: ButtonLink\nlabel: Project\nto: /modules/project/p/a1b2c3d4\n`;
+			case 'Badge':
+			case 'Link':
+				return `$type: ${type}\nlabel: Project\nhref: /modules/project/p/a1b2c3d4\n`;
+			default:
+				throw new Error(`no accepted-root fixture for the type "${type}": add it here`);
+		}
+	}
+
 	it.each(cases)('on flow:%s, accepts a %s root', (slot, type) => {
 		const dir = makeContributor(`accepted-project-${slot}-${type}`, `flow:${slot}`, {
-			'node.yaml': `$type: ${type}\nlabel: Project\nto: /modules/project/p/a1b2c3d4\n`,
+			'node.yaml': acceptedRootYaml(type),
 		});
 		const { status, output } = checkContributor(dir);
 		expect(status, output).toBe(0);

@@ -1,6 +1,7 @@
 import { MemoryRouter } from 'react-router-dom';
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { DEFAULT_DATE_SETTINGS, DateFormatProvider, createDateFormatter } from '@wadeck-app/dsl-ui';
 import type { FlowGraphNode } from 'flow-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -148,16 +149,20 @@ describe('StepDetailsPanel dates', () => {
 		meta: { startedAt: '2026-08-16T14:05:09.000Z', completedAt: 'soon' },
 	};
 
-	it('writes Started with the central formatter (long style) and the exact timestamp as tooltip; an unparsable Completed stays as recorded', () => {
+	// dsl-ui >= 2026.12.9-491 shows the exact instant in its Tooltip card (opened by the pointer resting on the date), no longer in a `title` attribute.
+	it('writes Started with the central formatter (long style) and the exact timestamp as tooltip; an unparsable Completed stays as recorded', async () => {
 		renderPanel({ step: dated });
 		const formatter = createDateFormatter(DEFAULT_DATE_SETTINGS);
 		const started = document.querySelector('time[datetime="2026-08-16T14:05:09.000Z"]')!;
 		expect(started.textContent).toBe(formatter.format('2026-08-16T14:05:09.000Z', 'long'));
-		expect(started.getAttribute('title')).toBe(formatter.exact('2026-08-16T14:05:09.000Z'));
+		await userEvent.hover(started);
+		expect(
+			await screen.findByText(formatter.exact('2026-08-16T14:05:09.000Z'), {}, { timeout: 2000 })
+		).toBeInTheDocument();
 		expect(screen.getByText('soon')).toBeInTheDocument();
 	});
 
-	it('follows the date settings of the user (UTC zone, ISO preset)', () => {
+	it('follows the date settings of the user (UTC zone, ISO preset)', async () => {
 		const formatter = createDateFormatter({ ...DEFAULT_DATE_SETTINGS, preset: 'iso', timeZone: 'UTC' });
 		render(
 			<DateFormatProvider formatter={formatter}>
@@ -176,7 +181,8 @@ describe('StepDetailsPanel dates', () => {
 		);
 		const started = document.querySelector('time')!;
 		expect(started.textContent).toBe('2026-08-16 14:05:09Z');
-		expect(started.getAttribute('title')).toBe('2026-08-16T14:05:09.000Z (UTC)');
+		await userEvent.hover(started);
+		expect(await screen.findByText('2026-08-16T14:05:09.000Z (UTC)', {}, { timeout: 2000 })).toBeInTheDocument();
 	});
 });
 
