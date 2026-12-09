@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 
 import { type DateFormatter, useDateFormat } from '@wadeck-app/dsl-ui';
 
@@ -12,19 +11,17 @@ import {
 	parseRunBarsRuns,
 	parseRunBarsTruncated,
 } from './RunBarsProps.js';
+import { RunBarsBarLink } from './forks/RunBarsBarLink.js';
+import { RunBarsBaseline } from './forks/RunBarsBaseline.js';
+import { RunBarsChart } from './forks/RunBarsChart.js';
+import { RunBarsDayColumn } from './forks/RunBarsDayColumn.js';
+import { RunBarsEmptyBar } from './forks/RunBarsEmptyBar.js';
+import { RunBarsNote } from './forks/RunBarsNote.js';
+import { RunBarsRefusal } from './forks/RunBarsRefusal.js';
 
 function refusal(children: string) {
-	return (
-		<span role="alert" className="text-xs text-danger-text">
-			{children}
-		</span>
-	);
+	return <RunBarsRefusal>{children}</RunBarsRefusal>;
 }
-
-// The link takes the whole height of its half column, so a short bar is easy to hit; the coloured bar inside dims on hover
-// and the link shows a ring on keyboard focus.
-const LINK_CLASSES =
-	'group flex h-full w-full max-w-4 items-end rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
 type NameStyle = 'narrow' | 'short' | 'long';
 
@@ -144,12 +141,10 @@ export function RunBars({ runs, truncated, to, unexpectedKeys }: RunBarsProps) {
 	const failed = parsed.reduce((sum, day) => sum + day.failed, 0);
 	return (
 		<>
-			<div
-				ref={ref}
-				role="group"
-				aria-label={`Runs of the last ${parsed.length} days: ${completed} completed, ${failed} failed`}
-				className="grid h-[4.75rem] w-full gap-1 rounded-md border border-border px-2 pb-1 pt-2"
-				style={{ gridTemplateColumns: `repeat(${parsed.length}, minmax(0, 1fr))` }}
+			<RunBarsChart
+				measureRef={ref}
+				ariaLabel={`Runs of the last ${parsed.length} days: ${completed} completed, ${failed} failed`}
+				columns={parsed.length}
 			>
 				{parsed.map((day, index) => {
 					// Noon of the day in the zone of the date settings, so that formatting it gives the day of the bar.
@@ -159,69 +154,40 @@ export function RunBars({ runs, truncated, to, unexpectedKeys }: RunBarsProps) {
 					// The days are those of the time zone of the date settings, not of the machine that serves the page.
 					const dayStartNote = `Days follow the time zone of your date settings (${dates.timeZone}).`;
 					const bars = [
-						{
-							status: 'completed',
-							count: day.completed,
-							height: heights[index]!.completed,
-							colour: 'bg-success',
-						},
-						{ status: 'failed', count: day.failed, height: heights[index]!.failed, colour: 'bg-danger' },
+						{ status: 'completed', count: day.completed, height: heights[index]!.completed },
+						{ status: 'failed', count: day.failed, height: heights[index]!.failed },
 					] as const;
 					return (
-						<div
+						<RunBarsDayColumn
 							key={day.date}
-							data-testid="run-bars-day"
 							title={`${date}: ${day.completed} completed, ${day.failed} failed. ${dayStartNote}`}
-							className="flex min-h-0 min-w-0 flex-col gap-0.5"
+							label={weekdayLabel(dates, noon, labelStyle)}
+							labelTitle={`${weekday}, ${dates.format(noon, 'medium', 'date')} (${dates.timeZone})`}
 						>
-							<div className="relative flex min-h-0 flex-1 items-end justify-center gap-0.5 px-0.5">
-								{day.completed === 0 && day.failed === 0 ? (
-									<div
-										data-testid="run-bars-baseline"
-										className="h-0.5 w-full rounded-full bg-border"
-									/>
-								) : (
-									bars.map(bar =>
-										bar.count === 0 ? (
-											// Nothing to open: keeps the column of the other bar, takes no focus.
-											<div
-												key={bar.status}
-												data-testid="run-bars-bar"
-												className="w-full max-w-4"
-												style={{ height: '0%' }}
-											/>
-										) : (
-											<Link
-												key={bar.status}
-												to={barLink(to, bar.status)}
-												aria-label={`Show the ${bar.status} executions (${bar.count} on ${date})`}
-												title={`${date}: ${bar.count} ${bar.status}. ${dayStartNote} Click to list every ${bar.status} execution.`}
-												className={LINK_CLASSES}
-											>
-												<span
-													data-testid="run-bars-bar"
-													className={`block w-full rounded-sm transition-opacity group-hover:opacity-70 ${bar.colour}`}
-													style={{ height: `${bar.height}%` }}
-												/>
-											</Link>
-										)
+							{day.completed === 0 && day.failed === 0 ? (
+								<RunBarsBaseline />
+							) : (
+								bars.map(bar =>
+									bar.count === 0 ? (
+										<RunBarsEmptyBar key={bar.status} />
+									) : (
+										<RunBarsBarLink
+											key={bar.status}
+											to={barLink(to, bar.status)}
+											ariaLabel={`Show the ${bar.status} executions (${bar.count} on ${date})`}
+											title={`${date}: ${bar.count} ${bar.status}. ${dayStartNote} Click to list every ${bar.status} execution.`}
+											height={bar.height}
+											tone={bar.status}
+										/>
 									)
-								)}
-							</div>
-							<span
-								title={`${weekday}, ${dates.format(noon, 'medium', 'date')} (${dates.timeZone})`}
-								className="truncate text-center text-[11px] leading-3 text-muted"
-							>
-								{weekdayLabel(dates, noon, labelStyle)}
-							</span>
-						</div>
+								)
+							)}
+						</RunBarsDayColumn>
 					);
 				})}
-			</div>
+			</RunBarsChart>
 			{cut ? (
-				<p role="status" className="px-1 pt-0.5 text-[11px] leading-3 text-muted">
-					Only the newest {runCount} runs are counted: the oldest days may show fewer.
-				</p>
+				<RunBarsNote>Only the newest {runCount} runs are counted: the oldest days may show fewer.</RunBarsNote>
 			) : null}
 		</>
 	);
