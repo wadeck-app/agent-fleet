@@ -6,8 +6,9 @@
  */
 import { useState } from 'react';
 
+import { Icon } from '@wadeck-app/dsl-ui';
+
 import type { PanelSection } from '../StepPanelSections.js';
-import { ChevronIcon } from './ChevronIcon.js';
 
 // Written out in full: Tailwind finds classes by scanning source text.
 const HEADER_CLASS =
@@ -34,7 +35,7 @@ export function StepPanelAccordion({ sections, bodyClass }: { sections: readonly
 								className={HEADER_CLASS}
 								onClick={() => setToggled(previous => new Map(previous).set(section.id, !open))}
 							>
-								<ChevronIcon open={open} />
+								<Icon name={open ? 'chevron-down' : 'chevron-right'} size="xs" />
 								{section.title}
 							</button>
 							{open && (

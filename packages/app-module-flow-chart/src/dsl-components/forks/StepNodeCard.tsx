@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import { Handle, Position } from '@xyflow/react';
 
+import { Tooltip } from '@wadeck-app/dsl-ui';
+
 // Handles are the anchors of the edges, not controls: invisible, and not connectable (the chart is read-only).
 const ORDINAL_CLASS =
 	'inline-flex h-4 min-w-4 items-center justify-center rounded-full border border-current px-1 text-[10px] font-semibold';
@@ -139,31 +141,29 @@ export function StepNodeCard({
 			<div className="flex items-center justify-between gap-2 text-xs">
 				<span className="flex items-center gap-1.5 font-medium">
 					{ordinal !== undefined && (
-						<span
-							data-testid={`ordinal-${stepId}`}
-							title={`Run order ${ordinal}: by the start of the step's latest attempt`}
-							className={ORDINAL_CLASS}
-						>
-							{ordinal}
-						</span>
+						<Tooltip content={`Run order ${ordinal}: by the start of the step's latest attempt`}>
+							<span data-testid={`ordinal-${stepId}`} className={ORDINAL_CLASS}>
+								{ordinal}
+							</span>
+						</Tooltip>
 					)}
 					<span>
 						<span aria-hidden="true">{glyph}</span> {statusLabel}
 					</span>
 				</span>
 				{kind === 'removed' ? (
-					<span className="text-[10px] italic text-muted" title="This step is not in the current flow file">
-						not in file
-					</span>
+					<Tooltip content="This step is not in the current flow file">
+						<span className="text-[10px] italic text-muted">not in file</span>
+					</Tooltip>
 				) : (
 					<span className="rounded border border-border bg-surface px-1.5 text-[10px] uppercase text-muted">
 						{kind.replace('_', ' ')}
 					</span>
 				)}
 			</div>
-			<div className="mt-1 truncate text-sm font-semibold" title={label}>
-				{label}
-			</div>
+			<Tooltip content={label} describe={false} className="mt-1 min-w-0">
+				<div className="truncate text-sm font-semibold">{label}</div>
+			</Tooltip>
 			<div className="mt-0.5 flex h-4 items-center justify-between gap-2 text-xs">
 				<span className="truncate">{details}</span>
 				{toggle}
