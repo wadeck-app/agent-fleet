@@ -1,17 +1,13 @@
 import type { ReactNode } from 'react';
 
-import { Badge } from '@wadeck-app/dsl-ui';
+import { Badge, Collapsible, HorizontalStack, Text } from '@wadeck-app/dsl-ui';
 
 import type { Identity } from './LogStreamChoices.js';
 import { type LogGroup, formatSpan, spanBar, stepColor, stepHue } from './LogStreamModel.js';
 import { type LogStepStatus, type LogStreamStep } from './LogStreamProps.js';
 import { StepLabel } from './StepLabel.js';
 import { displayStepName } from './StepNames.js';
-import { HeaderCaption } from './forks/HeaderCaption.js';
-import { HeaderStepSlot } from './forks/HeaderStepSlot.js';
-import { SectionArrow } from './forks/SectionArrow.js';
 import { SectionFrame } from './forks/SectionFrame.js';
-import { SectionHeader } from './forks/SectionHeader.js';
 import { SpanBar } from './forks/SpanBar.js';
 
 const STATUS_BADGE: Record<LogStepStatus, 'default' | 'info' | 'success' | 'danger' | 'warning'> = {
@@ -24,6 +20,9 @@ const STATUS_BADGE: Record<LogStepStatus, 'default' | 'info' | 'success' | 'dang
 	skipped: 'default',
 	failed: 'danger',
 };
+
+// Widest the step label may grow in the header, in rem.
+const STEP_REM = 14;
 
 function plural(count: number, word: string): string {
 	return `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -75,48 +74,62 @@ export function LogGroupSection({
 			stepAnchor={anchor ? (group.stepId ?? undefined) : undefined}
 			anchor={anchor}
 		>
-			<SectionHeader open={open} onToggle={onToggle}>
-				<SectionArrow open={open} />
-				<HeaderStepSlot>
-					<StepLabel
-						identity={identity}
-						stepId={group.stepId ?? ''}
-						order={group.order}
-						depth={group.depth}
-						attempt={byAttempt ? 0 : (group.attempt ?? 0)}
-						attempts={byAttempt ? 0 : group.attempts}
-					/>
-				</HeaderStepSlot>
-				{byAttempt && group.attempt !== null && group.attempt > 0 ? (
-					<Badge
-						label={`attempt ${group.attempt}${group.attempts > 1 ? `/${group.attempts}` : ''}`}
-						variant={group.attempts > 1 ? 'warning' : 'default'}
-						tone="subtle"
-						size="sm"
-					/>
-				) : null}
-				{step !== undefined && isFinalAttempt ? (
-					<Badge label={step.status} variant={STATUS_BADGE[step.status]} tone="subtle" size="sm" />
-				) : null}
-				<HeaderCaption end={false}>{plural(group.entries.length, 'line')}</HeaderCaption>
-				{group.errors > 0 ? (
-					<Badge label={plural(group.errors, 'error')} variant="danger" tone="subtle" size="sm" />
-				) : null}
-				{group.warnings > 0 ? (
-					<Badge label={plural(group.warnings, 'warning')} variant="warning" tone="subtle" size="sm" />
-				) : null}
-				<HeaderCaption end>
-					{byAttempt
-						? `span ${formatSpan(attemptSpan(group))}`
-						: step?.durationMs === null || step === undefined
-							? ''
-							: formatSpan(step.durationMs)}
-				</HeaderCaption>
-				{bar === null || hue === null ? null : (
-					<SpanBar left={bar.left} width={bar.width} color={stepColor(hue)} />
-				)}
-			</SectionHeader>
-			{open ? children : null}
+			<Collapsible
+				open={open}
+				onOpenChange={onToggle}
+				header={
+					<HorizontalStack justify="justify-between" wrap>
+						<HorizontalStack wrap>
+							<HorizontalStack columns={[{ min: 0, max: STEP_REM }]}>
+								<StepLabel
+									identity={identity}
+									stepId={group.stepId ?? ''}
+									order={group.order}
+									depth={group.depth}
+									attempt={byAttempt ? 0 : (group.attempt ?? 0)}
+									attempts={byAttempt ? 0 : group.attempts}
+								/>
+							</HorizontalStack>
+							{byAttempt && group.attempt !== null && group.attempt > 0 ? (
+								<Badge
+									label={`attempt ${group.attempt}${group.attempts > 1 ? `/${group.attempts}` : ''}`}
+									variant={group.attempts > 1 ? 'warning' : 'default'}
+									tone="subtle"
+									size="sm"
+								/>
+							) : null}
+							{step !== undefined && isFinalAttempt ? (
+								<Badge label={step.status} variant={STATUS_BADGE[step.status]} tone="subtle" size="sm" />
+							) : null}
+							<Text text={plural(group.entries.length, 'line')} tone="muted" size="xs" />
+							{group.errors > 0 ? (
+								<Badge label={plural(group.errors, 'error')} variant="danger" tone="subtle" size="sm" />
+							) : null}
+							{group.warnings > 0 ? (
+								<Badge label={plural(group.warnings, 'warning')} variant="warning" tone="subtle" size="sm" />
+							) : null}
+						</HorizontalStack>
+						<HorizontalStack>
+							<Text
+								text={
+									byAttempt
+										? `span ${formatSpan(attemptSpan(group))}`
+										: step?.durationMs === null || step === undefined
+											? ''
+											: formatSpan(step.durationMs)
+									}
+								tone="muted"
+								size="xs"
+							/>
+							{bar === null || hue === null ? null : (
+								<SpanBar left={bar.left} width={bar.width} color={stepColor(hue)} />
+							)}
+						</HorizontalStack>
+					</HorizontalStack>
+				}
+			>
+				{children}
+			</Collapsible>
 		</SectionFrame>
 	);
 }
