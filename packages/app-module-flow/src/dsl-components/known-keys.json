@@ -7,18 +7,11 @@
 	"RunBars": {
 		"knownKeys": ["runs", "to", "truncated"],
 		"category": "composite",
-		"uses": [
-			"RunBarsBarLink",
-			"RunBarsBaseline",
-			"RunBarsChart",
-			"RunBarsDayColumn",
-			"RunBarsEmptyBar",
-			"RunBarsNote"
-		]
+		"uses": ["RunBarsBarLink", "RunBarsBaseline", "RunBarsChart", "RunBarsDayColumn", "RunBarsEmptyBar", "Text"]
 	},
 	"RunList": {
 		"knownKeys": ["emptyMessage", "runs", "to"],
 		"category": "composite",
-		"uses": ["Badge", "NoShrinkSlot", "RunFlowName", "RunListEmpty", "RunListFrame", "RunRowLink", "RunStartTime"]
+		"uses": ["Badge", "NoShrinkSlot", "RunListFrame", "RunRowLink", "RunStartTime", "Text"]
 	}
 }

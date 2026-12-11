@@ -1,3 +1,5 @@
+import { Banner } from '@wadeck-app/dsl-ui';
+
 import {
 	type LogStreamEntry,
 	type LogStreamProps,
@@ -6,10 +8,9 @@ import {
 	parseLogStreamSteps,
 } from './LogStreamProps.js';
 import { LogStreamView } from './LogStreamView.js';
-import { RefusalMessage } from './forks/RefusalMessage.js';
 
 function refusal(children: string) {
-	return <RefusalMessage>{children}</RefusalMessage>;
+	return <Banner variant="danger">{children}</Banner>;
 }
 
 /**

@@ -2,6 +2,7 @@
 import { createElement } from 'react';
 
 import type { ComponentRegistryEntry } from '@wadeck-app/dsl-renderer';
+import { Banner } from '@wadeck-app/dsl-ui';
 
 import { LogStream } from './LogStream.js';
 import { LOG_STREAM_KEYS, readLogStreamProps } from './LogStreamProps.js';
@@ -9,15 +10,13 @@ import { RunBars } from './RunBars.js';
 import { RUN_BARS_KEYS, readRunBarsProps } from './RunBarsProps.js';
 import { RunList } from './RunList.js';
 import { RUN_LIST_KEYS, readRunListProps } from './RunListProps.js';
-import { RefusalMessage } from './forks/RefusalMessage.js';
 
 // The platform checks only the root $type, never the props: a key outside the contract is refused here, before the component.
 function refuseUnexpectedKeys(name: string, unexpectedKeys: string[], knownKeys: readonly string[]) {
-	return createElement(
-		RefusalMessage,
-		null,
-		`flow:${name} does not accept ${unexpectedKeys.join(', ')}: its style is fixed. Keep only ${knownKeys.join(', ')}.`
-	);
+	return createElement(Banner, {
+		variant: 'danger',
+		children: `flow:${name} does not accept ${unexpectedKeys.join(', ')}: its style is fixed. Keep only ${knownKeys.join(', ')}.`,
+	});
 }
 
 // Registered by app-core as `flow:RunList`, `flow:RunBars` and `flow:LogStream`.

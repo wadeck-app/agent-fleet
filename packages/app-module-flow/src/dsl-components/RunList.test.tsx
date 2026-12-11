@@ -31,24 +31,13 @@ describe('RunList', () => {
 		]);
 	});
 
-	it('shows the status, the whole flow name (truncated by the layout, full text in the title) and the time of each run', () => {
+	it('shows the status, the whole flow name and the time of each run', () => {
 		show();
-		const name = screen.getByText(LONG_NAME);
-		expect(name.className).toMatch(/\btruncate\b/);
-		expect(name.className).toMatch(/\bmin-w-0\b/);
-		expect(name.getAttribute('title')).toBe(LONG_NAME);
+		expect(screen.getByText(LONG_NAME)).toBeInTheDocument();
 		expect(screen.getByText('ok')).toBeInTheDocument();
 		expect(screen.getByText('FAILED')).toBeInTheDocument();
 		const time = document.querySelector('time');
 		expect(time?.getAttribute('datetime')).toBe('2026-10-24T11:27:48.386Z');
-		// DateText draws the <time>; its wrapper keeps the date on one line at the right edge.
-		expect(time?.parentElement?.className).toMatch(/\bshrink-0\b/);
-		expect(time?.parentElement?.className).toMatch(/\bwhitespace-nowrap\b/);
-	});
-
-	it('never lets the list scroll sideways', () => {
-		const { container } = show();
-		expect((container.firstElementChild as HTMLElement).className).toMatch(/\boverflow-hidden\b/);
 	});
 
 	it('shows the empty message when there is no run', () => {

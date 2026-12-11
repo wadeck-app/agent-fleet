@@ -1,16 +1,13 @@
-import { Badge, useDateFormat } from '@wadeck-app/dsl-ui';
+import { Badge, Banner, Text, useDateFormat } from '@wadeck-app/dsl-ui';
 
 import { type RunListProps, parseRunListRows, runLink, runStatusVariant } from './RunListProps.js';
 import { NoShrinkSlot } from './forks/NoShrinkSlot.js';
-import { RefusalMessage } from './forks/RefusalMessage.js';
-import { RunFlowName } from './forks/RunFlowName.js';
-import { RunListEmpty } from './forks/RunListEmpty.js';
 import { RunListFrame } from './forks/RunListFrame.js';
 import { RunRowLink } from './forks/RunRowLink.js';
 import { RunStartTime } from './forks/RunStartTime.js';
 
 function refusal(children: string) {
-	return <RefusalMessage>{children}</RefusalMessage>;
+	return <Banner variant="danger">{children}</Banner>;
 }
 
 /**
@@ -42,7 +39,7 @@ export function RunList({ runs, to, emptyMessage }: RunListProps) {
 		return refusal((err as Error).message);
 	}
 	if (rows.length === 0) {
-		return <RunListEmpty>{emptyMessage}</RunListEmpty>;
+		return <Text tone="muted" size="sm" text={emptyMessage} />;
 	}
 	return (
 		<RunListFrame>
@@ -57,7 +54,7 @@ export function RunList({ runs, to, emptyMessage }: RunListProps) {
 							size="sm"
 						/>
 					</NoShrinkSlot>
-					<RunFlowName>{row.flowId}</RunFlowName>
+					<Text truncate text={row.flowId} />
 					{/* The start is written by the central formatter; the exact timestamp is the tooltip of the date text itself (set here, not left to DateText: the link must not hide it and the host's DateText may not add it). */}
 					<RunStartTime dateTime={new Date(row.startedAt).toISOString()} title={dates.exact(row.startedAt)}>
 						{dates.format(row.startedAt, 'short')}

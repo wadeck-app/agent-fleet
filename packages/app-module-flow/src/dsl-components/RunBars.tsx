@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { type DateFormatter, useDateFormat } from '@wadeck-app/dsl-ui';
+import { Banner, type DateFormatter, Text, useDateFormat } from '@wadeck-app/dsl-ui';
 
 import { type RunBarsDay, bucketRunsByDay } from './RunBarsDays.js';
 import { type RunBarsProps, barHeights, barLink, parseRunBarsRuns, parseRunBarsTruncated } from './RunBarsProps.js';
@@ -9,11 +9,9 @@ import { RunBarsBaseline } from './forks/RunBarsBaseline.js';
 import { RunBarsChart } from './forks/RunBarsChart.js';
 import { RunBarsDayColumn } from './forks/RunBarsDayColumn.js';
 import { RunBarsEmptyBar } from './forks/RunBarsEmptyBar.js';
-import { RunBarsNote } from './forks/RunBarsNote.js';
-import { RunBarsRefusal } from './forks/RunBarsRefusal.js';
 
 function refusal(children: string) {
-	return <RunBarsRefusal>{children}</RunBarsRefusal>;
+	return <Banner variant="danger">{children}</Banner>;
 }
 
 type NameStyle = 'narrow' | 'short' | 'long';
@@ -177,7 +175,12 @@ export function RunBars({ runs, truncated, to }: RunBarsProps) {
 				})}
 			</RunBarsChart>
 			{cut ? (
-				<RunBarsNote>Only the newest {runCount} runs are counted: the oldest days may show fewer.</RunBarsNote>
+				<Text
+					tone="muted"
+					size="xs"
+					live
+					text={`Only the newest ${runCount} runs are counted: the oldest days may show fewer.`}
+				/>
 			) : null}
 		</>
 	);
