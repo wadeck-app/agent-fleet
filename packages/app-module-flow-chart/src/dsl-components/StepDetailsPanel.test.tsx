@@ -113,14 +113,10 @@ describe('StepDetailsPanel frame (baseline)', () => {
 
 	it('shows the sections in a reading order: summary, error, inputs, links, outputs', () => {
 		renderPanel();
-		const body = screen.getByTestId('panel-body');
-		const order = ['Error', 'Inputs', 'Data flow', 'Outputs'].map(name =>
-			Array.from(body.querySelectorAll('section')).findIndex(
-				section => section.getAttribute('aria-label') === name
-			)
-		);
-		expect(order.every(index => index >= 0)).toBe(true);
-		expect([...order].sort((a, b) => a - b)).toEqual(order);
+		const regions = ['Error', 'Inputs', 'Data flow', 'Outputs'].map(name => screen.getByRole('region', { name }));
+		regions.slice(1).forEach((region, index) => {
+			expect(regions[index].compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		});
 	});
 
 	it('shows the Cost row once, next to the other run metrics, when the node carries both the meta and the recorded io', () => {
