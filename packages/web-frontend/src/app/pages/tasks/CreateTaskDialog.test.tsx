@@ -19,10 +19,10 @@ vi.mock('react-router-dom', () => ({
 	useNavigate: () => mockNavigate,
 }));
 
+// Stable reference: CreateTaskDialog lists showToast in effect deps, a fresh vi.fn() per render re-ran the project loader forever
+const stableToast = vi.hoisted(() => ({ showToast: vi.fn() }));
 vi.mock('@framework/features/toast/ToastContext', () => ({
-	useToast: () => ({
-		showToast: vi.fn(),
-	}),
+	useToast: () => stableToast,
 }));
 
 vi.mock('../workers/useWorkers', () => ({
