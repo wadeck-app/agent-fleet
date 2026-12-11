@@ -54,6 +54,23 @@ const PACKAGES = [
 /**
  * Run TypeScript check for a package with a specific config
  */
+/** Never more than 4 type checks at once (user order 2026-12-11: parallel runs slowed the desktop). */
+const MAX_PARALLEL_CHECKS = 4;
+
+/** Runs the async job functions with at most `limit` in flight; results keep the order of `jobs`. */
+async function runWithLimit(jobs, limit) {
+	const results = new Array(jobs.length);
+	let next = 0;
+	const workers = Array.from({ length: Math.min(limit, jobs.length) }, async () => {
+		while (next < jobs.length) {
+			const index = next++;
+			results[index] = await jobs[index]();
+		}
+	});
+	await Promise.all(workers);
+	return results;
+}
+
 function checkPackageWithConfig(packageName, config = 'tsconfig.json') {
 	return new Promise((resolve, reject) => {
 		const packagePath = path.join(process.cwd(), 'packages', packageName);
@@ -194,10 +211,10 @@ async function main() {
 	// Extra directories outside packages/ that also need type-checking
 	const EXTRA_DIRS = [{ label: '.violations', dirPath: path.join(process.cwd(), '.violations') }];
 
-	// Check all packages in parallel
+	// Check the packages in parallel, at most MAX_PARALLEL_CHECKS at a time (all of them at once slowed the desktop).
 	console.log(chalk.gray(`Checking ${PACKAGES.join(', ')}, ${EXTRA_DIRS.map(d => d.label).join(', ')}...`));
-	const results = await Promise.all([
-		...PACKAGES.map(async pkg => {
+	const jobs = [
+		...PACKAGES.map(pkg => async () => {
 			try {
 				return await checkPackage(pkg);
 			} catch (err) {
@@ -205,7 +222,7 @@ async function main() {
 				return { package: pkg, skipped: false, errors: [err.message] };
 			}
 		}),
-		...EXTRA_DIRS.map(async ({ label, dirPath }) => {
+		...EXTRA_DIRS.map(({ label, dirPath }) => async () => {
 			try {
 				return await checkDirectory(label, dirPath);
 			} catch (err) {
@@ -213,7 +230,8 @@ async function main() {
 				return { package: label, skipped: false, errors: [err.message] };
 			}
 		}),
-	]);
+	];
+	const results = await runWithLimit(jobs, MAX_PARALLEL_CHECKS);
 
 	// Analyze results
 	const packagesWithErrors = results.filter(r => !r.skipped && r.errors.length > 0);

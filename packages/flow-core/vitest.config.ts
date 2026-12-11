@@ -23,6 +23,8 @@ function resolveJsToTs(): Plugin {
 export default defineConfig({
 	plugins: [resolveJsToTs()],
 	test: {
+		// Never more than 4 test workers: parallel runs slowed the desktop (user order, 2026-12-11).
+		maxWorkers: 4,
 		globals: true,
 		environment: 'node',
 		include: ['src/**/*.test.ts'],

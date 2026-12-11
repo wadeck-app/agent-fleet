@@ -67,7 +67,7 @@ export default defineConfig({
 
 	// Enable full parallelism
 	fullyParallel: true,
-	workers: process.env.CI ? 2 : 5,
+	workers: process.env.CI ? 2 : 4,
 
 	// No retries - fix flaky tests instead
 	retries: 0,

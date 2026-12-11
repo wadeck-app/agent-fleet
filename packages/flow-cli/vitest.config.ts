@@ -43,6 +43,8 @@ export default defineConfig({
 		__FLOW_CLI_VERSION__: '"2026.01.01-001-0123abcd"',
 	},
 	test: {
+		// Never more than 4 test workers: parallel runs slowed the desktop (user order, 2026-12-11).
+		maxWorkers: 4,
 		globals: true,
 		environment: 'node',
 		// include/exclude live in the projects: an include set here would be merged into the bundling project.

@@ -2,6 +2,8 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	test: {
+		// Never more than 4 test workers: parallel runs slowed the desktop (user order, 2026-12-11).
+		maxWorkers: 4,
 		// Use node environment for shared package tests
 		environment: 'node',
 

@@ -5,6 +5,8 @@ const flowCliSource = fileURLToPath(new URL('../flow-cli/src', import.meta.url))
 
 export default defineConfig({
 	test: {
+		// Never more than 4 test workers: parallel runs slowed the desktop (user order, 2026-12-11).
+		maxWorkers: 4,
 		include: ['src/**/*.test.ts'],
 		exclude: ['**/node_modules/**', '**/dist/**'],
 		// A sequence against the sbx mock is a dozen child processes, and a busy machine makes each of them slow: the

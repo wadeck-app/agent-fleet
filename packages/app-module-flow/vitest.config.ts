@@ -34,6 +34,8 @@ export default defineConfig({
 	resolve: { alias },
 	esbuild: { jsx: 'automatic' },
 	test: {
+		// Never more than 4 test workers: parallel runs slowed the desktop (user order, 2026-12-11).
+		maxWorkers: 4,
 		globals: true,
 		restoreMocks: true,
 		// The integration test starts a real app-core server and runs `app-core-cli package`.
