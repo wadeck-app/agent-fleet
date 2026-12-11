@@ -1,4 +1,4 @@
-import { Badge } from '@wadeck-app/dsl-ui';
+import { Badge, Text } from '@wadeck-app/dsl-ui';
 
 import type { Identity } from './LogStreamChoices.js';
 import { stepColor, stepHue } from './LogStreamModel.js';
@@ -6,7 +6,6 @@ import { displayStepName, orderedName } from './StepNames.js';
 import { NoShrinkSlot } from './forks/NoShrinkSlot.js';
 import { StepPill } from './forks/StepPill.js';
 import { StepTreeRow } from './forks/StepTreeRow.js';
-import { TruncatedStepName } from './forks/TruncatedStepName.js';
 
 export interface StepLabelProps {
 	identity: Identity;
@@ -23,11 +22,7 @@ export interface StepLabelProps {
 export function StepLabel({ identity, stepId, order, depth, attempt, attempts, event = false }: StepLabelProps) {
 	switch (identity) {
 		case 'plain':
-			return (
-				<TruncatedStepName title={displayStepName(stepId)} muted={false}>
-					{displayStepName(stepId)}
-				</TruncatedStepName>
-			);
+			return <Text text={displayStepName(stepId)} mono truncate />;
 		case 'badge':
 			return <StepPill stepId={stepId} order={order} event={event} />;
 		case 'tree': {
@@ -44,11 +39,7 @@ export function StepLabel({ identity, stepId, order, depth, attempt, attempts, e
 			);
 		}
 		case 'stripe':
-			return (
-				<TruncatedStepName title={displayStepName(stepId)} muted>
-					{orderedName(stepId, order)}
-				</TruncatedStepName>
-			);
+			return <Text text={orderedName(stepId, order)} mono truncate tone="muted" size="xs" />;
 		default:
 			throw new Error(`Unknown step identity "${String(identity)}": expected plain, badge, tree or stripe.`);
 	}

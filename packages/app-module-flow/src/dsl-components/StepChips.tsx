@@ -1,9 +1,8 @@
-import { ChipButton } from '@wadeck-app/dsl-ui';
+import { ChipButton, HorizontalStack } from '@wadeck-app/dsl-ui';
 
 import { LOG_LEVELS, type LogStreamStep } from './LogStreamProps.js';
 import { displayStepName } from './StepNames.js';
 import type { UrlLogFilter } from './UrlLogFilter.js';
-import { ChipRow } from './forks/ChipRow.js';
 import { StepChipContent } from './forks/StepChipContent.js';
 import { StepChipStrip } from './forks/StepChipStrip.js';
 import { StepPill } from './forks/StepPill.js';
@@ -20,7 +19,7 @@ export function StepChips({ steps, filter }: { steps: readonly LogStreamStep[]; 
 	const shown = steps.filter(step => step.lineCount > 0 || step.stepId === filter.step);
 	return (
 		<StepChipStrip>
-			<ChipRow label="Steps">
+			<HorizontalStack as="nav" ariaLabel="Steps" wrap gap="gap-1" align="items-stretch">
 				<ChipButton active={filter.step === null} aria-label="All steps" onClick={() => filter.setStep(null)}>
 					All steps
 				</ChipButton>
@@ -37,8 +36,8 @@ export function StepChips({ steps, filter }: { steps: readonly LogStreamStep[]; 
 						/>
 					</ChipButton>
 				))}
-			</ChipRow>
-			<ChipRow label="Levels">
+			</HorizontalStack>
+			<HorizontalStack as="nav" ariaLabel="Levels" wrap gap="gap-1" align="items-stretch">
 				<ChipButton active={filter.level === null} aria-label="Any level" onClick={() => filter.setLevel(null)}>
 					Any level
 				</ChipButton>
@@ -52,7 +51,7 @@ export function StepChips({ steps, filter }: { steps: readonly LogStreamStep[]; 
 						{level}
 					</ChipButton>
 				))}
-			</ChipRow>
+			</HorizontalStack>
 		</StepChipStrip>
 	);
 }
