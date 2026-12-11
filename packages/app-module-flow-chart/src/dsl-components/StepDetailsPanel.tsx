@@ -35,7 +35,7 @@ function bodyFor(
 	switch (layout) {
 		// The key restarts the tab / open sections from their defaults when another step is shown.
 		case 'tabs':
-			return <StepPanelTabs key={stepId} sections={sections} />;
+			return <StepPanelTabs key={stepId} sections={sections} density={density} />;
 		case 'accordion':
 			return <StepPanelAccordion key={stepId} sections={sections} density={density} />;
 		case 'overlay':

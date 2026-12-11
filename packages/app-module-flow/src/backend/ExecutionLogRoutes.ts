@@ -8,6 +8,7 @@ import {
 	stripForServing,
 } from 'flow-core';
 
+import { withEntryIds } from './LogEntryId.js';
 import { displayLogMessage } from './LogMessageDisplay.js';
 import { buildLogTimeline } from './LogTimeline.js';
 import { replyNotFoundOrError } from './NotFoundNotice.js';
@@ -89,10 +90,13 @@ export function registerExecutionLogRoutes(ctx: ModuleContext, service: FlowQuer
 				recordSteps: logs.steps,
 				attemptStarts: logs.attemptStarts,
 				stepLineCounts: logs.stepLineCounts,
-				entries: logs.entries.map(entry => {
-					const message = stripForServing(entry.message);
-					return { ...entry, message, ...displayLogMessage(message) };
-				}),
+				// The id (LogEntryId.ts) is what the table remembers an open row by, not the place of the line in the page.
+				entries: withEntryIds(
+					logs.entries.map(entry => {
+						const message = stripForServing(entry.message);
+						return { ...entry, message, ...displayLogMessage(message) };
+					})
+				),
 			});
 			const recordedOutput = stripForServing(logs.recordedOutput);
 			return reply.code(200).send({

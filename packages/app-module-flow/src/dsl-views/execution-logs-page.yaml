@@ -88,6 +88,8 @@ sections:
                     view:
                         $type: DataTable
                         rows: $sources.logs.entries
+                        # The open row is remembered by the id the route gives each line, not by its place: a Message filter would move it onto another line.
+                        rowKey: id
                         emptyMessage: $sources.logs.notice
                         expansionCondition: expandable
                         expansion:

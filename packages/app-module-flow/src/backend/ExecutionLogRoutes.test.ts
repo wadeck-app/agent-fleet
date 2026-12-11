@@ -21,6 +21,7 @@ interface LogsBody {
 	executionId: string;
 	flowId: string;
 	entries: {
+		id: string;
 		timestamp: string;
 		level: string;
 		stepId: string;
@@ -146,6 +147,7 @@ describe('GET /executions/:id/logs', () => {
 		]);
 		expect(logs.entries[0]).toEqual({
 			timestamp: '2026-08-16T10:01:00.000Z',
+			id: expect.stringMatching(/^[0-9a-f]{16}-0$/),
 			level: 'info',
 			stepId: 'compile',
 			message: 'compiling',
@@ -160,6 +162,7 @@ describe('GET /executions/:id/logs', () => {
 			offsetMs: 60000,
 			deltaMs: null,
 		});
+		expect(new Set(logs.entries.map(e => e.id)).size).toBe(logs.entries.length);
 		expect(logs.runDurationMs).toBe(300000);
 		expect(logs.entries[1]).toMatchObject({ offsetMs: 120000, deltaMs: 60000 });
 	});

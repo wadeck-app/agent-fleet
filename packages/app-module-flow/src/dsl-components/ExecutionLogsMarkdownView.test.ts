@@ -27,6 +27,11 @@ describe('execution logs page: messages rendered as markdown', () => {
 		});
 	});
 
+	// Without it the table remembers the open row by its place: a filter then opens another line (an empty panel).
+	it('remembers the open row by the id of the line the route serves', () => {
+		expect(table['rowKey']).toBe('id');
+	});
+
 	it('keeps the cell a one-line plain preview, never the whole message', () => {
 		const columns = table['columns'] as { key: string }[];
 		expect(columns.map(column => column.key)).toContain('preview');
