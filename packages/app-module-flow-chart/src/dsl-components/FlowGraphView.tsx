@@ -24,7 +24,6 @@ import { StepPanelDock } from './StepPanelDock.js';
 import { useStepPanelExperiment } from './StepPanelExperiment.js';
 import { toFlowElements } from './ToFlowElements.js';
 import { ChartCanvasFrame } from './forks/ChartCanvasFrame.js';
-import { ChartColumn } from './forks/ChartColumn.js';
 import { GraphLegend } from './forks/GraphLegend.js';
 
 const NODE_TYPES = { step: FlowStepNode };
@@ -35,7 +34,7 @@ const NODE_TYPES = { step: FlowStepNode };
  */
 export function FlowGraphView({ result, refreshError }: { result: FlowGraphResult; refreshError?: string }) {
 	const { graph, execution } = result;
-	const columnRef = useRef<HTMLDivElement>(null);
+	const columnRef = useRef<HTMLElement>(null);
 	// The plan is made once, from the first measured width and the graph then loaded: a refresh of a running flow
 	// must not flip the layout under the reader's eyes.
 	const [baseline, setBaseline] = useState<{ graph: FlowGraphResult['graph']; width: number } | undefined>(undefined);
@@ -136,86 +135,84 @@ export function FlowGraphView({ result, refreshError }: { result: FlowGraphResul
 
 			<ChartNotices result={result} refreshError={refreshError} />
 
-			<VerticalStack gap="gap-3">
-				<ChartColumn columnRef={columnRef}>
-					<ReactFlowProvider>
-						<ChartToolbar
-							onFit={() => setFocusedOnStep(false)}
-							direction={direction}
-							onToggleDirection={() => {
-								setFocusedOnStep(false);
-								setChosenDirection(direction === 'LR' ? 'TB' : 'LR');
-							}}
-							hint={
-								focusedOnStep
-									? `Zoomed in on step '${focusLabel}' (readable size). The whole flow does not fit at that size: drag to move along it, or use Fit to view to see all of it, smaller.`
-									: selected === undefined
-										? 'Click a step to see its status, path, inputs, outputs and error.'
-										: undefined
+			<VerticalStack gap="gap-2" elementRef={columnRef}>
+				<ReactFlowProvider>
+					<ChartToolbar
+						onFit={() => setFocusedOnStep(false)}
+						direction={direction}
+						onToggleDirection={() => {
+							setFocusedOnStep(false);
+							setChosenDirection(direction === 'LR' ? 'TB' : 'LR');
+						}}
+						hint={
+							focusedOnStep
+								? `Zoomed in on step '${focusLabel}' (readable size). The whole flow does not fit at that size: drag to move along it, or use Fit to view to see all of it, smaller.`
+								: selected === undefined
+									? 'Click a step to see its status, path, inputs, outputs and error.'
+									: undefined
+						}
+					/>
+					{plan && (
+						<StepPanelDock
+							layout={panelLayout}
+							canvas={
+								<ChartCanvasFrame height={plan.canvasHeight}>
+									<ReactFlow
+										// A new layout direction is a new chart: remounting re-runs the initial fit.
+										key={direction}
+										nodes={elements.nodes}
+										edges={elements.edges}
+										nodeTypes={NODE_TYPES}
+										// Same as the shell: xyflow's class name re-scopes the shell's color tokens.
+										colorMode={colorMode}
+										minZoom={0.1}
+										maxZoom={2}
+										// On a canvas taller than the window the page scrolls over it: zooming needs ctrl/cmd + wheel.
+										zoomOnScroll={!plan.grown}
+										preventScrolling={!plan.grown}
+										nodesDraggable={false}
+										nodesConnectable={false}
+										edgesFocusable={false}
+										elementsSelectable
+										onNodeClick={(_event, node) => setSelectedId(node.id)}
+										onPaneClick={() => setSelectedId(undefined)}
+										proOptions={{ hideAttribution: true }}
+									>
+										<Background color="var(--color-border)" gap={20} />
+										<InitialViewport
+											focusId={focusId}
+											focus={plan.focus}
+											direction={direction}
+											onFocused={setFocusedOnStep}
+										/>
+									</ReactFlow>
+								</ChartCanvasFrame>
+							}
+							panel={
+								selected === undefined ? undefined : (
+									<StepDetailsPanel
+										step={selected}
+										labelOf={labelOf}
+										onSelectStep={setSelectedId}
+										logsPath={
+											execution && executionStepLogsPath(execution.executionId, selected.id)
+										}
+										onClose={() => setSelectedId(undefined)}
+										layout={panelLayout}
+										density={panelDensity}
+									/>
+								)
 							}
 						/>
-						{plan && (
-							<StepPanelDock
-								layout={panelLayout}
-								canvas={
-									<ChartCanvasFrame height={plan.canvasHeight}>
-										<ReactFlow
-											// A new layout direction is a new chart: remounting re-runs the initial fit.
-											key={direction}
-											nodes={elements.nodes}
-											edges={elements.edges}
-											nodeTypes={NODE_TYPES}
-											// Same as the shell: xyflow's class name re-scopes the shell's color tokens.
-											colorMode={colorMode}
-											minZoom={0.1}
-											maxZoom={2}
-											// On a canvas taller than the window the page scrolls over it: zooming needs ctrl/cmd + wheel.
-											zoomOnScroll={!plan.grown}
-											preventScrolling={!plan.grown}
-											nodesDraggable={false}
-											nodesConnectable={false}
-											edgesFocusable={false}
-											elementsSelectable
-											onNodeClick={(_event, node) => setSelectedId(node.id)}
-											onPaneClick={() => setSelectedId(undefined)}
-											proOptions={{ hideAttribution: true }}
-										>
-											<Background color="var(--color-border)" gap={20} />
-											<InitialViewport
-												focusId={focusId}
-												focus={plan.focus}
-												direction={direction}
-												onFocused={setFocusedOnStep}
-											/>
-										</ReactFlow>
-									</ChartCanvasFrame>
-								}
-								panel={
-									selected === undefined ? undefined : (
-										<StepDetailsPanel
-											step={selected}
-											labelOf={labelOf}
-											onSelectStep={setSelectedId}
-											logsPath={
-												execution && executionStepLogsPath(execution.executionId, selected.id)
-											}
-											onClose={() => setSelectedId(undefined)}
-											layout={panelLayout}
-											density={panelDensity}
-										/>
-									)
-								}
-							/>
-						)}
-					</ReactFlowProvider>
-					<GraphLegend
-						modeHint={mode.hint}
-						showStatuses={execution !== undefined}
-						edgeKinds={edgeKinds}
-						pathLabels={pathLabels}
-						showPath={graph.nodes.some(node => node.path !== undefined)}
-					/>
-				</ChartColumn>
+					)}
+				</ReactFlowProvider>
+				<GraphLegend
+					modeHint={mode.hint}
+					showStatuses={execution !== undefined}
+					edgeKinds={edgeKinds}
+					pathLabels={pathLabels}
+					showPath={graph.nodes.some(node => node.path !== undefined)}
+				/>
 			</VerticalStack>
 		</VerticalStack>
 	);

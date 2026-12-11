@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { Text, VerticalStack } from '@wadeck-app/dsl-ui';
 
-import { DescriptionList, type Fact } from './forks/DescriptionList.js';
+import { type Fact, StepFacts } from './StepFacts.js';
 
 /** The summary block of a step: an outcome sentence with its basis, then the facts, then what the caller adds (the recorded run facts). */
 export function StepSummary({
@@ -21,7 +21,7 @@ export function StepSummary({
 					<Text text={`(${outcome.basis})`} tone="muted" size="xs" />
 				</Text>
 			)}
-			<DescriptionList facts={facts} wrap="words" />
+			<StepFacts facts={facts} />
 			{children}
 		</VerticalStack>
 	);

@@ -1,7 +1,7 @@
 /**
  * @fork
  * @upstream LogEntryRow
- * @lacks log rows and sections that are scroll targets: an item tinted by log level with an optional coloured left rule, and a bordered, clipped region, both with a scroll margin that clears the sticky shell bar and a data-log-step attribute; LogPane takes no per-line tone or accent and Card and Collapsible take no data attribute
+ * @lacks log rows that are scroll targets: an item tinted by log level with an optional coloured left rule, with a scroll margin that clears the sticky shell bar and a data-log-step attribute; LogPane takes no per-line tone or accent
  * @considered LogPane, Card, Collapsible, Section, VerticalStack
  */
 import type { ReactNode } from 'react';
@@ -47,28 +47,5 @@ export function LogRow({
 		>
 			{children}
 		</li>
-	);
-}
-
-/** A log section: `label` is its aria-label, `stepAnchor` its data-log-step (undefined: no attribute). */
-export function SectionFrame({
-	label,
-	stepAnchor,
-	anchor,
-	children,
-}: {
-	label: string;
-	stepAnchor: string | undefined;
-	anchor: boolean;
-	children: ReactNode;
-}) {
-	return (
-		<section
-			aria-label={label}
-			data-log-step={stepAnchor}
-			className={`${anchor ? SCROLL_TARGET_CLASS : ''} overflow-hidden rounded-md border border-border`}
-		>
-			{children}
-		</section>
 	);
 }

@@ -1,13 +1,12 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 
-import { Collapsible } from '@wadeck-app/dsl-ui';
+import { Card, Collapsible, VerticalStack } from '@wadeck-app/dsl-ui';
 
 import { LogGroupHeader } from './LogGroupHeader.js';
 import type { Identity } from './LogStreamChoices.js';
 import type { LogGroup } from './LogStreamModel.js';
 import type { LogStreamStep } from './LogStreamProps.js';
 import { displayStepName } from './StepNames.js';
-import { SectionFrame } from './forks/LogRow.js';
 
 export interface LogGroupSectionProps {
 	group: LogGroup;
@@ -40,27 +39,29 @@ export function LogGroupSection({
 	anchor,
 	children,
 }: LogGroupSectionProps) {
+	const sectionId = useId();
 	return (
-		<SectionFrame
-			label={sectionName(group, byAttempt)}
-			stepAnchor={anchor ? (group.stepId ?? undefined) : undefined}
-			anchor={anchor}
-		>
-			<Collapsible
-				open={open}
-				onOpenChange={onToggle}
-				header={
-					<LogGroupHeader
-						group={group}
-						step={step}
-						identity={identity}
-						byAttempt={byAttempt}
-						runDurationMs={runDurationMs}
-					/>
-				}
-			>
-				{children}
-			</Collapsible>
-		</SectionFrame>
+		<Card padding="none" shadow={false}>
+			<VerticalStack as="section" ariaLabel={sectionName(group, byAttempt)} gap="gap-0">
+				<Collapsible
+					id={sectionId}
+					data-log-step={anchor ? (group.stepId ?? undefined) : undefined}
+					padding="none"
+					open={open}
+					onOpenChange={onToggle}
+					header={
+						<LogGroupHeader
+							group={group}
+							step={step}
+							identity={identity}
+							byAttempt={byAttempt}
+							runDurationMs={runDurationMs}
+						/>
+					}
+				>
+					{children}
+				</Collapsible>
+			</VerticalStack>
+		</Card>
 	);
 }

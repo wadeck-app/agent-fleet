@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { LogRow, SectionFrame } from './LogRow.js';
+import { LogRow } from './LogRow.js';
 import { StickyBelowShellBar } from './StickyBelowShellBar.js';
 
 // The shell top bar is sticky and publishes its height; what sticks to the viewport top or is scrolled to must clear it.
@@ -42,16 +42,5 @@ describe('forks under the sticky shell bar', () => {
 			</ol>
 		);
 		expect(container.querySelector('li[data-log-step]')!.className).toContain(`scroll-mt-[calc(${BAR}+0.5rem)]`);
-	});
-
-	it('SectionFrame keeps the bar clear when it is a scroll target', () => {
-		const { container } = render(
-			<SectionFrame label="plan" stepAnchor="plan" anchor>
-				body
-			</SectionFrame>
-		);
-		expect(container.querySelector('section[data-log-step]')!.className).toContain(
-			`scroll-mt-[calc(${BAR}+0.5rem)]`
-		);
 	});
 });

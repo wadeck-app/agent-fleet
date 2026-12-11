@@ -315,13 +315,12 @@ describe('StepDetailsPanel layout tabs', () => {
 	it('lays out in the frame as tabs', () => {
 		renderPanel({ layout: 'tabs' });
 		expect(screen.getByRole('complementary', { name: 'Step details' })).toHaveAttribute('data-layout', 'tabs');
-		// The body is the same padded, focusable scroll region as the other layouts; the tab panel does not scroll itself.
-		const body = screen.getByRole('region', { name: 'Step details content' });
-		expect(body).toBe(screen.getByTestId('panel-body'));
-		expect(body).toHaveAttribute('tabindex', '0');
-		expect(body).toContainElement(screen.getByRole('tablist'));
-		expect(body).toContainElement(screen.getByRole('tabpanel'));
-		expect(screen.getByRole('tabpanel')).not.toHaveAttribute('tabindex');
+		// The tab strip stays outside the scrolling panel; the panel is the focus stop, named by its active tab.
+		const panel = screen.getByRole('tabpanel', { name: 'Error' });
+		expect(panel).toHaveAttribute('tabindex', '0');
+		expect(panel).not.toContainElement(screen.getByRole('tablist'));
+		expect(screen.getByTestId('panel-body')).toContainElement(screen.getByRole('tablist'));
+		expect(screen.getByTestId('panel-body')).toContainElement(panel);
 	});
 
 	it('goes back to the default tab when another step is shown', () => {

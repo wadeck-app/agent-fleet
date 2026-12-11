@@ -547,6 +547,13 @@ describe('LogStream under the sticky shell bar', () => {
 		expect(flat.container.querySelectorAll('li[data-log-step]').length).toBeGreaterThan(0);
 		flat.unmount();
 		const grouped = show({}, { ...BASE, navigation: 'rail', grouping: 'step' });
-		expect(grouped.container.querySelectorAll('section[data-log-step]').length).toBeGreaterThan(0);
+		expect(grouped.container.querySelectorAll('[data-log-step]:not(li)').length).toBeGreaterThan(0);
+	});
+
+	it('rail: a step section is a jump target with an id, inside its named region', () => {
+		const { container } = show({}, { ...BASE, navigation: 'rail', grouping: 'step' });
+		const target = container.querySelector('[data-log-step="plan"]:not(li)')!;
+		expect(target.id).not.toBe('');
+		expect(target.closest('[aria-label="Step plan"]')).not.toBeNull();
 	});
 });

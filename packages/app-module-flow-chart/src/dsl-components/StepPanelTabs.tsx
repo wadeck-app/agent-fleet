@@ -1,4 +1,4 @@
-import { ScrollArea, Tabs } from '@wadeck-app/dsl-ui';
+import { Tabs, VerticalStack } from '@wadeck-app/dsl-ui';
 
 import { PANEL_MEASURES } from './PanelMeasures.js';
 import type { StepPanelDensity } from './StepPanelExperiment.js';
@@ -14,31 +14,24 @@ function defaultTab(sections: readonly PanelSection[]): string {
 }
 
 /**
- * One block at a time, in the dsl-ui Tabs (roving tabindex, arrow keys, Home and End). Tabs `fill` would scroll its
- * panel but gives it no padding, so the Tabs are not filled: the same padded, focusable ScrollArea as the other
- * layouts holds the strip and the panel and does the only scrolling.
- * The caller gives it `key={step.id}` so another step starts again on its default tab.
+ * One block at a time, in the dsl-ui Tabs (roving tabindex, arrow keys, Home and End). Tabs `fill` pins the strip and
+ * scrolls only the padded panel, which is the focus stop (named by its active tab). A filled stack gives the Tabs the room left in the panel frame. The caller gives it `key={step.id}` so another step starts
+ * again on its default tab.
  */
-export function StepPanelTabs({
-	sections,
-	density,
-}: {
-	sections: readonly PanelSection[];
-	density: StepPanelDensity;
-}) {
+export function StepPanelTabs({ sections, density }: { sections: readonly PanelSection[]; density: StepPanelDensity }) {
 	return (
-		<ScrollArea
-			fill
-			focusable
-			ariaLabel="Step details content"
-			padding={PANEL_MEASURES[density].bodyPadding}
-			data-testid="panel-body"
-		>
+		<VerticalStack fill gap="gap-0" data-testid="panel-body">
 			<Tabs
+				fill
 				ariaLabel="Step sections"
+				padding={PANEL_MEASURES[density].bodyPadding}
 				defaultTab={defaultTab(sections)}
-				tabs={sections.map(section => ({ key: section.id, label: section.title, children: section.render(false) }))}
+				tabs={sections.map(section => ({
+					key: section.id,
+					label: section.title,
+					children: section.render(false),
+				}))}
 			/>
-		</ScrollArea>
+		</VerticalStack>
 	);
 }
