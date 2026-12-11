@@ -66,6 +66,7 @@ export { SCHEDULER_SNAPSHOT_VERSION } from './orchestration/SchedulerSnapshotCod
 export type { SchedulerSnapshot } from './orchestration/SchedulerSnapshotCodec';
 export { RestartOnFirstFailure, WaitAll } from './orchestration/FlowScheduler.subStepStrategies';
 export { TemplateRenderer } from './processing/TemplateRenderer';
+export { InputDefaultsApplier } from './processing/InputDefaultsApplier';
 export { DEFAULT_STEP_RECORD_LIMITS } from './record/StepRecordLimits';
 export type { StepRecordLimits } from './record/StepRecordLimits';
 export { SecretUsageAnalyzer } from './secrets/SecretUsageAnalyzer';

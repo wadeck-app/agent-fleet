@@ -2,7 +2,7 @@ import type { HookDispatcher } from '@wadeck-app/shared-cli/HookDispatcher';
 import { generateExecutionId } from 'flow-core';
 import type { RunRequirementsRecord } from 'flow-core';
 import type { ResolvedDefinition } from 'flow-core';
-import { FlowScheduler, ReadOnlyWorkspaceRules } from 'flow-engine';
+import { FlowScheduler, InputDefaultsApplier, ReadOnlyWorkspaceRules } from 'flow-engine';
 import type { FlowDefinition, SchedulerContext, SchedulerStep } from 'flow-engine';
 import type { FlowStep } from 'flow-engine';
 import * as path from 'node:path';
@@ -476,7 +476,8 @@ export class RunRequestHandler {
 		const context: ExecutionContext = {
 			executionId,
 			// Secret inputs (references) never travel with the ordinary inputs of every step.
-			inputs: secrets.publicInputs(cmd.inputs ?? {}),
+			// Declared defaults fill the inputs the run did not provide, before any template renders.
+			inputs: InputDefaultsApplier.apply(flow, secrets.publicInputs(cmd.inputs ?? {})),
 			stepOutputs: {},
 			stepMeta: {},
 			workspaceDir,

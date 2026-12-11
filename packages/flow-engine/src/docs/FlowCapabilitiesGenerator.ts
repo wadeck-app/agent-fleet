@@ -273,6 +273,8 @@ ${TMPL} inputs.<variableName> }}
 \`\`\`
 Example: \`${TMPL} inputs.description }}\`
 
+An input declared with \`default:\` that is not provided (\`-i name=value\`, or the \`inputs\` of a subflow step) takes its default before any template renders. A provided value always wins, an empty string included. Like a provided value, a default is text: \`default: 3\` renders as \`3\`. A \`password\` input keeps its own rule (its default is a secret reference). An input without a default that is not provided stays missing: \`${TMPL} inputs.name }}\` fails with "Property ... not found".
+
 ### Accessing task metadata
 Not populated by the current daemon: \`task.*\` is always empty, so a step using it fails with "Property ... not found". Pass task data as inputs (\`flow run -i priority=high\`, read as \`${TMPL} inputs.priority }}\`).
 \`\`\`

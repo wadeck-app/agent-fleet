@@ -347,7 +347,7 @@ export class FlowAnalyzer {
 	/**
 	 * Normalize inputs to NormalizedInputDefinition format
 	 */
-	private normalizeInputs(inputs: Record<string, InputSpec>): Record<string, NormalizedInputDefinition> {
+	public normalizeInputs(inputs: Record<string, InputSpec>): Record<string, NormalizedInputDefinition> {
 		const normalized: Record<string, NormalizedInputDefinition> = {};
 
 		for (const [name, spec] of Object.entries(inputs)) {

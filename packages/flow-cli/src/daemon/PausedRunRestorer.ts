@@ -1,5 +1,5 @@
 import type { HookDispatcher } from '@wadeck-app/shared-cli/HookDispatcher';
-import { FlowScheduler } from 'flow-engine';
+import { FlowScheduler, InputDefaultsApplier } from 'flow-engine';
 import type { ReadyItem, SchedulerContext } from 'flow-engine';
 import * as path from 'node:path';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
@@ -121,7 +121,7 @@ export class PausedRunRestorer {
 		}
 
 		// The scheduler first: it only reads the snapshot, so a damaged one fails the run before any workspace is touched.
-		const publicInputs = secrets.publicInputs(cmd.inputs ?? {});
+		const publicInputs = InputDefaultsApplier.apply(flow, secrets.publicInputs(cmd.inputs ?? {}));
 		const schedulerContext: SchedulerContext = {
 			inputs: publicInputs,
 			stepOutputs: new Map(),

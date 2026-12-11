@@ -3,6 +3,7 @@
  *
  * Simplified facade that orchestrates flow execution using specialized components.
  */
+import { InputDefaultsApplier } from '../processing/InputDefaultsApplier';
 import type { TemplateContext } from '../processing/TemplateRenderer';
 import type { FlowRegistry } from '../registry/FlowRegistry';
 import type { FlowDefinition, FlowExecutionResult, Workspace } from '../types';
@@ -127,7 +128,8 @@ export class FlowExecutor {
 		// Context for template rendering
 		const stepOutputs = new Map<string, Record<string, unknown>>();
 		const context: TemplateContext = {
-			inputs,
+			// Declared defaults fill the inputs the caller did not provide (also for a subflow call), before any template renders
+			inputs: InputDefaultsApplier.apply(flow, inputs ?? {}),
 			stepOutputs,
 			taskMetadata,
 			nestingDepth,
