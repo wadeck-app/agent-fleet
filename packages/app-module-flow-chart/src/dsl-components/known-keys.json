@@ -7,6 +7,6 @@
 	"FlowGraph": {
 		"knownKeys": ["executionId", "flowId"],
 		"category": "composite",
-		"uses": ["FlowGraphByTarget", "MissingTargetNotice"]
+		"uses": ["FlowGraphByTarget", "Notice"]
 	}
 }

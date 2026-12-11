@@ -1,9 +1,8 @@
-import { ButtonAction, IconButton } from '@wadeck-app/dsl-ui';
+import { ButtonAction, HorizontalStack, IconButton, Text } from '@wadeck-app/dsl-ui';
 import { useReactFlow } from '@xyflow/react';
 
 import { FIT_OPTIONS } from './ChartViewPlan.js';
 import type { LayoutDirection } from './GraphLayout.js';
-import { HintedToolbar } from './forks/HintedToolbar.js';
 
 // dsl-ui >= 2026.12.9-487 reads a STRING icon as an icon name (unknown names show the external-link icon): the text glyphs are passed as
 // elements, which dsl-ui renders as they are.
@@ -24,36 +23,44 @@ export function ChartToolbar({
 }) {
 	const flow = useReactFlow();
 	return (
-		<HintedToolbar hint={hint} label="Chart controls">
-			<IconButton
-				icon={ZOOM_IN_GLYPH}
-				aria-label="Zoom in"
-				variant="secondary"
-				size="icon-sm"
-				onClick={() => void flow.zoomIn()}
-			/>
-			<IconButton
-				icon={ZOOM_OUT_GLYPH}
-				aria-label="Zoom out"
-				variant="secondary"
-				size="icon-sm"
-				onClick={() => void flow.zoomOut()}
-			/>
-			<ButtonAction
-				label="Fit to view"
-				variant="secondary"
-				size="sm"
-				onClick={() => {
-					onFit();
-					void flow.fitView({ ...FIT_OPTIONS, duration: 200 });
-				}}
-			/>
-			<ButtonAction
-				label={direction === 'LR' ? 'Switch to vertical layout' : 'Switch to horizontal layout'}
-				variant="secondary"
-				size="sm"
-				onClick={onToggleDirection}
-			/>
-		</HintedToolbar>
+		<HorizontalStack
+			wrap
+			align="items-center"
+			gap="gap-2"
+			justify={hint === undefined ? 'justify-end' : 'justify-between'}
+		>
+			{hint === undefined ? null : <Text text={hint} tone="muted" size="xs" />}
+			<HorizontalStack wrap role="toolbar" ariaLabel="Chart controls" gap="gap-1">
+				<IconButton
+					icon={ZOOM_IN_GLYPH}
+					aria-label="Zoom in"
+					variant="secondary"
+					size="icon-sm"
+					onClick={() => void flow.zoomIn()}
+				/>
+				<IconButton
+					icon={ZOOM_OUT_GLYPH}
+					aria-label="Zoom out"
+					variant="secondary"
+					size="icon-sm"
+					onClick={() => void flow.zoomOut()}
+				/>
+				<ButtonAction
+					label="Fit to view"
+					variant="secondary"
+					size="sm"
+					onClick={() => {
+						onFit();
+						void flow.fitView({ ...FIT_OPTIONS, duration: 200 });
+					}}
+				/>
+				<ButtonAction
+					label={direction === 'LR' ? 'Switch to vertical layout' : 'Switch to horizontal layout'}
+					variant="secondary"
+					size="sm"
+					onClick={onToggleDirection}
+				/>
+			</HorizontalStack>
+		</HorizontalStack>
 	);
 }

@@ -21,7 +21,7 @@ describe('FlowGraph', () => {
 				<FlowGraphByTarget target={{ flowId: 'f' }} fetchFunction={fetchFunction} />
 			</MemoryRouter>
 		);
-		expect(screen.getByRole('status')).toHaveTextContent('Loading');
+		expect(screen.getByRole('status', { name: 'Loading the flow chart...' })).toBeInTheDocument();
 		await waitFor(() => expect(screen.getByRole('heading', { name: 'f' })).toBeInTheDocument());
 		expect(fetchFunction).toHaveBeenCalledWith('/api/modules/flow-chart/graph?flowId=f', expect.anything());
 	});
@@ -49,7 +49,7 @@ describe('FlowGraph', () => {
 				<FlowGraphByTarget target={{ executionId: 'zzz' }} fetchFunction={fetchFunction} />
 			</MemoryRouter>
 		);
-		const notice = await screen.findByRole('status', { name: 'Execution not found' });
+		const notice = await screen.findByRole('region', { name: 'Execution not found' });
 		expect(notice).toHaveTextContent('Execution zzz was not found.');
 		expect(screen.queryByRole('alert')).toBeNull();
 		expect(screen.getByRole('link', { name: 'See all executions' })).toHaveAttribute(

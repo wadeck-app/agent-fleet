@@ -1,11 +1,9 @@
-import { ButtonLink } from '@wadeck-app/dsl-ui';
+import { Banner, ButtonLink, Notice, Section, Spinner, Text, VerticalStack } from '@wadeck-app/dsl-ui';
 import { FLOW_ACTION_BUTTON_STYLE } from 'flow-core/graph-tree';
 
 import { type FetchFunction, type GraphTarget, useFlowGraph } from './FlowGraphLoader.js';
 import type { FlowGraphProps } from './FlowGraphProps.js';
 import { FlowGraphView } from './FlowGraphView.js';
-import { ChartStateNotice } from './forks/ChartStateNotice.js';
-import { MissingTargetNotice } from './forks/MissingTargetNotice.js';
 
 /** The executions list of the flow module (its manifest path). */
 const EXECUTIONS_PATH = '/modules/flow/executions';
@@ -35,11 +33,11 @@ export function FlowGraph({ executionId, flowId }: FlowGraphProps) {
 	const target = targetOf({ executionId, flowId });
 	if (target === undefined) {
 		return (
-			<MissingTargetNotice>
-				{
-					'flow-chart:FlowGraph needs executionId or flowId (for example executionId: $route.id), and none resolved to a value.'
-				}
-			</MissingTargetNotice>
+			<Notice
+				variant="danger"
+				maxLines={6}
+				label="flow-chart:FlowGraph needs executionId or flowId (for example executionId: $route.id), and none resolved to a value."
+			/>
 		);
 	}
 	// A new target is a new chart: the key resets the selection and the loader.
@@ -51,17 +49,27 @@ export function FlowGraphByTarget({ target, fetchFunction }: FlowGraphByTargetPr
 	const graph = useFlowGraph(target, fetchFunction);
 
 	if (graph.state === 'loading') {
-		return <ChartStateNotice kind="loading" />;
+		return <Spinner label="Loading the flow chart..." />;
 	}
 	if (graph.state === 'not-found') {
 		return (
-			<ChartStateNotice kind="not-found" message={graph.message}>
-				<ButtonLink to={EXECUTIONS_PATH} label="See all executions" {...FLOW_ACTION_BUTTON_STYLE} />
-			</ChartStateNotice>
+			<Section title="Execution not found">
+				<VerticalStack gap="gap-3">
+					<Text text={graph.message} live />
+					<ButtonLink to={EXECUTIONS_PATH} label="See all executions" {...FLOW_ACTION_BUTTON_STYLE} />
+				</VerticalStack>
+			</Section>
 		);
 	}
 	if (graph.state === 'error') {
-		return <ChartStateNotice kind="error" message={graph.message} />;
+		return (
+			<Banner variant="danger">
+				<VerticalStack gap="gap-1">
+					<Text text="The flow chart cannot be shown" weight="semibold" />
+					<Text text={graph.message} wrap="anywhere" />
+				</VerticalStack>
+			</Banner>
+		);
 	}
 	return <FlowGraphView result={graph.result} refreshError={graph.refreshError} />;
 }

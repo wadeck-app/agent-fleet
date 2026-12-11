@@ -2,11 +2,11 @@
 import { createElement } from 'react';
 
 import { type ComponentRegistryEntry, resolveExpressionValue } from '@wadeck-app/dsl-renderer';
+import { Notice } from '@wadeck-app/dsl-ui';
 
 import { FlowChartLink } from './FlowChartLink.js';
 import { FLOW_CHART_LINK_KEYS, readFlowChartLinkProps } from './FlowChartLinkProps.js';
 import { FlowGraph } from './FlowGraph.js';
-import { RefusalMessage } from './forks/RefusalMessage.js';
 
 function stringOrUndefined(value: unknown): string | undefined {
 	return typeof value === 'string' ? value : undefined;
@@ -33,11 +33,11 @@ const entries: ComponentRegistryEntry[] = [
 		render: ({ node, ctx }) => {
 			const { props, unexpectedKeys } = readFlowChartLinkProps(node, ctx);
 			if (unexpectedKeys.length > 0) {
-				return createElement(
-					RefusalMessage,
-					null,
-					`flow-chart:FlowChartLink does not accept ${unexpectedKeys.join(', ')}: its style is fixed by the flow module. Keep only ${FLOW_CHART_LINK_KEYS.join(', ')}.`
-				);
+				return createElement(Notice, {
+					variant: 'danger',
+					maxLines: 6,
+					label: `flow-chart:FlowChartLink does not accept ${unexpectedKeys.join(', ')}: its style is fixed by the flow module. Keep only ${FLOW_CHART_LINK_KEYS.join(', ')}.`,
+				});
 			}
 			return createElement(FlowChartLink, props);
 		},

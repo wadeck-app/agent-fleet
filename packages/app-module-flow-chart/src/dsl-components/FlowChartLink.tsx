@@ -1,4 +1,4 @@
-import { ButtonLink } from '@wadeck-app/dsl-ui';
+import { ButtonLink, Notice } from '@wadeck-app/dsl-ui';
 import {
 	FLOW_ACTION_BUTTON_STYLE,
 	FLOW_CHART_INDEX_PATH,
@@ -7,10 +7,9 @@ import {
 } from 'flow-core/graph-tree';
 
 import type { FlowChartLinkProps } from './FlowChartLinkProps.js';
-import { RefusalMessage } from './forks/RefusalMessage.js';
 
 function refusal(children: string) {
-	return <RefusalMessage>{children}</RefusalMessage>;
+	return <Notice label={children} variant="danger" maxLines={6} />;
 }
 
 /**
