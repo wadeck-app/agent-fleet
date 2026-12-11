@@ -1,6 +1,5 @@
+import { Banner, Text, VerticalStack } from '@wadeck-app/dsl-ui';
 import type { FlowGraphResult } from 'flow-core';
-
-import { WarningBanner } from './forks/WarningBanner.js';
 
 /** The banners above a chart: a failed refresh, a paused run, a wait for a workspace and the warnings of the graph. */
 export function ChartNotices({ result, refreshError }: { result: FlowGraphResult; refreshError?: string }) {
@@ -8,28 +7,35 @@ export function ChartNotices({ result, refreshError }: { result: FlowGraphResult
 	return (
 		<>
 			{refreshError !== undefined && (
-				<WarningBanner role="alert">
+				// A warning that interrupts: announced at once, in warning colours.
+				<Banner variant="warning" announce="alert">
 					The chart could not be refreshed: {refreshError} The last known state is shown; it is retried every
 					few seconds.
-				</WarningBanner>
+				</Banner>
 			)}
 
 			{execution?.paused && (
-				<WarningBanner role="status" label="Run paused">
+				<Banner variant="warning" ariaLabel="Run paused">
 					Paused: no new step starts, the steps already running finish.
 					{execution.paused.reason !== undefined && ` Reason: ${execution.paused.reason}.`} Resume with: flow
 					unpause {execution.executionId}
-				</WarningBanner>
+				</Banner>
 			)}
 
 			{execution?.workspaceWait && (
-				<WarningBanner role="status" label="Waiting for a workspace">
+				<Banner variant="warning" ariaLabel="Waiting for a workspace">
 					{execution.workspaceWait.message}
-				</WarningBanner>
+				</Banner>
 			)}
 
 			{graph.warnings && graph.warnings.length > 0 && (
-				<WarningBanner role="status" label="Chart warnings" lines={graph.warnings} />
+				<Banner variant="warning" ariaLabel="Chart warnings">
+					<VerticalStack gap="gap-1">
+						{graph.warnings.map(line => (
+							<Text key={line} text={line} />
+						))}
+					</VerticalStack>
+				</Banner>
 			)}
 		</>
 	);

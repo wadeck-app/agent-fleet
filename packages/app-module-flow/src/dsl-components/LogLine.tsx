@@ -1,21 +1,12 @@
-import {
-	Badge,
-	type DateFormatter,
-	HorizontalStack,
-	IconButton,
-	Markdown,
-	Text,
-	useDateFormat,
-} from '@wadeck-app/dsl-ui';
+import { Badge, HorizontalStack, IconButton, Markdown, Text, VerticalStack } from '@wadeck-app/dsl-ui';
 
+import { LevelCode } from './LevelCode.js';
 import type { Density, Identity, TimeMode } from './LogStreamChoices.js';
-import { formatSigned, ownerOf, stepColor, stepHue } from './LogStreamModel.js';
+import { ownerOf, stepColor, stepHue } from './LogStreamModel.js';
 import { type LogLevel, type LogStreamEntry, RUN_EVENTS_STEP } from './LogStreamProps.js';
+import { LogTime } from './LogTime.js';
 import { StepLabel } from './StepLabel.js';
-import { IndentedPanel } from './forks/IndentedPanel.js';
-import { LevelCode } from './forks/LevelCode.js';
 import { LogRow } from './forks/LogRow.js';
-import { LogTime } from './forks/LogTime.js';
 
 // A prompt can be hundreds of KB: only the first characters are rendered until the reader asks for the rest.
 const MARKDOWN_MAX_CHARS = 20_000;
@@ -54,28 +45,6 @@ function lineColumns(compact: boolean, wide: boolean, showStep: boolean) {
 	];
 }
 
-const CLOCK_FIELDS: Intl.DateTimeFormatOptions = {
-	hour: '2-digit',
-	minute: '2-digit',
-	second: '2-digit',
-	fractionalSecondDigits: 3,
-};
-
-/** Time cell text for the chosen mode; the first line of a page has no previous line. */
-function timeText(entry: LogStreamEntry, mode: TimeMode, dates: DateFormatter): string {
-	switch (mode) {
-		case 'absolute':
-			// Clock to the millisecond, in the zone and the 12h/24h clock of the user's date settings.
-			return dates.intl(CLOCK_FIELDS).format(new Date(entry.timestamp));
-		case 'offset':
-			return formatSigned(entry.offsetMs);
-		case 'delta':
-			return entry.deltaMs === null ? '-' : formatSigned(entry.deltaMs);
-		default:
-			throw new Error(`Unknown time mode "${String(mode)}": expected absolute, offset or delta.`);
-	}
-}
-
 export interface LogLineProps {
 	entry: LogStreamEntry;
 	identity: Identity;
@@ -91,7 +60,6 @@ export interface LogLineProps {
 
 /** One log line: time, level, step (unless the section names it) and message, with an optional markdown panel. */
 export function LogLine({ entry, identity, time, density, showStep, open, onToggle, anchor }: LogLineProps) {
-	const dates = useDateFormat();
 	const compact = density !== 'comfortable';
 	const hue = stepHue(entry.stepOrder);
 	const isRunEvent = entry.stepId === RUN_EVENTS_STEP;
@@ -124,9 +92,7 @@ export function LogLine({ entry, identity, time, density, showStep, open, onTogg
 					// An empty cell keeps the columns of the lines that cannot expand aligned with the others.
 					<Text text="" />
 				)}
-				<LogTime dateTime={entry.timestamp} title={dates.exact(entry.timestamp)} wide={time === 'absolute'}>
-					{timeText(entry, time, dates)}
-				</LogTime>
+				<LogTime entry={entry} mode={time} />
 				{compact ? (
 					<LevelCode level={entry.level} text={level.text} />
 				) : (
@@ -145,6 +111,7 @@ export function LogLine({ entry, identity, time, density, showStep, open, onTogg
 				) : null}
 				<Text
 					mono
+					italic={isRunEvent}
 					tone={isRunEvent ? 'muted' : 'default'}
 					truncate={compact}
 					wrap={compact ? undefined : 'words'}
@@ -152,9 +119,9 @@ export function LogLine({ entry, identity, time, density, showStep, open, onTogg
 				/>
 			</HorizontalStack>
 			{open ? (
-				<IndentedPanel>
+				<VerticalStack indent={6}>
 					<Markdown text={entry.markdown} maxHeight="30rem" maxChars={MARKDOWN_MAX_CHARS} />
-				</IndentedPanel>
+				</VerticalStack>
 			) : null}
 		</LogRow>
 	);

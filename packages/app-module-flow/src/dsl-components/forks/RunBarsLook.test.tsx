@@ -3,8 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { RunBarsBarLink } from './RunBarsBarLink.js';
-import { RunBarsDayColumn } from './RunBarsDayColumn.js';
+import { RunBarsBarLink, RunBarsDayColumn } from './RunBarsChart.js';
 
 // These forks own their look, so the class checks live here (forks are exempt from no-look-pinning-tests).
 describe('RunBars forks look', () => {

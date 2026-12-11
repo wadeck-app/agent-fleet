@@ -2,26 +2,15 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { render, screen } from '@testing-library/react';
 import { DEFAULT_DATE_SETTINGS, createDateFormatter } from '@wadeck-app/dsl-ui';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { RunList } from './RunList.js';
 import { tooltipText } from './testing/TooltipText.js';
 
-// The host may ship a DateText that writes no tooltip: the row must not depend on it for the exact timestamp.
-vi.mock('@wadeck-app/dsl-ui', async importOriginal => {
-	const actual = await importOriginal<typeof import('@wadeck-app/dsl-ui')>();
-	const { createElement } = await import('react');
-	return {
-		...actual,
-		DateText: ({ value }: { value: string }) =>
-			createElement('span', null, actual.createDateFormatter(actual.DEFAULT_DATE_SETTINGS).format(value)),
-	};
-});
-
 const RUNS = [{ executionId: 'a1', flowId: 'build', statusLabel: 'ok', startedAt: '2026-10-24T11:27:48.386Z' }];
 
 describe('RunList date tooltip', () => {
-	it('carries the exact timestamp as tooltip on the date text itself, whatever DateText does', () => {
+	it('carries the exact timestamp as tooltip on the date text itself', () => {
 		render(
 			<MemoryRouter>
 				<RunList runs={RUNS} to="/runs/{executionId}" emptyMessage="none" />

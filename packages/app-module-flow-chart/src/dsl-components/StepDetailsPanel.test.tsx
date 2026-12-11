@@ -61,29 +61,18 @@ afterEach(() => {
 });
 
 describe('StepDetailsPanel frame (baseline)', () => {
-	it('never grows past its frame: capped height, hidden overflow, column layout', () => {
+	it('is a named landmark that can take the focus, and says which layout and density it wears', () => {
 		renderPanel();
 		const panel = screen.getByRole('complementary', { name: 'Step details' });
-		// The floating slot lets the chart through around the panel; only the panel catches the pointer.
-		for (const cls of [
-			'flex',
-			'flex-col',
-			'overflow-hidden',
-			'max-h-[70vh]',
-			'lg:max-h-[min(100%,calc(100vh-var(--app-shell-bar-height,0px)-1rem))]',
-			'lg:pointer-events-auto',
-			'lg:sticky',
-			'lg:top-[calc(var(--app-shell-bar-height,0px)+0.5rem)]',
-		]) {
-			expect(panel).toHaveClass(cls);
-		}
+		expect(panel).toHaveAttribute('tabindex', '-1');
+		expect(panel).toHaveAttribute('data-layout', 'overlay');
+		expect(panel).toHaveAttribute('data-density', 'comfortable');
 	});
 
 	it('keeps the header (name, status, Close) outside the scrolling body', () => {
 		renderPanel();
 		const header = screen.getByTestId('panel-header');
 		const body = screen.getByTestId('panel-body');
-		expect(header).toHaveClass('shrink-0');
 		expect(within(header).getByText('test')).toBeInTheDocument();
 		expect(within(header).getByText(/failed/)).toBeInTheDocument();
 		expect(within(header).getByRole('button', { name: 'Close' })).toBeInTheDocument();
@@ -91,24 +80,28 @@ describe('StepDetailsPanel frame (baseline)', () => {
 		expect(body.contains(screen.getByRole('button', { name: 'Close' }))).toBe(false);
 	});
 
-	it('scrolls the body inside the panel and keeps wheel scrolling from reaching the chart', () => {
+	it('scrolls the body inside the panel: a named region the keyboard can reach', () => {
 		renderPanel();
-		const body = screen.getByTestId('panel-body');
-		for (const cls of ['min-h-0', 'flex-1', 'overflow-y-auto', 'overscroll-contain']) {
-			expect(body).toHaveClass(cls);
-		}
+		const body = screen.getByRole('region', { name: 'Step details content' });
+		expect(body).toBe(screen.getByTestId('panel-body'));
+		expect(body).toHaveAttribute('tabindex', '0');
+		expect(
+			within(screen.getByRole('complementary', { name: 'Step details' })).getByTestId('panel-header')
+		).not.toContainElement(body);
 	});
 
-	it('caps a captured output block and shortens a long one', () => {
+	it('shortens a long captured output, in a named scrollable region', () => {
 		renderPanel();
-		const block = screen.getByLabelText(/^stdout/);
-		expect(block).toHaveClass('max-h-56', 'overflow-auto');
+		const block = screen.getByRole('region', { name: /^stdout/ });
+		expect(block).toHaveAttribute('tabindex', '0');
 		expect(block.textContent!.length).toBeLessThan(LONG_STDOUT.length);
 	});
 
-	it('caps the error block too', () => {
+	it('shows the error in a named scrollable region too', () => {
 		renderPanel();
-		expect(screen.getByLabelText('Error text')).toHaveClass('max-h-56', 'overflow-auto');
+		const block = screen.getByRole('region', { name: 'Error text' });
+		expect(block).toHaveAttribute('tabindex', '0');
+		expect(block).toHaveTextContent('exit 1: 3 tests failed');
 	});
 
 	it('shows the sections in a reading order: summary, error, inputs, links, outputs', () => {
@@ -183,17 +176,12 @@ describe('StepDetailsPanel dates', () => {
 });
 
 describe('StepDetailsPanel density', () => {
-	it('comfortable is the baseline text size and block height', () => {
-		renderPanel({ density: 'comfortable' });
-		expect(screen.getByRole('complementary', { name: 'Step details' })).toHaveClass('text-sm');
-		expect(screen.getByLabelText(/^stdout/)).toHaveClass('max-h-56');
-	});
-
-	it('compact lowers the text size and the block height', () => {
-		renderPanel({ density: 'compact' });
-		expect(screen.getByRole('complementary', { name: 'Step details' })).toHaveClass('text-xs');
-		expect(screen.getByLabelText(/^stdout/)).toHaveClass('max-h-32');
-		expect(screen.getByLabelText('Error text')).toHaveClass('max-h-32');
+	// The measures of each density (block height, body padding) are in PanelMeasures.test.ts; the looks are dsl-ui's.
+	it.each(['comfortable', 'compact'] as const)('%s reaches the frame of the panel', density => {
+		renderPanel({ density });
+		expect(screen.getByRole('complementary', { name: 'Step details' })).toHaveAttribute('data-density', density);
+		expect(screen.getByRole('region', { name: /^stdout/ })).toBeInTheDocument();
+		expect(screen.getByRole('region', { name: 'Error text' })).toBeInTheDocument();
 	});
 });
 
@@ -324,12 +312,9 @@ describe('StepDetailsPanel layout tabs', () => {
 		expect(screen.getByRole('tab', { name: 'Summary' })).toHaveAttribute('aria-selected', 'true');
 	});
 
-	it('keeps the frame cap of the baseline', () => {
+	it('lays out in the frame as tabs', () => {
 		renderPanel({ layout: 'tabs' });
-		expect(screen.getByRole('complementary', { name: 'Step details' })).toHaveClass(
-			'max-h-[70vh]',
-			'lg:max-h-[min(100%,calc(100vh-var(--app-shell-bar-height,0px)-1rem))]'
-		);
+		expect(screen.getByRole('complementary', { name: 'Step details' })).toHaveAttribute('data-layout', 'tabs');
 		// The tab panel scrolls inside the frame, so it is a tab stop for the keyboard.
 		expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
 	});
@@ -379,26 +364,20 @@ describe('StepDetailsPanel layout accordion', () => {
 		expect(screen.queryByLabelText(/^stdout/)).toBeNull();
 	});
 
-	it('keeps the frame cap of the baseline', () => {
+	it('scrolls the sections inside the frame: a named region the keyboard can reach', () => {
 		renderPanel({ layout: 'accordion' });
-		expect(screen.getByRole('complementary', { name: 'Step details' })).toHaveClass(
-			'max-h-[70vh]',
-			'lg:max-h-[min(100%,calc(100vh-var(--app-shell-bar-height,0px)-1rem))]'
-		);
-		expect(screen.getByTestId('panel-body')).toHaveClass('overflow-y-auto');
+		expect(screen.getByRole('complementary', { name: 'Step details' })).toHaveAttribute('data-layout', 'accordion');
+		const body = screen.getByRole('region', { name: 'Step details content' });
+		expect(body).toHaveAttribute('tabindex', '0');
+		expect(body).toBe(screen.getByTestId('panel-body'));
 	});
 });
 
 describe('StepDetailsPanel layout drawer', () => {
-	it('fills the height of the drawer slot, with the same internal scroll', () => {
+	it('wears the drawer layout and keeps the same scrolling body', () => {
 		renderPanel({ layout: 'drawer' });
-		const panel = screen.getByRole('complementary', { name: 'Step details' });
-		expect(panel).toHaveClass(
-			'lg:h-[min(100%,calc(100vh-var(--app-shell-bar-height,0px)-1rem))]',
-			'max-h-[70vh]',
-			'lg:max-h-[min(100%,calc(100vh-var(--app-shell-bar-height,0px)-1rem))]'
-		);
-		expect(screen.getByTestId('panel-body')).toHaveClass('overflow-y-auto');
+		expect(screen.getByRole('complementary', { name: 'Step details' })).toHaveAttribute('data-layout', 'drawer');
+		expect(screen.getByRole('region', { name: 'Step details content' })).toHaveAttribute('tabindex', '0');
 	});
 });
 

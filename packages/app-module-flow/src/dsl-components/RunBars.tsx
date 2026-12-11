@@ -4,11 +4,13 @@ import { Banner, type DateFormatter, Text, useDateFormat } from '@wadeck-app/dsl
 
 import { type RunBarsDay, bucketRunsByDay } from './RunBarsDays.js';
 import { type RunBarsProps, barHeights, barLink, parseRunBarsRuns, parseRunBarsTruncated } from './RunBarsProps.js';
-import { RunBarsBarLink } from './forks/RunBarsBarLink.js';
-import { RunBarsBaseline } from './forks/RunBarsBaseline.js';
-import { RunBarsChart } from './forks/RunBarsChart.js';
-import { RunBarsDayColumn } from './forks/RunBarsDayColumn.js';
-import { RunBarsEmptyBar } from './forks/RunBarsEmptyBar.js';
+import {
+	RunBarsBarLink,
+	RunBarsBaseline,
+	RunBarsChart,
+	RunBarsDayColumn,
+	RunBarsEmptyBar,
+} from './forks/RunBarsChart.js';
 
 function refusal(children: string) {
 	return <Banner variant="danger">{children}</Banner>;

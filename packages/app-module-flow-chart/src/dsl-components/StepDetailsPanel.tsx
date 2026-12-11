@@ -4,12 +4,13 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import type { FlowGraphNode } from 'flow-core';
 
 import { nodeStyle } from './NodeAppearance.js';
+import { PANEL_MEASURES } from './PanelMeasures.js';
+import { StackedPanelBody } from './StackedPanelBody.js';
+import { StepPanelAccordion } from './StepPanelAccordion.js';
 import type { StepPanelDensity, StepPanelLayout } from './StepPanelExperiment.js';
+import { StepPanelHeader } from './StepPanelHeader.js';
 import { type PanelSection, buildPanelSections } from './StepPanelSections.js';
 import { StepPanelTabs } from './StepPanelTabs.js';
-import { DENSITY_CLASSES, panelBodyClass } from './forks/PanelDensity.js';
-import { StackedPanelBody } from './forks/StackedPanelBody.js';
-import { StepPanelAccordion } from './forks/StepPanelAccordion.js';
 import { StepPanelFrame } from './forks/StepPanelFrame.js';
 
 interface StepDetailsPanelProps {
@@ -36,13 +37,7 @@ function bodyFor(
 		case 'tabs':
 			return <StepPanelTabs key={stepId} sections={sections} />;
 		case 'accordion':
-			return (
-				<StepPanelAccordion
-					key={stepId}
-					sections={sections}
-					bodyClass={panelBodyClass(DENSITY_CLASSES[density])}
-				/>
-			);
+			return <StepPanelAccordion key={stepId} sections={sections} density={density} />;
 		case 'overlay':
 		case 'drawer':
 			return <StackedPanelBody sections={sections} density={density} />;
@@ -80,7 +75,13 @@ export function StepDetailsPanel({
 		}
 	}, [step.id]);
 	const style = nodeStyle(step);
-	const sections = buildPanelSections({ step, labelOf, onSelectStep, logsPath, density: DENSITY_CLASSES[density] });
+	const sections = buildPanelSections({
+		step,
+		labelOf,
+		onSelectStep,
+		logsPath,
+		blockMaxHeight: PANEL_MEASURES[density].blockMaxHeight,
+	});
 	const onKeyDown = (event: KeyboardEvent) => {
 		if (event.key === 'Escape') {
 			event.stopPropagation();
@@ -93,10 +94,14 @@ export function StepDetailsPanel({
 			layout={layout}
 			density={density}
 			onKeyDown={onKeyDown}
-			label={step.label}
-			subtitle={step.label !== step.id ? step.id : undefined}
-			badge={{ glyph: style.glyph, label: style.label, look: style.look }}
-			onClose={onClose}
+			header={
+				<StepPanelHeader
+					label={step.label}
+					subtitle={step.label !== step.id ? step.id : undefined}
+					badge={{ label: style.label, look: style.look }}
+					onClose={onClose}
+				/>
+			}
 		>
 			{bodyFor(layout, step.id, sections, density)}
 		</StepPanelFrame>

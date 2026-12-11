@@ -7,19 +7,21 @@ import { ValueBlocks } from './ValueBlocks.js';
 export function OutputsSection({
 	view,
 	showHeading,
-	blockHeightClass,
+	blockMaxHeight,
 }: {
 	view: IOView;
 	showHeading: boolean;
-	blockHeightClass: string;
+	blockMaxHeight: string;
 }) {
 	const body = (
 		<>
 			{view.declaredOutputs.length > 0 && (
-				<KeyValueList items={view.declaredOutputs.map(output => ({ label: output.name, value: output.text }))} />
+				<KeyValueList
+					items={view.declaredOutputs.map(output => ({ label: output.name, value: output.text }))}
+				/>
 			)}
-			<ValueBlocks blocks={view.recordedOutputs} heightClass={blockHeightClass} />
-			<ValueBlocks blocks={view.captured} heightClass={blockHeightClass} />
+			<ValueBlocks blocks={view.recordedOutputs} maxHeight={blockMaxHeight} />
+			<ValueBlocks blocks={view.captured} maxHeight={blockMaxHeight} />
 			{view.outputsNote !== '' && <Text text={view.outputsNote} tone="muted" size="xs" />}
 		</>
 	);

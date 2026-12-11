@@ -6,8 +6,8 @@ import { nodeLook } from './NodeLook.js';
 
 /**
  * @fork
- * @upstream none
- * @lacks the legend of a flow chart: swatches of the status, path and edge looks the graph uses, each with a glyph and a label; no dsl-ui component draws a swatch list
+ * @upstream SwatchLegend
+ * @lacks a legend of swatches (status fill and border, dashed for skipped steps) and dashed edge samples, each with a glyph and a label; ChartLegendEntry (dsl-ui 509) has no dash option and its markers are a single colour
  * @considered Badge, Tag, Text, HorizontalStack
  */
 
@@ -44,7 +44,10 @@ export function GraphLegend({ modeHint, showStatuses, edgeKinds, pathLabels, sho
 				})}
 			{PATH_LEGEND.filter(style => pathLabels?.has(style.label)).map(style => (
 				<li key={style.label} className="flex items-center gap-1.5">
-					<span aria-hidden="true" className={`inline-block h-3 w-3 rounded border-2 ${nodeLook(style.look).nodeClass}`} />
+					<span
+						aria-hidden="true"
+						className={`inline-block h-3 w-3 rounded border-2 ${nodeLook(style.look).nodeClass}`}
+					/>
 					{style.glyph} {style.label}
 				</li>
 			))}

@@ -5,8 +5,8 @@ import { Background, ReactFlow, ReactFlowProvider } from '@xyflow/react';
 import type { FlowGraphResult } from 'flow-core';
 import { buildGraphTree, defaultCollapsedIds, executionStepLogsPath } from 'flow-core/graph-tree';
 
-import { describeChartMode } from './ChartMode.js';
 import { ChartHeader } from './ChartHeader.js';
+import { describeChartMode } from './ChartMode.js';
 import { ChartModeBadge } from './ChartModeBadge.js';
 import { ChartNotices } from './ChartNotices.js';
 import { ChartToolbar } from './ChartToolbar.js';

@@ -4,8 +4,8 @@ import { ResizeHandle } from '@wadeck-app/dsl-ui';
 
 /**
  * @fork
- * @upstream none
- * @lacks the placement of a step panel next to a canvas: floating over it or docked right with a resize handle, boxed by the canvas height; SplitLayout has no overlay mode nor a resize handle
+ * @upstream DockablePanelLayout
+ * @lacks the placement of a side panel next to a canvas: floating over it (a slot as tall as the canvas that lets the pointer through around the panel) or docked beside it with a resize handle and boxed by the canvas height; SplitPane has no overlay mode nor that boxing
  * @considered SplitLayout, Drawer, VerticalStack, HorizontalStack
  */
 // Written out in full: Tailwind finds classes by scanning source text.
@@ -37,10 +37,16 @@ export function StepPanelDockLayout({
 	if (drawer !== undefined) {
 		const slotStyle = { '--step-drawer-width': `${drawer.width}px` } as CSSProperties;
 		return (
-			<div data-testid="panel-dock" className="flex flex-col gap-3 lg:flex-row lg:gap-0">
+			<div data-testid="panel-dock" data-mode="docked" className="flex flex-col gap-3 lg:flex-row lg:gap-0">
 				<div className="min-w-0 flex-1">{canvas}</div>
 				{panel !== undefined && (
-					<div data-testid="panel-slot" className={DRAWER_SLOT_CLASS} style={slotStyle}>
+					<div
+						data-testid="panel-slot"
+						data-mode="docked"
+						data-width={drawer.width}
+						className={DRAWER_SLOT_CLASS}
+						style={slotStyle}
+					>
 						<ResizeHandle
 							value={drawer.width}
 							min={drawer.min}
@@ -61,10 +67,10 @@ export function StepPanelDockLayout({
 		);
 	}
 	return (
-		<div data-testid="panel-dock" className="relative">
+		<div data-testid="panel-dock" data-mode="floating" className="relative">
 			{canvas}
 			{panel !== undefined && (
-				<div data-testid="panel-slot" className={FLOATING_SLOT_CLASS}>
+				<div data-testid="panel-slot" data-mode="floating" className={FLOATING_SLOT_CLASS}>
 					{panel}
 				</div>
 			)}

@@ -1,8 +1,10 @@
+import { Card, ListRowGroup } from '@wadeck-app/dsl-ui';
+
 import { formatSpan, spanBar, stepColor, stepHue } from './LogStreamModel.js';
 import type { LogStreamStep } from './LogStreamProps.js';
+import { StepIndexRow } from './StepIndexRow.js';
 import { displayStepName } from './StepNames.js';
-import { StepIndexNav } from './forks/StepIndexNav.js';
-import { StepIndexRow } from './forks/StepIndexRow.js';
+import { StickyBelowShellBar } from './forks/StickyBelowShellBar.js';
 
 function linesText(count: number): string {
 	return `${count} ${count === 1 ? 'line' : 'lines'}`;
@@ -24,33 +26,37 @@ export interface StepRailProps {
  */
 export function StepRail({ steps, runDurationMs, activeStep, onPage, onSelect }: StepRailProps) {
 	return (
-		<StepIndexNav>
-			{steps.map(step => {
-				const bar = spanBar(step, runDurationMs);
-				const hue = stepHue(step.order);
-				const here = onPage.has(step.stepId);
-				return (
-					<StepIndexRow
-						key={step.stepId}
-						ariaLabel={`${displayStepName(step.stepId)}, ${step.status}, ${linesText(step.lineCount)}`}
-						active={activeStep === step.stepId}
-						here={here}
-						title={here ? 'Scroll to this step' : 'Not on this page: show only this step'}
-						onSelect={() => onSelect(step.stepId)}
-						status={step.status}
-						depth={step.depth}
-						order={step.order}
-						name={displayStepName(step.stepId)}
-						lineCount={step.lineCount}
-						bar={
-							bar === null || hue === null
-								? null
-								: { left: bar.left, width: bar.width, color: stepColor(hue) }
-						}
-						duration={step.durationMs === null ? null : formatSpan(step.durationMs)}
-					/>
-				);
-			})}
-		</StepIndexNav>
+		<StickyBelowShellBar look="rail">
+			<Card padding="none" shadow={false}>
+				<ListRowGroup ariaLabel="Step index">
+					{steps.map(step => {
+						const bar = spanBar(step, runDurationMs);
+						const hue = stepHue(step.order);
+						const here = onPage.has(step.stepId);
+						return (
+							<StepIndexRow
+								key={step.stepId}
+								ariaLabel={`${displayStepName(step.stepId)}, ${step.status}, ${linesText(step.lineCount)}`}
+								active={activeStep === step.stepId}
+								here={here}
+								title={here ? 'Scroll to this step' : 'Not on this page: show only this step'}
+								onSelect={() => onSelect(step.stepId)}
+								status={step.status}
+								depth={step.depth}
+								order={step.order}
+								name={displayStepName(step.stepId)}
+								lineCount={step.lineCount}
+								bar={
+									bar === null || hue === null
+										? null
+										: { left: bar.left, width: bar.width, color: stepColor(hue) }
+								}
+								duration={step.durationMs === null ? null : formatSpan(step.durationMs)}
+							/>
+						);
+					})}
+				</ListRowGroup>
+			</Card>
+		</StickyBelowShellBar>
 	);
 }

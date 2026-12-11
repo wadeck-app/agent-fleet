@@ -1,21 +1,19 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { LogRow } from './LogRow.js';
-import { SectionFrame } from './SectionFrame.js';
-import { StepChipStrip } from './StepChipStrip.js';
-import { StepIndexNav } from './StepIndexNav.js';
+import { LogRow, SectionFrame } from './LogRow.js';
+import { StickyBelowShellBar } from './StickyBelowShellBar.js';
 
 // The shell top bar is sticky and publishes its height; what sticks to the viewport top or is scrolled to must clear it.
 // These forks own the classes that do it, so the look-pinning checks live here (forks are exempt from no-look-pinning-tests).
 const BAR = 'var(--app-shell-bar-height,0px)';
 
 describe('forks under the sticky shell bar', () => {
-	it('StepChipStrip sticks under the bar, not at the viewport top', () => {
+	it('the strip look sticks under the bar, not at the viewport top', () => {
 		const { container } = render(
-			<StepChipStrip>
+			<StickyBelowShellBar look="strip">
 				<span>chips</span>
-			</StepChipStrip>
+			</StickyBelowShellBar>
 		);
 		const strip = container.firstElementChild!;
 		expect(strip.className).toContain('sticky');
@@ -23,13 +21,13 @@ describe('forks under the sticky shell bar', () => {
 		expect(strip.className).not.toMatch(/(^|\s)top-0(\s|$)/);
 	});
 
-	it('StepIndexNav sticks 0.5rem under the bar', () => {
+	it('the rail look sticks 0.5rem under the bar', () => {
 		const { container } = render(
-			<StepIndexNav>
-				<li>row</li>
-			</StepIndexNav>
+			<StickyBelowShellBar look="rail">
+				<span>row</span>
+			</StickyBelowShellBar>
 		);
-		const rail = container.querySelector('nav[aria-label="Step index"]')!;
+		const rail = container.firstElementChild!;
 		expect(rail.className).toContain('sticky');
 		expect(rail.className).toContain(`top-[calc(${BAR}+0.5rem)]`);
 		expect(rail.className).not.toMatch(/(^|\s)top-2(\s|$)/);

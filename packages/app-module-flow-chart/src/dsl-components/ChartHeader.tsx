@@ -26,7 +26,14 @@ export function ChartHeader({
 }) {
 	const details = [alias, summary, note].filter((part): part is string => part !== undefined).join(' - ');
 	return (
-		<HorizontalStack as="section" ariaLabel="Chart header" wrap justify="justify-between" align="items-center" gap="gap-3">
+		<HorizontalStack
+			as="section"
+			ariaLabel="Chart header"
+			wrap
+			justify="justify-between"
+			align="items-center"
+			gap="gap-3"
+		>
 			<VerticalStack gap="gap-0.5">
 				<Tooltip content={titleHint}>
 					<PageHeader size="sm" title={title} />

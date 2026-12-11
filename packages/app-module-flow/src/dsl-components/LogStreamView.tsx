@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef, useState } from 'react';
+import { Fragment, useId, useMemo, useState } from 'react';
 
 import { ButtonAction, Card, HorizontalStack, Text, VerticalStack } from '@wadeck-app/dsl-ui';
 
@@ -7,12 +7,11 @@ import { LogLine } from './LogLine.js';
 import { type LogStreamChoices, type TimeMode, useLogStreamChoices } from './LogStreamChoices.js';
 import { type LogGroup, type StreamItem, foldQuietRuns, groupEntries, ownerOf } from './LogStreamModel.js';
 import type { LogStreamEntry, LogStreamStep } from './LogStreamProps.js';
+import { QuietRunFold } from './QuietRunFold.js';
 import { StepChips } from './StepChips.js';
 import { displayStepName } from './StepNames.js';
 import { StepRail } from './StepRail.js';
 import { useUrlLogFilter } from './UrlLogFilter.js';
-import { LogLineList } from './forks/LogLineList.js';
-import { LogStreamRoot } from './forks/LogStreamRoot.js';
 
 const SECTIONS_CAPTION =
 	'Sections follow the execution order of the steps; the lines of this page stay chronological inside.';
@@ -45,7 +44,8 @@ export interface LogStreamViewProps {
 export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: LogStreamViewProps) {
 	const choices: LogStreamChoices = useLogStreamChoices();
 	const filter = useUrlLogFilter();
-	const root = useRef<HTMLDivElement>(null);
+	// The root is found again by its id: the stacks of dsl-ui forward no ref.
+	const rootId = useId();
 	// Keyed by the place of the line in the page: the entries are parsed anew whenever the page is drawn again.
 	const [openPanels, setOpenPanels] = useState<ReadonlySet<number>>(new Set());
 	const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -81,7 +81,7 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 	const onPage = useMemo(() => new Set(entries.map(ownerOf)), [entries]);
 
 	const selectStep = (stepId: string): void => {
-		const target = [...(root.current?.querySelectorAll('[data-log-step]') ?? [])].find(
+		const target = [...(document.getElementById(rootId)?.querySelectorAll('[data-log-step]') ?? [])].find(
 			element => element.getAttribute('data-log-step') === stepId
 		);
 		if (target === undefined) {
@@ -122,16 +122,11 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 			const isOpen = unfolded.has(key);
 			return (
 				<Fragment key={key}>
-					<HorizontalStack as="li" gap="gap-0">
-						<ButtonAction
-							label={isOpen ? `fold ${label}` : `${label} (click to show)`}
-							variant="ghost"
-							size="xs"
-							ariaLabel={`${isOpen ? 'Fold' : 'Show'} ${label}`}
-							ariaExpanded={isOpen}
-							onClick={() => setUnfolded(current => toggled(current, key))}
-						/>
-					</HorizontalStack>
+					<QuietRunFold
+						label={label}
+						open={isOpen}
+						onToggle={() => setUnfolded(current => toggled(current, key))}
+					/>
 					{isOpen ? item.entries.map(entry => renderLine(entry, showStep)) : null}
 				</Fragment>
 			);
@@ -143,7 +138,9 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 			: group.entries.map(entry => ({ kind: 'line', index: indexOf.get(entry)!, entry }));
 
 	const list = (group: LogGroup, showStep: boolean) => (
-		<LogLineList>{renderItems(group, itemsOf(group), showStep)}</LogLineList>
+		<VerticalStack as="ol" ariaLabel="Log lines" divided gap="gap-0">
+			{renderItems(group, itemsOf(group), showStep)}
+		</VerticalStack>
 	);
 
 	const body =
@@ -191,7 +188,7 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 		);
 
 	return (
-		<LogStreamRoot rootRef={root}>
+		<VerticalStack id={rootId} gap="gap-0">
 			{choices.navigation === 'chips' ? <StepChips steps={steps} filter={filter} /> : null}
 			<HorizontalStack
 				gap="gap-3"
@@ -212,6 +209,6 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 					{body}
 				</VerticalStack>
 			</HorizontalStack>
-		</LogStreamRoot>
+		</VerticalStack>
 	);
 }

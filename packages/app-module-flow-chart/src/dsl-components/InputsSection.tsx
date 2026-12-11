@@ -7,18 +7,18 @@ import { ValueBlocks } from './ValueBlocks.js';
 export function InputsSection({
 	view,
 	showHeading,
-	blockHeightClass,
+	blockMaxHeight,
 }: {
 	view: IOView;
 	showHeading: boolean;
-	blockHeightClass: string;
+	blockMaxHeight: string;
 }) {
 	const body = (
 		<>
 			{view.inputs.length > 0 && (
 				<KeyValueList items={view.inputs.map(input => ({ label: input.name, value: input.text }))} />
 			)}
-			<ValueBlocks blocks={view.recordedInputs} heightClass={blockHeightClass} />
+			<ValueBlocks blocks={view.recordedInputs} maxHeight={blockMaxHeight} />
 			{view.inputsNote !== '' && <Text text={view.inputsNote} tone="muted" size="xs" />}
 		</>
 	);

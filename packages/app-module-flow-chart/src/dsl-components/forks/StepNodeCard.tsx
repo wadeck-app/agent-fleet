@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { Handle, Position } from '@xyflow/react';
-
 import { Tooltip } from '@wadeck-app/dsl-ui';
+import { Handle, Position } from '@xyflow/react';
 
 import { type NodeLookKey, nodeLook } from './NodeLook.js';
 

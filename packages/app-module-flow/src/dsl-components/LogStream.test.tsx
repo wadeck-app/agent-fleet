@@ -228,8 +228,7 @@ describe('LogStream step identity', () => {
 		const event = screen.getByText('Step plan started executing').closest('li')!;
 		const pill = within(event).getByText('#1 plan');
 		expect(pill.getAttribute('data-event')).toBe('true');
-		// StepPill keeps its native title until dsl-ui Tooltip can shrink (Tooltip shrinkable is only in dsl-ui 508).
-		expect(pill.getAttribute('title')).toBe('Run event about #1 plan');
+		expect(tooltipText(pill)).toBe('Run event about #1 plan');
 		expect(
 			within(screen.getByText('Execution started for flow x').closest('li')!).getByText('Run events')
 		).toBeInTheDocument();
@@ -424,7 +423,7 @@ describe('LogStream navigation', () => {
 
 	it('rail: lists every step in tree order with order, status and line count', () => {
 		show({}, { ...BASE, navigation: 'rail' });
-		const nav = screen.getByRole('navigation', { name: 'Step index' });
+		const nav = screen.getByRole('group', { name: 'Step index' });
 		const items = within(nav).getAllByRole('button');
 		expect(items.map(item => item.getAttribute('aria-label'))).toEqual([
 			'plan, failed, 5 lines',
@@ -492,9 +491,9 @@ describe('LogStream under the sticky shell bar', () => {
 		expect(screen.getByRole('navigation', { name: 'Steps' })).toBeTruthy();
 	});
 
-	it('rail: the index is rendered as the Step index navigation', () => {
+	it('rail: the index is rendered as the Step index group', () => {
 		show({}, { ...BASE, navigation: 'rail' });
-		expect(screen.getByRole('navigation', { name: 'Step index' })).toBeTruthy();
+		expect(screen.getByRole('group', { name: 'Step index' })).toBeTruthy();
 	});
 
 	it('rail: every scroll target carries its step (lines and step sections)', () => {

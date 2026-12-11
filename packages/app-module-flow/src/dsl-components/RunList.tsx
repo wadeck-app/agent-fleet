@@ -1,10 +1,7 @@
-import { Badge, Banner, Text, useDateFormat } from '@wadeck-app/dsl-ui';
+import { Banner, Card, Text, VerticalStack } from '@wadeck-app/dsl-ui';
 
 import { type RunListProps, parseRunListRows, runLink, runStatusVariant } from './RunListProps.js';
-import { NoShrinkSlot } from './forks/NoShrinkSlot.js';
-import { RunListFrame } from './forks/RunListFrame.js';
-import { RunRowLink } from './forks/RunRowLink.js';
-import { RunStartTime } from './forks/RunStartTime.js';
+import { RunListRow } from './RunListRow.js';
 
 function refusal(children: string) {
 	return <Banner variant="danger">{children}</Banner>;
@@ -21,7 +18,6 @@ function refusal(children: string) {
  * @registryCategory composite
  */
 export function RunList({ runs, to, emptyMessage }: RunListProps) {
-	const dates = useDateFormat();
 	if (typeof to !== 'string' || typeof emptyMessage !== 'string') {
 		return refusal(
 			`flow:RunList needs text for to and emptyMessage, got to ${JSON.stringify(to) ?? 'nothing'} and emptyMessage ${JSON.stringify(emptyMessage) ?? 'nothing'}.`
@@ -42,26 +38,12 @@ export function RunList({ runs, to, emptyMessage }: RunListProps) {
 		return <Text tone="muted" size="sm" text={emptyMessage} />;
 	}
 	return (
-		<RunListFrame>
-			{rows.map(row => (
-				<RunRowLink key={row.executionId} to={runLink(to, row.executionId)}>
-					<NoShrinkSlot>
-						{/* The hint is the Badge tooltip; empty = no tooltip. */}
-						<Badge
-							label={row.statusLabel}
-							variant={runStatusVariant(row.statusLabel)}
-							tone="subtle"
-							size="sm"
-							title={row.statusHint === '' ? undefined : row.statusHint}
-						/>
-					</NoShrinkSlot>
-					<Text truncate text={row.flowId} />
-					{/* The start is written by the central formatter; the exact timestamp is the tooltip of the date text itself (set here, not left to DateText: the link must not hide it and the host's DateText may not add it). */}
-					<RunStartTime dateTime={new Date(row.startedAt).toISOString()} title={dates.exact(row.startedAt)}>
-						{dates.format(row.startedAt, 'short')}
-					</RunStartTime>
-				</RunRowLink>
-			))}
-		</RunListFrame>
+		<Card padding="none" shadow={false}>
+			<VerticalStack as="ul" divided gap="gap-0">
+				{rows.map(row => (
+					<RunListRow key={row.executionId} row={row} to={runLink(to, row.executionId)} />
+				))}
+			</VerticalStack>
+		</Card>
 	);
 }

@@ -40,7 +40,7 @@ describe('FlowGraphView step panel experiment', () => {
 		renderIn(true);
 		fireEvent.click(screen.getByTestId('step-test'));
 		const slot = screen.getByTestId('panel-slot');
-		expect(slot).toHaveClass('lg:absolute', 'lg:inset-y-2');
+		expect(slot).toHaveAttribute('data-mode', 'floating');
 		expect(screen.getByTestId('panel-dock')).toContainElement(screen.getByTestId('chart-canvas'));
 		expect(screen.getByTestId('panel-dock')).toContainElement(slot);
 	});
@@ -49,7 +49,7 @@ describe('FlowGraphView step panel experiment', () => {
 		localStorage.setItem(`ab.${STEP_PANEL_EXPERIMENT_ID}`, 'drawer');
 		renderIn(true);
 		fireEvent.click(screen.getByTestId('step-test'));
-		expect(screen.getByTestId('panel-dock')).toHaveClass('lg:flex-row');
+		expect(screen.getByTestId('panel-dock')).toHaveAttribute('data-mode', 'docked');
 		expect(screen.getByRole('separator', { name: 'Resize the step panel' })).toBeInTheDocument();
 	});
 
@@ -59,7 +59,7 @@ describe('FlowGraphView step panel experiment', () => {
 		renderIn(true);
 		fireEvent.click(screen.getByTestId('step-test'));
 		expect(screen.getByRole('tablist', { name: 'Step sections' })).toBeInTheDocument();
-		expect(screen.getByRole('complementary', { name: 'Step details' })).toHaveClass('text-xs');
+		expect(screen.getByRole('complementary', { name: 'Step details' })).toHaveAttribute('data-density', 'compact');
 	});
 
 	it('ignores a stored choice when the dock is off', () => {
@@ -67,7 +67,7 @@ describe('FlowGraphView step panel experiment', () => {
 		renderIn(false);
 		fireEvent.click(screen.getByTestId('step-test'));
 		expect(screen.queryByRole('tablist')).toBeNull();
-		expect(screen.getByTestId('panel-slot')).toHaveClass('lg:absolute');
+		expect(screen.getByTestId('panel-slot')).toHaveAttribute('data-mode', 'floating');
 	});
 
 	it('uses the baseline without any dock host outside development', () => {

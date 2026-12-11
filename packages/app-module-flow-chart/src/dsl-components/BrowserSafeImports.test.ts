@@ -7,9 +7,7 @@ import { describe, expect, it } from 'vitest';
 // Value imports must come from the browser-safe subpath 'flow-core/graph-tree'; the barrel is for `import type` only.
 describe('dsl-components imports', () => {
 	const dir = __dirname;
-	const sources = fs
-		.readdirSync(dir)
-		.filter(name => /\.(ts|tsx)$/.test(name) && !/\.test\.(ts|tsx)$/.test(name));
+	const sources = fs.readdirSync(dir).filter(name => /\.(ts|tsx)$/.test(name) && !/\.test\.(ts|tsx)$/.test(name));
 
 	it.each(sources)('%s takes no value import from the flow-core barrel', name => {
 		const text = fs.readFileSync(path.join(dir, name), 'utf8');

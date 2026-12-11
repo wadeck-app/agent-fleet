@@ -5,7 +5,7 @@ import { Tooltip } from '@wadeck-app/dsl-ui';
 /**
  * @fork
  * @upstream DescriptionList
- * @lacks a two-column grid of muted term and value (dl/dt/dd) with a tooltip per row and a wrap mode; Text, Card and Section render no definition list
+ * @lacks a two-column grid of muted term and value (dl/dt/dd) whose value is a node (a DateText) with an optional tooltip per row; KeyValueList (dsl-ui 509) takes string or number values only
  * @considered Text, Card, Section, VerticalStack
  */
 export interface Fact {

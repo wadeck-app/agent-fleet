@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { DRAWER_DEFAULT_WIDTH, DRAWER_MAX_WIDTH, DRAWER_MIN_WIDTH, StepPanelDock } from './StepPanelDock.js';
@@ -22,24 +22,11 @@ describe('StepPanelDock floating layouts', () => {
 	it.each(['overlay', 'tabs', 'accordion'] as const)('%s floats over the canvas, inside the frame', layout => {
 		renderDock(layout);
 		const slot = screen.getByTestId('panel-slot');
-		for (const cls of [
-			'lg:absolute',
-			'lg:inset-y-2',
-			'lg:right-2',
-			'lg:w-80',
-			'lg:pointer-events-none',
-			'lg:flex',
-			'lg:flex-col',
-		]) {
-			expect(slot).toHaveClass(cls);
-		}
-		expect(screen.getByTestId('panel-dock')).toHaveClass('relative');
+		expect(slot).toHaveAttribute('data-mode', 'floating');
+		expect(screen.getByTestId('panel-dock')).toHaveAttribute('data-mode', 'floating');
+		expect(screen.getByTestId('panel-dock')).toContainElement(screen.getByTestId('canvas'));
+		expect(slot).toContainElement(screen.getByRole('complementary', { name: 'Step details' }));
 		expect(screen.queryByRole('separator')).toBeNull();
-	});
-
-	it('stacks the panel under the canvas on narrow windows', () => {
-		renderDock('overlay');
-		expect(screen.getByTestId('panel-slot')).toHaveClass('mt-3', 'lg:mt-0');
 	});
 
 	it('takes no room and draws no slot while nothing is selected', () => {
@@ -52,12 +39,15 @@ describe('StepPanelDock floating layouts', () => {
 describe('StepPanelDock drawer', () => {
 	it('docks the panel beside the canvas, over the full canvas height, without adding height', () => {
 		renderDock('drawer');
-		expect(screen.getByTestId('panel-dock')).toHaveClass('flex', 'flex-col', 'lg:flex-row');
+		expect(screen.getByTestId('panel-dock')).toHaveAttribute('data-mode', 'docked');
 		const slot = screen.getByTestId('panel-slot');
-		expect(slot).toHaveClass('relative', 'lg:w-[var(--step-drawer-width)]', 'lg:shrink-0');
-		// The panel is absolutely placed in the slot so that its content never stretches the row taller than the canvas.
-		expect(slot.querySelector('[data-testid="panel-fill"]')).toHaveClass('lg:absolute', 'lg:inset-0');
-		expect(screen.getByTestId('canvas').parentElement).toHaveClass('min-w-0', 'flex-1');
+		expect(slot).toHaveAttribute('data-mode', 'docked');
+		// The panel sits in the fill of the slot, not in the flow: its content never stretches the row taller than the canvas.
+		expect(within(slot).getByTestId('panel-fill')).toContainElement(
+			screen.getByRole('complementary', { name: 'Step details' })
+		);
+		expect(screen.getByTestId('panel-dock')).toContainElement(screen.getByTestId('canvas'));
+		expect(screen.getByTestId('panel-dock')).toContainElement(slot);
 	});
 
 	it('starts at the default width, announced on a separator', () => {
@@ -67,9 +57,7 @@ describe('StepPanelDock drawer', () => {
 		expect(handle).toHaveAttribute('aria-valuenow', String(DRAWER_DEFAULT_WIDTH));
 		expect(handle).toHaveAttribute('aria-valuemin', String(DRAWER_MIN_WIDTH));
 		expect(handle).toHaveAttribute('aria-valuemax', String(DRAWER_MAX_WIDTH));
-		expect(screen.getByTestId('panel-slot').style.getPropertyValue('--step-drawer-width')).toBe(
-			`${DRAWER_DEFAULT_WIDTH}px`
-		);
+		expect(screen.getByTestId('panel-slot')).toHaveAttribute('data-width', String(DRAWER_DEFAULT_WIDTH));
 	});
 
 	it('widens with the left arrow, narrows with the right arrow and stays within its bounds', () => {
@@ -107,11 +95,6 @@ describe('StepPanelDock drawer', () => {
 		fireEvent.keyDown(handle, { key: 'End' });
 		fireEvent.doubleClick(handle);
 		expect(handle).toHaveAttribute('aria-valuenow', String(DRAWER_DEFAULT_WIDTH));
-	});
-
-	it('is hidden below the lg breakpoint, where the panel is not a drawer', () => {
-		renderDock('drawer');
-		expect(screen.getByRole('separator')).toHaveClass('hidden', 'lg:block');
 	});
 
 	it('keeps the width chosen while the panel is closed and reopened', () => {

@@ -1,8 +1,8 @@
 /**
  * @fork
- * @upstream none
- * @lacks a list item that is one full-width link laying its cells in a row with a hover background; Link is inline text and no dsl-ui list item exists
- * @considered Link, DataTable, HorizontalStack
+ * @upstream LinkRow
+ * @lacks a list row that is a router link: one full-width link with a hover tint, as a list item of a bordered list; ListRow is a button (no `to`) and Link is inline text
+ * @considered ListRow, ListRowGroup, Link, ButtonLink, VerticalStack
  */
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 export function RunRowLink({ to, children }: { to: string; children: ReactNode }) {
 	return (
 		<li className="min-w-0">
-			<Link to={to} className="flex min-w-0 items-center gap-2 px-2 py-1.5 text-sm hover:bg-surface-hover">
+			<Link to={to} className="block min-w-0 px-2 py-1.5 text-sm hover:bg-surface-hover">
 				{children}
 			</Link>
 		</li>

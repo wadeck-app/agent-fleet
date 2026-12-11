@@ -1,7 +1,7 @@
 /**
  * @fork
- * @upstream none
- * @lacks a 28px line drawn with the stroke and dash pattern of a flow-chart edge kind, domain-specific to this chart legend
+ * @upstream LineSwatch
+ * @lacks a short line sample drawn with a stroke colour and a dash pattern, for a legend; ChartLegendEntry (dsl-ui 509) has shape bar, area, line, dot or range in one colour and no dash option
  * @considered Divider, Tag, Badge
  */
 import { type EDGE_LEGEND, edgeStyle } from '../EdgeStyle.js';

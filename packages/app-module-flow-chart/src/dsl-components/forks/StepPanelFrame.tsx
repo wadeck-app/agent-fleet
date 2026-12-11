@@ -1,18 +1,14 @@
 import type { KeyboardEventHandler, ReactNode, Ref } from 'react';
 
-import { ButtonAction } from '@wadeck-app/dsl-ui';
-
 import type { StepPanelDensity, StepPanelLayout } from '../StepPanelExperiment.js';
-import { type NodeLookKey, nodeLook } from './NodeLook.js';
 import { DENSITY_CLASSES } from './PanelDensity.js';
 
 /**
  * @fork
- * @upstream none
- * @lacks the frame of a step panel: a focusable aside that never grows past the chart, a header with name, id, status badge and a close button, then the body; Card and Drawer do not clip to a caller-sized frame nor stick under the shell bar
- * @considered Card, Drawer, Section, Badge
+ * @upstream StickyPanelFrame
+ * @lacks the frame of a side panel: a focusable aside that never grows past its slot nor the window, sticks under the shell bar (--app-shell-bar-height) and clips so that its body scrolls under a fixed header; Card does not clip to a caller-sized frame and none of Card, Drawer, SplitLayout sticks under the shell bar
+ * @considered Card, Drawer, ScrollArea, SplitLayout
  */
-const BADGE_BASE_CLASS = 'inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium';
 // Written out in full: Tailwind finds classes by scanning source text.
 // The sticky shell top bar publishes its height in --app-shell-bar-height (0px outside the shell): the panel sticks and sizes under it.
 // A column that clips: the header keeps its height, the body takes the rest and scrolls. The cap is the frame: on a wide window the panel sits in a slot as tall as the chart and is never taller than it nor than the window (the chart can be taller than the window), below the chart on a narrow one (70% of the window).
@@ -29,23 +25,15 @@ export function StepPanelFrame({
 	layout,
 	density,
 	onKeyDown,
-	label,
-	subtitle,
-	badge,
-	onClose,
+	header,
 	children,
 }: {
 	panelRef: Ref<HTMLElement>;
 	layout: StepPanelLayout;
 	density: StepPanelDensity;
 	onKeyDown: KeyboardEventHandler;
-	/** Name of the step. */
-	label: string;
-	/** Id of the step, shown under the name when it differs from it. */
-	subtitle: string | undefined;
-	/** `look` is the status look (see NodeAppearance.ts, NodeLook.ts). */
-	badge: { glyph: string; label: string; look: NodeLookKey };
-	onClose: () => void;
+	/** Above the body; it never scrolls with it. */
+	header: ReactNode;
 	children: ReactNode;
 }) {
 	const classes = DENSITY_CLASSES[density];
@@ -56,20 +44,12 @@ export function StepPanelFrame({
 			aria-label="Step details"
 			tabIndex={-1}
 			onKeyDown={onKeyDown}
+			data-layout={layout}
+			data-density={density}
 			className={`${PANEL_CLASS} ${classes.text} ${fitClass}`}
 		>
-			<div
-				data-testid="panel-header"
-				className={`flex shrink-0 items-start justify-between gap-2 border-b border-border ${classes.padding}`}
-			>
-				<div className="flex min-w-0 flex-col gap-1">
-					<div className="break-words text-base font-semibold">{label}</div>
-					{subtitle !== undefined && <div className="break-all font-mono text-xs text-muted">{subtitle}</div>}
-					<div className={`${BADGE_BASE_CLASS} ${nodeLook(badge.look).nodeClass}`}>
-						<span aria-hidden="true">{badge.glyph}</span> {badge.label}
-					</div>
-				</div>
-				<ButtonAction label="Close" variant="secondary" size="sm" onClick={onClose} />
+			<div data-testid="panel-header" className={`shrink-0 border-b border-border ${classes.padding}`}>
+				{header}
 			</div>
 			{children}
 		</aside>

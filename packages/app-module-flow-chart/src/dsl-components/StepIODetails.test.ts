@@ -1,7 +1,7 @@
 import type { FlowGraphNode, StepAttemptView } from 'flow-core';
 import { describe, expect, it } from 'vitest';
 
-import { PREVIEW_CHARS, describeIO, previewOf } from './StepIODetails.js';
+import { describeIO } from './StepIODetails.js';
 import { node } from './testing/GraphFixtures.js';
 
 const NOTES = { inputs: 'inputs not recorded', outputs: 'outputs not recorded' };
@@ -264,21 +264,5 @@ describe('describeIO with recorded values', () => {
 		expect(view.recordedOutputs).toEqual([]);
 		expect(view.inputs).toHaveLength(1);
 		expect(view.inputsNote).toBe('inputs not recorded');
-	});
-});
-
-describe('previewOf', () => {
-	it('shows a short text whole', () => {
-		expect(previewOf({ text: 'abc', truncated: false, totalChars: 3 }, false)).toEqual({
-			text: 'abc',
-			hiddenChars: 0,
-		});
-	});
-
-	it('shows the beginning of a long text, then all of it once expanded', () => {
-		const capped = { text: 'x'.repeat(PREVIEW_CHARS + 50), truncated: false, totalChars: PREVIEW_CHARS + 50 };
-
-		expect(previewOf(capped, false)).toEqual({ text: 'x'.repeat(PREVIEW_CHARS), hiddenChars: 50 });
-		expect(previewOf(capped, true)).toEqual({ text: capped.text, hiddenChars: 0 });
 	});
 });

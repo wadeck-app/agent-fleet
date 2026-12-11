@@ -1,11 +1,9 @@
-import { Badge, Text } from '@wadeck-app/dsl-ui';
+import { Badge, HorizontalStack, Text } from '@wadeck-app/dsl-ui';
 
 import type { Identity } from './LogStreamChoices.js';
 import { stepColor, stepHue } from './LogStreamModel.js';
 import { displayStepName, orderedName } from './StepNames.js';
-import { NoShrinkSlot } from './forks/NoShrinkSlot.js';
-import { StepPill } from './forks/StepPill.js';
-import { StepTreeRow } from './forks/StepTreeRow.js';
+import { StepPill, StepTreeRow } from './forks/StepMarks.js';
 
 export interface StepLabelProps {
 	identity: Identity;
@@ -29,12 +27,14 @@ export function StepLabel({ identity, stepId, order, depth, attempt, attempts, e
 			const hue = stepHue(order);
 			return (
 				<StepTreeRow depth={depth} ruleColor={depth > 0 && hue !== null ? stepColor(hue) : null}>
-					<StepPill stepId={stepId} order={order} event={event} />
 					{attempts > 1 && attempt >= 1 ? (
-						<NoShrinkSlot>
+						<HorizontalStack gap="gap-1" itemSizes={['shrink', 'auto']}>
+							<StepPill stepId={stepId} order={order} event={event} />
 							<Badge label={`try ${attempt}/${attempts}`} variant="warning" tone="subtle" size="sm" />
-						</NoShrinkSlot>
-					) : null}
+						</HorizontalStack>
+					) : (
+						<StepPill stepId={stepId} order={order} event={event} />
+					)}
 				</StepTreeRow>
 			);
 		}

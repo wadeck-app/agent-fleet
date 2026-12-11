@@ -197,11 +197,3 @@ export function describeIO(step: FlowGraphNode, labelOf: (stepId: string) => str
 		relaunches: recorded.relaunches.map(relaunch => `${relaunch.at}: ${relaunch.feedback}`),
 	};
 }
-
-/** The text to show now: the beginning until "Show more" is used, then everything the API sent. */
-export function previewOf(capped: CappedText, expanded: boolean): { text: string; hiddenChars: number } {
-	if (expanded || capped.text.length <= PREVIEW_CHARS) {
-		return { text: capped.text, hiddenChars: 0 };
-	}
-	return { text: capped.text.slice(0, PREVIEW_CHARS), hiddenChars: capped.text.length - PREVIEW_CHARS };
-}

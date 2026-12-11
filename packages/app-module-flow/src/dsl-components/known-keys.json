@@ -12,6 +12,6 @@
 	"RunList": {
 		"knownKeys": ["emptyMessage", "runs", "to"],
 		"category": "composite",
-		"uses": ["Badge", "NoShrinkSlot", "RunListFrame", "RunRowLink", "RunStartTime", "Text"]
+		"uses": ["Card", "RunListRow", "Text", "VerticalStack"]
 	}
 }

@@ -28,7 +28,9 @@ export function RunFactsSection({ view }: { view: IOView }) {
 				<KeyValueList items={view.run.map(row => ({ label: row.label, value: row.value, breakAll: true }))} />
 			)}
 			{view.attempts.length > 0 && <LineList title="Attempts" lines={view.attempts} />}
-			{view.relaunches.length > 0 && <LineList title="Relaunched after a failed sub-step" lines={view.relaunches} />}
+			{view.relaunches.length > 0 && (
+				<LineList title="Relaunched after a failed sub-step" lines={view.relaunches} />
+			)}
 		</VerticalStack>
 	);
 }

@@ -3,14 +3,13 @@ import type { ReactNode } from 'react';
 import { DateText } from '@wadeck-app/dsl-ui';
 import type { FlowGraphNode } from 'flow-core';
 
+import { ErrorTextBlock } from './ErrorTextBlock.js';
 import { InputsSection } from './InputsSection.js';
 import { LinksSection } from './LinksSection.js';
 import { OutputsSection } from './OutputsSection.js';
+import { RunFactsSection } from './RunFactsSection.js';
 import { describeStep } from './StepDetails.js';
 import { describeIO } from './StepIODetails.js';
-import { ErrorTextBlock } from './forks/ErrorTextBlock.js';
-import type { DensityClasses } from './forks/PanelDensity.js';
-import { RunFactsSection } from './RunFactsSection.js';
 import { StepSummary } from './StepSummary.js';
 
 export type PanelSectionId = 'summary' | 'error' | 'inputs' | 'links' | 'outputs';
@@ -32,7 +31,8 @@ export interface PanelSectionsInput {
 	onSelectStep: (stepId: string) => void;
 	/** The logs page of the run opened on this step; absent for a definition drawn without a run. */
 	logsPath: string | undefined;
-	density: DensityClasses;
+	/** Tallest a captured output or error block gets before it scrolls (CSS length). */
+	blockMaxHeight: string;
 }
 
 /** The blocks of the panel of a step, in reading order; a block without content is left out. */
@@ -41,7 +41,7 @@ export function buildPanelSections({
 	labelOf,
 	onSelectStep,
 	logsPath,
-	density,
+	blockMaxHeight,
 }: PanelSectionsInput): PanelSection[] {
 	const { rows, error, outcome } = describeStep(step);
 	const io = describeIO(step, labelOf);
@@ -70,7 +70,7 @@ export function buildPanelSections({
 			title: 'Error',
 			openByDefault: true,
 			render: showHeading => (
-				<ErrorTextBlock error={error} heightClass={density.block} showHeading={showHeading} />
+				<ErrorTextBlock error={error} maxHeight={blockMaxHeight} showHeading={showHeading} />
 			),
 		});
 	}
@@ -80,7 +80,7 @@ export function buildPanelSections({
 			title: 'Inputs',
 			openByDefault: false,
 			render: showHeading => (
-				<InputsSection view={io} showHeading={showHeading} blockHeightClass={density.block} />
+				<InputsSection view={io} showHeading={showHeading} blockMaxHeight={blockMaxHeight} />
 			),
 		});
 	}
@@ -99,7 +99,7 @@ export function buildPanelSections({
 			title: 'Outputs',
 			openByDefault: false,
 			render: showHeading => (
-				<OutputsSection view={io} showHeading={showHeading} blockHeightClass={density.block} />
+				<OutputsSection view={io} showHeading={showHeading} blockMaxHeight={blockMaxHeight} />
 			),
 		});
 	}
