@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
 
-import { ButtonAction } from '@wadeck-app/dsl-ui';
+import { ButtonAction, Card, HorizontalStack, Text, VerticalStack } from '@wadeck-app/dsl-ui';
 
 import { LogGroupSection } from './LogGroupSection.js';
 import { LogLine } from './LogLine.js';
@@ -11,16 +11,8 @@ import { StepChips } from './StepChips.js';
 import { displayStepName } from './StepNames.js';
 import { StepRail } from './StepRail.js';
 import { useUrlLogFilter } from './UrlLogFilter.js';
-import { BorderedFrame } from './forks/BorderedFrame.js';
-import { EmptyLogNotice } from './forks/EmptyLogNotice.js';
-import { FoldRow } from './forks/FoldRow.js';
 import { LogLineList } from './forks/LogLineList.js';
-import { LogMainColumn } from './forks/LogMainColumn.js';
-import { LogNavLayout } from './forks/LogNavLayout.js';
 import { LogStreamRoot } from './forks/LogStreamRoot.js';
-import { SectionsLayout } from './forks/SectionsLayout.js';
-import { SectionsToolbar } from './forks/SectionsToolbar.js';
-import { TimeCaption } from './forks/TimeCaption.js';
 
 const SECTIONS_CAPTION =
 	'Sections follow the execution order of the steps; the lines of this page stay chronological inside.';
@@ -130,13 +122,16 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 			const isOpen = unfolded.has(key);
 			return (
 				<Fragment key={key}>
-					<FoldRow
-						open={isOpen}
-						ariaLabel={`${isOpen ? 'Fold' : 'Show'} ${label}`}
-						onToggle={() => setUnfolded(current => toggled(current, key))}
-					>
-						{isOpen ? `fold ${label}` : `${label} (click to show)`}
-					</FoldRow>
+					<HorizontalStack as="li" gap="gap-0">
+						<ButtonAction
+							label={isOpen ? `fold ${label}` : `${label} (click to show)`}
+							variant="ghost"
+							size="xs"
+							ariaLabel={`${isOpen ? 'Fold' : 'Show'} ${label}`}
+							ariaExpanded={isOpen}
+							onClick={() => setUnfolded(current => toggled(current, key))}
+						/>
+					</HorizontalStack>
 					{isOpen ? item.entries.map(entry => renderLine(entry, showStep)) : null}
 				</Fragment>
 			);
@@ -153,11 +148,12 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 
 	const body =
 		groups.length === 0 ? (
-			<EmptyLogNotice>{emptyMessage}</EmptyLogNotice>
+			<Text tone="muted" size="sm" text={emptyMessage} />
 		) : grouped ? (
-			<SectionsLayout>
-				<SectionsToolbar caption={SECTIONS_CAPTION}>
-					<>
+			<VerticalStack gap="gap-2">
+				<HorizontalStack justify="justify-between" gap="gap-2">
+					<Text tone="muted" size="xs" text={SECTIONS_CAPTION} />
+					<HorizontalStack gap="gap-1">
 						<ButtonAction
 							label="Collapse all"
 							variant="secondary"
@@ -170,8 +166,8 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 							size="sm"
 							onClick={() => setCollapsed(new Set())}
 						/>
-					</>
-				</SectionsToolbar>
+					</HorizontalStack>
+				</HorizontalStack>
 				{groups.map(group => (
 					<LogGroupSection
 						key={group.key}
@@ -187,15 +183,21 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 						{list(group, false)}
 					</LogGroupSection>
 				))}
-			</SectionsLayout>
+			</VerticalStack>
 		) : (
-			<BorderedFrame>{list(groups[0]!, true)}</BorderedFrame>
+			<Card padding="none" shadow={false}>
+				{list(groups[0]!, true)}
+			</Card>
 		);
 
 	return (
 		<LogStreamRoot rootRef={root}>
 			{choices.navigation === 'chips' ? <StepChips steps={steps} filter={filter} /> : null}
-			<LogNavLayout>
+			<HorizontalStack
+				gap="gap-3"
+				align="items-start"
+				itemSizes={choices.navigation === 'rail' ? [undefined, 'flex'] : ['flex']}
+			>
 				{choices.navigation === 'rail' ? (
 					<StepRail
 						steps={steps}
@@ -205,11 +207,11 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 						onSelect={selectStep}
 					/>
 				) : null}
-				<LogMainColumn>
-					<TimeCaption>{TIME_CAPTION[choices.time]}</TimeCaption>
+				<VerticalStack gap="gap-1">
+					<Text tone="muted" size="xs" text={TIME_CAPTION[choices.time]} />
 					{body}
-				</LogMainColumn>
-			</LogNavLayout>
+				</VerticalStack>
+			</HorizontalStack>
 		</LogStreamRoot>
 	);
 }
