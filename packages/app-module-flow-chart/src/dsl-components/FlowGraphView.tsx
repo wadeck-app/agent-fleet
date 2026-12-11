@@ -1,17 +1,14 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { Badge } from '@wadeck-app/dsl-ui';
+import { Notice, VerticalStack } from '@wadeck-app/dsl-ui';
 import { Background, ReactFlow, ReactFlowProvider } from '@xyflow/react';
 import type { FlowGraphResult } from 'flow-core';
-import {
-	PAUSED_LABEL,
-	WAITING_FOR_WORKSPACE_LABEL,
-	buildGraphTree,
-	defaultCollapsedIds,
-	executionStepLogsPath,
-} from 'flow-core/graph-tree';
+import { buildGraphTree, defaultCollapsedIds, executionStepLogsPath } from 'flow-core/graph-tree';
 
 import { describeChartMode } from './ChartMode.js';
+import { ChartHeader } from './ChartHeader.js';
+import { ChartModeBadge } from './ChartModeBadge.js';
+import { ChartNotices } from './ChartNotices.js';
 import { ChartToolbar } from './ChartToolbar.js';
 import { planChartView } from './ChartViewPlan.js';
 import { definitionNoteOf } from './DefinitionNote.js';
@@ -28,31 +25,9 @@ import { useStepPanelExperiment } from './StepPanelExperiment.js';
 import { toFlowElements } from './ToFlowElements.js';
 import { ChartCanvasFrame } from './forks/ChartCanvasFrame.js';
 import { ChartColumn } from './forks/ChartColumn.js';
-import { ChartHeader } from './forks/ChartHeader.js';
-import { ChartPageLayout } from './forks/ChartPageLayout.js';
-import { EmptyChartNotice } from './forks/EmptyChartNotice.js';
 import { GraphLegend } from './forks/GraphLegend.js';
-import { WarningBanner } from './forks/WarningBanner.js';
 
 const NODE_TYPES = { step: FlowStepNode };
-
-type BadgeVariant = NonNullable<Parameters<typeof Badge>[0]['variant']>;
-
-const EXECUTION_BADGES: Record<string, BadgeVariant> = {
-	completed: 'success',
-	failed: 'danger',
-	running: 'primary',
-	queued: 'default',
-	're-queued': 'default',
-};
-
-function executionBadge(status: string): BadgeVariant {
-	const variant = EXECUTION_BADGES[status];
-	if (variant === undefined) {
-		throw new Error(`Unknown execution status '${status}': add it to EXECUTION_BADGES in FlowGraphView.tsx.`);
-	}
-	return variant;
-}
 
 /**
  * The chart of a loaded graph: header, canvas (pan, zoom, fit; read-only), legend and the details of the selected
@@ -140,15 +115,14 @@ export function FlowGraphView({ result, refreshError }: { result: FlowGraphResul
 
 	if (graph.nodes.length === 0) {
 		return (
-			<EmptyChartNotice>
-				Flow '{result.flowName}' has no step to draw ({result.flowFile}). Add steps to the flow file, then
-				reload.
-			</EmptyChartNotice>
+			<Notice
+				label={`Flow '${result.flowName}' has no step to draw (${result.flowFile}). Add steps to the flow file, then reload.`}
+			/>
 		);
 	}
 
 	return (
-		<ChartPageLayout>
+		<VerticalStack gap="gap-3">
 			<ChartHeader
 				title={result.flowId}
 				titleHint={result.flowFile}
@@ -156,53 +130,13 @@ export function FlowGraphView({ result, refreshError }: { result: FlowGraphResul
 				summary={summarizeStatuses(graph)}
 				note={definitionNote}
 				modeTitle={mode.title}
-				modeBadge={
-					execution && (
-						<Badge
-							label={
-								execution.paused
-									? PAUSED_LABEL
-									: execution.workspaceWait
-										? WAITING_FOR_WORKSPACE_LABEL
-										: execution.status
-							}
-							variant={
-								execution.paused || execution.workspaceWait
-									? 'warning'
-									: executionBadge(execution.status)
-							}
-						/>
-					)
-				}
+				modeBadge={execution && <ChartModeBadge execution={execution} />}
 				modeHint={mode.hint}
 			/>
 
-			{refreshError !== undefined && (
-				<WarningBanner role="alert">
-					The chart could not be refreshed: {refreshError} The last known state is shown; it is retried every
-					few seconds.
-				</WarningBanner>
-			)}
+			<ChartNotices result={result} refreshError={refreshError} />
 
-			{execution?.paused && (
-				<WarningBanner role="status" label="Run paused">
-					Paused: no new step starts, the steps already running finish.
-					{execution.paused.reason !== undefined && ` Reason: ${execution.paused.reason}.`} Resume with: flow
-					unpause {execution.executionId}
-				</WarningBanner>
-			)}
-
-			{execution?.workspaceWait && (
-				<WarningBanner role="status" label="Waiting for a workspace">
-					{execution.workspaceWait.message}
-				</WarningBanner>
-			)}
-
-			{graph.warnings && graph.warnings.length > 0 && (
-				<WarningBanner role="status" label="Chart warnings" lines={graph.warnings} />
-			)}
-
-			<ChartPageLayout>
+			<VerticalStack gap="gap-3">
 				<ChartColumn columnRef={columnRef}>
 					<ReactFlowProvider>
 						<ChartToolbar
@@ -282,7 +216,7 @@ export function FlowGraphView({ result, refreshError }: { result: FlowGraphResul
 						showPath={graph.nodes.some(node => node.path !== undefined)}
 					/>
 				</ChartColumn>
-			</ChartPageLayout>
-		</ChartPageLayout>
+			</VerticalStack>
+		</VerticalStack>
 	);
 }

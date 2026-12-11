@@ -146,7 +146,7 @@ describe('FlowGraphView', () => {
 
 	it('says a chart without a run shows the structure of the flow file, in the header and in the legend', () => {
 		renderView(executionResult({ execution: undefined, graph: chain(3) }));
-		const header = screen.getByRole('banner');
+		const header = screen.getByRole('region', { name: 'Chart header' });
 		expect(within(header).getByText('Flow structure (no run selected)')).toBeInTheDocument();
 		expect(within(header).getByText(/steps as written in the flow file/)).toBeInTheDocument();
 		expect(screen.queryByText('definition')).toBeNull();
@@ -157,7 +157,7 @@ describe('FlowGraphView', () => {
 
 	it('names the run and its status when the chart shows a run, in the header and in the legend', () => {
 		renderView(executionResult());
-		const header = screen.getByRole('banner');
+		const header = screen.getByRole('region', { name: 'Chart header' });
 		expect(within(header).getByText('Run exec1')).toBeInTheDocument();
 		expect(within(header).getByText('failed')).toBeInTheDocument();
 		expect(screen.queryByText('Flow structure (no run selected)')).toBeNull();
