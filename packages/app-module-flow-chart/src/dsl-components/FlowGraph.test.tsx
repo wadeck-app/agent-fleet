@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { FlowGraph } from './FlowGraph.js';
+import { FlowGraphByTarget } from './FlowGraph.js';
 import entries from './index.js';
 import { BUILD_GRAPH } from './testing/GraphFixtures.js';
 
@@ -18,7 +18,7 @@ describe('FlowGraph', () => {
 			.mockResolvedValue(json(200, { graph: BUILD_GRAPH, flowId: 'f', flowName: 'Flow F', flowFile: '/f.yml' }));
 		render(
 			<MemoryRouter>
-				<FlowGraph target={{ flowId: 'f' }} fetchFunction={fetchFunction} />
+				<FlowGraphByTarget target={{ flowId: 'f' }} fetchFunction={fetchFunction} />
 			</MemoryRouter>
 		);
 		expect(screen.getByRole('status')).toHaveTextContent('Loading');
@@ -32,7 +32,7 @@ describe('FlowGraph', () => {
 			.mockResolvedValue(json(404, { error: "Execution 'zzz' not found. Run flow history." }));
 		render(
 			<MemoryRouter>
-				<FlowGraph target={{ executionId: 'zzz' }} fetchFunction={fetchFunction} />
+				<FlowGraphByTarget target={{ executionId: 'zzz' }} fetchFunction={fetchFunction} />
 			</MemoryRouter>
 		);
 		const alert = await screen.findByRole('alert');
@@ -46,7 +46,7 @@ describe('FlowGraph', () => {
 			.mockResolvedValue(json(404, { error: 'Execution zzz was not found.', notFound: true }));
 		render(
 			<MemoryRouter>
-				<FlowGraph target={{ executionId: 'zzz' }} fetchFunction={fetchFunction} />
+				<FlowGraphByTarget target={{ executionId: 'zzz' }} fetchFunction={fetchFunction} />
 			</MemoryRouter>
 		);
 		const notice = await screen.findByRole('status', { name: 'Execution not found' });

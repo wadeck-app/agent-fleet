@@ -33,7 +33,7 @@ const STEP = {
 
 describe('readLogStreamProps', () => {
 	it('resolves the declared keys against the context and lists the others', () => {
-		const props = readLogStreamProps(
+		const { props, unexpectedKeys } = readLogStreamProps(
 			{
 				$type: 'flow:LogStream',
 				entries: '$rows',
@@ -46,7 +46,7 @@ describe('readLogStreamProps', () => {
 		);
 		expect(props.entries).toEqual([ENTRY]);
 		expect(props.runDurationMs).toBe(5);
-		expect(props.unexpectedKeys).toEqual(['style']);
+		expect(unexpectedKeys).toEqual(['style']);
 	});
 
 	it('declares the keys the view may use', () => {

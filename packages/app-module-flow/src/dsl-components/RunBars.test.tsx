@@ -33,7 +33,7 @@ function show(props: Partial<Parameters<typeof RunBars>[0]> = {}, settings?: Par
 	return render(
 		<DateFormatProvider formatter={createDateFormatter({ ...UTC, ...settings })}>
 			<MemoryRouter>
-				<RunBars runs={RUNS} truncated={false} to={TO} unexpectedKeys={[]} {...props} />
+				<RunBars runs={RUNS} truncated={false} to={TO} {...props} />
 			</MemoryRouter>
 		</DateFormatProvider>
 	);
@@ -285,10 +285,7 @@ describe('RunBars', () => {
 		);
 	});
 
-	it('renders an error naming the cause for keys outside the contract, bad days and a bad page', () => {
-		const { unmount } = show({ unexpectedKeys: ['height'] });
-		expect(screen.getByRole('alert').textContent).toMatch(/does not accept height.*Keep only runs, truncated, to/);
-		unmount();
+	it('renders an error naming the cause for bad days and a bad page', () => {
 		const second = show({ runs: 'x' });
 		expect(screen.getByRole('alert').textContent).toMatch(/runs must be a list/);
 		second.unmount();
@@ -335,7 +332,7 @@ function renderWith(weekdayStyle: 'narrow' | 'short' | 'long') {
 	return (
 		<DateFormatProvider formatter={createDateFormatter({ ...UTC, weekdayStyle })}>
 			<MemoryRouter>
-				<RunBars runs={RUNS} truncated={false} to={TO} unexpectedKeys={[]} />
+				<RunBars runs={RUNS} truncated={false} to={TO} />
 			</MemoryRouter>
 		</DateFormatProvider>
 	);

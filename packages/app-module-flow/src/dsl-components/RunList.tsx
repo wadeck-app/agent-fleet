@@ -1,6 +1,6 @@
 import { Badge, useDateFormat } from '@wadeck-app/dsl-ui';
 
-import { RUN_LIST_KEYS, type RunListProps, parseRunListRows, runLink, runStatusVariant } from './RunListProps.js';
+import { type RunListProps, parseRunListRows, runLink, runStatusVariant } from './RunListProps.js';
 import { NoShrinkSlot } from './forks/NoShrinkSlot.js';
 import { RefusalMessage } from './forks/RefusalMessage.js';
 import { RunFlowName } from './forks/RunFlowName.js';
@@ -19,15 +19,12 @@ function refusal(children: string) {
  * never shrink under their content, so the card scrolled sideways). Nothing here scrolls horizontally.
  *
  * Local stand-in for a dsl-ui list node: when one ships, change `$type: flow:RunList` in the view and delete this
- * component. Props are closed (runs, to, emptyMessage): anything else renders an error, so nobody restyles it.
+ * component. Props are closed (runs, to, emptyMessage): anything else is refused by the registry entry (index.ts), so nobody restyles it.
+ *
+ * @registryCategory composite
  */
-export function RunList({ runs, to, emptyMessage, unexpectedKeys }: RunListProps) {
+export function RunList({ runs, to, emptyMessage }: RunListProps) {
 	const dates = useDateFormat();
-	if (unexpectedKeys.length > 0) {
-		return refusal(
-			`flow:RunList does not accept ${unexpectedKeys.join(', ')}: its style is fixed. Keep only ${RUN_LIST_KEYS.join(', ')}.`
-		);
-	}
 	if (typeof to !== 'string' || typeof emptyMessage !== 'string') {
 		return refusal(
 			`flow:RunList needs text for to and emptyMessage, got to ${JSON.stringify(to) ?? 'nothing'} and emptyMessage ${JSON.stringify(emptyMessage) ?? 'nothing'}.`

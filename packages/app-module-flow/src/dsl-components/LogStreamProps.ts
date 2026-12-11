@@ -22,13 +22,12 @@ export type LogStepStatus = (typeof STEP_STATUSES)[number];
 /** Step id of the lines about the run itself (flow-core LogWriter.writeExecution). */
 export const RUN_EVENTS_STEP = '__execution';
 
+/** The YAML keys of `flow:LogStream`. */
 export interface LogStreamProps {
 	entries: unknown;
 	steps: unknown;
 	runDurationMs: unknown;
 	emptyMessage: unknown;
-	/** Keys of the node outside the contract (the platform checks only the root $type, never the props). */
-	unexpectedKeys: string[];
 }
 
 /** One log line as the route serves it (ExecutionLogRoutes + LogTimeline). */
@@ -71,13 +70,18 @@ export interface LogStreamStep {
 }
 
 /** Reads the node: the declared values resolved against the context, and the undeclared keys. */
-export function readLogStreamProps(node: Record<string, unknown>, ctx: Record<string, unknown>): LogStreamProps {
+export function readLogStreamProps(
+	node: Record<string, unknown>,
+	ctx: Record<string, unknown>
+): { props: LogStreamProps; unexpectedKeys: string[] } {
 	const declared: readonly string[] = LOG_STREAM_KEYS;
 	return {
-		entries: resolveExpressionValue(node['entries'], ctx),
-		steps: resolveExpressionValue(node['steps'], ctx),
-		runDurationMs: resolveExpressionValue(node['runDurationMs'], ctx),
-		emptyMessage: resolveExpressionValue(node['emptyMessage'], ctx),
+		props: {
+			entries: resolveExpressionValue(node['entries'], ctx),
+			steps: resolveExpressionValue(node['steps'], ctx),
+			runDurationMs: resolveExpressionValue(node['runDurationMs'], ctx),
+			emptyMessage: resolveExpressionValue(node['emptyMessage'], ctx),
+		},
 		// "$type", "$if" and the like belong to the engine, not to the node.
 		unexpectedKeys: Object.keys(node)
 			.filter(key => !key.startsWith('$') && !declared.includes(key))

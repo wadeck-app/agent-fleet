@@ -16,7 +16,7 @@ const RUNS = [
 function show(props: Partial<Parameters<typeof RunList>[0]> = {}) {
 	return render(
 		<MemoryRouter>
-			<RunList runs={RUNS} to={TO} emptyMessage="No execution yet" unexpectedKeys={[]} {...props} />
+			<RunList runs={RUNS} to={TO} emptyMessage="No execution yet" {...props} />
 		</MemoryRouter>
 	);
 }
@@ -57,11 +57,6 @@ describe('RunList', () => {
 		expect(screen.queryByRole('link')).toBeNull();
 	});
 
-	it('says what is wrong with the keys, the list, the template or a status instead of drawing something', () => {
-		show({ unexpectedKeys: ['className'] });
-		expect(screen.getByRole('alert').textContent).toMatch(/does not accept className.*runs, to, emptyMessage/);
-	});
-
 	it.each([
 		[{ runs: 'x' }, /runs must be a list/],
 		[{ to: '/nowhere' }, /\{executionId\}/],
@@ -89,7 +84,7 @@ describe('RunList time', () => {
 		render(
 			<DateFormatProvider formatter={formatter}>
 				<MemoryRouter>
-					<RunList runs={[{ ...RUNS[0]!, startedAt: started }]} to={TO} emptyMessage="" unexpectedKeys={[]} />
+					<RunList runs={[{ ...RUNS[0]!, startedAt: started }]} to={TO} emptyMessage="" />
 				</MemoryRouter>
 			</DateFormatProvider>
 		);

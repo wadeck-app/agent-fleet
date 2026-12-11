@@ -130,7 +130,6 @@ function show(
 						steps={STEPS}
 						runDurationMs={60_000}
 						emptyMessage="Nothing logged"
-						unexpectedKeys={[]}
 						{...props}
 					/>
 					<Location />
@@ -459,13 +458,6 @@ describe('LogStream navigation', () => {
 });
 
 describe('LogStream refusals', () => {
-	it('says which keys are not accepted', () => {
-		show({ unexpectedKeys: ['className'] });
-		expect(screen.getByRole('alert').textContent).toMatch(
-			/does not accept className.*entries, steps, runDurationMs, emptyMessage/
-		);
-	});
-
 	it.each([
 		[{ entries: 'x' }, /entries must be a list/],
 		[{ steps: 3 }, /steps must be a list/],
@@ -483,13 +475,7 @@ describe('LogStream choices', () => {
 		localStorage.setItem('ab.flow-logs-identity', 'stripe');
 		render(
 			<MemoryRouter>
-				<LogStream
-					entries={ENTRIES}
-					steps={STEPS}
-					runDurationMs={60_000}
-					emptyMessage="x"
-					unexpectedKeys={[]}
-				/>
+				<LogStream entries={ENTRIES} steps={STEPS} runDurationMs={60_000} emptyMessage="x" />
 			</MemoryRouter>
 		);
 		expect(screen.getAllByText('#1 plan').length).toBeGreaterThan(0);

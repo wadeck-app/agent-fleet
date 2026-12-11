@@ -15,12 +15,15 @@ describe('readRunBarsProps', () => {
 	it('resolves runs and truncated against the context', () => {
 		expect(
 			readRunBarsProps({ runs: '$ctx.recent', truncated: '$ctx.cut', to: '/p' }, { recent: [RUN], cut: false })
-		).toEqual({ runs: [RUN], truncated: false, to: '/p', unexpectedKeys: [] });
+		).toEqual({ props: { runs: [RUN], truncated: false, to: '/p' }, unexpectedKeys: [] });
 	});
 
 	it('lists the keys outside the contract, sorted, ignoring engine keys', () => {
-		const props = readRunBarsProps({ $type: 'flow:RunBars', runs: [], height: 64, className: 'a' }, {});
-		expect(props.unexpectedKeys).toEqual(['className', 'height']);
+		const { unexpectedKeys } = readRunBarsProps(
+			{ $type: 'flow:RunBars', runs: [], height: 64, className: 'a' },
+			{}
+		);
+		expect(unexpectedKeys).toEqual(['className', 'height']);
 	});
 
 	it('refuses the old days key: the data is now the runs', () => {

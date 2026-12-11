@@ -1,0 +1,12 @@
+{
+	"FlowChartLink": {
+		"knownKeys": ["executionId", "flowId", "target"],
+		"category": "atomic",
+		"uses": ["ButtonLink"]
+	},
+	"FlowGraph": {
+		"knownKeys": ["executionId", "flowId"],
+		"category": "composite",
+		"uses": ["FlowGraphByTarget", "MissingTargetNotice"]
+	}
+}

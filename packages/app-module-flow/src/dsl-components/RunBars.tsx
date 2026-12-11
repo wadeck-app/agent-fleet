@@ -3,14 +3,7 @@ import { useEffect, useState } from 'react';
 import { type DateFormatter, useDateFormat } from '@wadeck-app/dsl-ui';
 
 import { type RunBarsDay, bucketRunsByDay } from './RunBarsDays.js';
-import {
-	RUN_BARS_KEYS,
-	type RunBarsProps,
-	barHeights,
-	barLink,
-	parseRunBarsRuns,
-	parseRunBarsTruncated,
-} from './RunBarsProps.js';
+import { type RunBarsProps, barHeights, barLink, parseRunBarsRuns, parseRunBarsTruncated } from './RunBarsProps.js';
 import { RunBarsBarLink } from './forks/RunBarsBarLink.js';
 import { RunBarsBaseline } from './forks/RunBarsBaseline.js';
 import { RunBarsChart } from './forks/RunBarsChart.js';
@@ -109,16 +102,13 @@ function requestedStyle(dates: DateFormatter): NameStyle {
  * (`truncated`), a note says that the oldest days may show fewer runs.
  *
  * Local stand-in for a dsl-ui bar chart that keeps empty categories: when one ships, change `$type: flow:RunBars` in the
- * view and delete this component. Props are closed (runs, truncated, to): anything else renders an error, so nobody restyles it.
+ * view and delete this component. Props are closed (runs, truncated, to): anything else is refused by the registry entry (index.ts), so nobody restyles it.
+ *
+ * @registryCategory composite
  */
-export function RunBars({ runs, truncated, to, unexpectedKeys }: RunBarsProps) {
+export function RunBars({ runs, truncated, to }: RunBarsProps) {
 	const dates = useDateFormat();
 	const { ref, width } = useContentWidth();
-	if (unexpectedKeys.length > 0) {
-		return refusal(
-			`flow:RunBars does not accept ${unexpectedKeys.join(', ')}: its style is fixed. Keep only ${RUN_BARS_KEYS.join(', ')}.`
-		);
-	}
 	let parsed: RunBarsDay[];
 	let cut: boolean;
 	let runCount: number;

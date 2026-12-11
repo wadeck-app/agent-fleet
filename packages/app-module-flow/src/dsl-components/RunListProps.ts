@@ -3,12 +3,11 @@ import { resolveExpressionValue } from '@wadeck-app/dsl-renderer';
 /** The keys a `flow:RunList` node may carry: nothing that styles the list. */
 export const RUN_LIST_KEYS = ['runs', 'to', 'emptyMessage'] as const;
 
+/** The YAML keys of `flow:RunList`. */
 export interface RunListProps {
 	runs: unknown;
 	to: unknown;
 	emptyMessage: unknown;
-	/** Keys of the node outside the contract (the platform checks only the root $type, never the props). */
-	unexpectedKeys: string[];
 }
 
 export interface RunListRow {
@@ -36,12 +35,17 @@ const STATUS_VARIANTS: Record<string, RunStatusVariant> = {
 };
 
 /** Reads the node: the declared values resolved against the context, and the undeclared keys. */
-export function readRunListProps(node: Record<string, unknown>, ctx: Record<string, unknown>): RunListProps {
+export function readRunListProps(
+	node: Record<string, unknown>,
+	ctx: Record<string, unknown>
+): { props: RunListProps; unexpectedKeys: string[] } {
 	const declared: readonly string[] = RUN_LIST_KEYS;
 	return {
-		runs: resolveExpressionValue(node['runs'], ctx),
-		to: resolveExpressionValue(node['to'], ctx),
-		emptyMessage: resolveExpressionValue(node['emptyMessage'], ctx),
+		props: {
+			runs: resolveExpressionValue(node['runs'], ctx),
+			to: resolveExpressionValue(node['to'], ctx),
+			emptyMessage: resolveExpressionValue(node['emptyMessage'], ctx),
+		},
 		// "$type", "$if" and the like belong to the engine, not to the node.
 		unexpectedKeys: Object.keys(node)
 			.filter(key => !key.startsWith('$') && !declared.includes(key))

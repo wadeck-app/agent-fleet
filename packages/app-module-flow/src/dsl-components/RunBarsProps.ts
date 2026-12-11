@@ -5,6 +5,7 @@ import type { RunBarsRun } from './RunBarsDays.js';
 /** The keys a `flow:RunBars` node may carry: the runs, whether the list is cut, and the page a bar leads to; nothing that styles the bars. */
 export const RUN_BARS_KEYS = ['runs', 'truncated', 'to'] as const;
 
+/** The YAML keys of `flow:RunBars`. */
 export interface RunBarsProps {
 	/** Finished runs of the last days, `{ startedAt (ISO 8601), status }` each: the component buckets them per day. */
 	runs: unknown;
@@ -12,8 +13,6 @@ export interface RunBarsProps {
 	truncated: unknown;
 	/** App path of the executions page, without query: a bar adds ?status=. */
 	to: unknown;
-	/** Keys of the node outside the contract (the platform checks only the root $type, never the props). */
-	unexpectedKeys: string[];
 }
 
 export interface RunBarsHeights {
@@ -25,12 +24,17 @@ export interface RunBarsHeights {
 const MIN_VISIBLE_PERCENT = 8;
 
 /** Reads the node: the declared values resolved against the context, and the undeclared keys. */
-export function readRunBarsProps(node: Record<string, unknown>, ctx: Record<string, unknown>): RunBarsProps {
+export function readRunBarsProps(
+	node: Record<string, unknown>,
+	ctx: Record<string, unknown>
+): { props: RunBarsProps; unexpectedKeys: string[] } {
 	const declared: readonly string[] = RUN_BARS_KEYS;
 	return {
-		runs: resolveExpressionValue(node['runs'], ctx),
-		truncated: resolveExpressionValue(node['truncated'], ctx),
-		to: resolveExpressionValue(node['to'], ctx),
+		props: {
+			runs: resolveExpressionValue(node['runs'], ctx),
+			truncated: resolveExpressionValue(node['truncated'], ctx),
+			to: resolveExpressionValue(node['to'], ctx),
+		},
 		// "$type", "$if" and the like belong to the engine, not to the node.
 		unexpectedKeys: Object.keys(node)
 			.filter(key => !key.startsWith('$') && !declared.includes(key))

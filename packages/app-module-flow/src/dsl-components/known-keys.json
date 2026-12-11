@@ -1,0 +1,24 @@
+{
+	"LogStream": {
+		"knownKeys": ["emptyMessage", "entries", "runDurationMs", "steps"],
+		"category": "composite",
+		"uses": ["LogStreamView"]
+	},
+	"RunBars": {
+		"knownKeys": ["runs", "to", "truncated"],
+		"category": "composite",
+		"uses": [
+			"RunBarsBarLink",
+			"RunBarsBaseline",
+			"RunBarsChart",
+			"RunBarsDayColumn",
+			"RunBarsEmptyBar",
+			"RunBarsNote"
+		]
+	},
+	"RunList": {
+		"knownKeys": ["emptyMessage", "runs", "to"],
+		"category": "composite",
+		"uses": ["Badge", "NoShrinkSlot", "RunFlowName", "RunListEmpty", "RunListFrame", "RunRowLink", "RunStartTime"]
+	}
+}

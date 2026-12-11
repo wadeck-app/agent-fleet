@@ -1,5 +1,4 @@
 import {
-	LOG_STREAM_KEYS,
 	type LogStreamEntry,
 	type LogStreamProps,
 	type LogStreamStep,
@@ -19,15 +18,12 @@ function refusal(children: string) {
  * depth and attempt of their step and their offset in the run, `steps` as the index of the run.
  *
  * Local component because a DataTable cannot colour a cell per row, group rows in collapsible sections, keep a sticky
- * index or fold runs of lines. Props are closed (entries, steps, runDurationMs, emptyMessage): anything else renders an
- * error, so nobody restyles it.
+ * index or fold runs of lines. Props are closed (entries, steps, runDurationMs, emptyMessage): anything else is refused
+ * by the registry entry (index.ts), so nobody restyles it.
+ *
+ * @registryCategory composite
  */
-export function LogStream({ entries, steps, runDurationMs, emptyMessage, unexpectedKeys }: LogStreamProps) {
-	if (unexpectedKeys.length > 0) {
-		return refusal(
-			`flow:LogStream does not accept ${unexpectedKeys.join(', ')}: its style is fixed. Keep only ${LOG_STREAM_KEYS.join(', ')}.`
-		);
-	}
+export function LogStream({ entries, steps, runDurationMs, emptyMessage }: LogStreamProps) {
 	if (typeof emptyMessage !== 'string') {
 		return refusal(
 			`flow:LogStream emptyMessage must be a text (for example emptyMessage: $sources.logs.notice), got ${JSON.stringify(emptyMessage) ?? 'nothing'}.`

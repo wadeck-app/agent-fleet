@@ -14,15 +14,15 @@ describe('readFlowChartLinkProps', () => {
 				},
 				{ $route: { id: 'e1' }, row: { flowId: 'deploy' } }
 			)
-		).toEqual({ target: 'execution', executionId: 'e1', flowId: 'deploy', unexpectedKeys: [] });
+		).toEqual({ props: { target: 'execution', executionId: 'e1', flowId: 'deploy' }, unexpectedKeys: [] });
 	});
 
 	it('lists every key outside the contract, sorted, ignoring $-prefixed engine keys', () => {
-		const props = readFlowChartLinkProps(
+		const { unexpectedKeys } = readFlowChartLinkProps(
 			{ $type: 'flow-chart:FlowChartLink', $if: true, target: 'index', variant: 'primary', className: 'x' },
 			{}
 		);
-		expect(props.unexpectedKeys).toEqual(['className', 'variant']);
+		expect(unexpectedKeys).toEqual(['className', 'variant']);
 	});
 
 	it('declares the three keys of the contract', () => {

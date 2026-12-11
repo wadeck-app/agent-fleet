@@ -6,21 +6,26 @@ const ROW = { executionId: 'abc', flowId: 'build', statusLabel: 'ok', startedAt:
 
 describe('readRunListProps', () => {
 	it('resolves runs, to and emptyMessage against the context', () => {
-		const props = readRunListProps(
+		const result = readRunListProps(
 			{ runs: '$ctx.latest', to: '/modules/flow/executions/{executionId}', emptyMessage: 'No run' },
 			{ latest: [ROW] }
 		);
-		expect(props).toEqual({
-			runs: [ROW],
-			to: '/modules/flow/executions/{executionId}',
-			emptyMessage: 'No run',
+		expect(result).toEqual({
+			props: {
+				runs: [ROW],
+				to: '/modules/flow/executions/{executionId}',
+				emptyMessage: 'No run',
+			},
 			unexpectedKeys: [],
 		});
 	});
 
 	it('lists the keys outside the contract, sorted, ignoring engine keys', () => {
-		const props = readRunListProps({ $type: 'flow:RunList', $if: 'x', runs: [], className: 'a', style: 'b' }, {});
-		expect(props.unexpectedKeys).toEqual(['className', 'style']);
+		const { unexpectedKeys } = readRunListProps(
+			{ $type: 'flow:RunList', $if: 'x', runs: [], className: 'a', style: 'b' },
+			{}
+		);
+		expect(unexpectedKeys).toEqual(['className', 'style']);
 	});
 
 	it('declares exactly runs, to and emptyMessage', () => {

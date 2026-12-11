@@ -23,7 +23,7 @@ describe('RunList date tooltip', () => {
 	it('carries the exact timestamp as tooltip on the date text itself, whatever DateText does', () => {
 		render(
 			<MemoryRouter>
-				<RunList runs={RUNS} to="/runs/{executionId}" emptyMessage="none" unexpectedKeys={[]} />
+				<RunList runs={RUNS} to="/runs/{executionId}" emptyMessage="none" />
 			</MemoryRouter>
 		);
 		const time = document.querySelector('time');
@@ -47,7 +47,6 @@ describe('RunList status tooltip', () => {
 					]}
 					to="/runs/{executionId}"
 					emptyMessage="none"
-					unexpectedKeys={[]}
 				/>
 			</MemoryRouter>
 		);
