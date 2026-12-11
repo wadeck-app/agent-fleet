@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LogStream } from './LogStream.js';
 import type { LogStreamEntry, LogStreamProps, LogStreamStep } from './LogStreamProps.js';
+import { tooltipText } from './testing/TooltipText.js';
 
 function entry(overrides: Partial<LogStreamEntry>): LogStreamEntry {
 	return {
@@ -227,6 +228,7 @@ describe('LogStream step identity', () => {
 		const event = screen.getByText('Step plan started executing').closest('li')!;
 		const pill = within(event).getByText('#1 plan');
 		expect(pill.getAttribute('data-event')).toBe('true');
+		// StepPill keeps its native title until dsl-ui Tooltip can shrink (Tooltip shrinkable is only in dsl-ui 508).
 		expect(pill.getAttribute('title')).toBe('Run event about #1 plan');
 		expect(
 			within(screen.getByText('Execution started for flow x').closest('li')!).getByText('Run events')
@@ -277,9 +279,7 @@ describe('LogStream time', () => {
 		const time = document.querySelector('time')!;
 		expect(time.getAttribute('datetime')).toBe('2026-10-24T10:00:08.000Z');
 		// The exact timestamp of the central formatter (ISO with offset and zone), not a localized rendering.
-		expect(time.getAttribute('title')).toBe(
-			createDateFormatter(DEFAULT_DATE_SETTINGS).exact('2026-10-24T10:00:08.000Z')
-		);
+		expect(tooltipText(time)).toBe(createDateFormatter(DEFAULT_DATE_SETTINGS).exact('2026-10-24T10:00:08.000Z'));
 		// Clock with milliseconds, default en-GB 24h.
 		expect(time.textContent).toMatch(/^\d{2}:\d{2}:\d{2}\.\d{3}$/);
 	});
@@ -289,7 +289,7 @@ describe('LogStream time', () => {
 		const time = document.querySelector('time')!;
 		// 10:00:08Z is 19:00:08 in Tokyo.
 		expect(time.textContent).toBe('19:00:08.000');
-		expect(time.getAttribute('title')).toBe('2026-10-24T19:00:08.000+09:00 (Asia/Tokyo)');
+		expect(tooltipText(time)).toBe('2026-10-24T19:00:08.000+09:00 (Asia/Tokyo)');
 	});
 
 	it('says in a caption what the time column is', () => {

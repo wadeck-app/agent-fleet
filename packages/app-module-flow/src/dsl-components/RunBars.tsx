@@ -150,7 +150,6 @@ export function RunBars({ runs, truncated, to }: RunBarsProps) {
 							key={day.date}
 							title={`${date}: ${day.completed} completed, ${day.failed} failed. ${dayStartNote}`}
 							label={weekdayLabel(dates, noon, labelStyle)}
-							labelTitle={`${weekday}, ${dates.format(noon, 'medium', 'date')} (${dates.timeZone})`}
 						>
 							{day.completed === 0 && day.failed === 0 ? (
 								<RunBarsBaseline />

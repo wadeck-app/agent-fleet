@@ -45,13 +45,14 @@ export function RunList({ runs, to, emptyMessage }: RunListProps) {
 		<RunListFrame>
 			{rows.map(row => (
 				<RunRowLink key={row.executionId} to={runLink(to, row.executionId)}>
-					{/* A Badge has no tooltip prop: the title sits on its wrapper; empty = no title attribute. */}
-					<NoShrinkSlot title={row.statusHint === '' ? undefined : row.statusHint}>
+					<NoShrinkSlot>
+						{/* The hint is the Badge tooltip; empty = no tooltip. */}
 						<Badge
 							label={row.statusLabel}
 							variant={runStatusVariant(row.statusLabel)}
 							tone="subtle"
 							size="sm"
+							title={row.statusHint === '' ? undefined : row.statusHint}
 						/>
 					</NoShrinkSlot>
 					<Text truncate text={row.flowId} />

@@ -7,5 +7,5 @@
 
 /** A bar with nothing to open: keeps the column of the other bar, takes no focus. */
 export function RunBarsEmptyBar() {
-	return <div data-testid="run-bars-bar" className="w-full max-w-4" style={{ height: '0%' }} />;
+	return <div data-testid="run-bars-bar" data-height={0} className="w-full max-w-4" style={{ height: '0%' }} />;
 }

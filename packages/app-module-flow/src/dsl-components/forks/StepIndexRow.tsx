@@ -1,9 +1,11 @@
 /**
  * @fork
  * @upstream none
- * @lacks a list item that is one button holding a status dot, an order, a mono name, a count, a placed time bar and a duration; ButtonAction takes a text label only
- * @considered ButtonAction, Progress, Badge, Tooltip
+ * @lacks the content of a ListRow: a status dot, an order, a mono name, a count, a time bar placed at an offset and a duration; Progress has no offset
+ * @considered ListRow, Progress, Badge, Tooltip
  */
+import { ListRow, Tooltip } from '@wadeck-app/dsl-ui';
+
 import type { LogStepStatus } from '../LogStreamProps.js';
 
 // @formatter:off
@@ -38,7 +40,7 @@ export interface StepIndexRowProps {
 	duration: string | null;
 }
 
-/** One row of the step index (a list item holding the whole-row button). */
+/** One row of the step index (a list item holding a ListRow). */
 export function StepIndexRow({
 	ariaLabel,
 	active,
@@ -55,31 +57,34 @@ export function StepIndexRow({
 }: StepIndexRowProps) {
 	return (
 		<li>
-			{/* violations-suppress: react/no-raw-button an index row holds a status dot, a bar and counts; ButtonAction takes a text label only */}
-			<button
-				type="button"
-				aria-label={ariaLabel}
-				aria-current={active ? 'true' : undefined}
-				title={title}
-				onClick={onSelect}
-				className={`block w-full px-2 py-1 text-left text-xs hover:bg-surface-hover ${active ? 'bg-primary-light' : ''} ${here ? '' : 'opacity-60'}`}
-			>
-				<span className="flex items-center gap-1.5" style={{ paddingLeft: `${depth * 0.75}rem` }}>
-					<span className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT[status]}`} />
-					{order === null ? null : <span className="shrink-0 font-mono text-muted">{`#${order}`}</span>}
-					<span className="min-w-0 flex-1 truncate font-mono">{name}</span>
-					<span className="shrink-0 text-muted">{lineCount}</span>
-				</span>
-				{bar === null ? null : (
-					<span className="mt-1 block h-1.5 rounded bg-muted-bg">
-						<span
-							className="block h-1.5 rounded"
-							style={{ marginLeft: `${bar.left}%`, width: `${bar.width}%`, backgroundColor: bar.color }}
-						/>
+			{/* The Tooltip repeats what the row does; the row is already named by its aria-label, so it is not read twice. */}
+			<Tooltip content={title} describe={false} className="w-full">
+				<ListRow ariaLabel={ariaLabel} current={active} onClick={onSelect}>
+					<span className={`block w-full min-w-0 text-xs ${here ? '' : 'opacity-60'}`}>
+						<span className="flex items-center gap-1.5" style={{ paddingLeft: `${depth * 0.75}rem` }}>
+							<span className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT[status]}`} />
+							{order === null ? null : (
+								<span className="shrink-0 font-mono text-muted">{`#${order}`}</span>
+							)}
+							<span className="min-w-0 flex-1 truncate font-mono">{name}</span>
+							<span className="shrink-0 text-muted">{lineCount}</span>
+						</span>
+						{bar === null ? null : (
+							<span className="mt-1 block h-1.5 rounded bg-muted-bg">
+								<span
+									className="block h-1.5 rounded"
+									style={{
+										marginLeft: `${bar.left}%`,
+										width: `${bar.width}%`,
+										backgroundColor: bar.color,
+									}}
+								/>
+							</span>
+						)}
+						{duration === null ? null : <span className="block text-[10px] text-muted">{duration}</span>}
 					</span>
-				)}
-				{duration === null ? null : <span className="block text-[10px] text-muted">{duration}</span>}
-			</button>
+				</ListRow>
+			</Tooltip>
 		</li>
 	);
 }

@@ -6,6 +6,8 @@
  */
 import type { ReactNode } from 'react';
 
+import { Tooltip } from '@wadeck-app/dsl-ui';
+
 /** A `<time>` cell; `wide` gives it the width of a clock time with milliseconds. */
 export function LogTime({
 	dateTime,
@@ -19,12 +21,10 @@ export function LogTime({
 	children: ReactNode;
 }) {
 	return (
-		<time
-			dateTime={dateTime}
-			title={title}
-			className={`${wide ? 'w-28' : 'w-20'} shrink-0 whitespace-nowrap text-right font-mono tabular-nums text-muted`}
-		>
-			{children}
-		</time>
+		<Tooltip content={title} className={`${wide ? 'w-28' : 'w-20'} shrink-0 justify-end`}>
+			<time dateTime={dateTime} className="whitespace-nowrap text-right font-mono tabular-nums text-muted">
+				{children}
+			</time>
+		</Tooltip>
 	);
 }

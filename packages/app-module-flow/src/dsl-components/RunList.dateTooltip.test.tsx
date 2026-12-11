@@ -5,6 +5,7 @@ import { DEFAULT_DATE_SETTINGS, createDateFormatter } from '@wadeck-app/dsl-ui';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RunList } from './RunList.js';
+import { tooltipText } from './testing/TooltipText.js';
 
 // The host may ship a DateText that writes no tooltip: the row must not depend on it for the exact timestamp.
 vi.mock('@wadeck-app/dsl-ui', async importOriginal => {
@@ -27,7 +28,7 @@ describe('RunList date tooltip', () => {
 			</MemoryRouter>
 		);
 		const time = document.querySelector('time');
-		expect(time?.getAttribute('title')).toBe(createDateFormatter(DEFAULT_DATE_SETTINGS).exact(RUNS[0]!.startedAt));
+		expect(tooltipText(time!)).toBe(createDateFormatter(DEFAULT_DATE_SETTINGS).exact(RUNS[0]!.startedAt));
 		expect(time?.getAttribute('datetime')).toBe(RUNS[0]!.startedAt);
 		// The link has no title of its own that would hide the date tooltip, and keeps its accessible name from its content.
 		const link = screen.getByRole('link');
@@ -50,7 +51,8 @@ describe('RunList status tooltip', () => {
 				/>
 			</MemoryRouter>
 		);
-		expect(screen.getByText('ok, recovered').closest('span[title]')?.getAttribute('title')).toBe('It recovered.');
-		expect(screen.getByText('ok').closest('span[title]')).toBeNull();
+		expect(tooltipText(screen.getByText('ok, recovered'))).toBe('It recovered.');
+		// A clean run has no tooltip: nothing describes the badge.
+		expect(screen.getByText('ok').getAttribute('aria-describedby')).toBeNull();
 	});
 });

@@ -5,6 +5,7 @@ import { DEFAULT_DATE_SETTINGS, DateFormatProvider, createDateFormatter } from '
 import { describe, expect, it } from 'vitest';
 
 import { RunList } from './RunList.js';
+import { tooltipText } from './testing/TooltipText.js';
 
 const TO = '/modules/flow/executions/{executionId}';
 const LONG_NAME = 'factory_retrospective_long_running_pipeline_with_a_44_char_name';
@@ -63,7 +64,7 @@ describe('RunList time', () => {
 		show({ runs: [{ ...RUNS[0]!, startedAt: started }] });
 		const time = document.querySelector('time')!;
 		expect(time.textContent).toBe('24/10/2026, 18:38');
-		expect(time.getAttribute('title')).toBe(createDateFormatter(DEFAULT_DATE_SETTINGS).exact(started));
+		expect(tooltipText(time)).toBe(createDateFormatter(DEFAULT_DATE_SETTINGS).exact(started));
 		expect(time.getAttribute('datetime')).toBe(started);
 	});
 
@@ -79,6 +80,6 @@ describe('RunList time', () => {
 		);
 		const time = document.querySelector('time')!;
 		expect(time.textContent).toBe('2026-10-24 18:38');
-		expect(time.getAttribute('title')).toBe('2026-10-24T18:38:07.000Z (UTC)');
+		expect(tooltipText(time)).toBe('2026-10-24T18:38:07.000Z (UTC)');
 	});
 });

@@ -20,6 +20,7 @@ export function RunBarsChart({ measureRef, ariaLabel, columns, children }: RunBa
 		<div
 			ref={measureRef}
 			role="group"
+			data-columns={columns}
 			aria-label={ariaLabel}
 			className="grid h-[4.75rem] w-full gap-1 rounded-md border border-border px-2 pb-1 pt-2"
 			style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}

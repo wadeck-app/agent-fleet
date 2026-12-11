@@ -33,6 +33,8 @@ export function RunBarsBarLink({ to, ariaLabel, title, height, tone }: RunBarsBa
 		<Link to={to} aria-label={ariaLabel} title={title} className={LINK_CLASSES}>
 			<span
 				data-testid="run-bars-bar"
+				data-tone={tone}
+				data-height={height}
 				className={`block w-full rounded-sm transition-opacity group-hover:opacity-70 ${TONE_CLASS[tone]}`}
 				style={{ height: `${height}%` }}
 			/>

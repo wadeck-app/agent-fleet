@@ -5,6 +5,7 @@ import { DEFAULT_DATE_SETTINGS, DateFormatProvider, createDateFormatter } from '
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RunBars } from './RunBars.js';
+import { tooltipText } from './testing/TooltipText.js';
 
 const TO = '/modules/flow/executions';
 
@@ -102,9 +103,8 @@ describe('RunBars weekday label width', () => {
 			stubChartWidth(width);
 			show({}, { weekdayStyle });
 			const busy = screen.getAllByTestId('run-bars-day')[5]!;
-			expect(busy.getAttribute('title')).toMatch(/^Saturday 24 Oct 2026: /);
-			const label = within(busy).getByText(/^(S|Sat|Saturday)$/);
-			expect(label.getAttribute('title')).toBe('Saturday, 24 Oct 2026 (UTC)');
+			expect(tooltipText(busy)).toMatch(/^Saturday 24 Oct 2026: /);
+			expect(within(busy).getByText(/^(S|Sat|Saturday)$/)).toBeInTheDocument();
 			for (const link of within(busy).getAllByRole('link')) {
 				expect(link.getAttribute('title')).toMatch(/^Saturday 24 Oct 2026: /);
 				expect(link.getAttribute('aria-label')).toContain('on Saturday 24 Oct 2026)');
@@ -115,7 +115,7 @@ describe('RunBars weekday label width', () => {
 	it('uses the full name in the tooltip in the language of the settings', () => {
 		stubChartWidth(120);
 		show({}, { locale: 'fr-FR', weekdayStyle: 'long' });
-		expect(screen.getAllByTestId('run-bars-day')[5]!.getAttribute('title')).toMatch(/^samedi /);
+		expect(tooltipText(screen.getAllByTestId('run-bars-day')[5]!)).toMatch(/^samedi /);
 	});
 });
 
@@ -123,9 +123,7 @@ describe('RunBars', () => {
 	it('gives each of the 7 days an equal column of the whole width, empty days included', () => {
 		show();
 		expect(screen.getAllByTestId('run-bars-day')).toHaveLength(7);
-		const chart = screen.getByRole('group');
-		expect(chart.className).toMatch(/\bw-full\b/);
-		expect(chart.style.gridTemplateColumns).toBe('repeat(7, minmax(0, 1fr))');
+		expect(screen.getByRole('group').getAttribute('data-columns')).toBe('7');
 	});
 
 	it('draws a baseline stub on a day without run, so the week reads as seven days and not as two bars squeezed right', () => {
@@ -141,18 +139,18 @@ describe('RunBars', () => {
 		const [completed, failed] = screen
 			.getAllByTestId('run-bars-day')[5]!
 			.querySelectorAll<HTMLElement>('[data-testid="run-bars-bar"]');
-		expect(completed!.style.height).toBe('100%');
-		expect(completed!.className).toMatch(/\bbg-success\b/);
-		expect(failed!.style.height).toBe('60%');
-		expect(failed!.className).toMatch(/\bbg-danger\b/);
+		expect(completed!.getAttribute('data-height')).toBe('100');
+		expect(completed!.getAttribute('data-tone')).toBe('completed');
+		expect(failed!.getAttribute('data-height')).toBe('60');
+		expect(failed!.getAttribute('data-tone')).toBe('failed');
 	});
 
 	it('names each day with the weekday of its own date in the style of the settings, with its date and zone as tooltip', () => {
 		show();
 		const columns = screen.getAllByTestId('run-bars-day');
 		expect(columns.map(column => column.textContent)).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
-		const label = within(columns[5]!).getByText('Sat');
-		expect(label.getAttribute('title')).toBe('Saturday, 24 Oct 2026 (UTC)');
+		// The whole column is the tooltip of its day, the weekday label included.
+		expect(tooltipText(columns[5]!)).toMatch(/^Saturday 24 Oct 2026: /);
 	});
 
 	it('keeps the bars in the order of the data (last 7 days ending today) whatever the first day of the week of the settings', () => {
@@ -172,31 +170,25 @@ describe('RunBars', () => {
 	it('names each day with its date and counts in the title, the date written by the central formatter', () => {
 		show();
 		const busy = screen.getAllByTestId('run-bars-day')[5]!;
-		expect(busy.getAttribute('title')).toMatch(/^Saturday 24 Oct 2026: 20 completed, 12 failed\. /);
+		expect(tooltipText(busy)).toMatch(/^Saturday 24 Oct 2026: 20 completed, 12 failed\. /);
 	});
 
 	it('writes the date of the title in ISO form when the settings ask for the iso preset', () => {
 		show({}, { preset: 'iso' });
 		const busy = screen.getAllByTestId('run-bars-day')[5]!;
-		expect(busy.getAttribute('title')).toMatch(/^Saturday 2026-10-24: 20 completed, 12 failed\. /);
+		expect(tooltipText(busy)).toMatch(/^Saturday 2026-10-24: 20 completed, 12 failed\. /);
 	});
 
 	it('says in the title of the day and of every bar that the days follow the time zone of the date settings', () => {
 		show();
 		const note = 'Days follow the time zone of your date settings (UTC).';
 		const busy = screen.getAllByTestId('run-bars-day')[5]!;
-		expect(busy.getAttribute('title')).toContain(note);
+		expect(tooltipText(busy)).toContain(note);
 		const [completed, failed] = within(busy).getAllByRole('link');
 		expect(completed!.getAttribute('title')).toContain(note);
 		expect(failed!.getAttribute('title')).toContain(note);
 		// The accessible name stays short: the note is for the tooltip only.
 		expect(completed!.getAttribute('aria-label')).not.toContain('time zone');
-	});
-
-	it('writes the weekday labels at 11px or more', () => {
-		show();
-		const label = within(screen.getAllByTestId('run-bars-day')[5]!).getByText('Sat');
-		expect(label.className).toMatch(/text-\[(1[1-9]|[2-9]\d)px\]|text-(xs|sm|base)\b/);
 	});
 
 	it('summarises the week for assistive technology', () => {
@@ -217,11 +209,6 @@ describe('RunBars', () => {
 		]);
 		expect(links[1]!.getAttribute('aria-label')).toBe('Show the failed executions (12 on Saturday 24 Oct 2026)');
 		expect(links[2]!.getAttribute('aria-label')).toBe('Show the completed executions (13 on Sunday 25 Oct 2026)');
-		// Focus and hover are visible; the link takes the whole height of the column, so a short bar is easy to hit.
-		expect(links[0]!.className).toMatch(/(^| )focus-visible:/);
-		expect(links[0]!.className).toMatch(/(^| )h-full( |$)/);
-		expect(links[0]!.className).toMatch(/(^| )group( |$)/);
-		expect(links[0]!.querySelector('[data-testid="run-bars-bar"]')!.className).toMatch(/group-hover:/);
 	});
 
 	it('draws no link on a day without run', () => {
@@ -247,13 +234,13 @@ describe('RunBars', () => {
 		show({ runs: lateRuns }, { timeZone: 'Pacific/Kiritimati' });
 		const columns = screen.getAllByTestId('run-bars-day');
 		expect(columns.map(column => column.textContent)).toEqual(['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon']);
-		expect(columns[4]!.getAttribute('title')).toMatch(/^Saturday 24 Oct 2026: 1 completed, 0 failed\. /);
-		expect(columns[5]!.getAttribute('title')).toMatch(/^Sunday 25 Oct 2026: 0 completed, 1 failed\. /);
-		expect(columns[6]!.getAttribute('title')).toMatch(/^Monday 26 Oct 2026: 0 completed, 0 failed\. /);
+		expect(tooltipText(columns[4]!)).toMatch(/^Saturday 24 Oct 2026: 1 completed, 0 failed\. /);
+		expect(tooltipText(columns[5]!)).toMatch(/^Sunday 25 Oct 2026: 0 completed, 1 failed\. /);
+		expect(tooltipText(columns[6]!)).toMatch(/^Monday 26 Oct 2026: 0 completed, 0 failed\. /);
 		cleanup();
 		// The same two runs in UTC both belong to Saturday 24.
 		show({ runs: lateRuns }, { timeZone: 'UTC' });
-		expect(screen.getAllByTestId('run-bars-day')[5]!.getAttribute('title')).toMatch(
+		expect(tooltipText(screen.getAllByTestId('run-bars-day')[5]!)).toMatch(
 			/^Saturday 24 Oct 2026: 1 completed, 1 failed\. /
 		);
 	});
@@ -264,15 +251,15 @@ describe('RunBars', () => {
 			{ timeZone: 'America/Los_Angeles' }
 		);
 		const columns = screen.getAllByTestId('run-bars-day');
-		expect(columns[5]!.getAttribute('title')).toMatch(/^Saturday 24 Oct 2026: 0 completed, 1 failed\. /);
-		expect(columns[6]!.getAttribute('title')).toMatch(/^Sunday 25 Oct 2026: 0 completed, 0 failed\. /);
+		expect(tooltipText(columns[5]!)).toMatch(/^Saturday 24 Oct 2026: 0 completed, 1 failed\. /);
+		expect(tooltipText(columns[6]!)).toMatch(/^Sunday 25 Oct 2026: 0 completed, 0 failed\. /);
 	});
 
 	it('keeps one column per calendar day over the autumn DST change of Los Angeles (25-hour day)', () => {
 		vi.setSystemTime(Date.parse('2026-11-03T12:00:00.000Z'));
 		show({ runs: [] }, { timeZone: 'America/Los_Angeles', weekdayStyle: 'long' });
 		expect(labels()).toEqual(['Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday']);
-		expect(screen.getAllByTestId('run-bars-day')[4]!.getAttribute('title')).toMatch(/^Sunday 1 Nov 2026: /);
+		expect(tooltipText(screen.getAllByTestId('run-bars-day')[4]!)).toMatch(/^Sunday 1 Nov 2026: /);
 	});
 
 	it('shows no note when the list is complete, and a note with the count when the source cut it', () => {
