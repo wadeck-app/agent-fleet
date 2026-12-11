@@ -10,8 +10,8 @@ import { describeStep } from './StepDetails.js';
 import { describeIO } from './StepIODetails.js';
 import { ErrorTextBlock } from './forks/ErrorTextBlock.js';
 import type { DensityClasses } from './forks/PanelDensity.js';
-import { RunFactsSection } from './forks/RunFactsSection.js';
-import { StepSummary } from './forks/StepSummary.js';
+import { RunFactsSection } from './RunFactsSection.js';
+import { StepSummary } from './StepSummary.js';
 
 export type PanelSectionId = 'summary' | 'error' | 'inputs' | 'links' | 'outputs';
 
