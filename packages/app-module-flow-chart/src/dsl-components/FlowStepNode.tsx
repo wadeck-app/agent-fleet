@@ -30,7 +30,7 @@ export function FlowStepNode({ data, selected }: NodeProps<StepNode>) {
 			status={step.status}
 			outcome={step.path?.outcome}
 			ariaLabel={`${step.label}, ${style.label}${ordinal === undefined ? '' : `, run order ${ordinal}`}`}
-			nodeClass={style.nodeClass}
+			look={style.look}
 			glyph={style.glyph}
 			statusLabel={style.label}
 			ordinal={ordinal}

@@ -1,5 +1,7 @@
 import type { FlowGraphNode } from 'flow-core';
 
+import type { NodeLookKey } from './forks/NodeLook.js';
+
 export type NodeStatus = NonNullable<FlowGraphNode['status']>;
 
 /** Run order, as shown in the legend. */
@@ -10,43 +12,35 @@ export interface StatusStyle {
 	label: string;
 	/** A glyph next to the word: the color is never the only carrier of the status. */
 	glyph: string;
-	/** Classes of the node box (dsl-ui tokens only). */
-	nodeClass: string;
-	/** Classes of the small status badge. */
-	badgeClass: string;
+	/** Which look the node, the legend swatch and the panel badge wear (the classes live in forks/NodeLook.ts). */
+	look: NodeLookKey;
 }
 
-// Written out in full: Tailwind finds classes by scanning source text, so they cannot be assembled from parts.
 const STYLES: Record<NodeStatus | 'none', StatusStyle> = {
 	completed: {
 		label: 'completed',
 		glyph: '[ok]',
-		nodeClass: 'border-success bg-success-bg text-success-text',
-		badgeClass: 'bg-success text-surface',
+		look: 'completed',
 	},
 	failed: {
 		label: 'failed',
 		glyph: '[x]',
-		nodeClass: 'border-danger bg-danger-bg text-danger-text',
-		badgeClass: 'bg-danger text-surface',
+		look: 'failed',
 	},
 	running: {
 		label: 'running',
 		glyph: '[>]',
-		nodeClass: 'border-primary bg-info-bg text-info-text',
-		badgeClass: 'bg-primary text-surface',
+		look: 'running',
 	},
 	pending: {
 		label: 'pending',
 		glyph: '[ ]',
-		nodeClass: 'border-border bg-muted-bg text-muted',
-		badgeClass: 'bg-muted text-surface',
+		look: 'pending',
 	},
 	none: {
 		label: 'not run',
 		glyph: '[-]',
-		nodeClass: 'border-border bg-surface text-content',
-		badgeClass: 'bg-muted-bg text-muted',
+		look: 'none',
 	},
 };
 

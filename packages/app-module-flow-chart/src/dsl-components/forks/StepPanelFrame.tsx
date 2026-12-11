@@ -3,6 +3,7 @@ import type { KeyboardEventHandler, ReactNode, Ref } from 'react';
 import { ButtonAction } from '@wadeck-app/dsl-ui';
 
 import type { StepPanelDensity, StepPanelLayout } from '../StepPanelExperiment.js';
+import { type NodeLookKey, nodeLook } from './NodeLook.js';
 import { DENSITY_CLASSES } from './PanelDensity.js';
 
 /**
@@ -42,8 +43,8 @@ export function StepPanelFrame({
 	label: string;
 	/** Id of the step, shown under the name when it differs from it. */
 	subtitle: string | undefined;
-	/** `nodeClass` is the class string of the status look (see NodeAppearance.ts). */
-	badge: { glyph: string; label: string; nodeClass: string };
+	/** `look` is the status look (see NodeAppearance.ts, NodeLook.ts). */
+	badge: { glyph: string; label: string; look: NodeLookKey };
 	onClose: () => void;
 	children: ReactNode;
 }) {
@@ -64,7 +65,7 @@ export function StepPanelFrame({
 				<div className="flex min-w-0 flex-col gap-1">
 					<div className="break-words text-base font-semibold">{label}</div>
 					{subtitle !== undefined && <div className="break-all font-mono text-xs text-muted">{subtitle}</div>}
-					<div className={`${BADGE_BASE_CLASS} ${badge.nodeClass}`}>
+					<div className={`${BADGE_BASE_CLASS} ${nodeLook(badge.look).nodeClass}`}>
 						<span aria-hidden="true">{badge.glyph}</span> {badge.label}
 					</div>
 				</div>

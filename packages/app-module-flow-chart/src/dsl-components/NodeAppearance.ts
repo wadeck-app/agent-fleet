@@ -4,18 +4,15 @@ import { type StatusStyle, statusStyle } from './StatusStyle.js';
 
 // A step the run did not execute is recorded as `completed` (skipped by the scheduler) or `pending` (never reached):
 // drawn as such, the chart would show green boxes for steps that never ran. The path decides what the reader sees.
-// Written out in full: Tailwind finds classes by scanning source text.
 const SKIPPED: StatusStyle = {
 	label: 'skipped',
 	glyph: '[~]',
-	nodeClass: 'border-dashed border-border bg-surface text-muted',
-	badgeClass: 'bg-muted-bg text-muted',
+	look: 'skipped',
 };
 const NOT_REACHED: StatusStyle = {
 	label: 'not reached',
 	glyph: '[-]',
-	nodeClass: 'border-dashed border-border bg-muted-bg text-muted',
-	badgeClass: 'bg-muted-bg text-muted',
+	look: 'not-reached',
 };
 
 /** The look of a node: its status, unless the run's path says the step did not run. */

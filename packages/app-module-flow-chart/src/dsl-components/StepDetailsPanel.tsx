@@ -97,7 +97,7 @@ export function StepDetailsPanel({
 			onKeyDown={onKeyDown}
 			label={step.label}
 			subtitle={step.label !== step.id ? step.id : undefined}
-			badge={{ glyph: style.glyph, label: style.label, nodeClass: style.nodeClass }}
+			badge={{ glyph: style.glyph, label: style.label, look: style.look }}
 			onClose={onClose}
 		>
 			{bodyFor(layout, step.id, sections, density)}

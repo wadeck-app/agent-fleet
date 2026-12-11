@@ -9,7 +9,7 @@
 	"scripts": {
 		"build": "tsc -p tsconfig.json --noEmit",
 		"check": "app-core-cli check .",
-		"css": "tailwindcss -c tailwind.config.ts -i src/dsl-components/tailwind.input.css -o src/dsl-components/style.css",
+		"css": "tailwindcss -c tailwind.config.ts -i src/dsl-components/forks/tailwind.input.css -o src/dsl-components/style.css",
 		"prebundle": "npm run css",
 		"bundle": "app-core-cli package .",
 		"test": "vitest run --bail=1",

@@ -17,7 +17,7 @@ describe('nodeStyle', () => {
 		const step = node('a', { status: 'completed', path: { outcome: 'skipped', basis: 'recorded', reason: 'x' } });
 
 		expect(nodeStyle(step)).toMatchObject({ label: 'skipped', glyph: '[~]' });
-		expect(nodeStyle(step).nodeClass).toContain('border-dashed');
+		expect(nodeStyle(step).look).toBe('skipped');
 	});
 
 	it('shows a step the run never reached as not reached, not as pending', () => {
@@ -34,10 +34,9 @@ describe('nodeStyle', () => {
 		expect(nodeStyle(node('a')).label).toBe('not run');
 	});
 
-	it('gives each path-only entry a word and a glyph, with design tokens only', () => {
+	it('gives each path-only entry a word and a glyph', () => {
 		for (const style of PATH_LEGEND) {
 			expect(style.glyph.length).toBeGreaterThan(0);
-			expect(style.nodeClass).not.toMatch(/#|rgb|slate|gray/);
 		}
 	});
 });

@@ -2,6 +2,7 @@ import { EDGE_LEGEND } from '../EdgeStyle.js';
 import { PATH_LEGEND } from '../NodeAppearance.js';
 import { STATUS_LEGEND, statusStyle } from '../StatusStyle.js';
 import { EdgeSample } from './EdgeSample.js';
+import { nodeLook } from './NodeLook.js';
 
 /**
  * @fork
@@ -35,7 +36,7 @@ export function GraphLegend({ modeHint, showStatuses, edgeKinds, pathLabels, sho
 						<li key={status} className="flex items-center gap-1.5">
 							<span
 								aria-hidden="true"
-								className={`inline-block h-3 w-3 rounded border-2 ${style.nodeClass}`}
+								className={`inline-block h-3 w-3 rounded border-2 ${nodeLook(style.look).nodeClass}`}
 							/>
 							{style.glyph} {style.label}
 						</li>
@@ -43,7 +44,7 @@ export function GraphLegend({ modeHint, showStatuses, edgeKinds, pathLabels, sho
 				})}
 			{PATH_LEGEND.filter(style => pathLabels?.has(style.label)).map(style => (
 				<li key={style.label} className="flex items-center gap-1.5">
-					<span aria-hidden="true" className={`inline-block h-3 w-3 rounded border-2 ${style.nodeClass}`} />
+					<span aria-hidden="true" className={`inline-block h-3 w-3 rounded border-2 ${nodeLook(style.look).nodeClass}`} />
 					{style.glyph} {style.label}
 				</li>
 			))}

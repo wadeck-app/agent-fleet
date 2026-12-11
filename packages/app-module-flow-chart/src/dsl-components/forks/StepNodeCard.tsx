@@ -4,6 +4,8 @@ import { Handle, Position } from '@xyflow/react';
 
 import { Tooltip } from '@wadeck-app/dsl-ui';
 
+import { type NodeLookKey, nodeLook } from './NodeLook.js';
+
 // Handles are the anchors of the edges, not controls: invisible, and not connectable (the chart is read-only).
 const ORDINAL_CLASS =
 	'inline-flex h-4 min-w-4 items-center justify-center rounded-full border border-current px-1 text-[10px] font-semibold';
@@ -22,7 +24,7 @@ export function StepNodeCard({
 	status,
 	outcome,
 	ariaLabel,
-	nodeClass,
+	look,
 	glyph,
 	statusLabel,
 	ordinal,
@@ -39,7 +41,7 @@ export function StepNodeCard({
 	outcome: string | undefined;
 	ariaLabel: string;
 	/** Class string of the status look (see NodeAppearance.ts). */
-	nodeClass: string;
+	look: NodeLookKey;
 	glyph: string;
 	statusLabel: string;
 	ordinal: number | undefined;
@@ -52,7 +54,7 @@ export function StepNodeCard({
 }) {
 	return (
 		<div
-			className={`flex h-full w-full flex-col justify-center rounded-lg border-2 px-3 py-2 text-left shadow-sm ${nodeClass} ${
+			className={`flex h-full w-full flex-col justify-center rounded-lg border-2 px-3 py-2 text-left shadow-sm ${nodeLook(look).nodeClass} ${
 				selected ? 'ring-2 ring-primary ring-offset-2 ring-offset-bg' : ''
 			}`}
 			aria-label={ariaLabel}
