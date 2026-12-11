@@ -1,5 +1,7 @@
 import { type ExecutionState, type FlowGraph, type FlowGraphNode, annotateGraph, buildFlowGraph } from 'flow-core';
-import type { FlowDefinition } from 'flow-engine/types';
+
+// The definition type of flow-core's graph builder: importing flow-engine would make the module check scan that whole package as a dsl-ui lib.
+type FlowDefinition = Parameters<typeof buildFlowGraph>[0];
 
 export function node(id: string, extra: Partial<FlowGraphNode> = {}): FlowGraphNode {
 	return { id, kind: 'script', label: id, ...extra };

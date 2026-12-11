@@ -6,11 +6,11 @@ import type { FlowGraphNode } from 'flow-core';
 import { nodeStyle } from './NodeAppearance.js';
 import type { StepPanelDensity, StepPanelLayout } from './StepPanelExperiment.js';
 import { type PanelSection, buildPanelSections } from './StepPanelSections.js';
+import { StepPanelTabs } from './StepPanelTabs.js';
 import { DENSITY_CLASSES, panelBodyClass } from './forks/PanelDensity.js';
 import { StackedPanelBody } from './forks/StackedPanelBody.js';
 import { StepPanelAccordion } from './forks/StepPanelAccordion.js';
 import { StepPanelFrame } from './forks/StepPanelFrame.js';
-import { StepPanelTabs } from './forks/StepPanelTabs.js';
 
 interface StepDetailsPanelProps {
 	step: FlowGraphNode;
@@ -34,9 +34,7 @@ function bodyFor(
 	switch (layout) {
 		// The key restarts the tab / open sections from their defaults when another step is shown.
 		case 'tabs':
-			return (
-				<StepPanelTabs key={stepId} sections={sections} bodyClass={panelBodyClass(DENSITY_CLASSES[density])} />
-			);
+			return <StepPanelTabs key={stepId} sections={sections} />;
 		case 'accordion':
 			return (
 				<StepPanelAccordion

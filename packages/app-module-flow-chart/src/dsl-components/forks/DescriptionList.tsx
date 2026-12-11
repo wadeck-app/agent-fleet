@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { Tooltip } from '@wadeck-app/dsl-ui';
+
 /**
  * @fork
  * @upstream DescriptionList
@@ -21,8 +23,8 @@ export function DescriptionList({ facts, wrap }: { facts: readonly Fact[]; wrap:
 			{facts.map(fact => (
 				<div key={fact.label} className="contents">
 					<dt className="text-muted">{fact.label}</dt>
-					<dd className={valueClass} title={fact.title}>
-						{fact.value}
+					<dd className={valueClass}>
+						{fact.title === undefined ? fact.value : <Tooltip content={fact.title}>{fact.value}</Tooltip>}
 					</dd>
 				</div>
 			))}

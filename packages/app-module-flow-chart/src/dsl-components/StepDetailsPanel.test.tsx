@@ -330,7 +330,8 @@ describe('StepDetailsPanel layout tabs', () => {
 			'max-h-[70vh]',
 			'lg:max-h-[min(100%,calc(100vh-var(--app-shell-bar-height,0px)-1rem))]'
 		);
-		expect(screen.getByTestId('panel-body')).toHaveClass('overflow-y-auto');
+		// The tab panel scrolls inside the frame, so it is a tab stop for the keyboard.
+		expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0');
 	});
 
 	it('goes back to the default tab when another step is shown', () => {
