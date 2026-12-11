@@ -46,8 +46,8 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 	const filter = useUrlLogFilter();
 	// The root is found again by its id: the stacks of dsl-ui forward no ref.
 	const rootId = useId();
-	// Keyed by the place of the line in the page: the entries are parsed anew whenever the page is drawn again.
-	const [openPanels, setOpenPanels] = useState<ReadonlySet<number>>(new Set());
+	// Keyed by the id of the line, not by its place: the entries are parsed anew on every draw and a filter moves the lines.
+	const [openPanels, setOpenPanels] = useState<ReadonlySet<string>>(new Set());
 	const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
 	const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(new Set());
 
@@ -104,8 +104,8 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 				time={choices.time}
 				density={choices.density}
 				showStep={showStep}
-				open={openPanels.has(index)}
-				onToggle={() => setOpenPanels(current => toggled(current, index))}
+				open={openPanels.has(entry.id)}
+				onToggle={() => setOpenPanels(current => toggled(current, entry.id))}
 				anchor={!grouped && firstLineOfStep.has(index)}
 			/>
 		);

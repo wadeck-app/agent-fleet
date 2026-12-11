@@ -7,6 +7,7 @@ const ENTRY = {
 	level: 'info',
 	stepId: 'plan',
 	preview: 'Launching sonnet',
+	id: 'abc-0',
 	expandable: false,
 	markdown: '',
 	subjectStepId: null,
@@ -65,6 +66,7 @@ describe('parseLogStreamEntries', () => {
 
 	it.each([
 		['timestamp', 3, /entry 0 needs a text timestamp/],
+		['id', undefined, /entry 0 needs a text id/],
 		['level', 'loud', /entry 0 has the level "loud"/],
 		['expandable', 'yes', /entry 0 needs a true or false expandable/],
 		['subjectStepId', 4, /entry 0 needs a text or null subjectStepId/],

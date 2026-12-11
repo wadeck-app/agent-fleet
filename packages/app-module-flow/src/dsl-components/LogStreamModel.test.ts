@@ -20,6 +20,7 @@ function entry(stepId: string, overrides: Partial<LogStreamEntry> = {}): LogStre
 		level: 'info',
 		stepId,
 		preview: `${stepId} line`,
+		id: 'id-0',
 		expandable: false,
 		markdown: '',
 		subjectStepId: null,

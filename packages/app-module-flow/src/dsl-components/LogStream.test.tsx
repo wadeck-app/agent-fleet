@@ -9,7 +9,7 @@ import type { LogStreamEntry, LogStreamProps, LogStreamStep } from './LogStreamP
 import { tooltipText } from './testing/TooltipText.js';
 
 function entry(overrides: Partial<LogStreamEntry>): LogStreamEntry {
-	return {
+	const line: Omit<LogStreamEntry, 'id'> = {
 		timestamp: '2026-10-24T10:00:08.000Z',
 		level: 'info',
 		stepId: 'plan',
@@ -25,6 +25,8 @@ function entry(overrides: Partial<LogStreamEntry>): LogStreamEntry {
 		deltaMs: null,
 		...overrides,
 	};
+	// The route gives each line an id made of what it says: here the preview and the attempt are enough to tell lines apart.
+	return { ...line, id: overrides.id ?? `${line.stepId}/${line.attempt}/${line.preview}` };
 }
 
 const RUN_EVENT = { stepId: '__execution', stepOrder: null, attempt: 0, attempts: 0 };
@@ -113,6 +115,30 @@ function Location() {
 	return <output data-testid="location">{location.pathname + location.search}</output>;
 }
 
+function streamOf(
+	entries: unknown,
+	props: Partial<LogStreamProps> = {},
+	url = '/logs',
+	dateSettings: Partial<typeof DEFAULT_DATE_SETTINGS> = {}
+) {
+	return (
+		<DateFormatProvider formatter={createDateFormatter({ ...DEFAULT_DATE_SETTINGS, ...dateSettings })}>
+			<AbExperiments enabled>
+				<MemoryRouter initialEntries={[url]}>
+					<LogStream
+						steps={STEPS}
+						runDurationMs={60_000}
+						emptyMessage="Nothing logged"
+						{...props}
+						entries={entries}
+					/>
+					<Location />
+				</MemoryRouter>
+			</AbExperiments>
+		</DateFormatProvider>
+	);
+}
+
 function show(
 	props: Partial<LogStreamProps> = {},
 	choices: Record<string, string> = {},
@@ -122,22 +148,7 @@ function show(
 	for (const [dimension, option] of Object.entries(choices)) {
 		localStorage.setItem(`ab.flow-logs-${dimension}`, option);
 	}
-	return render(
-		<DateFormatProvider formatter={createDateFormatter({ ...DEFAULT_DATE_SETTINGS, ...dateSettings })}>
-			<AbExperiments enabled>
-				<MemoryRouter initialEntries={[url]}>
-					<LogStream
-						entries={ENTRIES}
-						steps={STEPS}
-						runDurationMs={60_000}
-						emptyMessage="Nothing logged"
-						{...props}
-					/>
-					<Location />
-				</MemoryRouter>
-			</AbExperiments>
-		</DateFormatProvider>
-	);
+	return render(streamOf(props.entries ?? ENTRIES, props, url, dateSettings));
 }
 
 const scrollIntoView = vi.fn();
@@ -175,6 +186,41 @@ describe('LogStream lines', () => {
 		expect(screen.getByText('PROMPT-BODY')).toBeInTheDocument();
 		fireEvent.click(screen.getByRole('button', { name: 'Hide the whole message' }));
 		expect(screen.queryByText('PROMPT-BODY')).toBeNull();
+	});
+
+	it('keeps the panel on the same line when a filter removes the lines before it', () => {
+		const view = show({}, BASE);
+		fireEvent.click(screen.getByRole('button', { name: 'Show the whole message' }));
+		expect(screen.getByText('PROMPT-BODY')).toBeInTheDocument();
+		const withoutFirstLines = ENTRIES.slice(2).map(line => ({ ...line }));
+		view.rerender(streamOf(withoutFirstLines));
+		const lines = within(screen.getByRole('list', { name: 'Log lines' })).getAllByRole('listitem');
+		expect(lines).toHaveLength(withoutFirstLines.length);
+		expect(within(lines[1]!).getByText('PROMPT-BODY')).toBeInTheDocument();
+		expect(screen.getAllByText('PROMPT-BODY')).toHaveLength(1);
+	});
+
+	it('does not move the open panel onto another line when the first lines are filtered out', () => {
+		const first = entry({ preview: 'first', expandable: true, markdown: 'FIRST-BODY' });
+		const second = entry({ preview: 'second', expandable: true, markdown: 'SECOND-BODY' });
+		const view = show({ entries: [first, second] }, BASE);
+		fireEvent.click(screen.getAllByRole('button', { name: 'Show the whole message' })[1]!);
+		expect(screen.getByText('SECOND-BODY')).toBeInTheDocument();
+		view.rerender(streamOf([second]));
+		expect(screen.getByText('SECOND-BODY')).toBeInTheDocument();
+		view.rerender(streamOf([first]));
+		expect(screen.queryByText('SECOND-BODY')).toBeNull();
+		expect(screen.queryByText('FIRST-BODY')).toBeNull();
+	});
+
+	it('never draws a panel for a line that cannot expand, even when its id was opened', () => {
+		const opener = entry({ preview: 'opener', expandable: true, markdown: 'OPENER-BODY', id: 'same' });
+		const view = show({ entries: [opener] }, BASE);
+		fireEvent.click(screen.getByRole('button', { name: 'Show the whole message' }));
+		expect(screen.getByText('OPENER-BODY')).toBeInTheDocument();
+		view.rerender(streamOf([{ ...opener, expandable: false }]));
+		expect(screen.queryByRole('button', { name: /whole message/ })).toBeNull();
+		expect(screen.queryByText('OPENER-BODY')).toBeNull();
 	});
 
 	it('caps a very long markdown panel at 20000 characters behind a "Show more" control', () => {

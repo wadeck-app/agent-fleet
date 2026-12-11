@@ -118,7 +118,7 @@ export function LogLine({ entry, identity, time, density, showStep, open, onTogg
 					text={entry.preview}
 				/>
 			</HorizontalStack>
-			{open ? (
+			{open && entry.expandable ? (
 				<VerticalStack indent={6}>
 					<Markdown text={entry.markdown} maxHeight="30rem" maxChars={MARKDOWN_MAX_CHARS} />
 				</VerticalStack>

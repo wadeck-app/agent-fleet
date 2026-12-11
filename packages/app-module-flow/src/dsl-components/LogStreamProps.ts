@@ -32,6 +32,8 @@ export interface LogStreamProps {
 
 /** One log line as the route serves it (ExecutionLogRoutes + LogTimeline). */
 export interface LogStreamEntry {
+	/** Stable id of the line (LogEntryId.ts): what an open panel is remembered by, since a filter moves the lines. */
+	id: string;
 	timestamp: string;
 	level: LogLevel;
 	stepId: string;
@@ -171,6 +173,7 @@ export function parseLogStreamEntries(entries: unknown): LogStreamEntry[] {
 	return requireList(entries, 'entries', '$sources.logs.entries').map((row, index) => {
 		const reader = new RowReader('entry', index, row);
 		return {
+			id: reader.text('id'),
 			timestamp: reader.text('timestamp'),
 			level: reader.oneOf('level', LOG_LEVELS),
 			stepId: reader.text('stepId'),
