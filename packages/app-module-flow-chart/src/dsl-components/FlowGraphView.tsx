@@ -7,7 +7,6 @@ import { buildGraphTree, defaultCollapsedIds, executionStepLogsPath } from 'flow
 
 import { nodeStyle } from '../commons/NodeAppearance.js';
 import { ChartCanvasFrame } from '../dsl-forks/ChartCanvasFrame.js';
-import { GraphLegend } from '../dsl-forks/GraphLegend.js';
 import { ChartHeader } from './ChartHeader.js';
 import { describeChartMode } from './ChartMode.js';
 import { ChartModeBadge } from './ChartModeBadge.js';
@@ -18,6 +17,7 @@ import { definitionNoteOf } from './DefinitionNote.js';
 import { FlowStepNode } from './FlowStepNode.js';
 import { pickFocusStep } from './FocusStep.js';
 import type { LayoutDirection } from './GraphLayout.js';
+import { GraphLegend } from './GraphLegend.js';
 import { InitialViewport } from './InitialViewport.js';
 import { useShellColorMode } from './ShellColorMode.js';
 import { summarizeStatuses } from './StatusSummary.js';

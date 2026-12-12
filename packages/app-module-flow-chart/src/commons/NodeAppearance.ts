@@ -8,11 +8,13 @@ const SKIPPED: StatusStyle = {
 	label: 'skipped',
 	glyph: '[~]',
 	look: 'skipped',
+	marker: { shape: 'line', color: 'var(--color-muted)', dash: 'dashed' },
 };
 const NOT_REACHED: StatusStyle = {
 	label: 'not reached',
 	glyph: '[-]',
 	look: 'not-reached',
+	marker: { shape: 'line', color: 'var(--color-muted)', dash: 'dashed' },
 };
 
 /** The look of a node: its status, unless the run's path says the step did not run. */

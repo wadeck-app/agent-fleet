@@ -5,17 +5,37 @@ export interface EdgeStyle {
 	stroke: string;
 	/** SVG dash pattern; none for a solid line. */
 	dash: string | undefined;
+	/** The nearest line a legend marker can draw (dashed or dotted); the chart itself draws `dash`. */
+	legendDash: 'dashed' | 'dotted' | undefined;
 	animated: boolean;
 	/** xyflow edge type. */
 	type: 'smoothstep';
 }
 
 const STYLES: Record<FlowGraphEdgeKind, EdgeStyle> = {
-	dependency: { stroke: 'var(--color-muted)', dash: undefined, animated: false, type: 'smoothstep' },
-	conditional: { stroke: 'var(--color-content)', dash: '6 4', animated: false, type: 'smoothstep' },
-	loop: { stroke: 'var(--color-warning)', dash: '4 4', animated: true, type: 'smoothstep' },
-	substep: { stroke: 'var(--color-primary)', dash: '2 3', animated: false, type: 'smoothstep' },
-	sequence: { stroke: 'var(--color-muted)', dash: '10 3 2 3', animated: false, type: 'smoothstep' },
+	dependency: {
+		stroke: 'var(--color-muted)',
+		dash: undefined,
+		legendDash: undefined,
+		animated: false,
+		type: 'smoothstep',
+	},
+	conditional: {
+		stroke: 'var(--color-content)',
+		dash: '6 4',
+		legendDash: 'dashed',
+		animated: false,
+		type: 'smoothstep',
+	},
+	loop: { stroke: 'var(--color-warning)', dash: '4 4', legendDash: 'dashed', animated: true, type: 'smoothstep' },
+	substep: { stroke: 'var(--color-primary)', dash: '2 3', legendDash: 'dotted', animated: false, type: 'smoothstep' },
+	sequence: {
+		stroke: 'var(--color-muted)',
+		dash: '10 3 2 3',
+		legendDash: 'dashed',
+		animated: false,
+		type: 'smoothstep',
+	},
 };
 
 const KINDS = Object.keys(STYLES).join(', ');
