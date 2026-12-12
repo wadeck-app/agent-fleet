@@ -19,7 +19,7 @@ vi.mock('@wadeck-app/dsl-ui', async importOriginal => {
 				<ul aria-label="chart rows">
 					{(props.data as Record<string, unknown>[]).map(row => (
 						<li key={String(row['day'])} data-testid="chart-row">
-							{String(row['day'])}
+							{String(row['weekday'])}
 						</li>
 					))}
 				</ul>
@@ -76,9 +76,18 @@ describe('RunBars weekday labels', () => {
 		expect(labels()).toEqual(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
 	});
 
-	it('widens the narrow style to the short one, since repeated letters would merge the columns of the Chart', () => {
+	it('keeps the narrow style as chosen: repeated letters are fine, each column has its ISO date as id', () => {
 		show({}, { weekdayStyle: 'narrow' });
-		expect(labels()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+		expect(labels()).toEqual(['M', 'T', 'W', 'T', 'F', 'S', 'S']);
+		expect(rows().map(row => row['day'])).toEqual([
+			'2026-10-19',
+			'2026-10-20',
+			'2026-10-21',
+			'2026-10-22',
+			'2026-10-23',
+			'2026-10-24',
+			'2026-10-25',
+		]);
 	});
 
 	it('keeps the bars in the order of the data whatever the first day of the week, in the language of the settings', () => {
@@ -100,6 +109,9 @@ describe('RunBars', () => {
 		expect(screen.getAllByTestId('chart-row')).toHaveLength(7);
 		expect(chart.props.xAxisKey).toBe('day');
 		expect(chart.props.xAxisType).toBe('category');
+		expect(chart.props.xLabelKey).toBe('weekday');
+		expect(chart.props.xTickInterval).toBe('all');
+		expect(chart.props.yAllowDecimals).toBe(false);
 		expect(rows().map(row => [row['completed'], row['failed']])).toEqual([
 			[0, 0],
 			[0, 0],
@@ -109,6 +121,21 @@ describe('RunBars', () => {
 			[20, 12],
 			[13, 4],
 		]);
+	});
+
+	it('names the chart with the totals of the days', () => {
+		show();
+		expect(chart.props.ariaLabel).toBe('Runs of the last 7 days: 33 completed, 16 failed');
+	});
+
+	it('titles the tooltip with the full date and notes the time zone of the settings', () => {
+		show({}, { timeZone: 'America/Los_Angeles' });
+		expect(chart.props.tooltipTitleKey).toBe('date');
+		expect(chart.props.tooltipNoteKey).toBe('timeZoneNote');
+		expect(rows()[5]!['date']).toBe('Saturday 24 Oct 2026');
+		expect(rows()[5]!['timeZoneNote']).toBe(
+			'Days follow the time zone of your date settings (America/Los_Angeles).'
+		);
 	});
 
 	it('draws completed and failed as bar series in the success and danger colours, a zero kept as a thin line', () => {
