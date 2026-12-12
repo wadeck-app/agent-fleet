@@ -1,7 +1,8 @@
 import { HorizontalStack, Icon, ListRow, Text, Tooltip, VerticalStack } from '@wadeck-app/dsl-ui';
 
+import type { SpanBar } from './LogStreamModel.js';
 import type { LogStepStatus } from './LogStreamProps.js';
-import { SpanBar } from './forks/StepMarks.js';
+import { StepSpanBar } from './StepSpanBar.js';
 
 // @formatter:off
 const STATUS_ICON: Record<
@@ -34,8 +35,8 @@ export interface StepIndexRowProps {
 	order: number | null;
 	name: string;
 	lineCount: number;
-	/** The bar placing the step on the time line (percentages and a CSS colour); null: no bar. */
-	bar: { left: number; width: number; color: string } | null;
+	/** The bar placing the step on the time line (percent of the run) and the step hue; null: no bar. */
+	bar: { span: SpanBar; hue: number } | null;
 	/** The formatted duration; null: none. */
 	duration: string | null;
 }
@@ -67,7 +68,7 @@ export function StepIndexRow({
 						<Text mono truncate size="xs" tone={here ? 'default' : 'muted'} text={name} />
 						<Text tone="muted" size="xs" text={String(lineCount)} />
 					</HorizontalStack>
-					{bar === null ? null : <SpanBar left={bar.left} width={bar.width} color={bar.color} />}
+					{bar === null ? null : <StepSpanBar bar={bar.span} hue={bar.hue} />}
 					{duration === null ? null : <Text tone="muted" size="xs" text={duration} />}
 				</VerticalStack>
 			</ListRow>

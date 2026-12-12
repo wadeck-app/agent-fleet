@@ -246,7 +246,7 @@ describe('LogStream step identity', () => {
 	it('badge: a coloured badge with the execution order and the name', () => {
 		show({}, { ...BASE, identity: 'badge' });
 		const badge = screen.getAllByText('#1 plan')[0]!;
-		expect(badge.getAttribute('style')).toMatch(/rgba?\(/);
+		expect(badge.getAttribute('data-step-hue')).toMatch(/^\d+$/);
 		expect(screen.getAllByText('#2 child').length).toBeGreaterThan(0);
 		expect(screen.queryByText(/try \d\/\d/)).toBeNull();
 	});

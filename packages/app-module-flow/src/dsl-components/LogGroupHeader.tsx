@@ -1,10 +1,10 @@
 import { Badge, HorizontalStack, Text } from '@wadeck-app/dsl-ui';
 
 import type { Identity } from './LogStreamChoices.js';
-import { type LogGroup, formatSpan, spanBar, stepColor, stepHue } from './LogStreamModel.js';
+import { type LogGroup, formatSpan, spanBar, stepHue } from './LogStreamModel.js';
 import { type LogStepStatus, type LogStreamStep } from './LogStreamProps.js';
 import { StepLabel } from './StepLabel.js';
-import { SpanBar } from './forks/StepMarks.js';
+import { StepSpanBar } from './StepSpanBar.js';
 
 const STATUS_BADGE: Record<LogStepStatus, 'default' | 'info' | 'success' | 'danger' | 'warning'> = {
 	pending: 'default',
@@ -88,9 +88,7 @@ export function LogGroupHeader({ group, step, identity, byAttempt, runDurationMs
 					tone="muted"
 					size="xs"
 				/>
-				{bar === null || hue === null ? null : (
-					<SpanBar left={bar.left} width={bar.width} color={stepColor(hue)} />
-				)}
+				{bar === null || hue === null ? null : <StepSpanBar bar={bar} hue={hue} />}
 			</HorizontalStack>
 		</HorizontalStack>
 	);

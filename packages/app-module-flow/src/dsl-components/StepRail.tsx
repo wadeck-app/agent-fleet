@@ -1,6 +1,6 @@
 import { Card, ListRowGroup } from '@wadeck-app/dsl-ui';
 
-import { formatSpan, spanBar, stepColor, stepHue } from './LogStreamModel.js';
+import { formatSpan, spanBar, stepHue } from './LogStreamModel.js';
 import type { LogStreamStep } from './LogStreamProps.js';
 import { StepIndexRow } from './StepIndexRow.js';
 import { displayStepName } from './StepNames.js';
@@ -46,11 +46,7 @@ export function StepRail({ steps, runDurationMs, activeStep, onPage, onSelect }:
 								order={step.order}
 								name={displayStepName(step.stepId)}
 								lineCount={step.lineCount}
-								bar={
-									bar === null || hue === null
-										? null
-										: { left: bar.left, width: bar.width, color: stepColor(hue) }
-								}
+								bar={bar === null || hue === null ? null : { span: bar, hue }}
 								duration={step.durationMs === null ? null : formatSpan(step.durationMs)}
 							/>
 						);
