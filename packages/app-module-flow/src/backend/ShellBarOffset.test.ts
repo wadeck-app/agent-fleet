@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
 const srcDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 // The shell top bar is sticky and publishes its height here (dsl-ui AppShell); the fallback keeps a component usable outside the shell.
 const BAR_VARIABLE = '--app-shell-bar-height';
-// The dsl-ui Tailwind preset spells the same value as the spacing key `shell-bar` (top-shell-bar, scroll-mt-shell-bar, ...).
-const BAR_UTILITY = /^(?:[\w-]+:)*-?[\w-]+-shell-bar$/;
+// The dsl-ui Tailwind preset spells the same value as the spacing key `shell-bar` (top-shell-bar, scroll-mt-shell-bar, ...), or `shell-stack` (shell bar plus the module tabs sub-bar, dsl-ui >= 2026.12.12-524).
+const BAR_UTILITY = /^(?:[\w-]+:)*-?[\w-]+-shell-(?:bar|stack)$/;
 
 const shipped = filesUnder(srcDir).filter(
 	file => /\.(ts|tsx)$/.test(file) && !/\.test\.tsx?$/.test(file) && !/[\\/]testing[\\/]/.test(file)
@@ -70,6 +70,7 @@ describe('the guard below', () => {
 		expect(offendingTokens(`const A = 'sticky top-shell-bar z-10';`)).toEqual([]);
 		expect(offendingTokens(`const A = 'lg:sticky lg:top-shell-bar';`)).toEqual([]);
 		expect(offendingTokens(`const A = 'scroll-mt-shell-bar';`)).toEqual([]);
+		expect(offendingTokens(`const A = 'scroll-mt-shell-stack';`)).toEqual([]);
 		expect(offendingTokens(`const A = 'Sticky strip above the lines';`)).toEqual([]);
 	});
 });

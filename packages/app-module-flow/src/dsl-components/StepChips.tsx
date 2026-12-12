@@ -1,10 +1,9 @@
-import { ChipButton, HorizontalStack, VerticalStack } from '@wadeck-app/dsl-ui';
+import { Card, ChipButton, HorizontalStack, VerticalStack } from '@wadeck-app/dsl-ui';
 
 import { LOG_LEVELS, type LogStreamStep } from './LogStreamProps.js';
 import { StepChipLabel } from './StepChipLabel.js';
 import { displayStepName } from './StepNames.js';
 import type { UrlLogFilter } from './UrlLogFilter.js';
-import { StickyBelowShellBar } from './forks/StickyBelowShellBar.js';
 
 function linesText(count: number): string {
 	return `${count} ${count === 1 ? 'line' : 'lines'}`;
@@ -17,7 +16,7 @@ function linesText(count: number): string {
 export function StepChips({ steps, filter }: { steps: readonly LogStreamStep[]; filter: UrlLogFilter }) {
 	const shown = steps.filter(step => step.lineCount > 0 || step.stepId === filter.step);
 	return (
-		<StickyBelowShellBar look="strip">
+		<Card sticky padding="sm" shadow={false}>
 			<VerticalStack gap="gap-1">
 				<HorizontalStack as="nav" ariaLabel="Steps" wrap gap="gap-1" align="items-stretch">
 					<ChipButton
@@ -58,6 +57,6 @@ export function StepChips({ steps, filter }: { steps: readonly LogStreamStep[]; 
 					))}
 				</HorizontalStack>
 			</VerticalStack>
-		</StickyBelowShellBar>
+		</Card>
 	);
 }

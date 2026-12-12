@@ -13,6 +13,10 @@ import { displayStepName } from './StepNames.js';
 import { StepRail } from './StepRail.js';
 import { useUrlLogFilter } from './UrlLogFilter.js';
 
+// Tracks of the lines area: a 16rem step index rail then the text, or the text alone.
+const TEXT_ONLY_COLUMN = { min: 0, max: 1, unit: 'fr' as const };
+const WITH_RAIL_COLUMNS = [{ min: 16, max: 16 }, TEXT_ONLY_COLUMN];
+const TEXT_ONLY_COLUMNS = [TEXT_ONLY_COLUMN];
 const SECTIONS_CAPTION =
 	'Sections follow the execution order of the steps; the lines of this page stay chronological inside.';
 
@@ -193,7 +197,7 @@ export function LogStreamView({ entries, steps, runDurationMs, emptyMessage }: L
 			<HorizontalStack
 				gap="gap-3"
 				align="items-start"
-				itemSizes={choices.navigation === 'rail' ? [undefined, 'flex'] : ['flex']}
+				columns={choices.navigation === 'rail' ? WITH_RAIL_COLUMNS : TEXT_ONLY_COLUMNS}
 			>
 				{choices.navigation === 'rail' ? (
 					<StepRail

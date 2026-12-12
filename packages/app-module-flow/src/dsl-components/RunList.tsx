@@ -1,4 +1,4 @@
-import { Banner, Card, Text, VerticalStack } from '@wadeck-app/dsl-ui';
+import { Banner, ListRowGroup, Text } from '@wadeck-app/dsl-ui';
 
 import { type RunListProps, parseRunListRows, runLink, runStatusVariant } from './RunListProps.js';
 import { RunListRow } from './RunListRow.js';
@@ -38,12 +38,10 @@ export function RunList({ runs, to, emptyMessage }: RunListProps) {
 		return <Text tone="muted" size="sm" text={emptyMessage} />;
 	}
 	return (
-		<Card padding="none" shadow={false}>
-			<VerticalStack as="ul" divided gap="gap-0">
-				{rows.map(row => (
-					<RunListRow key={row.executionId} row={row} to={runLink(to, row.executionId)} />
-				))}
-			</VerticalStack>
-		</Card>
+		<ListRowGroup ariaLabel="Latest runs" bordered divided>
+			{rows.map(row => (
+				<RunListRow key={row.executionId} row={row} to={runLink(to, row.executionId)} />
+			))}
+		</ListRowGroup>
 	);
 }

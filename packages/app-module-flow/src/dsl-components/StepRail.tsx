@@ -4,7 +4,6 @@ import { formatSpan, spanBar, stepHue } from './LogStreamModel.js';
 import type { LogStreamStep } from './LogStreamProps.js';
 import { StepIndexRow } from './StepIndexRow.js';
 import { displayStepName } from './StepNames.js';
-import { StickyBelowShellBar } from './forks/StickyBelowShellBar.js';
 
 function linesText(count: number): string {
 	return `${count} ${count === 1 ? 'line' : 'lines'}`;
@@ -26,7 +25,7 @@ export interface StepRailProps {
  */
 export function StepRail({ steps, runDurationMs, activeStep, onPage, onSelect }: StepRailProps) {
 	return (
-		<StickyBelowShellBar look="rail">
+		<Card sticky padding="none" shadow={false}>
 			<Card padding="none" shadow={false}>
 				<ListRowGroup ariaLabel="Step index">
 					{steps.map(step => {
@@ -53,6 +52,6 @@ export function StepRail({ steps, runDurationMs, activeStep, onPage, onSelect }:
 					})}
 				</ListRowGroup>
 			</Card>
-		</StickyBelowShellBar>
+		</Card>
 	);
 }
