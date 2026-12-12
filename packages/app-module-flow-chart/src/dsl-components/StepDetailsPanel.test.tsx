@@ -288,39 +288,46 @@ describe('StepDetailsPanel layout tabs', () => {
 		expect(screen.getByRole('tab', { name: 'Summary' })).toHaveAttribute('aria-selected', 'true');
 	});
 
-	it('shows only the selected block', () => {
+	it('shows only the selected block', async () => {
 		renderPanel({ layout: 'tabs' });
 		expect(screen.getByLabelText('Error text')).toBeInTheDocument();
 		expect(screen.queryByLabelText(/^stdout/)).toBeNull();
-		fireEvent.click(screen.getByRole('tab', { name: 'Outputs' }));
-		expect(screen.getByLabelText(/^stdout/)).toBeInTheDocument();
+		// Radix selects a tab on the mouse press (button 0), not on the click event.
+		fireEvent.mouseDown(screen.getByRole('tab', { name: 'Outputs' }), { button: 0 });
+		expect(await screen.findByLabelText(/^stdout/)).toBeInTheDocument();
 		expect(screen.queryByLabelText('Error text')).toBeNull();
 		expect(screen.getByRole('tabpanel', { name: 'Outputs' })).toBeInTheDocument();
 	});
 
-	it('moves between tabs with the arrow keys (roving tabindex)', () => {
+	it('moves between tabs with the arrow keys (roving tabindex)', async () => {
 		renderPanel({ layout: 'tabs' });
 		const error = screen.getByRole('tab', { name: 'Error' });
 		expect(error).toHaveAttribute('tabindex', '0');
 		expect(screen.getByRole('tab', { name: 'Inputs' })).toHaveAttribute('tabindex', '-1');
 		fireEvent.keyDown(error, { key: 'ArrowRight' });
-		expect(screen.getByRole('tab', { name: 'Inputs' })).toHaveAttribute('aria-selected', 'true');
-		expect(screen.getByRole('tab', { name: 'Inputs' })).toHaveFocus();
+		await waitFor(() =>
+			expect(screen.getByRole('tab', { name: 'Inputs' })).toHaveAttribute('aria-selected', 'true')
+		);
+		await waitFor(() => expect(screen.getByRole('tab', { name: 'Inputs' })).toHaveFocus());
 		fireEvent.keyDown(screen.getByRole('tab', { name: 'Inputs' }), { key: 'End' });
-		expect(screen.getByRole('tab', { name: 'Outputs' })).toHaveAttribute('aria-selected', 'true');
+		await waitFor(() =>
+			expect(screen.getByRole('tab', { name: 'Outputs' })).toHaveAttribute('aria-selected', 'true')
+		);
 		fireEvent.keyDown(screen.getByRole('tab', { name: 'Outputs' }), { key: 'ArrowRight' });
-		expect(screen.getByRole('tab', { name: 'Summary' })).toHaveAttribute('aria-selected', 'true');
+		await waitFor(() =>
+			expect(screen.getByRole('tab', { name: 'Summary' })).toHaveAttribute('aria-selected', 'true')
+		);
 	});
 
-	it('keeps all five tabs of a failed step in the strip and reachable by keyboard', () => {
+	it('keeps all five tabs of a failed step in the strip and reachable by keyboard', async () => {
 		renderPanel({ layout: 'tabs' });
 		const tabs = within(screen.getByRole('tablist', { name: 'Step sections' })).getAllByRole('tab');
 		expect(tabs.map(tab => tab.textContent)).toEqual(['Summary', 'Error', 'Inputs', 'Links', 'Outputs']);
 		fireEvent.keyDown(screen.getByRole('tab', { name: 'Error' }), { key: 'Home' });
-		expect(screen.getByRole('tab', { name: 'Summary' })).toHaveFocus();
+		await waitFor(() => expect(screen.getByRole('tab', { name: 'Summary' })).toHaveFocus());
 		for (const name of ['Error', 'Inputs', 'Links', 'Outputs']) {
 			fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'ArrowRight' });
-			expect(screen.getByRole('tab', { name })).toHaveFocus();
+			await waitFor(() => expect(screen.getByRole('tab', { name })).toHaveFocus());
 		}
 	});
 
@@ -335,9 +342,14 @@ describe('StepDetailsPanel layout tabs', () => {
 		expect(screen.getByTestId('panel-body')).toContainElement(panel);
 	});
 
-	it('goes back to the default tab when another step is shown', () => {
+	it('goes back to the default tab when another step is shown', async () => {
 		const view = renderPanel({ layout: 'tabs' });
-		fireEvent.click(screen.getByRole('tab', { name: 'Outputs' }));
+		// Radix selects a tab on mouse press, not on click.
+		fireEvent.mouseDown(screen.getByRole('tab', { name: 'Outputs' }), { button: 0 });
+		// Proves the selection really moved before the step changes (a no-op click would make the final check vacuous).
+		await waitFor(() =>
+			expect(screen.getByRole('tab', { name: 'Outputs' })).toHaveAttribute('aria-selected', 'true')
+		);
 		view.rerender(
 			<MemoryRouter>
 				<StepDetailsPanel
