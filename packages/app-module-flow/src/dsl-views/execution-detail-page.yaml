@@ -119,6 +119,8 @@ sections:
             items:
                 - $type: DataTable
                   rows: $sources.execution.steps
+                  # Rows have no `id`: the step id is unique within a run (expansion state).
+                  rowKey: stepId
                   emptyMessage: This execution has no step
                   # The chevron shows only on a step with 2+ attempts or an unknown cost (`expandable`, set by the route); the
                   # panel lists the attempts (`attemptRows`: the route's display-ready cells, the reason of an unknown cost).

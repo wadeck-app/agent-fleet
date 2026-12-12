@@ -71,6 +71,8 @@ sections:
 
           - $type: DataTable
             rows: $sources.flows.flows
+            # Rows have no `id`: one row per flow (expansion state).
+            rowKey: flowId
             navigateTo: '/modules/flow-chart/flows/{flowId}'
             emptyMessage: $sources.flows.emptyMessage
             expansion:

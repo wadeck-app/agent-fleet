@@ -96,6 +96,8 @@ sections:
             items:
                 - $type: DataTable
                   rows: $sources.executions.items
+                  # Rows have no `id`: the run id identifies a row (expansion state).
+                  rowKey: executionId
                   emptyMessage: $sources.executions.emptyMessage
                   expansion:
                       $type: HorizontalStack
