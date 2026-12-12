@@ -1,10 +1,10 @@
 import { Badge, HorizontalStack, IconButton, Markdown, Text, VerticalStack } from '@wadeck-app/dsl-ui';
 
 import type { LogLevel } from '../commons/LogLevel.js';
-import { LogRow } from '../dsl-forks/LogRow.js';
 import { LevelCode } from './LevelCode.js';
+import { LogRow } from './LogRow.js';
 import type { Density, Identity, TimeMode } from './LogStreamChoices.js';
-import { ownerOf, stepColor, stepHue } from './LogStreamModel.js';
+import { ownerOf, stepHue } from './LogStreamModel.js';
 import { type LogStreamEntry, RUN_EVENTS_STEP } from './LogStreamProps.js';
 import { LogTime } from './LogTime.js';
 import { StepLabel } from './StepLabel.js';
@@ -73,7 +73,7 @@ export function LogLine({ entry, identity, time, density, showStep, open, onTogg
 			stepAnchor={anchor ? ownerOf(entry) : undefined}
 			anchor={anchor}
 			compact={compact}
-			stripeColor={stripe ? stepColor(hue, isStepEvent ? 0.4 : 1) : null}
+			ruleHue={stripe ? hue : undefined}
 		>
 			<HorizontalStack
 				gap="gap-2"

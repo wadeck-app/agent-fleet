@@ -265,7 +265,7 @@ describe('LogStream step identity', () => {
 	it('stripe: a coloured stripe on the line of a step and a small order and name', () => {
 		show({}, { ...BASE, identity: 'stripe' });
 		const line = screen.getByText('Launching sonnet').closest('li')!;
-		expect(line.getAttribute('style')).toMatch(/border-left-color: rgb/);
+		expect(line.getAttribute('style')).toMatch(/--hue-fill/);
 		expect(within(line).getByText('#1 plan')).toBeInTheDocument();
 	});
 
@@ -524,13 +524,10 @@ describe('LogStream choices', () => {
 			</MemoryRouter>
 		);
 		expect(screen.getAllByText('#1 plan').length).toBeGreaterThan(0);
-		expect(screen.getByText('Launching sonnet').closest('li')!.getAttribute('style') ?? '').not.toMatch(
-			/border-left/
-		);
+		expect(screen.getByText('Launching sonnet').closest('li')!.getAttribute('style') ?? '').not.toMatch(/--hue-/);
 	});
 });
 
-// The classes that keep the sticky strip, the rail and the scroll targets under the shell bar are pinned in dsl-forks/LogRowScrollTarget.test.tsx.
 describe('LogStream under the sticky shell bar', () => {
 	it('chips: the strip is rendered as the Steps navigation', () => {
 		show({}, { ...BASE, navigation: 'chips' });
