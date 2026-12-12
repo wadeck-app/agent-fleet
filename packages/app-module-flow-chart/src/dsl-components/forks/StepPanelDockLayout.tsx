@@ -4,7 +4,7 @@ import { ResizeHandle } from '@wadeck-app/dsl-ui';
 
 /**
  * @fork
- * @upstream DockablePanelLayout
+ * @upstream DockedPanel
  * @lacks the placement of a side panel next to a canvas: floating over it (a slot as tall as the canvas that lets the pointer through around the panel) or docked beside it with a resize handle and boxed by the canvas height; SplitPane has no overlay mode nor that boxing
  * @considered SplitLayout, Drawer, VerticalStack, HorizontalStack
  */

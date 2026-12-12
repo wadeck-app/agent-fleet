@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 /**
  * @fork
- * @upstream none
+ * @upstream ClippedCanvas
  * @lacks the clipped, bordered frame of a node-and-edge canvas with a caller-set height and a test id; Card does not take a height nor clip its content
  * @considered Card, ScrollArea, Section
  */
