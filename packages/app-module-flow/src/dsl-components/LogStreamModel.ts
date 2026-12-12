@@ -190,8 +190,3 @@ export function foldQuietRuns(entries: readonly LogStreamEntry[]): StreamItem[] 
 	flush();
 	return items;
 }
-
-/** The CSS colour of a step: `alpha` 1 for a stripe or a bar, less for a tinted background. Comma syntax works in every engine. */
-export function stepColor(hue: number, alpha = 1): string {
-	return `hsla(${hue}, 70%, 48%, ${alpha})`;
-}

@@ -9,7 +9,6 @@ import {
 	isRunLevel,
 	ownerOf,
 	spanBar,
-	stepColor,
 	stepHue,
 } from './LogStreamModel.js';
 import { type LogStreamEntry, type LogStreamStep } from './LogStreamProps.js';
@@ -207,13 +206,6 @@ describe('foldQuietRuns', () => {
 	it('numbers each line by its place in the list so a panel keeps its identity', () => {
 		const items = foldQuietRuns([entry('a'), entry('a', { level: 'error' })]);
 		expect(items.map(item => (item.kind === 'line' ? item.index : -1))).toEqual([0, 1]);
-	});
-});
-
-describe('stepColor', () => {
-	it('writes an hsla colour from the hue and the opacity', () => {
-		expect(stepColor(120)).toBe('hsla(120, 70%, 48%, 1)');
-		expect(stepColor(30, 0.18)).toBe('hsla(30, 70%, 48%, 0.18)');
 	});
 });
 
