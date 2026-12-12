@@ -6,7 +6,7 @@ import { DENSITY_CLASSES } from './PanelDensity.js';
 /**
  * @fork
  * @upstream StickyPanelFrame
- * @lacks the frame of a side panel: a focusable aside that never grows past its slot nor the window, sticks under the shell bar (--app-shell-bar-height) and clips so that its body scrolls under a fixed header; Card does not clip to a caller-sized frame and none of Card, Drawer, SplitLayout sticks under the shell bar
+ * @lacks the frame of a side panel: a focusable aside (tabIndex, onKeyDown for Escape, a ref to focus it) capped by its slot (the chart height) as well as by the window; it sticks under the shell bar (--app-shell-bar-height); Card (dsl-ui 529) sticks (prop sticky) and caps to the viewport (prop maxHeight) but takes no ref, tabIndex nor key handler, cannot be an aside, and cannot be capped by a parent; the stacks take `as`, `elementRef` and data-* but no tabIndex nor key handler
  * @considered Card, Drawer, ScrollArea, SplitLayout
  */
 // Written out in full: Tailwind finds classes by scanning source text.
