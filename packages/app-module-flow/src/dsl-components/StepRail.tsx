@@ -25,7 +25,7 @@ export interface StepRailProps {
  */
 export function StepRail({ steps, runDurationMs, activeStep, onPage, onSelect }: StepRailProps) {
 	return (
-		<Card sticky padding="none" shadow={false}>
+		<Card sticky maxHeight="viewport-3/4" padding="none" shadow={false}>
 			<Card padding="none" shadow={false}>
 				<ListRowGroup ariaLabel="Step index">
 					{steps.map(step => {

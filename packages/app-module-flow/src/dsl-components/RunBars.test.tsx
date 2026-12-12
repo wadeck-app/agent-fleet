@@ -1,11 +1,32 @@
-import { MemoryRouter } from 'react-router-dom';
-
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { DEFAULT_DATE_SETTINGS, DateFormatProvider, createDateFormatter } from '@wadeck-app/dsl-ui';
+import type { ChartProps } from '@wadeck-app/dsl-ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RunBars } from './RunBars.js';
-import { tooltipText } from './testing/TooltipText.js';
+
+// jsdom has no layout, so the recharts plot would draw nothing: the Chart is replaced by a probe that keeps its props and
+// lists its rows, so the test checks what the component GIVES the Chart (rows, series, labels, links).
+const chart = vi.hoisted(() => ({ props: undefined as unknown as ChartProps }));
+
+vi.mock('@wadeck-app/dsl-ui', async importOriginal => {
+	const actual = await importOriginal<typeof import('@wadeck-app/dsl-ui')>();
+	return {
+		...actual,
+		Chart: (props: ChartProps) => {
+			chart.props = props;
+			return (
+				<ul aria-label="chart rows">
+					{(props.data as Record<string, unknown>[]).map(row => (
+						<li key={String(row['day'])} data-testid="chart-row">
+							{String(row['day'])}
+						</li>
+					))}
+				</ul>
+			);
+		},
+	};
+});
 
 const TO = '/modules/flow/executions';
 
@@ -21,7 +42,7 @@ function runsOf(day: string, completed: number, failed: number) {
 }
 const RUNS = [...runsOf('2026-10-25', 13, 4), ...runsOf('2026-10-24', 20, 12)];
 
-// Date only: the timers stay real (ResizeObserver stubs, testing-library).
+// Date only: the timers stay real (testing-library).
 beforeEach(() => {
 	vi.useFakeTimers({ toFake: ['Date'] });
 	vi.setSystemTime(NOW);
@@ -33,196 +54,94 @@ const UTC = { ...DEFAULT_DATE_SETTINGS, timeZone: 'UTC' };
 function show(props: Partial<Parameters<typeof RunBars>[0]> = {}, settings?: Partial<typeof DEFAULT_DATE_SETTINGS>) {
 	return render(
 		<DateFormatProvider formatter={createDateFormatter({ ...UTC, ...settings })}>
-			<MemoryRouter>
-				<RunBars runs={RUNS} truncated={false} to={TO} {...props} />
-			</MemoryRouter>
+			<RunBars runs={RUNS} truncated={false} to={TO} {...props} />
 		</DateFormatProvider>
 	);
 }
 
-// jsdom has no layout: a stub reports the width of the chart box (content width) to the ResizeObserver of the component.
-function stubChartWidth(width: number) {
-	vi.stubGlobal(
-		'ResizeObserver',
-		class {
-			constructor(private readonly callback: ResizeObserverCallback) {}
-			observe(target: Element) {
-				this.callback([{ target, contentRect: { width } } as unknown as ResizeObserverEntry], this as never);
-			}
-			unobserve() {}
-			disconnect() {}
-		}
-	);
-}
-
 function labels() {
-	return screen.getAllByTestId('run-bars-day').map(column => column.textContent);
+	return screen.getAllByTestId('chart-row').map(row => row.textContent);
 }
 
-describe('RunBars weekday label width', () => {
-	afterEach(() => vi.unstubAllGlobals());
+function rows() {
+	return chart.props.data as Record<string, unknown>[];
+}
 
-	it('keeps the full names when the style is long and the columns are wide enough', () => {
-		stubChartWidth(900);
+describe('RunBars weekday labels', () => {
+	it('names each day with the weekday of its own date, in the style of the settings', () => {
+		show();
+		expect(labels()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+		cleanup();
 		show({}, { weekdayStyle: 'long' });
 		expect(labels()).toEqual(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
 	});
 
-	it('falls back to the 3-letter names for the visible label only when long names do not fit', () => {
-		stubChartWidth(300);
-		show({}, { weekdayStyle: 'long' });
-		expect(labels()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
-	});
-
-	it('falls back to the narrow letter when even the 3-letter names do not fit', () => {
-		stubChartWidth(120);
-		show({}, { weekdayStyle: 'long' });
-		expect(labels()).toEqual(['M', 'T', 'W', 'T', 'F', 'S', 'S']);
-		cleanup();
-		show({}, { weekdayStyle: 'short' });
-		expect(labels()).toEqual(['M', 'T', 'W', 'T', 'F', 'S', 'S']);
-	});
-
-	it('never widens a narrow or short style', () => {
-		stubChartWidth(900);
+	it('widens the narrow style to the short one, since repeated letters would merge the columns of the Chart', () => {
 		show({}, { weekdayStyle: 'narrow' });
-		expect(labels()).toEqual(['M', 'T', 'W', 'T', 'F', 'S', 'S']);
-		cleanup();
-		show({}, { weekdayStyle: 'short' });
 		expect(labels()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
 	});
 
-	it.each([
-		['narrow', 900],
-		['short', 300],
-		['long', 120],
-		['long', 900],
-	] as const)(
-		'always puts the full weekday in the tooltips and the link names (style %s, width %s)',
-		(weekdayStyle, width) => {
-			stubChartWidth(width);
-			show({}, { weekdayStyle });
-			const busy = screen.getAllByTestId('run-bars-day')[5]!;
-			expect(tooltipText(busy)).toMatch(/^Saturday 24 Oct 2026: /);
-			expect(within(busy).getByText(/^(S|Sat|Saturday)$/)).toBeInTheDocument();
-			for (const link of within(busy).getAllByRole('link')) {
-				expect(link.getAttribute('title')).toMatch(/^Saturday 24 Oct 2026: /);
-				expect(link.getAttribute('aria-label')).toContain('on Saturday 24 Oct 2026)');
-			}
-		}
-	);
+	it('keeps the bars in the order of the data whatever the first day of the week, in the language of the settings', () => {
+		show({}, { locale: 'fr-FR', weekStart: 'sunday', weekdayStyle: 'long' });
+		expect(labels()).toEqual(['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']);
+	});
 
-	it('uses the full name in the tooltip in the language of the settings', () => {
-		stubChartWidth(120);
-		show({}, { locale: 'fr-FR', weekdayStyle: 'long' });
-		expect(tooltipText(screen.getAllByTestId('run-bars-day')[5]!)).toMatch(/^samedi /);
+	it('keeps one column per calendar day over the autumn DST change of Los Angeles (25-hour day)', () => {
+		vi.setSystemTime(Date.parse('2026-11-03T12:00:00.000Z'));
+		show({ runs: [] }, { timeZone: 'America/Los_Angeles', weekdayStyle: 'long' });
+		expect(labels()).toEqual(['Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday']);
+		expect(rows()[4]!['completedLabel']).toContain('Sunday 1 Nov 2026');
 	});
 });
 
 describe('RunBars', () => {
-	it('gives each of the 7 days an equal column of the whole width, empty days included', () => {
+	it('gives the Chart one category row per day, empty days included', () => {
 		show();
-		expect(screen.getAllByTestId('run-bars-day')).toHaveLength(7);
-		expect(screen.getByRole('group').getAttribute('data-columns')).toBe('7');
-	});
-
-	it('draws a baseline stub on a day without run, so the week reads as seven days and not as two bars squeezed right', () => {
-		show();
-		const columns = screen.getAllByTestId('run-bars-day');
-		expect(columns[0]!.querySelector('[data-testid="run-bars-baseline"]')).not.toBeNull();
-		expect(columns[0]!.querySelectorAll('[data-testid="run-bars-bar"]')).toHaveLength(0);
-		expect(columns[5]!.querySelectorAll('[data-testid="run-bars-bar"]')).toHaveLength(2);
-	});
-
-	it('scales the bars on the busiest one and colours completed green, failed red', () => {
-		show();
-		const [completed, failed] = screen
-			.getAllByTestId('run-bars-day')[5]!
-			.querySelectorAll<HTMLElement>('[data-testid="run-bars-bar"]');
-		expect(completed!.getAttribute('data-height')).toBe('100');
-		expect(completed!.getAttribute('data-tone')).toBe('completed');
-		expect(failed!.getAttribute('data-height')).toBe('60');
-		expect(failed!.getAttribute('data-tone')).toBe('failed');
-	});
-
-	it('names each day with the weekday of its own date in the style of the settings, with its date and zone as tooltip', () => {
-		show();
-		const columns = screen.getAllByTestId('run-bars-day');
-		expect(columns.map(column => column.textContent)).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
-		// The whole column is the tooltip of its day, the weekday label included.
-		expect(tooltipText(columns[5]!)).toMatch(/^Saturday 24 Oct 2026: /);
-	});
-
-	it('keeps the bars in the order of the data (last 7 days ending today) whatever the first day of the week of the settings', () => {
-		// Sunday-first week, narrow letters, French: the bars still start on Monday 19 and end on Sunday 25.
-		show({}, { locale: 'fr-FR', weekStart: 'sunday', weekdayStyle: 'narrow' });
-		const columns = screen.getAllByTestId('run-bars-day');
-		expect(columns.map(column => column.textContent)).toEqual(['L', 'M', 'M', 'J', 'V', 'S', 'D']);
-	});
-
-	it('follows the weekday style of the settings (long names)', () => {
-		show({}, { weekdayStyle: 'long' });
-		const columns = screen.getAllByTestId('run-bars-day');
-		expect(columns[0]!.textContent).toBe('Monday');
-		expect(columns[6]!.textContent).toBe('Sunday');
-	});
-
-	it('names each day with its date and counts in the title, the date written by the central formatter', () => {
-		show();
-		const busy = screen.getAllByTestId('run-bars-day')[5]!;
-		expect(tooltipText(busy)).toMatch(/^Saturday 24 Oct 2026: 20 completed, 12 failed\. /);
-	});
-
-	it('writes the date of the title in ISO form when the settings ask for the iso preset', () => {
-		show({}, { preset: 'iso' });
-		const busy = screen.getAllByTestId('run-bars-day')[5]!;
-		expect(tooltipText(busy)).toMatch(/^Saturday 2026-10-24: 20 completed, 12 failed\. /);
-	});
-
-	it('says in the title of the day and of every bar that the days follow the time zone of the date settings', () => {
-		show();
-		const note = 'Days follow the time zone of your date settings (UTC).';
-		const busy = screen.getAllByTestId('run-bars-day')[5]!;
-		expect(tooltipText(busy)).toContain(note);
-		const [completed, failed] = within(busy).getAllByRole('link');
-		expect(completed!.getAttribute('title')).toContain(note);
-		expect(failed!.getAttribute('title')).toContain(note);
-		// The accessible name stays short: the note is for the tooltip only.
-		expect(completed!.getAttribute('aria-label')).not.toContain('time zone');
-	});
-
-	it('summarises the week for assistive technology', () => {
-		show();
-		expect(screen.getByRole('group').getAttribute('aria-label')).toBe(
-			'Runs of the last 7 days: 33 completed, 16 failed'
-		);
-	});
-
-	it('makes each bar a real link to the executions of its status, with an accessible name that says so', () => {
-		show();
-		const links = screen.getAllByRole('link');
-		expect(links.map(link => link.getAttribute('href'))).toEqual([
-			'/modules/flow/executions?status=completed',
-			'/modules/flow/executions?status=failed',
-			'/modules/flow/executions?status=completed',
-			'/modules/flow/executions?status=failed',
+		expect(screen.getAllByTestId('chart-row')).toHaveLength(7);
+		expect(chart.props.xAxisKey).toBe('day');
+		expect(chart.props.xAxisType).toBe('category');
+		expect(rows().map(row => [row['completed'], row['failed']])).toEqual([
+			[0, 0],
+			[0, 0],
+			[0, 0],
+			[0, 0],
+			[0, 0],
+			[20, 12],
+			[13, 4],
 		]);
-		expect(links[1]!.getAttribute('aria-label')).toBe('Show the failed executions (12 on Saturday 24 Oct 2026)');
-		expect(links[2]!.getAttribute('aria-label')).toBe('Show the completed executions (13 on Sunday 25 Oct 2026)');
 	});
 
-	it('draws no link on a day without run', () => {
-		show({ runs: [] });
-		expect(screen.queryAllByRole('link')).toHaveLength(0);
+	it('draws completed and failed as bar series in the success and danger colours, a zero kept as a thin line', () => {
+		show();
+		expect(chart.props.series.map(s => [s.key, s.type, s.color, s.baseline])).toEqual([
+			['completed', 'bar', 'var(--color-success)', true],
+			['failed', 'bar', 'var(--color-danger)', true],
+		]);
 	});
 
-	it('draws seven empty days, each with a baseline, when no run is in the list', () => {
-		show({ runs: [] });
-		expect(screen.getAllByTestId('run-bars-day')).toHaveLength(7);
-		expect(screen.getAllByTestId('run-bars-baseline')).toHaveLength(7);
-		expect(screen.getByRole('group').getAttribute('aria-label')).toBe(
-			'Runs of the last 7 days: 0 completed, 0 failed'
-		);
+	it('links each bar to the executions of its status, and none on a day without run of that status', () => {
+		show();
+		expect(chart.props.series.map(s => [s.hrefKey, s.labelKey])).toEqual([
+			['completedHref', 'completedLabel'],
+			['failedHref', 'failedLabel'],
+		]);
+		expect(rows()[5]!['completedHref']).toBe('/modules/flow/executions?status=completed');
+		expect(rows()[5]!['failedHref']).toBe('/modules/flow/executions?status=failed');
+		expect(rows()[0]!['completedHref']).toBe('');
+		expect(rows()[0]!['failedHref']).toBe('');
+		show({ runs: runsOf('2026-10-25', 2, 0) });
+		expect(rows()[6]!['failedHref']).toBe('');
+	});
+
+	it('names each bar with its status, count and full date', () => {
+		show();
+		expect(rows()[5]!['failedLabel']).toBe('Show the failed executions (12 on Saturday 24 Oct 2026)');
+		expect(rows()[6]!['completedLabel']).toBe('Show the completed executions (13 on Sunday 25 Oct 2026)');
+	});
+
+	it('writes the date of the names in ISO form when the settings ask for the iso preset', () => {
+		show({}, { preset: 'iso' });
+		expect(rows()[5]!['failedLabel']).toBe('Show the failed executions (12 on Saturday 2026-10-24)');
 	});
 
 	it('puts a run on the day it started in the time zone of the settings, not on its UTC day', () => {
@@ -232,17 +151,20 @@ describe('RunBars', () => {
 		];
 		// Pacific/Kiritimati is UTC+14: it is already Monday 26 there, and 10:00Z is the midnight that starts Sunday 25.
 		show({ runs: lateRuns }, { timeZone: 'Pacific/Kiritimati' });
-		const columns = screen.getAllByTestId('run-bars-day');
-		expect(columns.map(column => column.textContent)).toEqual(['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon']);
-		expect(tooltipText(columns[4]!)).toMatch(/^Saturday 24 Oct 2026: 1 completed, 0 failed\. /);
-		expect(tooltipText(columns[5]!)).toMatch(/^Sunday 25 Oct 2026: 0 completed, 1 failed\. /);
-		expect(tooltipText(columns[6]!)).toMatch(/^Monday 26 Oct 2026: 0 completed, 0 failed\. /);
+		expect(labels()).toEqual(['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon']);
+		expect(rows().map(row => [row['completed'], row['failed']])).toEqual([
+			[0, 0],
+			[0, 0],
+			[0, 0],
+			[0, 0],
+			[1, 0],
+			[0, 1],
+			[0, 0],
+		]);
 		cleanup();
 		// The same two runs in UTC both belong to Saturday 24.
 		show({ runs: lateRuns }, { timeZone: 'UTC' });
-		expect(tooltipText(screen.getAllByTestId('run-bars-day')[5]!)).toMatch(
-			/^Saturday 24 Oct 2026: 1 completed, 1 failed\. /
-		);
+		expect([rows()[5]!['completed'], rows()[5]!['failed']]).toEqual([1, 1]);
 	});
 
 	it('puts a run of the evening of the day before in America/Los_Angeles (PDT, UTC-7)', () => {
@@ -250,16 +172,7 @@ describe('RunBars', () => {
 			{ runs: [{ startedAt: '2026-10-25T06:59:00.000Z', status: 'failed' }] },
 			{ timeZone: 'America/Los_Angeles' }
 		);
-		const columns = screen.getAllByTestId('run-bars-day');
-		expect(tooltipText(columns[5]!)).toMatch(/^Saturday 24 Oct 2026: 0 completed, 1 failed\. /);
-		expect(tooltipText(columns[6]!)).toMatch(/^Sunday 25 Oct 2026: 0 completed, 0 failed\. /);
-	});
-
-	it('keeps one column per calendar day over the autumn DST change of Los Angeles (25-hour day)', () => {
-		vi.setSystemTime(Date.parse('2026-11-03T12:00:00.000Z'));
-		show({ runs: [] }, { timeZone: 'America/Los_Angeles', weekdayStyle: 'long' });
-		expect(labels()).toEqual(['Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday']);
-		expect(tooltipText(screen.getAllByTestId('run-bars-day')[4]!)).toMatch(/^Sunday 1 Nov 2026: /);
+		expect([rows()[5]!['failed'], rows()[6]!['failed']]).toEqual([1, 0]);
 	});
 
 	it('shows no note when the list is complete, and a note with the count when the source cut it', () => {
@@ -284,81 +197,5 @@ describe('RunBars', () => {
 		cleanup();
 		show({ runs: [{ startedAt: 'x', status: 'completed' }] });
 		expect(screen.getByRole('alert').textContent).toMatch(/run 0 startedAt/);
-	});
-});
-
-// A stub whose width can change after the first measure, like a widget resized by the user.
-function stubResizableChart(initialWidth: number) {
-	const observers = new Set<{ report: (width: number) => void }>();
-	vi.stubGlobal(
-		'ResizeObserver',
-		class {
-			private target: Element | undefined;
-			constructor(private readonly callback: ResizeObserverCallback) {}
-			report(width: number) {
-				this.callback(
-					[{ target: this.target, contentRect: { width } } as unknown as ResizeObserverEntry],
-					this as never
-				);
-			}
-			observe(target: Element) {
-				this.target = target;
-				observers.add(this);
-				this.report(initialWidth);
-			}
-			unobserve() {}
-			disconnect() {
-				observers.delete(this);
-			}
-		}
-	);
-	return (width: number) => act(() => observers.forEach(observer => observer.report(width)));
-}
-
-function renderWith(weekdayStyle: 'narrow' | 'short' | 'long') {
-	return (
-		<DateFormatProvider formatter={createDateFormatter({ ...UTC, weekdayStyle })}>
-			<MemoryRouter>
-				<RunBars runs={RUNS} truncated={false} to={TO} />
-			</MemoryRouter>
-		</DateFormatProvider>
-	);
-}
-
-const LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const NARROW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
-describe('RunBars when the settings or the width change without a remount', () => {
-	afterEach(() => vi.unstubAllGlobals());
-
-	// Regression guard for the dsl-ui DateFormatProvider bug (formatter key ignored weekdayStyle, fixed in 2026.10.26-294):
-	// the weekday style must apply without a remount.
-	it('shows the full names after the style goes from short to long in a wide widget', () => {
-		stubResizableChart(900);
-		const view = render(renderWith('short'));
-		expect(labels()).toEqual(SHORT);
-		view.rerender(renderWith('long'));
-		expect(labels()).toEqual(LONG);
-	});
-
-	it('shows the short names after the style goes from long to short in a wide widget', () => {
-		stubResizableChart(900);
-		const view = render(renderWith('long'));
-		expect(labels()).toEqual(LONG);
-		view.rerender(renderWith('short'));
-		expect(labels()).toEqual(SHORT);
-	});
-
-	it('falls back and recovers when the widget is resized', () => {
-		const resize = stubResizableChart(300);
-		render(renderWith('long'));
-		expect(labels()).toEqual(SHORT);
-		resize(900);
-		expect(labels()).toEqual(LONG);
-		resize(120);
-		expect(labels()).toEqual(NARROW);
-		resize(900);
-		expect(labels()).toEqual(LONG);
 	});
 });

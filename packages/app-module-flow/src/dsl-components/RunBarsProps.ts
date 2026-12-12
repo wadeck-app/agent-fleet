@@ -15,14 +15,6 @@ export interface RunBarsProps {
 	to: unknown;
 }
 
-export interface RunBarsHeights {
-	completed: number;
-	failed: number;
-}
-
-/** A bar of at least one run is never thinner than this share of the column, or it vanishes next to a busy one. */
-const MIN_VISIBLE_PERCENT = 8;
-
 /** Reads the node: the declared values resolved against the context, and the undeclared keys. */
 export function readRunBarsProps(
 	node: Record<string, unknown>,
@@ -77,14 +69,6 @@ export function parseRunBarsTruncated(truncated: unknown): boolean {
 		);
 	}
 	return truncated;
-}
-
-/** Height of every bar in percent of its column, all scaled on the busiest bar of the whole week. */
-export function barHeights(days: readonly RunBarsHeights[]): RunBarsHeights[] {
-	const busiest = Math.max(0, ...days.flatMap(day => [day.completed, day.failed]));
-	const percent = (count: number): number =>
-		count === 0 ? 0 : Math.max(MIN_VISIBLE_PERCENT, Math.round((count / busiest) * 100));
-	return days.map(day => ({ completed: percent(day.completed), failed: percent(day.failed) }));
 }
 
 /**

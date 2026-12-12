@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-	RUN_BARS_KEYS,
-	barHeights,
-	barLink,
-	parseRunBarsRuns,
-	parseRunBarsTruncated,
-	readRunBarsProps,
-} from './RunBarsProps.js';
+import { RUN_BARS_KEYS, barLink, parseRunBarsRuns, parseRunBarsTruncated, readRunBarsProps } from './RunBarsProps.js';
 
 const RUN = { startedAt: '2026-10-23T22:00:00.000Z', status: 'completed' };
 
@@ -69,28 +62,6 @@ describe('parseRunBarsTruncated', () => {
 
 	it.each([undefined, 'true', 1, null])('refuses %j instead of guessing', value => {
 		expect(() => parseRunBarsTruncated(value)).toThrow(/truncated must be true or false/);
-	});
-});
-
-describe('barHeights', () => {
-	it('scales both bars of every day on the busiest bar of the week', () => {
-		expect(
-			barHeights([
-				{ completed: 20, failed: 12 },
-				{ completed: 10, failed: 0 },
-			])
-		).toEqual([
-			{ completed: 100, failed: 60 },
-			{ completed: 50, failed: 0 },
-		]);
-	});
-
-	it('is all zero for a week without run (no division by zero)', () => {
-		expect(barHeights([{ completed: 0, failed: 0 }])).toEqual([{ completed: 0, failed: 0 }]);
-	});
-
-	it('keeps a bar of 1 run visible next to a bar of 1000 (never under 8 percent)', () => {
-		expect(barHeights([{ completed: 1000, failed: 1 }])[0]!.failed).toBe(8);
 	});
 });
 

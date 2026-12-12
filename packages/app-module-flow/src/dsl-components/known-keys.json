@@ -7,7 +7,7 @@
 	"RunBars": {
 		"knownKeys": ["runs", "to", "truncated"],
 		"category": "composite",
-		"uses": ["RunBarsBarLink", "RunBarsBaseline", "RunBarsChart", "RunBarsDayColumn", "RunBarsEmptyBar", "Text"]
+		"uses": ["Chart", "Text"]
 	},
 	"RunList": {
 		"knownKeys": ["emptyMessage", "runs", "to"],
