@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { copyFileSync, mkdirSync, statSync } from 'node:fs';
+import { copyFileSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +17,7 @@ export interface PluginArtifact {
 
 /**
  * Builds the sandbox plugin artifact (see plugin/plugin.config.js), the one thing a user needs on the daemon's machine:
+ *   <out>/plugin-sandbox/package.json       {"type": "module"}: the plugin is an ES module, whatever package it is shipped inside
  *   <out>/plugin-sandbox/plugin.config.js   the plugin (plain JS, copied as it is)
  *   <out>/plugin-sandbox/wrapper.cjs        the exec wrapper, engine and sandbox layer bundled (spawned with node)
  *   <out>/plugin-sandbox/mcp-server.cjs     flow's MCP server; the engine looks for it NEXT TO the bundle (McpServer.ts)
@@ -57,10 +58,16 @@ export class PluginBundler {
 			path.join(packageRoot, 'plugin', 'plugin.config.js'),
 			path.join(pluginDirectory, 'plugin.config.js')
 		);
+		// plugin.config.js is an ES module. Inside the published flow-cli package (package.json "type": "commonjs") node would load it as
+		// CommonJS and fail with "Cannot use import statement outside a module", so the folder declares its own module type.
+		writeFileSync(
+			path.join(pluginDirectory, 'package.json'),
+			`${JSON.stringify({ type: 'module' }, null, '\t')}\n`
+		);
 		new ImageMcpServerStager(path.join(packageRoot, '..', 'flow-cli')).stageInto(pluginDirectory);
 
 		const files: Record<string, number> = {};
-		for (const name of ['plugin.config.js', 'wrapper.cjs', 'mcp-server.cjs']) {
+		for (const name of ['package.json', 'plugin.config.js', 'wrapper.cjs', 'mcp-server.cjs']) {
 			files[name] = statSync(path.join(pluginDirectory, name)).size;
 		}
 		return { pluginDirectory, files };

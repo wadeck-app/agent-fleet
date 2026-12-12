@@ -28,10 +28,29 @@ afterAll(() => {
 
 describe('the sandbox plugin artifact', () => {
 	it('contains the plugin, the wrapper bundle and the MCP server the engine looks for next to it', () => {
-		expect(Object.keys(sizes).sort()).toEqual(['mcp-server.cjs', 'plugin.config.js', 'wrapper.cjs']);
+		expect(Object.keys(sizes).sort()).toEqual([
+			'mcp-server.cjs',
+			'package.json',
+			'plugin.config.js',
+			'wrapper.cjs',
+		]);
 		// The plugin stays small (it is read by the daemon); the wrapper carries the engine.
 		expect(sizes['plugin.config.js']).toBeLessThan(40_000);
 		expect(sizes['wrapper.cjs']).toBeGreaterThan(200_000);
+	});
+
+	// flow-cli ships the artifact as sandbox-plugin/ inside a package whose package.json says "commonjs": the plugin must still load.
+	it('loads as an ES module inside a CommonJS package (the published flow-cli layout)', () => {
+		const shipped = path.join(root, 'commonjs-package');
+		fs.mkdirSync(shipped, { recursive: true });
+		fs.writeFileSync(path.join(shipped, 'package.json'), JSON.stringify({ type: 'commonjs' }));
+		fs.cpSync(pluginsDirectory, path.join(shipped, 'sandbox-plugin'), { recursive: true });
+		const probe = path.join(root, 'probe-commonjs.mjs');
+		const target = pathToFileURL(path.join(shipped, 'sandbox-plugin', 'plugin-sandbox', 'plugin.config.js')).href;
+		fs.writeFileSync(probe, `import(${JSON.stringify(target)}).then(m => console.log(m.manifest.pluginId));`);
+		const imported = spawnSync(process.execPath, [probe], { cwd: root, encoding: 'utf8' });
+		expect(imported.stderr).toBe('');
+		expect(imported.stdout.trim()).toBe('sandbox');
 	});
 
 	it('runs under plain node with no node_modules: the plugin imports, the wrapper bundle starts and refuses a bad option', () => {
