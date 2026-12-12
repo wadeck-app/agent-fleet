@@ -557,3 +557,16 @@ describe('LogStream under the sticky shell bar', () => {
 		expect(target.closest('[aria-label="Step plan"]')).not.toBeNull();
 	});
 });
+
+describe('LogStream scroll target of a step section', () => {
+	// dsl-ui gives the scroll margin to the element carrying the id (Collapsible root), so the scroll must target that element, not a wrapper.
+	it('rail: a click scrolls the element that carries the scroll margin and the id', () => {
+		show({}, { ...BASE, navigation: 'rail', grouping: 'step' });
+		fireEvent.click(screen.getByRole('button', { name: /^child, running/ }));
+		const scrolled = logScrolls();
+		expect(scrolled).toHaveLength(1);
+		const target = scrolled[0] as HTMLElement;
+		expect(target.id).not.toBe('');
+		expect(document.getElementById(target.id)).toBe(target);
+	});
+});

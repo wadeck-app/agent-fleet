@@ -23,6 +23,8 @@ export function StepPanelTabs({ sections, density }: { sections: readonly PanelS
 		<VerticalStack fill gap="gap-0" data-testid="panel-body">
 			<Tabs
 				fill
+				// Compact tabs: the five labels of a failed step must fit the narrow panel (the strip neither wraps nor scrolls).
+				size="sm"
 				ariaLabel="Step sections"
 				padding={PANEL_MEASURES[density].bodyPadding}
 				defaultTab={defaultTab(sections)}

@@ -312,6 +312,18 @@ describe('StepDetailsPanel layout tabs', () => {
 		expect(screen.getByRole('tab', { name: 'Summary' })).toHaveAttribute('aria-selected', 'true');
 	});
 
+	it('keeps all five tabs of a failed step in the strip and reachable by keyboard', () => {
+		renderPanel({ layout: 'tabs' });
+		const tabs = within(screen.getByRole('tablist', { name: 'Step sections' })).getAllByRole('tab');
+		expect(tabs.map(tab => tab.textContent)).toEqual(['Summary', 'Error', 'Inputs', 'Links', 'Outputs']);
+		fireEvent.keyDown(screen.getByRole('tab', { name: 'Error' }), { key: 'Home' });
+		expect(screen.getByRole('tab', { name: 'Summary' })).toHaveFocus();
+		for (const name of ['Error', 'Inputs', 'Links', 'Outputs']) {
+			fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'ArrowRight' });
+			expect(screen.getByRole('tab', { name })).toHaveFocus();
+		}
+	});
+
 	it('lays out in the frame as tabs', () => {
 		renderPanel({ layout: 'tabs' });
 		expect(screen.getByRole('complementary', { name: 'Step details' })).toHaveAttribute('data-layout', 'tabs');
