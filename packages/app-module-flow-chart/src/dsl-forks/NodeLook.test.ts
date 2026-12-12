@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { type NodeLookKey, nodeLook } from './NodeLook.js';
+import type { NodeLookKey } from '../commons/NodeLookKey.js';
+import { nodeLook } from './NodeLook.js';
 
 const KEYS: readonly NodeLookKey[] = ['completed', 'failed', 'running', 'pending', 'none', 'skipped', 'not-reached'];
 

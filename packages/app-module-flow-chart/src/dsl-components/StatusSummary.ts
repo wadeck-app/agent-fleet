@@ -1,7 +1,7 @@
 import type { FlowGraph } from 'flow-core';
 
-import { PATH_LEGEND, nodeStyle } from './NodeAppearance.js';
-import { STATUS_LEGEND } from './StatusStyle.js';
+import { PATH_LEGEND, nodeStyle } from '../commons/NodeAppearance.js';
+import { STATUS_LEGEND } from '../commons/StatusStyle.js';
 
 // A skipped or never reached step is counted as such, not under the status the record gave it (completed, pending).
 const LABELS: readonly string[] = [...STATUS_LEGEND, ...PATH_LEGEND.map(style => style.label)];

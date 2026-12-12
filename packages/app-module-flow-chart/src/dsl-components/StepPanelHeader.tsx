@@ -1,7 +1,7 @@
 import { Badge, ButtonAction, HorizontalStack, Text, VerticalStack } from '@wadeck-app/dsl-ui';
 import type { BadgeVariant } from '@wadeck-app/dsl-ui';
 
-import type { NodeLookKey } from './forks/NodeLook.js';
+import type { NodeLookKey } from '../commons/NodeLookKey.js';
 
 /** The status badge of the panel: the colour of the status, never the only carrier (the word stays). */
 const BADGE_VARIANTS: Record<NodeLookKey, BadgeVariant> = {

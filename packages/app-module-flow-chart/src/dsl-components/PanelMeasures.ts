@@ -1,6 +1,6 @@
 import type { ScrollAreaProps } from '@wadeck-app/dsl-ui';
 
-import type { StepPanelDensity } from './StepPanelExperiment.js';
+import type { StepPanelDensity } from '../commons/StepPanelTypes.js';
 
 /** What differs between the densities, as dsl-ui prop values (the text size and the header padding stay in the frame fork). */
 export interface PanelMeasures {

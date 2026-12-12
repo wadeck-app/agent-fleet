@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { Tooltip } from '@wadeck-app/dsl-ui';
 import { Handle, Position } from '@xyflow/react';
 
-import { type NodeLookKey, nodeLook } from './NodeLook.js';
+import type { NodeLookKey } from '../commons/NodeLookKey.js';
+import { nodeLook } from './NodeLook.js';
 
 // Handles are the anchors of the edges, not controls: invisible, and not connectable (the chart is read-only).
 const ORDINAL_CLASS =

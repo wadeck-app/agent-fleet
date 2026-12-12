@@ -1,6 +1,6 @@
-import { EDGE_LEGEND } from '../EdgeStyle.js';
-import { PATH_LEGEND } from '../NodeAppearance.js';
-import { STATUS_LEGEND, statusStyle } from '../StatusStyle.js';
+import { EDGE_LEGEND } from '../commons/EdgeStyle.js';
+import { PATH_LEGEND } from '../commons/NodeAppearance.js';
+import { STATUS_LEGEND, statusStyle } from '../commons/StatusStyle.js';
 import { EdgeSample } from './EdgeSample.js';
 import { nodeLook } from './NodeLook.js';
 

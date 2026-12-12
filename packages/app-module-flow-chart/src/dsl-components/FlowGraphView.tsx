@@ -5,6 +5,9 @@ import { Background, ReactFlow, ReactFlowProvider } from '@xyflow/react';
 import type { FlowGraphResult } from 'flow-core';
 import { buildGraphTree, defaultCollapsedIds, executionStepLogsPath } from 'flow-core/graph-tree';
 
+import { nodeStyle } from '../commons/NodeAppearance.js';
+import { ChartCanvasFrame } from '../dsl-forks/ChartCanvasFrame.js';
+import { GraphLegend } from '../dsl-forks/GraphLegend.js';
 import { ChartHeader } from './ChartHeader.js';
 import { describeChartMode } from './ChartMode.js';
 import { ChartModeBadge } from './ChartModeBadge.js';
@@ -16,15 +19,12 @@ import { FlowStepNode } from './FlowStepNode.js';
 import { pickFocusStep } from './FocusStep.js';
 import type { LayoutDirection } from './GraphLayout.js';
 import { InitialViewport } from './InitialViewport.js';
-import { nodeStyle } from './NodeAppearance.js';
 import { useShellColorMode } from './ShellColorMode.js';
 import { summarizeStatuses } from './StatusSummary.js';
 import { StepDetailsPanel } from './StepDetailsPanel.js';
 import { StepPanelDock } from './StepPanelDock.js';
 import { useStepPanelExperiment } from './StepPanelExperiment.js';
 import { toFlowElements } from './ToFlowElements.js';
-import { ChartCanvasFrame } from './forks/ChartCanvasFrame.js';
-import { GraphLegend } from './forks/GraphLegend.js';
 
 const NODE_TYPES = { step: FlowStepNode };
 

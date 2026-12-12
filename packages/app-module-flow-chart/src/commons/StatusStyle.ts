@@ -1,6 +1,6 @@
 import type { FlowGraphNode } from 'flow-core';
 
-import type { NodeLookKey } from './forks/NodeLook.js';
+import type { NodeLookKey } from './NodeLookKey.js';
 
 export type NodeStatus = NonNullable<FlowGraphNode['status']>;
 
@@ -12,7 +12,7 @@ export interface StatusStyle {
 	label: string;
 	/** A glyph next to the word: the color is never the only carrier of the status. */
 	glyph: string;
-	/** Which look the node, the legend swatch and the panel badge wear (the classes live in forks/NodeLook.ts). */
+	/** Which look the node, the legend swatch and the panel badge wear (the classes live in dsl-forks/NodeLook.ts). */
 	look: NodeLookKey;
 }
 

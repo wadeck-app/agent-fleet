@@ -3,15 +3,15 @@ import type { KeyboardEvent, ReactNode } from 'react';
 
 import type { FlowGraphNode } from 'flow-core';
 
-import { nodeStyle } from './NodeAppearance.js';
+import { nodeStyle } from '../commons/NodeAppearance.js';
+import type { StepPanelDensity, StepPanelLayout } from '../commons/StepPanelTypes.js';
+import { StepPanelFrame } from '../dsl-forks/StepPanelFrame.js';
 import { PANEL_MEASURES } from './PanelMeasures.js';
 import { StackedPanelBody } from './StackedPanelBody.js';
 import { StepPanelAccordion } from './StepPanelAccordion.js';
-import type { StepPanelDensity, StepPanelLayout } from './StepPanelExperiment.js';
 import { StepPanelHeader } from './StepPanelHeader.js';
 import { type PanelSection, buildPanelSections } from './StepPanelSections.js';
 import { StepPanelTabs } from './StepPanelTabs.js';
-import { StepPanelFrame } from './forks/StepPanelFrame.js';
 
 interface StepDetailsPanelProps {
 	step: FlowGraphNode;

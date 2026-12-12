@@ -1,6 +1,6 @@
-/** Which look a node, a legend swatch or the panel badge wears: the status, or what the run's path says about the step. */
-export type NodeLookKey = 'completed' | 'failed' | 'running' | 'pending' | 'none' | 'skipped' | 'not-reached';
+import type { NodeLookKey } from '../commons/NodeLookKey.js';
 
+/** The classes of a node box and its badge, per look (the keys live in commons/NodeLookKey.ts). */
 export interface NodeLook {
 	/** Classes of the node box (dsl-ui tokens only). */
 	nodeClass: string;
@@ -9,7 +9,7 @@ export interface NodeLook {
 }
 
 // Written out in full: Tailwind finds classes by scanning source text, so they cannot be assembled from parts.
-// Lives in forks/ because a business component never styles (like PanelDensity.ts).
+// Lives in dsl-forks/ because a business component never styles (like PanelDensity.ts).
 const LOOKS: Record<NodeLookKey, NodeLook> = {
 	completed: {
 		nodeClass: 'border-success bg-success-bg text-success-text',

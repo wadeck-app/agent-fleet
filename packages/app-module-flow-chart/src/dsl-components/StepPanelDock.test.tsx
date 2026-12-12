@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import type { StepPanelLayout } from '../commons/StepPanelTypes.js';
 import { DRAWER_DEFAULT_WIDTH, DRAWER_MAX_WIDTH, DRAWER_MIN_WIDTH, StepPanelDock } from './StepPanelDock.js';
-import type { StepPanelLayout } from './StepPanelExperiment.js';
 
 function renderDock(layout: StepPanelLayout, withPanel = true) {
 	return render(

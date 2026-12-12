@@ -1,9 +1,9 @@
 import type { NodeProps } from '@xyflow/react';
 
-import { nodeStyle } from './NodeAppearance.js';
+import { nodeStyle } from '../commons/NodeAppearance.js';
+import { StepNodeCard } from '../dsl-forks/StepNodeCard.js';
 import { SubStepToggle } from './SubStepToggle.js';
 import type { StepNode } from './ToFlowElements.js';
-import { StepNodeCard } from './forks/StepNodeCard.js';
 
 /**
  * One step. The status is carried by the border and fill AND by a glyph and a word, so it reads without color.

@@ -1,6 +1,6 @@
 import type { KeyboardEventHandler, ReactNode, Ref } from 'react';
 
-import type { StepPanelDensity, StepPanelLayout } from '../StepPanelExperiment.js';
+import type { StepPanelDensity, StepPanelLayout } from '../commons/StepPanelTypes.js';
 import { DENSITY_CLASSES } from './PanelDensity.js';
 
 /**

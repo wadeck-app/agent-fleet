@@ -1,6 +1,7 @@
 import { Card, ChipButton, HorizontalStack, VerticalStack } from '@wadeck-app/dsl-ui';
 
-import { LOG_LEVELS, type LogStreamStep } from './LogStreamProps.js';
+import { LOG_LEVELS } from '../commons/LogLevel.js';
+import type { LogStreamStep } from './LogStreamProps.js';
 import { StepChipLabel } from './StepChipLabel.js';
 import { displayStepName } from './StepNames.js';
 import type { UrlLogFilter } from './UrlLogFilter.js';

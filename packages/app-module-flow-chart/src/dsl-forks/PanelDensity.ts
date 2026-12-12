@@ -1,4 +1,4 @@
-import type { StepPanelDensity } from '../StepPanelExperiment.js';
+import type { StepPanelDensity } from '../commons/StepPanelTypes.js';
 
 /** Classes of the frame that differ between the densities, written out in full: Tailwind finds classes by scanning source text. */
 export interface DensityClasses {

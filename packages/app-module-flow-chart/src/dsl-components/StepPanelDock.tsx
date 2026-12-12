@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 
-import type { StepPanelLayout } from './StepPanelExperiment.js';
-import { StepPanelDockLayout } from './forks/StepPanelDockLayout.js';
+import type { StepPanelLayout } from '../commons/StepPanelTypes.js';
+import { StepPanelDockLayout } from '../dsl-forks/StepPanelDockLayout.js';
 
 export const DRAWER_DEFAULT_WIDTH = 360;
 export const DRAWER_MIN_WIDTH = 280;

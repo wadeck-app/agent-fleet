@@ -530,7 +530,7 @@ describe('LogStream choices', () => {
 	});
 });
 
-// The classes that keep the sticky strip, the rail and the scroll targets under the shell bar are pinned in forks/StickyUnderShellBar.test.tsx.
+// The classes that keep the sticky strip, the rail and the scroll targets under the shell bar are pinned in dsl-forks/LogRowScrollTarget.test.tsx.
 describe('LogStream under the sticky shell bar', () => {
 	it('chips: the strip is rendered as the Steps navigation', () => {
 		show({}, { ...BASE, navigation: 'chips' });

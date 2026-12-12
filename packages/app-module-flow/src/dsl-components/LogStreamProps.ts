@@ -1,10 +1,9 @@
 import { resolveExpressionValue } from '@wadeck-app/dsl-renderer';
 
+import { LOG_LEVELS, type LogLevel } from '../commons/LogLevel.js';
+
 /** The keys a `flow:LogStream` node may carry: the data of the route, nothing that styles the list. */
 export const LOG_STREAM_KEYS = ['entries', 'steps', 'runDurationMs', 'emptyMessage'] as const;
-
-export const LOG_LEVELS = ['debug', 'info', 'warning', 'error'] as const;
-export type LogLevel = (typeof LOG_LEVELS)[number];
 
 // Statuses of a recorded step, plus the ones of the run itself (the "Run events" row carries the status of the run).
 const STEP_STATUSES = [

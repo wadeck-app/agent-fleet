@@ -1,12 +1,11 @@
 import { isDev, useAbExperiments, useAbTest, useRegisterAbTests } from '@wadeck-app/dsl-ui';
 
+import type { StepPanelDensity, StepPanelLayout } from '../commons/StepPanelTypes.js';
+
 /** A/B test of the layout of the step details panel; `initial` is the baseline (a floating panel with its own scroll). */
 export const STEP_PANEL_EXPERIMENT_ID = 'flow-chart-step-panel';
 /** Independent second axis: how much room the panel text and the captured blocks take. */
 export const STEP_PANEL_DENSITY_ID = 'flow-chart-step-panel-density';
-
-export type StepPanelLayout = 'overlay' | 'drawer' | 'tabs' | 'accordion';
-export type StepPanelDensity = 'comfortable' | 'compact';
 
 export interface StepPanelChoice {
 	layout: StepPanelLayout;

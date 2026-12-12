@@ -1,6 +1,6 @@
 import { Text, Tooltip } from '@wadeck-app/dsl-ui';
 
-import type { LogLevel } from './LogStreamProps.js';
+import type { LogLevel } from '../commons/LogLevel.js';
 
 // @formatter:off
 const LEVEL_TONE: Record<LogLevel, 'muted' | 'info' | 'warning' | 'danger'> = {

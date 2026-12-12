@@ -3,7 +3,7 @@ import { MarkerType } from '@xyflow/react';
 import type { FlowGraph, FlowGraphEdge, FlowGraphNode } from 'flow-core';
 import type { GraphTreeRow } from 'flow-core/graph-tree';
 
-import { edgeStyle, traversalStyle } from './EdgeStyle.js';
+import { edgeStyle, traversalStyle } from '../commons/EdgeStyle.js';
 import { type LayoutDirection, NODE_HEIGHT, NODE_WIDTH, layoutTree } from './GraphLayout.js';
 
 /** Where a step sits in the tree of sub-steps, for its node to draw the indent cue and the chevron. */

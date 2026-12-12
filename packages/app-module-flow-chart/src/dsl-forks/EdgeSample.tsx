@@ -4,7 +4,7 @@
  * @lacks a short line sample drawn with a stroke colour and a dash pattern, for a legend; ChartLegendEntry (dsl-ui 509) has shape bar, area, line, dot or range in one colour and no dash option
  * @considered Divider, Tag, Badge
  */
-import { type EDGE_LEGEND, edgeStyle } from '../EdgeStyle.js';
+import { type EDGE_LEGEND, edgeStyle } from '../commons/EdgeStyle.js';
 
 /** A short line drawn like the edges of the given kind, for the legend. */
 export function EdgeSample({ kind }: { kind: (typeof EDGE_LEGEND)[number]['kind'] }) {

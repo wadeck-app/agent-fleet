@@ -1,7 +1,11 @@
+import type { FlowGraphNode } from 'flow-core';
 import { describe, expect, it } from 'vitest';
 
 import { PATH_LEGEND, nodeStyle } from './NodeAppearance.js';
-import { node } from './testing/GraphFixtures.js';
+
+function node(id: string, extra: Partial<FlowGraphNode> = {}): FlowGraphNode {
+	return { id, kind: 'script', label: id, ...extra };
+}
 
 describe('nodeStyle', () => {
 	it('shows the status of a step that ran', () => {

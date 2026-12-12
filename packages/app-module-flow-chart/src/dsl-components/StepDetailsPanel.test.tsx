@@ -6,8 +6,8 @@ import { DEFAULT_DATE_SETTINGS, DateFormatProvider, createDateFormatter } from '
 import type { FlowGraphNode } from 'flow-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { StepPanelDensity, StepPanelLayout } from '../commons/StepPanelTypes.js';
 import { StepDetailsPanel } from './StepDetailsPanel.js';
-import type { StepPanelDensity, StepPanelLayout } from './StepPanelExperiment.js';
 import { ANNOTATED_RUN_GRAPH, LONG_STDOUT } from './testing/GraphFixtures.js';
 
 function failedStep(): FlowGraphNode {

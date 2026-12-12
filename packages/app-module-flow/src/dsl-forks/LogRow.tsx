@@ -6,8 +6,8 @@
  */
 import type { ReactNode } from 'react';
 
-import type { LogLevel } from '../LogStreamProps.js';
-import { SCROLL_TARGET_CLASS } from '../ScrollTargetClass.js';
+import type { LogLevel } from '../commons/LogLevel.js';
+import { SCROLL_TARGET_CLASS } from '../commons/ScrollTargetClass.js';
 
 // @formatter:off
 const ROW_TINT: Partial<Record<LogLevel, string>> = { error: 'bg-danger-bg', warning: 'bg-warning-bg' };

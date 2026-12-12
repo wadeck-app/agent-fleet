@@ -1,7 +1,7 @@
 import { Tabs, VerticalStack } from '@wadeck-app/dsl-ui';
 
+import type { StepPanelDensity } from '../commons/StepPanelTypes.js';
 import { PANEL_MEASURES } from './PanelMeasures.js';
-import type { StepPanelDensity } from './StepPanelExperiment.js';
 import type { PanelSection } from './StepPanelSections.js';
 
 /** The tab to open: the error of a failed step, else the first one (the summary). */

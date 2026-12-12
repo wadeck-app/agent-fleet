@@ -1,12 +1,13 @@
 import { Badge, HorizontalStack, IconButton, Markdown, Text, VerticalStack } from '@wadeck-app/dsl-ui';
 
+import type { LogLevel } from '../commons/LogLevel.js';
+import { LogRow } from '../dsl-forks/LogRow.js';
 import { LevelCode } from './LevelCode.js';
 import type { Density, Identity, TimeMode } from './LogStreamChoices.js';
 import { ownerOf, stepColor, stepHue } from './LogStreamModel.js';
-import { type LogLevel, type LogStreamEntry, RUN_EVENTS_STEP } from './LogStreamProps.js';
+import { type LogStreamEntry, RUN_EVENTS_STEP } from './LogStreamProps.js';
 import { LogTime } from './LogTime.js';
 import { StepLabel } from './StepLabel.js';
-import { LogRow } from './forks/LogRow.js';
 
 // A prompt can be hundreds of KB: only the first characters are rendered until the reader asks for the rest.
 const MARKDOWN_MAX_CHARS = 20_000;
