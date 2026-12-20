@@ -7,46 +7,43 @@ import { FlowGraphByTarget } from './FlowGraph.js';
 import entries from './index.js';
 import { BUILD_GRAPH } from './testing/GraphFixtures.js';
 
-function json(status: number, body: unknown): Response {
-	return new Response(JSON.stringify(body), { status });
+const GRAPH_ANSWER = { graph: BUILD_GRAPH, flowId: 'f', flowName: 'Flow F', flowFile: '/f.yml' };
+
+/** The rejection the shell fetcher throws: the API's text as message, the HTTP status next to it. */
+function refusal(status: number, message: string): Error {
+	return Object.assign(new Error(message), { status });
 }
 
 describe('FlowGraph', () => {
 	it('shows a loading state, then the chart', async () => {
-		const fetchFunction = vi
-			.fn()
-			.mockResolvedValue(json(200, { graph: BUILD_GRAPH, flowId: 'f', flowName: 'Flow F', flowFile: '/f.yml' }));
+		const readGraph = vi.fn().mockResolvedValue(GRAPH_ANSWER);
 		render(
 			<MemoryRouter>
-				<FlowGraphByTarget target={{ flowId: 'f' }} fetchFunction={fetchFunction} />
+				<FlowGraphByTarget target={{ flowId: 'f' }} readGraph={readGraph} />
 			</MemoryRouter>
 		);
 		expect(screen.getByRole('status', { name: 'Loading the flow chart...' })).toBeInTheDocument();
 		await waitFor(() => expect(screen.getByRole('heading', { name: 'f' })).toBeInTheDocument());
-		expect(fetchFunction).toHaveBeenCalledWith('/api/modules/flow-chart/graph?flowId=f', expect.anything());
+		expect(readGraph).toHaveBeenCalledWith({ flowId: 'f' });
 	});
 
 	it("shows the API's own message when the chart cannot be built", async () => {
-		const fetchFunction = vi
-			.fn()
-			.mockResolvedValue(json(404, { error: "Execution 'zzz' not found. Run flow history." }));
+		const readGraph = vi.fn().mockRejectedValue(refusal(500, "Flow file '/x.yml' no longer exists."));
 		render(
 			<MemoryRouter>
-				<FlowGraphByTarget target={{ executionId: 'zzz' }} fetchFunction={fetchFunction} />
+				<FlowGraphByTarget target={{ executionId: 'zzz' }} readGraph={readGraph} />
 			</MemoryRouter>
 		);
 		const alert = await screen.findByRole('alert');
 		expect(alert).toHaveTextContent('cannot be shown');
-		expect(alert).toHaveTextContent("Execution 'zzz' not found. Run flow history.");
+		expect(alert).toHaveTextContent("Flow file '/x.yml' no longer exists.");
 	});
 
 	it('shows a not-found state (no red alert) with a link to the executions when the run does not exist', async () => {
-		const fetchFunction = vi
-			.fn()
-			.mockResolvedValue(json(404, { error: 'Execution zzz was not found.', notFound: true }));
+		const readGraph = vi.fn().mockRejectedValue(refusal(404, 'Execution zzz was not found.'));
 		render(
 			<MemoryRouter>
-				<FlowGraphByTarget target={{ executionId: 'zzz' }} fetchFunction={fetchFunction} />
+				<FlowGraphByTarget target={{ executionId: 'zzz' }} readGraph={readGraph} />
 			</MemoryRouter>
 		);
 		const notice = await screen.findByRole('region', { name: 'Execution not found' });
@@ -73,14 +70,19 @@ describe('registry entries', () => {
 		expect(screen.getByRole('alert')).toHaveTextContent('needs executionId or flowId');
 	});
 
-	it('FlowGraph loads the flow chart of $route.flowId', async () => {
-		const fetchSpy = vi
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValue(
-				json(200, { graph: BUILD_GRAPH, flowId: 'deploy', flowName: 'Deploy', flowFile: '/d.yml' })
-			);
-		renderEntry('FlowGraph', { flowId: '$route.flowId' }, { $route: { flowId: 'deploy' } });
+	it('FlowGraph reads the flow chart of $route.flowId through the readGraph query of the page', async () => {
+		const readGraph = vi.fn().mockResolvedValue({ ...GRAPH_ANSWER, flowId: 'deploy', flowName: 'Deploy' });
+		renderEntry(
+			'FlowGraph',
+			{ flowId: '$route.flowId', readGraph: '$ctx.readGraph' },
+			{ $route: { flowId: 'deploy' }, readGraph }
+		);
 		await screen.findByRole('heading', { name: 'deploy' });
-		expect(fetchSpy).toHaveBeenCalledWith('/api/modules/flow-chart/graph?flowId=deploy', expect.anything());
+		expect(readGraph).toHaveBeenCalledWith({ flowId: 'deploy' });
+	});
+
+	it('FlowGraph without a readGraph query says which key the view must pass', async () => {
+		renderEntry('FlowGraph', { flowId: '$route.flowId' }, { $route: { flowId: 'deploy' } });
+		expect(await screen.findByRole('alert')).toHaveTextContent('declare it under `$queries`');
 	});
 });

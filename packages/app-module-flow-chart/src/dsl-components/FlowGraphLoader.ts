@@ -1,150 +1,66 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useRef } from 'react';
 
+import { type QueryRunner, useQuery } from '@wadeck-app/dsl-renderer';
 import type { FlowGraphResult } from 'flow-core';
+
+import { REFRESH_INTERVAL_MS, isGraphResult, isLiveRun } from './FlowGraphLiveness.js';
 
 /** What to draw: one run (with step states) or a flow definition alone. */
 export type GraphTarget = { executionId: string } | { flowId: string };
 
-export type FetchFunction = (url: string, init?: { signal?: AbortSignal }) => Promise<Response>;
-
 export type GraphState =
 	| { state: 'loading' }
 	| { state: 'error'; message: string }
-	// The record does not exist (the API flags it `notFound`): a state of its own, not a failure.
+	// The record does not exist (the API answers 404): a state of its own, not a failure.
 	| { state: 'not-found'; message: string }
 	| { state: 'ready'; result: FlowGraphResult; refreshError: string | undefined };
 
-/** A run still going is redrawn at this pace, so its steps turn green as they finish. */
-export const REFRESH_INTERVAL_MS = 4000;
-const LIVE_STATUSES = new Set(['running', 'queued', 're-queued']);
-
-const GRAPH_ENDPOINT = '/api/modules/flow-chart/graph';
-
-export function graphUrl(target: GraphTarget): string {
-	const [name, value] = Object.entries(target)[0]!;
-	return `${GRAPH_ENDPOINT}?${name}=${encodeURIComponent(value)}`;
-}
-
-function isGraphResult(value: unknown): value is FlowGraphResult {
-	if (value === null || typeof value !== 'object') {
-		return false;
-	}
-	const graph = (value as { graph?: unknown }).graph as { nodes?: unknown; edges?: unknown } | undefined;
-	return graph !== undefined && Array.isArray(graph.nodes) && Array.isArray(graph.edges);
-}
-
-/** The API answered "this record is not there" (404 with `notFound: true`). */
-export class GraphNotFoundError extends Error {
-	constructor(message: string) {
-		super(message);
-		this.name = 'GraphNotFoundError';
-	}
-}
-
-export async function loadFlowGraph(
-	target: GraphTarget,
-	fetchFunction: FetchFunction,
-	signal?: AbortSignal
-): Promise<FlowGraphResult> {
-	const url = graphUrl(target);
-	let response: Response;
-	try {
-		response = await fetchFunction(url, { signal });
-	} catch (err) {
-		if (signal?.aborted) {
-			throw err;
-		}
-		throw new Error(
-			`Cannot reach ${url}: ${(err as Error).message}. Check that app-core is running and that the flow and flow-chart modules are loaded.`
-		);
-	}
-	let body: unknown;
-	try {
-		body = await response.json();
-	} catch {
-		body = undefined;
-	}
-	if (!response.ok) {
-		const message = (body as { error?: unknown } | undefined)?.error;
-		if (
-			response.status === 404 &&
-			typeof message === 'string' &&
-			(body as { notFound?: unknown }).notFound === true
-		) {
-			throw new GraphNotFoundError(message);
-		}
-		throw new Error(typeof message === 'string' ? message : `HTTP ${response.status} from ${url}.`);
-	}
-	if (!isGraphResult(body)) {
-		throw new Error(
-			`The answer of ${url} is not a flow graph (no graph.nodes / graph.edges). Is the flow-chart module up to date?`
-		);
-	}
-	return body;
-}
+/** The `$queries` entry the views declare (`readGraph`): the answer is a graph, whatever the shell sends back. */
+const NOT_A_GRAPH =
+	'The answer of the readGraph query is not a flow graph (no graph.nodes / graph.edges). Is the flow-chart module up to date?';
 
 /**
- * Loads the graph and, for a run that is still going, reloads it every few seconds. A failed reload keeps the
- * last graph on screen and reports its message next to it.
+ * Reads the graph through the `readGraph` query of the page and, for a run that is still going, reads it again every
+ * few seconds. A failed read keeps the last graph on screen and reports its message next to it.
  */
-export function useFlowGraph(
-	target: GraphTarget,
-	fetchFunction: FetchFunction = (url, init) => fetch(url, init)
-): GraphState {
-	const [state, setState] = useState<GraphState>({ state: 'loading' });
-	const key = graphUrl(target);
+export function useFlowGraph(readGraph: QueryRunner | undefined, target: GraphTarget): GraphState {
+	// The query hook only hands back the message of a failure: the 404 (the API's "this record is not there") is noted here.
+	const notFound = useRef(false);
+	// Whether the last good answer was a run still going: a failed read of a live run is tried again.
+	const shownLive = useRef(false);
 
-	useEffect(() => {
-		const controller = new AbortController();
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		setState({ state: 'loading' });
-
-		// Whether the last good answer was a run still going: only then is a (re)load worth scheduling.
-		let shownLive = false;
-		let hasGraph = false;
-		const schedule = (): void => {
-			timer = setTimeout(() => void load(), REFRESH_INTERVAL_MS);
-		};
-
-		const load = async (): Promise<void> => {
+	const read = useCallback<QueryRunner>(
+		async payload => {
 			try {
-				const result = await loadFlowGraph(target, fetchFunction, controller.signal);
-				if (controller.signal.aborted) {
-					return;
+				const answer = await readGraph!(payload);
+				if (!isGraphResult(answer)) {
+					throw new Error(NOT_A_GRAPH);
 				}
-				hasGraph = true;
-				shownLive = result.execution !== undefined && LIVE_STATUSES.has(result.execution.status);
-				setState({ state: 'ready', result, refreshError: undefined });
-				if (shownLive) {
-					schedule();
-				}
+				notFound.current = false;
+				return answer;
 			} catch (err) {
-				if (controller.signal.aborted) {
-					return;
-				}
-				const message = (err as Error).message;
-				if (!hasGraph) {
-					setState({ state: err instanceof GraphNotFoundError ? 'not-found' : 'error', message });
-					return;
-				}
-				setState(previous => (previous.state === 'ready' ? { ...previous, refreshError: message } : previous));
-				// The daemon may just be busy: a live run is tried again.
-				if (shownLive) {
-					schedule();
-				}
+				notFound.current = (err as { status?: unknown }).status === 404;
+				throw err;
 			}
-		};
-		void load();
+		},
+		[readGraph]
+	);
 
-		return () => {
-			controller.abort();
-			if (timer !== undefined) {
-				clearTimeout(timer);
+	const query = useQuery<FlowGraphResult>(readGraph === undefined ? undefined : read, target, {
+		paceMs: data => {
+			if (data !== undefined) {
+				shownLive.current = isLiveRun(data);
 			}
-		};
-		// `target` is represented by `key`; the fetch function is stable by contract.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [key]);
+			// The daemon may just be busy: a live run is tried again after a failure, a finished one is not.
+			return shownLive.current ? REFRESH_INTERVAL_MS : null;
+		},
+	});
 
-	return state;
+	if (query.data !== undefined) {
+		return { state: 'ready', result: query.data, refreshError: query.error };
+	}
+	if (query.error !== undefined) {
+		return { state: notFound.current ? 'not-found' : 'error', message: query.error };
+	}
+	return { state: 'loading' };
 }

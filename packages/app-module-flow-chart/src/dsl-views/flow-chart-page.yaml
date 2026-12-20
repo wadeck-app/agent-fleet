@@ -1,9 +1,16 @@
 # Chart of a flow definition (no step state), mounted at /modules/flow-chart/flows/:flowId.
-# The component loads GET /api/modules/flow-chart/graph itself, to show the API's own error text. The way back to
-# the flow list is the breadcrumb of the shell.
+# The graph is read by the $queries entry readGraph (GET /api/modules/flow-chart/graph), which the component receives as
+# `readGraph: $ctx.readGraph`, so the API's own error text is shown. The way back to the flow list is the breadcrumb of
+# the shell.
+$queries:
+    readGraph:
+        $type: get
+        url: '/api/modules/flow-chart/graph?flowId={flowId}'
+
 $type: PageContent
 # The chart and its step panel need the whole width of the page (PageContent defaults to max-w-6xl).
 maxWidth: full
 sections:
     - $type: flow-chart:FlowGraph
       flowId: $route.flowId
+      readGraph: $ctx.readGraph

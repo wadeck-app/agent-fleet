@@ -2,7 +2,8 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { FlowGraphResult } from 'flow-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { REFRESH_INTERVAL_MS, graphUrl, loadFlowGraph, useFlowGraph } from './FlowGraphLoader.js';
+import { REFRESH_INTERVAL_MS } from './FlowGraphLiveness.js';
+import { useFlowGraph } from './FlowGraphLoader.js';
 import { BUILD_GRAPH } from './testing/GraphFixtures.js';
 
 function result(status: string): FlowGraphResult {
@@ -16,117 +17,110 @@ function result(status: string): FlowGraphResult {
 	};
 }
 
-function jsonResponse(status: number, body: unknown): Response {
-	return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+/** The rejection the shell fetcher throws: the API's text as message, the HTTP status next to it. */
+function refusal(status: number, message: string): Error {
+	return Object.assign(new Error(message), { status });
 }
 
 afterEach(() => vi.useRealTimers());
 
-describe('graphUrl', () => {
-	it('targets the flow-chart API of the same origin, encoding the id', () => {
-		expect(graphUrl({ executionId: 'a/b c' })).toBe('/api/modules/flow-chart/graph?executionId=a%2Fb%20c');
-		expect(graphUrl({ flowId: 'deploy' })).toBe('/api/modules/flow-chart/graph?flowId=deploy');
-	});
-});
-
-describe('loadFlowGraph', () => {
-	it('returns the parsed result', async () => {
-		const fetchFn = vi.fn().mockResolvedValue(jsonResponse(200, result('completed')));
-		expect((await loadFlowGraph({ executionId: 'e1' }, fetchFn)).flowId).toBe('build');
-	});
-
-	it('throws the API own message, which already says what to do', async () => {
-		const fetchFn = vi.fn().mockResolvedValue(jsonResponse(404, { error: "Flow file '/x.yml' no longer exists." }));
-		await expect(loadFlowGraph({ executionId: 'e1' }, fetchFn)).rejects.toThrow(
-			"Flow file '/x.yml' no longer exists."
-		);
-	});
-
-	it('names the status and the url when the answer is not the JSON error the API sends', async () => {
-		const fetchFn = vi.fn().mockResolvedValue(new Response('<html>nope</html>', { status: 502 }));
-		await expect(loadFlowGraph({ flowId: 'f' }, fetchFn)).rejects.toThrow(
-			/HTTP 502.*\/api\/modules\/flow-chart\/graph/
-		);
-	});
-
-	it('explains an unreachable server', async () => {
-		const fetchFn = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
-		await expect(loadFlowGraph({ flowId: 'f' }, fetchFn)).rejects.toThrow(/Cannot reach.*Failed to fetch/);
-	});
-
-	it('refuses a 200 that is not a graph instead of drawing nothing', async () => {
-		const fetchFn = vi.fn().mockResolvedValue(jsonResponse(200, { hello: 'world' }));
-		await expect(loadFlowGraph({ flowId: 'f' }, fetchFn)).rejects.toThrow(/not a flow graph/);
-	});
-});
-
 describe('useFlowGraph', () => {
-	it('goes from loading to ready', async () => {
-		const fetchFn = vi.fn().mockResolvedValue(jsonResponse(200, result('completed')));
-		const { result: hook } = renderHook(() => useFlowGraph({ executionId: 'e1' }, fetchFn));
+	it('goes from loading to ready, asking the query for the target', async () => {
+		const readGraph = vi.fn().mockResolvedValue(result('completed'));
+		const { result: hook } = renderHook(() => useFlowGraph(readGraph, { executionId: 'e1' }));
 		expect(hook.current.state).toBe('loading');
 		await waitFor(() => expect(hook.current.state).toBe('ready'));
 		expect(hook.current.state === 'ready' && hook.current.result.flowName).toBe('Build');
+		expect(readGraph).toHaveBeenCalledWith({ executionId: 'e1' });
 	});
 
-	it('goes to error with the message', async () => {
-		const fetchFn = vi.fn().mockResolvedValue(jsonResponse(404, { error: 'Execution zzz not found.' }));
-		const { result: hook } = renderHook(() => useFlowGraph({ executionId: 'zzz' }, fetchFn));
+	it('goes to error with the message of the rejection', async () => {
+		const readGraph = vi.fn().mockRejectedValue(refusal(500, 'Flow file /x.yml no longer exists.'));
+		const { result: hook } = renderHook(() => useFlowGraph(readGraph, { executionId: 'zzz' }));
 		await waitFor(() => expect(hook.current.state).toBe('error'));
-		expect(hook.current.state === 'error' && hook.current.message).toBe('Execution zzz not found.');
+		expect(hook.current.state === 'error' && hook.current.message).toBe('Flow file /x.yml no longer exists.');
 	});
 
-	it('goes to not-found when the API flags the record as missing', async () => {
-		const fetchFn = vi
-			.fn()
-			.mockResolvedValue(jsonResponse(404, { error: 'Execution zzz was not found.', notFound: true }));
-		const { result: hook } = renderHook(() => useFlowGraph({ executionId: 'zzz' }, fetchFn));
+	it('goes to not-found when the API answers 404', async () => {
+		const readGraph = vi.fn().mockRejectedValue(refusal(404, 'Execution zzz was not found.'));
+		const { result: hook } = renderHook(() => useFlowGraph(readGraph, { executionId: 'zzz' }));
 		await waitFor(() => expect(hook.current.state).toBe('not-found'));
 		expect(hook.current.state === 'not-found' && hook.current.message).toBe('Execution zzz was not found.');
 	});
 
+	it('refuses an answer that is not a graph instead of drawing nothing', async () => {
+		const readGraph = vi.fn().mockResolvedValue({ hello: 'world' });
+		const { result: hook } = renderHook(() => useFlowGraph(readGraph, { flowId: 'f' }));
+		await waitFor(() => expect(hook.current.state).toBe('error'));
+		expect(hook.current.state === 'error' && hook.current.message).toMatch(/not a flow graph/);
+	});
+
+	it('says what to do when the view passes no readGraph query', async () => {
+		const { result: hook } = renderHook(() => useFlowGraph(undefined, { flowId: 'f' }));
+		await waitFor(() => expect(hook.current.state).toBe('error'));
+		expect(hook.current.state === 'error' && hook.current.message).toMatch(/declare it under `\$queries`/);
+	});
+
 	it('does not refresh a finished run', async () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
-		const fetchFn = vi.fn().mockResolvedValue(jsonResponse(200, result('completed')));
-		const { result: hook } = renderHook(() => useFlowGraph({ executionId: 'e1' }, fetchFn));
+		const readGraph = vi.fn().mockResolvedValue(result('completed'));
+		const { result: hook } = renderHook(() => useFlowGraph(readGraph, { executionId: 'e1' }));
 		await waitFor(() => expect(hook.current.state).toBe('ready'));
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(REFRESH_INTERVAL_MS * 3);
 		});
-		expect(fetchFn).toHaveBeenCalledTimes(1);
+		expect(readGraph).toHaveBeenCalledTimes(1);
 	});
 
-	it('refreshes a running execution until it finishes, then stops', async () => {
+	it('refreshes a running execution every 4 seconds until it finishes, then stops', async () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
-		const fetchFn = vi
+		const readGraph = vi
 			.fn()
-			.mockImplementationOnce(async () => jsonResponse(200, result('running')))
-			.mockImplementation(async () => jsonResponse(200, result('completed')));
-		const { result: hook } = renderHook(() => useFlowGraph({ executionId: 'e1' }, fetchFn));
+			.mockImplementationOnce(async () => result('running'))
+			.mockImplementation(async () => result('completed'));
+		const { result: hook } = renderHook(() => useFlowGraph(readGraph, { executionId: 'e1' }));
 		await waitFor(() => expect(hook.current.state).toBe('ready'));
+		expect(REFRESH_INTERVAL_MS).toBe(4000);
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(REFRESH_INTERVAL_MS + 50);
 		});
-		await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(2));
+		await waitFor(() => expect(readGraph).toHaveBeenCalledTimes(2));
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(REFRESH_INTERVAL_MS * 3);
 		});
-		expect(fetchFn).toHaveBeenCalledTimes(2);
+		expect(readGraph).toHaveBeenCalledTimes(2);
 	});
 
-	it('keeps the last graph on screen when a refresh fails', async () => {
+	it('keeps the last graph on screen when a refresh fails, and tries again while the run is live', async () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
-		const fetchFn = vi
+		const readGraph = vi
 			.fn()
-			.mockImplementationOnce(async () => jsonResponse(200, result('running')))
-			.mockImplementation(async () => jsonResponse(500, { error: 'disk full' }));
-		const { result: hook } = renderHook(() => useFlowGraph({ executionId: 'e1' }, fetchFn));
+			.mockImplementationOnce(async () => result('running'))
+			.mockImplementation(async () => {
+				throw refusal(500, 'disk full');
+			});
+		const { result: hook } = renderHook(() => useFlowGraph(readGraph, { executionId: 'e1' }));
 		await waitFor(() => expect(hook.current.state).toBe('ready'));
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(REFRESH_INTERVAL_MS + 50);
 		});
-		await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(2));
+		await waitFor(() => expect(readGraph).toHaveBeenCalledTimes(2));
 		expect(hook.current.state).toBe('ready');
 		expect(hook.current.state === 'ready' && hook.current.refreshError).toBe('disk full');
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(REFRESH_INTERVAL_MS + 50);
+		});
+		await waitFor(() => expect(readGraph).toHaveBeenCalledTimes(3));
+	});
+
+	it('does not retry a first read that failed', async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		const readGraph = vi.fn().mockRejectedValue(refusal(500, 'boom'));
+		const { result: hook } = renderHook(() => useFlowGraph(readGraph, { executionId: 'e1' }));
+		await waitFor(() => expect(hook.current.state).toBe('error'));
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(REFRESH_INTERVAL_MS * 3);
+		});
+		expect(readGraph).toHaveBeenCalledTimes(1);
 	});
 });

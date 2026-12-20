@@ -5,7 +5,7 @@
 		"uses": ["ButtonLink"]
 	},
 	"FlowGraph": {
-		"knownKeys": ["executionId", "flowId"],
+		"knownKeys": ["executionId", "flowId", "readGraph"],
 		"category": "composite",
 		"uses": ["FlowGraphByTarget", "Notice"]
 	}

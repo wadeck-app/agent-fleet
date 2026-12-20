@@ -1,7 +1,8 @@
+import type { QueryRunner } from '@wadeck-app/dsl-renderer';
 import { Banner, ButtonLink, Notice, Section, Spinner, Text, VerticalStack } from '@wadeck-app/dsl-ui';
 import { FLOW_ACTION_BUTTON_STYLE } from 'flow-core/graph-tree';
 
-import { type FetchFunction, type GraphTarget, useFlowGraph } from './FlowGraphLoader.js';
+import { type GraphTarget, useFlowGraph } from './FlowGraphLoader.js';
 import type { FlowGraphProps } from './FlowGraphProps.js';
 import { FlowGraphView } from './FlowGraphView.js';
 
@@ -10,10 +11,10 @@ const EXECUTIONS_PATH = '/modules/flow/executions';
 
 interface FlowGraphByTargetProps {
 	target: GraphTarget;
-	fetchFunction?: FetchFunction;
+	readGraph: QueryRunner | undefined;
 }
 
-function targetOf({ executionId, flowId }: FlowGraphProps): GraphTarget | undefined {
+function targetOf({ executionId, flowId }: Pick<FlowGraphProps, 'executionId' | 'flowId'>): GraphTarget | undefined {
 	if (typeof executionId === 'string' && executionId !== '') {
 		return { executionId };
 	}
@@ -25,11 +26,11 @@ function targetOf({ executionId, flowId }: FlowGraphProps): GraphTarget | undefi
 
 /**
  * The YAML-facing chart: the props are the YAML keys. Turns the ids into a target (a missing id is shown, not hidden)
- * and draws the graph of a run or of a flow definition.
+ * and draws the graph of a run or of a flow definition, read through the `readGraph` query of the view.
  *
  * @registryCategory composite
  */
-export function FlowGraph({ executionId, flowId }: FlowGraphProps) {
+export function FlowGraph({ executionId, flowId, readGraph }: FlowGraphProps) {
 	const target = targetOf({ executionId, flowId });
 	if (target === undefined) {
 		return (
@@ -41,12 +42,12 @@ export function FlowGraph({ executionId, flowId }: FlowGraphProps) {
 		);
 	}
 	// A new target is a new chart: the key resets the selection and the loader.
-	return <FlowGraphByTarget key={JSON.stringify(target)} target={target} />;
+	return <FlowGraphByTarget key={JSON.stringify(target)} target={target} readGraph={readGraph} />;
 }
 
 /** Loads the graph of a target and draws it. Loading and failures say what happened and what to do. */
-export function FlowGraphByTarget({ target, fetchFunction }: FlowGraphByTargetProps) {
-	const graph = useFlowGraph(target, fetchFunction);
+export function FlowGraphByTarget({ target, readGraph }: FlowGraphByTargetProps) {
+	const graph = useFlowGraph(readGraph, target);
 
 	if (graph.state === 'loading') {
 		return <Spinner label="Loading the flow chart..." />;

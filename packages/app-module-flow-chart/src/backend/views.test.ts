@@ -86,6 +86,30 @@ function sourcesOf(view: ParsedView): { name: string; spec: SourceSpec }[] {
 	});
 }
 
+/** The $queries of a view. Each entry must be a typed read (`$type: get` + `url` starting with '/'), nothing else. */
+function queriesOf(view: ParsedView): { name: string; spec: SourceSpec }[] {
+	const queries = view.document['$queries'];
+	if (queries === undefined) return [];
+	return Object.entries(queries as Record<string, unknown>).map(([name, raw]) => {
+		const where = `$queries.${name} of ${view.file}`;
+		if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+			throw new Error(`${where} must be a mapping '{ $type: get, url: /api/... }', got ${JSON.stringify(raw)}.`);
+		}
+		const spec = raw as SourceSpec;
+		if (spec.$type !== 'get') {
+			throw new Error(
+				`${where} must have '$type: get' (this module only reads), got ${JSON.stringify(spec.$type)}.`
+			);
+		}
+		if (typeof spec.url !== 'string' || !spec.url.startsWith('/')) {
+			throw new Error(
+				`${where} must have a 'url' path starting with '/' (no 'GET ' prefix, GET is implicit), got ${JSON.stringify(spec.url)}.`
+			);
+		}
+		return { name, spec };
+	});
+}
+
 const viewFiles = readdirSync(viewsDir).filter(file => /\.ya?ml$/.test(file));
 
 describe('dsl-views', () => {
@@ -136,6 +160,51 @@ describe('every $sources url is served by the backend', () => {
 
 	it('has at least one source to check (views that stopped declaring sources would pass vacuously)', () => {
 		expect(viewFiles.flatMap(file => sourcesOf(parseView(file))).length).toBeGreaterThan(0);
+	});
+});
+
+describe('every $queries url is served by the backend', () => {
+	let registered: Set<string>;
+
+	beforeAll(() => {
+		// The module is not loaded by app-core here: only the routes it would register matter.
+		const fixture = new FlowConfigFixture();
+		configDirectory.get.mockReturnValue(fixture.configDir);
+		const { routes, ctx } = collectRoutes<ModuleContext>();
+		backend(ctx);
+		registered = new Set(routes.keys());
+		fixture.dispose();
+	});
+
+	it.each(viewFiles)('%s', file => {
+		for (const { name, spec } of queriesOf(parseView(file))) {
+			const match = /^\/api\/modules\/flow-chart(\/[^?\s]*)(\?.*)?$/.exec(spec.url);
+			expect(
+				match,
+				`$queries.${name} of ${file}: '${spec.url}' must be '${MODULE_API_PREFIX}/<route>' (this module only reads)`
+			).not.toBeNull();
+			const route = `GET ${match![1]!.replace(/\{(\w+)\}/g, ':$1')}`;
+			expect(
+				registered.has(route),
+				`$queries.${name} of ${file} calls '${route}' but the backend registers: ${[...registered].sort().join(', ')}`
+			).toBe(true);
+		}
+	});
+
+	it('has at least one query to check (views that stopped declaring queries would pass vacuously)', () => {
+		expect(viewFiles.flatMap(file => queriesOf(parseView(file))).length).toBeGreaterThan(0);
+	});
+
+	it('every readGraph the views pass to flow-chart:FlowGraph is declared as a query of the same view', () => {
+		for (const file of viewFiles) {
+			const text = readFileSync(join(viewsDir, file), 'utf8');
+			if (!text.includes('flow-chart:FlowGraph')) continue;
+			expect(
+				queriesOf(parseView(file)).map(query => query.name),
+				`${file} passes readGraph: $ctx.readGraph`
+			).toContain('readGraph');
+			expect(text, `${file} must pass the query to the component`).toContain('readGraph: $ctx.readGraph');
+		}
 	});
 });
 
