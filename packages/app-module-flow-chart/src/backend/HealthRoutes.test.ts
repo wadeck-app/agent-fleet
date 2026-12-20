@@ -73,7 +73,42 @@ describe('GET /health', () => {
 		});
 	});
 
-	it('fails the graph check, naming the flow and the error, when its definition is gone', async () => {
+	it('stays ok, and says why, when the only known flow has lost its file (a deleted one-off run must not block updates)', async () => {
+		fixture.addExecution({ executionId: 'e1', flowId: 'build_task', flowFile });
+		const { status, body } = await callRoute(
+			routesFor(FlowQueryService.forConfigDir(fixture.configDir)),
+			'GET /health'
+		);
+		expect(status).toBe(200);
+		expect(body).toEqual({
+			ok: true,
+			checks: [
+				{ name: 'flow-definitions', ok: true },
+				{
+					name: 'flow-graph',
+					ok: true,
+					detail: '1 flow(s) known, none has its file left (deleted since the last run): no graph to build',
+				},
+			],
+		});
+	});
+
+	it('checks the next flow when the first one lost its file', async () => {
+		const goneFile = join(fixture.configDir, 'gone.yml');
+		writeFileSync(flowFile, 'id: build_task\nname: Build a task\nsteps: not-a-list\n');
+		fixture.addExecution({ executionId: 'e1', flowId: 'gone', flowFile: goneFile });
+		fixture.addExecution({ executionId: 'e2', flowId: 'build_task', flowFile });
+		const { body } = await callRoute(routesFor(FlowQueryService.forConfigDir(fixture.configDir)), 'GET /health');
+		const typed = body as { ok: boolean; checks: { name: string; ok: boolean; detail?: string }[] };
+		// The file of build_task exists but is not a flow: that is a real fault, still reported (the gone one is skipped).
+		expect(typed.ok).toBe(false);
+		expect(typed.checks[1]!.ok).toBe(false);
+		expect(typed.checks[1]!.detail).toContain('build_task');
+		expect(typed.checks[1]!.detail).not.toContain('gone');
+	});
+
+	it('fails the graph check, naming the flow and the error, when its file exists but is not a flow', async () => {
+		writeFileSync(flowFile, 'id: build_task\nname: Build a task\nsteps: not-a-list\n');
 		fixture.addExecution({ executionId: 'e1', flowId: 'build_task', flowFile });
 		const { status, body } = await callRoute(
 			routesFor(FlowQueryService.forConfigDir(fixture.configDir)),
