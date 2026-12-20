@@ -2,6 +2,7 @@ import { FlowConfigFixture, OWN_PROCESS_GROUP, killProcessTree, removeTempDirect
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -109,7 +110,27 @@ function acceptAnyShellVersion(builtModule: string): void {
 	writeFileSync(manifestPath, JSON.stringify(packaged, null, 2));
 }
 
-function startServer(builtModule: string, xdgConfigHome: string): Promise<string> {
+/**
+ * A free port picked by the OS then released: app-core-cli 450 refuses APP_CORE_PORT=0 ("must be an integer between 1
+ * and 65535"), so the test names the port itself. The window before the server binds it is tiny and local.
+ */
+function pickFreePort(): Promise<number> {
+	return new Promise((resolve, reject) => {
+		const probe = createServer();
+		probe.on('error', reject);
+		probe.listen(0, '127.0.0.1', () => {
+			const address = probe.address();
+			if (address === null || typeof address === 'string') {
+				probe.close(() => reject(new Error(`Cannot read the free port the OS gave: ${String(address)}`)));
+				return;
+			}
+			probe.close(() => resolve(address.port));
+		});
+	});
+}
+
+async function startServer(builtModule: string, xdgConfigHome: string): Promise<string> {
+	const port = await pickFreePort();
 	return new Promise((resolve, reject) => {
 		let output = '';
 		const timer = setTimeout(
@@ -126,8 +147,8 @@ function startServer(builtModule: string, xdgConfigHome: string): Promise<string
 			windowsHide: true,
 			// Own process group on POSIX so the whole tree can be killed (see killProcessTree).
 			detached: OWN_PROCESS_GROUP,
-			// Port 0: a free port, never the developer's real app-core. XDG_CONFIG_HOME: the module's ConfigDir.get('flow') is the fixture.
-			env: { ...process.env, APP_CORE_PORT: '0', XDG_CONFIG_HOME: xdgConfigHome },
+			// A free port (see pickFreePort), never the developer's real app-core. XDG_CONFIG_HOME: the module's ConfigDir.get('flow') is the fixture.
+			env: { ...process.env, APP_CORE_PORT: String(port), XDG_CONFIG_HOME: xdgConfigHome },
 		});
 		const onData = (chunk: Buffer): void => {
 			output += chunk.toString();
