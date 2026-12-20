@@ -1,7 +1,13 @@
 import { MemoryRouter, useLocation } from 'react-router-dom';
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { AbExperiments, DEFAULT_DATE_SETTINGS, DateFormatProvider, createDateFormatter } from '@wadeck-app/dsl-ui';
+import {
+	AbExperiments,
+	DEFAULT_DATE_SETTINGS,
+	DateFormatProvider,
+	RouterProvider,
+	createDateFormatter,
+} from '@wadeck-app/dsl-ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LogStream } from './LogStream.js';
@@ -125,13 +131,15 @@ function streamOf(
 		<DateFormatProvider formatter={createDateFormatter({ ...DEFAULT_DATE_SETTINGS, ...dateSettings })}>
 			<AbExperiments enabled>
 				<MemoryRouter initialEntries={[url]}>
-					<LogStream
-						steps={STEPS}
-						runDurationMs={60_000}
-						emptyMessage="Nothing logged"
-						{...props}
-						entries={entries}
-					/>
+					<RouterProvider>
+						<LogStream
+							steps={STEPS}
+							runDurationMs={60_000}
+							emptyMessage="Nothing logged"
+							{...props}
+							entries={entries}
+						/>
+					</RouterProvider>
 					<Location />
 				</MemoryRouter>
 			</AbExperiments>
@@ -520,7 +528,9 @@ describe('LogStream choices', () => {
 		localStorage.setItem('ab.flow-logs-identity', 'stripe');
 		render(
 			<MemoryRouter>
-				<LogStream entries={ENTRIES} steps={STEPS} runDurationMs={60_000} emptyMessage="x" />
+				<RouterProvider>
+					<LogStream entries={ENTRIES} steps={STEPS} runDurationMs={60_000} emptyMessage="x" />
+				</RouterProvider>
 			</MemoryRouter>
 		);
 		expect(screen.getAllByText('#1 plan').length).toBeGreaterThan(0);
