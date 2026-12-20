@@ -17,17 +17,21 @@
 $sources:
     execution:
         # A placeholder is filled from params; the module id stays literal.
-        url: GET /api/modules/flow/executions/{id}
+        $type: http
+        url: /api/modules/flow/executions/{id}
         params:
             id: $route.id
             tail: $urlParam.tail
             full: $urlParam.full
     links:
-        url: GET /api/slots/flow:execution-links
+        $type: http
+        url: /api/slots/flow:execution-links
     projectLinks:
-        url: GET /api/slots/flow:execution-project-header
+        $type: http
+        url: /api/slots/flow:execution-project-header
     actions:
-        url: GET /api/slots/flow:execution-actions
+        $type: http
+        url: /api/slots/flow:execution-actions
 
 $type: PageContent
 sections:

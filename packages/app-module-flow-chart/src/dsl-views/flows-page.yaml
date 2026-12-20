@@ -16,7 +16,8 @@
 # when active). A chip keeps the text and the page size, and drops the page.
 $sources:
     flows:
-        url: GET /api/modules/flow-chart/flows
+        $type: http
+        url: /api/modules/flow-chart/flows
         params:
             page: $urlParam.page
             limit: $urlParam.size

@@ -1,7 +1,8 @@
 # Built-in plugins (`flow plugins list`). A row opens the plugin's configuration (`flow plugins show <id>`).
 $sources:
     plugins:
-        url: GET /api/modules/flow/plugins
+        $type: http
+        url: /api/modules/flow/plugins
 
 $type: PageContent
 sections:

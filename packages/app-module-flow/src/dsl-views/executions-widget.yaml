@@ -9,7 +9,8 @@
 # nothing throws.
 $sources:
     recent:
-        url: GET /api/modules/flow/widgets/executions
+        $type: http
+        url: /api/modules/flow/widgets/executions
         poll: 30s
 
 $type: VerticalStack

@@ -14,7 +14,8 @@
 # daily files, which rotate away.
 $sources:
     logs:
-        url: GET /api/modules/flow/executions/{id}/logs
+        $type: http
+        url: /api/modules/flow/executions/{id}/logs
         params:
             id: $route.id
             step: $urlParam.step

@@ -23,17 +23,23 @@
 # Slot "flow:executions-actions" (manifest expose.slots): other modules add page-level buttons next to the filters.
 $sources:
     actions:
-        url: GET /api/slots/flow:executions-actions
+        $type: http
+        url: /api/slots/flow:executions-actions
     projectLinks:
-        url: GET /api/slots/flow:executions-project-header
+        $type: http
+        url: /api/slots/flow:executions-project-header
     rowLinks:
-        url: GET /api/slots/flow:execution-row-links
+        $type: http
+        url: /api/slots/flow:execution-row-links
     rowActions:
-        url: GET /api/slots/flow:execution-row-actions
+        $type: http
+        url: /api/slots/flow:execution-row-actions
     flows:
-        url: GET /api/modules/flow/flows?limit=8
+        $type: http
+        url: /api/modules/flow/flows?limit=8
     executions:
-        url: GET /api/modules/flow/executions
+        $type: http
+        url: /api/modules/flow/executions
         params:
             status: $urlParam.status
             flowContains: $urlParam.flow

@@ -44,7 +44,7 @@ const manifest = JSON.parse(readFileSync(join(packageDir, 'manifest.json'), 'utf
 	extensionPoints: ManifestPoint[];
 	expose?: { slots?: Record<string, { accepts: string[] }> };
 };
-const SLOT_URL = /^GET \/api\/slots\/flow:([a-z][a-z0-9-]*)$/;
+const SLOT_URL = /^\/api\/slots\/flow:([a-z][a-z0-9-]*)$/;
 
 interface ParsedView {
 	file: string;
@@ -94,17 +94,35 @@ function collectNodes(node: unknown, type: string, found: Record<string, unknown
 }
 
 interface SourceSpec {
+	$type: string;
 	url: string;
+	method?: string;
 	params?: Record<string, string>;
 }
 
+/** The $sources of a view. Each entry must be a typed HTTP source (`$type: http` + `url`, GET implicit), nothing else. */
 function sourcesOf(view: ParsedView): { name: string; spec: SourceSpec }[] {
 	const sources = view.document['$sources'];
 	if (sources === undefined) return [];
-	return Object.entries(sources as Record<string, SourceSpec | string>).map(([name, raw]) => ({
-		name,
-		spec: typeof raw === 'string' ? { url: raw } : raw,
-	}));
+	return Object.entries(sources as Record<string, unknown>).map(([name, raw]) => {
+		const where = `$sources.${name} of ${view.file}`;
+		if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+			throw new Error(`${where} must be a mapping '{ $type: http, url: /api/... }', got ${JSON.stringify(raw)}.`);
+		}
+		const spec = raw as SourceSpec;
+		if (spec.$type !== 'http') {
+			throw new Error(`${where} must have '$type: http', got ${JSON.stringify(spec.$type)}.`);
+		}
+		if (typeof spec.url !== 'string' || !spec.url.startsWith('/')) {
+			throw new Error(
+				`${where} must have a 'url' path starting with '/' (no 'GET ' prefix, GET is implicit), got ${JSON.stringify(spec.url)}.`
+			);
+		}
+		if (spec.method !== undefined && spec.method !== 'GET') {
+			throw new Error(`${where} must only read (GET), got method ${JSON.stringify(spec.method)}.`);
+		}
+		return { name, spec };
+	});
 }
 
 interface Alternative {
@@ -342,7 +360,7 @@ describe('execution logs page', () => {
 
 	it('reads the logs route of the run in the URL with the filters, the page and the page size', () => {
 		const logs = sourcesOf(parseView(file)).find(source => source.name === 'logs');
-		expect(logs?.spec.url).toBe('GET /api/modules/flow/executions/{id}/logs');
+		expect(logs?.spec.url).toBe('/api/modules/flow/executions/{id}/logs');
 		expect(logs?.spec.params).toEqual({
 			id: '$route.id',
 			step: '$urlParam.step',
@@ -908,10 +926,10 @@ describe('every $sources url is served by the backend', () => {
 		for (const { name, spec } of sourcesOf(view)) {
 			// A slot source is served by app-core itself (GET /api/slots/flow:<slot>), checked in 'extension slots'.
 			if (SLOT_URL.test(spec.url)) continue;
-			const match = /^GET \/api\/modules\/flow(\/[^?\s]*)(\?.*)?$/.exec(spec.url);
+			const match = /^\/api\/modules\/flow(\/[^?\s]*)(\?.*)?$/.exec(spec.url);
 			expect(
 				match,
-				`$sources.${name} of ${file}: '${spec.url}' must be 'GET ${MODULE_API_PREFIX}/<route>' (this module only reads)`
+				`$sources.${name} of ${file}: '${spec.url}' must be '${MODULE_API_PREFIX}/<route>' (this module only reads)`
 			).not.toBeNull();
 			const subPath = match![1]!;
 			for (const placeholder of [...subPath.matchAll(/\{(\w+)\}/g)].map(m => m[1]!)) {
@@ -1041,7 +1059,7 @@ describe('extension slots', () => {
 			const match = url === undefined ? null : SLOT_URL.exec(url);
 			if (!items.startsWith('$sources.') || match === null) {
 				throw new Error(
-					`${file}: ExtensionSlot items '${items}' must be a $sources entry 'GET /api/slots/flow:<slot>', got '${String(url)}'`
+					`${file}: ExtensionSlot items '${items}' must be a $sources entry '{ $type: http, url: /api/slots/flow:<slot> }', got '${String(url)}'`
 				);
 			}
 			return match[1]!;
@@ -1116,9 +1134,7 @@ describe('dashboard widget', () => {
 
 	it('reads the executions digest, nothing else', () => {
 		expect(widgetPoint, 'manifest.json declares no dashboard widget').toBeDefined();
-		expect(sourcesOf(widget).map(source => source.spec.url)).toEqual([
-			`GET ${MODULE_API_PREFIX}/widgets/executions`,
-		]);
+		expect(sourcesOf(widget).map(source => source.spec.url)).toEqual([`${MODULE_API_PREFIX}/widgets/executions`]);
 	});
 
 	it('is one design: no A/B test, three condensed counters on one row, the bars, the latest runs, the buttons', () => {
@@ -1362,7 +1378,7 @@ describe('worker pages', () => {
 	it('reads the logs route of its own worker, with the id of the page path and the tail size of the URL', () => {
 		expect(sourcesOf(detail).map(source => ({ url: source.spec.url, params: source.spec.params }))).toEqual([
 			{
-				url: `GET ${MODULE_API_PREFIX}/workers/{workerId}/logs`,
+				url: `${MODULE_API_PREFIX}/workers/{workerId}/logs`,
 				params: { workerId: '$route.workerId', lines: '$urlParam.lines' },
 			},
 		]);
@@ -1385,8 +1401,8 @@ describe('worker pages', () => {
 	it('the workers page reads the live list and the recent logs, and each table column is a field its route sends', () => {
 		const page = parseView('workers-page.yaml');
 		expect(sourcesOf(page).map(source => source.spec.url)).toEqual([
-			`GET ${MODULE_API_PREFIX}/workers`,
-			`GET ${MODULE_API_PREFIX}/workers/recent`,
+			`${MODULE_API_PREFIX}/workers`,
+			`${MODULE_API_PREFIX}/workers/recent`,
 		]);
 		const [live, recent] = collectNodes(page.document, 'DataTable').slice(0, 2);
 		const keys = (table: Record<string, unknown> | undefined): unknown[] =>

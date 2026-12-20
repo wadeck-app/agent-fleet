@@ -1,7 +1,7 @@
 import { FLOW_ACTION_SLOT_ACCEPTS, FLOW_EXPOSED_SLOTS, FLOW_PROJECT_SLOTS, FLOW_PROJECT_SLOT_ACCEPTS } from 'flow-core';
 import { removeTempDirectory } from 'flow-core/testing';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,9 +11,16 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // real `app-core-cli check` (the checker `package` and the load use) on throwaway contributors against the real manifest.
 const packageDir = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const cliBundle = join(packageDir, '../../node_modules/@wadeck-app/app-core-cli/dist/cli.bundle.js');
+const flowChartSourceDir = join(packageDir, '../app-module-flow-chart');
+const installedModules = join(packageDir, '../../node_modules');
+// What the build of the modules resolves: a real node_modules folder (a link is refused at the module root) holding links to these.
+const LINKED_INSTALLS = ['@wadeck-app', '@xyflow', 'dagre', 'flow-core', 'react', 'react-dom', 'react-router-dom'];
 // Created in beforeAll, not at import: an import without a run (filtered, collected only) must not leave a directory.
 let WORK_DIR: string;
 let providerDir: string;
+let flowChartDir: string;
+// The junctions that let the temp copies resolve their dependencies; removed as links, before the recursive removal.
+const installLinks: string[] = [];
 const STUB_BACKEND = 'export default function () {}\n';
 
 function runCli(args: string[], cwd: string) {
@@ -36,7 +43,10 @@ function makeContributor(name: string, slot: string, views: Record<string, strin
 		label: file,
 		view: { type: 'path', value: `./src/dsl-views/${file}` },
 	}));
-	writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ id: name, requires: { flow: '*' }, extensionPoints }));
+	writeFileSync(
+		join(dir, 'manifest.json'),
+		JSON.stringify({ id: name, requires: { flow: '*', 'flow-chart': '*' }, extensionPoints })
+	);
 	writeFileSync(
 		join(dir, 'package.json'),
 		JSON.stringify({
@@ -54,34 +64,84 @@ function makeContributor(name: string, slot: string, views: Record<string, strin
 }
 
 function checkContributor(dir: string) {
-	return runCli(['check', dir, '--link', `app-module-flow=${providerDir}`], packageDir);
+	return runCli(
+		['check', dir, '--link', `app-module-flow=${providerDir}`, '--link', `flow-chart=${flowChartDir}`],
+		packageDir
+	);
+}
+
+/**
+ * Packages a throwaway copy of a real module (manifest, package.json and `copied` folders; the backend is a stub, the
+ * check reads none). `package` resolves dsl-renderer, dsl-ui and the module dependencies from the module directory, and a copy under
+ * the OS temp directory has no node_modules above it: a junction to the repository install gives it that.
+ */
+function packageCopy(
+	sourceDir: string,
+	copyDir: string,
+	copied: string[],
+	componentsRegistry: string | undefined,
+	links: string[] = []
+): void {
+	mkdirSync(join(copyDir, 'src/backend'), { recursive: true });
+	cpSync(join(sourceDir, 'manifest.json'), join(copyDir, 'manifest.json'));
+	cpSync(join(sourceDir, 'package.json'), join(copyDir, 'package.json'));
+	for (const folder of copied) {
+		cpSync(join(sourceDir, folder), join(copyDir, folder), {
+			recursive: true,
+			filter: source => !/\.test\.tsx?$/.test(source),
+		});
+	}
+	writeFileSync(join(copyDir, 'src/backend/index.ts'), STUB_BACKEND);
+	if (componentsRegistry !== undefined) {
+		mkdirSync(join(copyDir, 'src/dsl-components'), { recursive: true });
+		writeFileSync(join(copyDir, 'src/dsl-components/index.ts'), componentsRegistry);
+	}
+	writeFileSync(join(copyDir, '.gitignore'), 'dist-module\n');
+	mkdirSync(join(copyDir, 'node_modules'), { recursive: true });
+	for (const name of LINKED_INSTALLS) {
+		const installLink = join(copyDir, 'node_modules', name);
+		symlinkSync(join(installedModules, name), installLink, 'junction');
+		installLinks.push(installLink);
+	}
+	const packaged = runCli(['package', '.', ...links.flatMap(link => ['--link', link])], copyDir);
+	if (packaged.status !== 0) {
+		throw new Error(
+			`Could not package a copy of ${sourceDir} for the refusal test (the contributor checks link it as a built module):\n${packaged.output}`
+		);
+	}
 }
 
 beforeAll(() => {
 	WORK_DIR = mkdtempSync(join(tmpdir(), 'flow-slot-refusal-'));
 	providerDir = join(WORK_DIR, 'provider');
+	flowChartDir = join(WORK_DIR, 'flow-chart');
 	if (!existsSync(cliBundle)) {
 		throw new Error(`app-core-cli is not installed at ${cliBundle}: run "npm install" at the repository root.`);
 	}
-	// The real manifest and views of the flow module; the backend is a stub, the check reads neither.
-	mkdirSync(join(providerDir, 'src/backend'), { recursive: true });
-	cpSync(join(packageDir, 'manifest.json'), join(providerDir, 'manifest.json'));
-	cpSync(join(packageDir, 'package.json'), join(providerDir, 'package.json'));
-	cpSync(join(packageDir, 'src/dsl-views'), join(providerDir, 'src/dsl-views'), { recursive: true });
-	writeFileSync(join(providerDir, 'src/backend/index.ts'), 'export default function () {}\n');
-	// The manifest declares a dslLib, so the check wants the entry; an empty registry keeps the copy free of the markdown dependencies.
-	mkdirSync(join(providerDir, 'src/dsl-components'), { recursive: true });
-	writeFileSync(join(providerDir, 'src/dsl-components/index.ts'), 'export default [];\n');
-	writeFileSync(join(providerDir, '.gitignore'), 'dist-module\n');
-	const packaged = runCli(['package', '.'], providerDir);
-	if (packaged.status !== 0) {
-		throw new Error(`Could not package a copy of the flow module for the refusal test:\n${packaged.output}`);
+	if (!existsSync(join(installedModules, '@wadeck-app/dsl-renderer'))) {
+		throw new Error(
+			`The repository dependencies are not installed at ${installedModules}: run "npm install" at the repository root.`
+		);
 	}
-});
+	// The real manifest and views of the flow module. The manifest declares a dslLib, so the check wants the entry; an
+	// empty registry keeps the copy free of the markdown dependencies.
+	packageCopy(packageDir, providerDir, ['src/dsl-views'], 'export default [];\n');
+	// The real flow-chart module, built here: the check reads its known keys, and nothing may rely on a build in the repository.
+	packageCopy(
+		flowChartSourceDir,
+		flowChartDir,
+		['src/commons', 'src/dsl-components', 'src/dsl-forks', 'src/dsl-views'],
+		undefined,
+		[`flow=${providerDir}`]
+	);
+	// Two real `app-core-cli package` runs: under a loaded machine they exceed the 10 s default hook timeout (measured: the full suite failed with "Hook timed out in 10000ms").
+}, 120_000);
 
 // The checker runs with the package as cwd, not inside WORK_DIR. Measured: with the contributor dir as cwd the last one
 // survived 3 runs out of 7 (EPERM, cause of the lock not identified); with the package as cwd, 0 out of 6+.
 afterAll(() => {
+	// Removing a junction with rmdir deletes the link only, never the repository install it points to.
+	for (const link of installLinks) if (existsSync(link)) rmdirSync(link);
 	if (WORK_DIR !== undefined) removeTempDirectory(WORK_DIR);
 });
 
@@ -114,13 +174,18 @@ describe('the platform refuses a contribution outside the action-slot contract',
 		expect(status, output).toBe(0);
 	});
 
-	// The platform checks the ROOT $type only: the style is protected by the component itself (FlowChartLink refuses
-	// any key outside its contract), not by `accepts`. This documents that limit so nobody relies on it.
-	it('does not look at the props of an accepted root', () => {
+	// `accepts` only looks at the ROOT $type. The style is protected by the key check against the known keys of the
+	// component (the renderer ignores a key outside its contract, so the check reports it as an error).
+	it('refuses the keys outside the contract of an accepted root, not through `accepts`', () => {
 		const dir = makeContributor('restyled', 'flow:execution-actions', {
 			'link.yaml': '$type: flow-chart:FlowChartLink\ntarget: index\nvariant: primary\nclassName: x\n',
 		});
-		expect(checkContributor(dir).status).toBe(0);
+		const { status, output } = checkContributor(dir);
+		expect(status, output).not.toBe(0);
+		expect(output).toContain('unknown key "variant"');
+		expect(output).toContain('unknown key "className"');
+		expect(output).toContain('Known keys: executionId, flowId, target');
+		expect(output).not.toContain('which accepts only');
 	});
 });
 

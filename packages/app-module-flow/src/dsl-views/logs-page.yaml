@@ -1,7 +1,8 @@
 # Daemon log (`flow logs`): the tail of one day. ?date=YYYY-MM-DD picks the day (UTC, default today), ?lines=<n> the tail size.
 $sources:
     logs:
-        url: GET /api/modules/flow/logs
+        $type: http
+        url: /api/modules/flow/logs
         params:
             date: $urlParam.date
             lines: $urlParam.lines

@@ -2,7 +2,8 @@
 $sources:
     plugin:
         # A placeholder is filled from params; the module id stays literal.
-        url: GET /api/modules/flow/plugins/{id}
+        $type: http
+        url: /api/modules/flow/plugins/{id}
         params:
             id: $route.id
 

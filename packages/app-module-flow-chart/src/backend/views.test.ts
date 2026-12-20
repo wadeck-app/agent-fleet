@@ -55,17 +55,35 @@ function collectStrings(node: unknown, key: string, found: string[] = []): strin
 }
 
 interface SourceSpec {
+	$type: string;
 	url: string;
+	method?: string;
 	params?: Record<string, string>;
 }
 
+/** The $sources of a view. Each entry must be a typed HTTP source (`$type: http` + `url`, GET implicit), nothing else. */
 function sourcesOf(view: ParsedView): { name: string; spec: SourceSpec }[] {
 	const sources = view.document['$sources'];
 	if (sources === undefined) return [];
-	return Object.entries(sources as Record<string, SourceSpec | string>).map(([name, raw]) => ({
-		name,
-		spec: typeof raw === 'string' ? { url: raw } : raw,
-	}));
+	return Object.entries(sources as Record<string, unknown>).map(([name, raw]) => {
+		const where = `$sources.${name} of ${view.file}`;
+		if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+			throw new Error(`${where} must be a mapping '{ $type: http, url: /api/... }', got ${JSON.stringify(raw)}.`);
+		}
+		const spec = raw as SourceSpec;
+		if (spec.$type !== 'http') {
+			throw new Error(`${where} must have '$type: http', got ${JSON.stringify(spec.$type)}.`);
+		}
+		if (typeof spec.url !== 'string' || !spec.url.startsWith('/')) {
+			throw new Error(
+				`${where} must have a 'url' path starting with '/' (no 'GET ' prefix, GET is implicit), got ${JSON.stringify(spec.url)}.`
+			);
+		}
+		if (spec.method !== undefined && spec.method !== 'GET') {
+			throw new Error(`${where} must only read (GET), got method ${JSON.stringify(spec.method)}.`);
+		}
+		return { name, spec };
+	});
 }
 
 const viewFiles = readdirSync(viewsDir).filter(file => /\.ya?ml$/.test(file));
@@ -103,10 +121,10 @@ describe('every $sources url is served by the backend', () => {
 
 	it.each(viewFiles)('%s', file => {
 		for (const { name, spec } of sourcesOf(parseView(file))) {
-			const match = /^GET \/api\/modules\/flow-chart(\/[^?\s]*)(\?.*)?$/.exec(spec.url);
+			const match = /^\/api\/modules\/flow-chart(\/[^?\s]*)(\?.*)?$/.exec(spec.url);
 			expect(
 				match,
-				`$sources.${name} of ${file}: '${spec.url}' must be 'GET ${MODULE_API_PREFIX}/<route>' (this module only reads)`
+				`$sources.${name} of ${file}: '${spec.url}' must be '${MODULE_API_PREFIX}/<route>' (this module only reads)`
 			).not.toBeNull();
 			const route = `GET ${match![1]!.replace(/\{(\w+)\}/g, ':$1')}`;
 			expect(

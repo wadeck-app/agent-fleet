@@ -1,9 +1,11 @@
 # Workers (`flow worker list`): live workers, declared sources, and why the list is empty when it is.
 $sources:
     workers:
-        url: GET /api/modules/flow/workers
+        $type: http
+        url: /api/modules/flow/workers
     recent:
-        url: GET /api/modules/flow/workers/recent
+        $type: http
+        url: /api/modules/flow/workers/recent
 
 $type: PageContent
 sections:
