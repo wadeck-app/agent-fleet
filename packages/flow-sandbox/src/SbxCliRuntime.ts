@@ -57,6 +57,15 @@ const DEFAULT_CREATE_TIMEOUT_MS = 600_000;
 const EXEC_SANDBOX_NOT_FOUND_EXIT_CODE = 125;
 /** Largest timer value Node accepts; stands for "no limit". */
 const NO_TIMEOUT_MS = 2 ** 31 - 1;
+/** Variables whose value is printed in the set-custom spawn line (FLOW-62); every other value stays out of the log. */
+const SPAWN_LOG_VALUE_VARIABLES = [
+	'HOME',
+	'USERPROFILE',
+	'XDG_RUNTIME_DIR',
+	'XDG_CONFIG_HOME',
+	'XDG_DATA_HOME',
+	'DOCKER_HOST',
+];
 /** sbx 0.51.0 refuses `secret set-custom --header` without --cloud with this text (live probe). */
 const HEADER_CLOUD_ONLY = /--header is only supported with --cloud/;
 
@@ -301,7 +310,9 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 			return args;
 		};
 		try {
-			await this.runChecked(build(request.header), this.commandTimeoutMs, request.sandbox);
+			await this.runChecked(build(request.header), this.commandTimeoutMs, request.sandbox, undefined, binary =>
+				this.logSetCustomSpawn(request.sandbox, binary, build(request.header))
+			);
 		} catch (error) {
 			if (
 				request.header === undefined ||
@@ -315,8 +326,31 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 				'sbx does not accept --header for a local secret (older sbx): registered without it; the placeholder is replaced wherever the sandbox sends it';
 			if (this.options.log !== undefined) this.options.log.info(notice);
 			else console.error(`info: ${notice}`);
-			await this.runChecked(build(undefined), this.commandTimeoutMs, request.sandbox);
+			await this.runChecked(build(undefined), this.commandTimeoutMs, request.sandbox, undefined, binary =>
+				this.logSetCustomSpawn(request.sandbox, binary, build(undefined))
+			);
 		}
+	}
+
+	/**
+	 * One info line with what the child of `sbx secret set-custom` really gets, to compare with a hand-made spawn (FLOW-62).
+	 * Environment values are never printed except the SPAWN_LOG_VALUE_VARIABLES, the PATH length and SBX_* as <set>.
+	 */
+	private logSetCustomSpawn(sandbox: string, binary: SbxBinary, args: readonly string[]): void {
+		const log = this.options.log;
+		if (log === undefined) return;
+		const names = Object.keys(this.env).sort();
+		const values: string[] = SPAWN_LOG_VALUE_VARIABLES.map(name => {
+			const value = this.env[name];
+			return `${name}=${value === undefined ? '<unset>' : JSON.stringify(value)}`;
+		});
+		values.push(`PATH_length=${this.env['PATH']?.length ?? this.env['Path']?.length ?? '<unset>'}`);
+		for (const name of names) if (name.startsWith('SBX_')) values.push(`${name}=<set>`);
+		// SbxProcess sets no cwd (the child inherits ours) and ignores stdin when the request has none.
+		log.info(
+			`sbx secret set-custom spawn: sandbox=${sandbox} binary=${binary.command} argv=${JSON.stringify([...binary.prefixArgs, ...args])} ` +
+				`cwd=${process.cwd()} stdin=none env=names[${names.join(',')}] values[${values.join(' ')}]`
+		);
 	}
 
 	async setServiceSecret(request: ServiceSecretRequest): Promise<void> {
@@ -421,10 +455,13 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 		args: readonly string[],
 		timeoutMs: number,
 		sandbox?: string,
-		stdin?: string
+		stdin?: string,
+		beforeRun?: (binary: SbxBinary) => void
 	): Promise<SbxProcessResult> {
 		await this.ensureVerified();
-		const result = await this.process.run({ binary: this.requireBinary(), args, env: this.env, timeoutMs, stdin });
+		const binary = this.requireBinary();
+		beforeRun?.(binary);
+		const result = await this.process.run({ binary, args, env: this.env, timeoutMs, stdin });
 		this.throwIfFailed(args, result, sandbox);
 		return result;
 	}

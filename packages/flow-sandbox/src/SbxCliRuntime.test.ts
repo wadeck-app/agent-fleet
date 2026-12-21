@@ -602,27 +602,27 @@ describe('SbxCliRuntime network rules and secrets', () => {
 			expect(calls[0]?.argv).toContain('--header');
 			expect(calls[1]?.argv).not.toContain('--header');
 			expect(harness.state().secrets).toHaveLength(1);
-			expect(log.lines).toEqual([
+			expect(log.lines.filter(line => !line.includes('set-custom spawn:'))).toEqual([
 				'info: sbx does not accept --header for a local secret (older sbx): registered without it; the placeholder is replaced wherever the sandbox sends it',
 			]);
 		}
 	);
 
 	it.concurrent(
-		'accepts --header in one call without a log line, and propagates any other failure after one call',
+		'accepts --header in one call without a notice line, and propagates any other failure after one call',
 		async ({ onTestFinished }) => {
 			const log = new RecordingSandboxLog();
 			const accepted = await boxed(onTestFinished, undefined, { log });
 			await accepted.runtime.setSecret({ ...HEADER_REQUEST, header: 'Authorization' });
 			expect(accepted.harness.callsWithVerb('secret', 'set-custom')).toHaveLength(1);
-			expect(log.lines).toEqual([]);
+			expect(log.lines.filter(line => !line.includes('set-custom spawn:'))).toEqual([]);
 
 			// No sandbox "box-1": sbx fails with its own error, which is not the --header refusal.
 			const other = world(onTestFinished, undefined, { log });
 			const error = await rejection(other.runtime.setSecret({ ...HEADER_REQUEST, header: 'Authorization' }));
 			expect(error.kind).toBe('not-found');
 			expect(other.harness.callsWithVerb('secret', 'set-custom')).toHaveLength(1);
-			expect(log.lines).toEqual([]);
+			expect(log.lines.filter(line => !line.includes('set-custom spawn:'))).toEqual([]);
 		}
 	);
 
@@ -914,4 +914,93 @@ describe('SbxCliRuntime notices printed by sbx itself', () => {
 			expect(printed.stderr).toBe(`${other}\n`);
 		}
 	);
+});
+
+describe('SbxCliRuntime set-custom spawn diagnostics (FLOW-62)', () => {
+	const REQUEST = { ...HEADER_REQUEST, header: 'Authorization', valueCommand: 'cat /tmp/some dir/secret file' };
+	const PREFIX = 'info: sbx secret set-custom spawn: ';
+
+	function spawnLines(log: RecordingSandboxLog): string[] {
+		return log.lines.filter(line => line.startsWith(PREFIX));
+	}
+
+	it.concurrent(
+		'logs one spawn line per set-custom attempt before it runs, with argv as a JSON array where --command is followed by exactly one entry',
+		async ({ onTestFinished }) => {
+			const log = new RecordingSandboxLog();
+			const { harness, runtime } = await boxed(onTestFinished, undefined, { log });
+
+			await runtime.setSecret(REQUEST);
+
+			const lines = spawnLines(log);
+			expect(lines).toHaveLength(1);
+			const line = lines[0] ?? '';
+			expect(line).toMatch(/^info: sbx secret set-custom spawn: sandbox=box-1 binary=\S.* argv=\[/);
+			const argv = JSON.parse(/ argv=(\[.*?\]) cwd=/.exec(line)?.[1] ?? 'null') as string[];
+			const commandIndex = argv.indexOf('--command');
+			expect(argv.slice(commandIndex)).toEqual(['--command', 'cat /tmp/some dir/secret file']);
+			expect(argv).toContain('flow-ph-0123456789');
+			expect(line).toContain(` cwd=${process.cwd()} stdin=none env=`);
+			expect(harness.callsWithVerb('secret', 'set-custom')).toHaveLength(1);
+		}
+	);
+
+	it.concurrent(
+		'logs one line per attempt on the --header retry, and the line comes before the run',
+		async ({ onTestFinished }) => {
+			const log = new RecordingSandboxLog();
+			const { runtime } = await boxed(onTestFinished, 'local-header-refused', { log });
+
+			await runtime.setSecret(REQUEST);
+
+			expect(log.lines.map(line => (line.startsWith(PREFIX) ? 'spawn' : 'other'))).toEqual([
+				'spawn',
+				'other',
+				'spawn',
+			]);
+			expect(spawnLines(log)[0]).toContain('"--header"');
+			expect(spawnLines(log)[1]).not.toContain('"--header"');
+		}
+	);
+
+	it.concurrent(
+		'prints the whitelisted variables, the PATH length, SBX_* names as <set> and no other environment value',
+		async ({ onTestFinished }) => {
+			const log = new RecordingSandboxLog();
+			const harness = new MockSbxHarness();
+			onTestFinished(() => harness.dispose());
+			const env: NodeJS.ProcessEnv = {
+				...harness.env(),
+				HOME: '/home/someone',
+				DOCKER_HOST: 'npipe:////./pipe/docker',
+				PATH: '/aaa:/bbb',
+				SBX_TOKEN_VALUE: 'sbx-value-must-not-appear',
+				UNRELATED_API_KEY: 'unrelated-value-must-not-appear',
+			};
+			delete env['XDG_RUNTIME_DIR'];
+			const runtime = harness.runtime({ log, env });
+			await runtime.create(createRequest(harness.makeDirectory('ws-'), harness.makeDirectory('meta-')));
+
+			await runtime.setSecret(REQUEST);
+
+			const line = spawnLines(log)[0] ?? '';
+			expect(line).toContain('HOME="/home/someone"');
+			expect(line).toContain('DOCKER_HOST="npipe:////./pipe/docker"');
+			expect(line).toContain('XDG_RUNTIME_DIR=<unset>');
+			expect(line).toContain('PATH_length=9');
+			expect(line).toContain('SBX_TOKEN_VALUE=<set>');
+			expect(line).toContain('UNRELATED_API_KEY');
+			expect(line).not.toContain('sbx-value-must-not-appear');
+			expect(line).not.toContain('unrelated-value-must-not-appear');
+			expect(line).not.toContain('/aaa:/bbb');
+		}
+	);
+
+	it.concurrent('does not throw when no log is given', async ({ onTestFinished }) => {
+		const { harness, runtime } = await boxed(onTestFinished);
+
+		await runtime.setSecret(REQUEST);
+
+		expect(harness.callsWithVerb('secret', 'set-custom')).toHaveLength(1);
+	});
 });
