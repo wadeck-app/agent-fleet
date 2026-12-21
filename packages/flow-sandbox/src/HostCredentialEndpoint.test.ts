@@ -367,7 +367,7 @@ describe('HostCredentialEndpoint serving', () => {
 		const { endpoint, port, source, log } = await started();
 		const secret = endpoint.registerSandbox('box-1', ['claude']);
 		const wrong = 'f'.repeat(64);
-		const placeholder = `fwph${'a'.repeat(32)}`;
+		const placeholder = `gwph${'a'.repeat(32)}`;
 		const almost = `${secret.slice(0, -1)}${secret.endsWith('0') ? '1' : '0'}`;
 
 		for (const presented of [wrong, placeholder, almost]) {
@@ -394,8 +394,15 @@ describe('HostCredentialEndpoint serving', () => {
 
 		expect(result.status).toBe(403);
 		expect(log.text()).toContain('the bearer value is still a placeholder');
-		expect(log.text()).toContain('flow-ph-... from an older wrapper');
+		expect(log.text()).toContain('fwph.../flow-ph-... from an older wrapper');
 		expect(log.text()).not.toContain(legacy);
+
+		const previous = `fwph${'c'.repeat(32)}`;
+		const previousResult = await request(port, '/credentials?profile=claude', { headers: bearer(previous) });
+
+		expect(previousResult.status).toBe(403);
+		expect(log.lines.filter(line => line.includes('still a placeholder'))).toHaveLength(2);
+		expect(log.text()).not.toContain(previous);
 
 		const other = await started();
 		await request(other.port, '/credentials?profile=claude', { headers: bearer('f'.repeat(64)) });

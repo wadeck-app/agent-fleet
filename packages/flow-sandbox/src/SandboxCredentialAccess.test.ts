@@ -85,7 +85,7 @@ async function fixture(
 		log,
 		...(overrides.fixedPlaceholder === false
 			? {}
-			: { generatePlaceholder: () => 'fwphfixedplaceholder0123456789ab' }),
+			: { generatePlaceholder: () => 'gwphfixedplaceholder0123456789ab' }),
 	});
 	return { runtime, endpoint, access, log, tempDirectory, exported };
 }
@@ -114,7 +114,7 @@ describe('SandboxCredentialAccess.attach', () => {
 		expect(handle.env).toEqual({
 			AWS_CONFIG_FILE: '/home/agent/.flow-credentials/aws-config',
 			AWS_REGION: 'us-east-1',
-			FLOW_CREDENTIAL_TOKEN: 'fwphfixedplaceholder0123456789ab',
+			FLOW_CREDENTIAL_TOKEN: 'gwphfixedplaceholder0123456789ab',
 		});
 		const state = runtime.state('box-1');
 		expect([...state.networkRules]).toEqual([
@@ -128,7 +128,7 @@ describe('SandboxCredentialAccess.attach', () => {
 			sandbox: 'box-1',
 			hosts: ['localhost', 'host.docker.internal'],
 			envVar: 'FLOW_CREDENTIAL_TOKEN',
-			placeholder: 'fwphfixedplaceholder0123456789ab',
+			placeholder: 'gwphfixedplaceholder0123456789ab',
 			// sbx 0.55.0 does not apply its default headers on host.docker.internal (measured): the VM script sends Authorization.
 			header: 'Authorization',
 		});
@@ -147,15 +147,15 @@ describe('SandboxCredentialAccess.attach', () => {
 		expect(log.text()).not.toContain(secret);
 	});
 
-	it('generates a fwph placeholder with 128 random bits by default, different for each sandbox access', async () => {
+	it('generates a gwph placeholder with 128 random bits by default, different for each sandbox access', async () => {
 		const first = await fixture({ fixedPlaceholder: false });
 		const second = await fixture({ fixedPlaceholder: false });
 
 		const a = await first.access.attach(request);
 		const b = await second.access.attach(request);
 
-		expect(a.env['FLOW_CREDENTIAL_TOKEN']).toMatch(/^fwph[0-9a-f]{32}$/);
-		expect(b.env['FLOW_CREDENTIAL_TOKEN']).toMatch(/^fwph[0-9a-f]{32}$/);
+		expect(a.env['FLOW_CREDENTIAL_TOKEN']).toMatch(/^gwph[0-9a-f]{32}$/);
+		expect(b.env['FLOW_CREDENTIAL_TOKEN']).toMatch(/^gwph[0-9a-f]{32}$/);
 		expect(a.env['FLOW_CREDENTIAL_TOKEN']).not.toBe(b.env['FLOW_CREDENTIAL_TOKEN']);
 	});
 

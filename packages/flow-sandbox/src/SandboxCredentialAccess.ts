@@ -19,7 +19,7 @@ export interface SandboxCredentialAccessOptions {
 	/** Host directory for the private secret files. Must not be inside a mount. */
 	tempDirectory: string;
 	log: SandboxLog;
-	/** Placeholder generator. Default: `fwph` plus 16 random bytes in hex (sbx 0.55.0 does not substitute `flow-ph-` placeholders, measured). Injected for tests only. */
+	/** Placeholder generator. Default: `gwph` plus 16 random bytes in hex (sbx 0.55.0 did not substitute `flow-ph-` nor `fwph` + hex, measured; see CredentialPlaceholder). Injected for tests only. */
 	generatePlaceholder?: () => string;
 }
 
