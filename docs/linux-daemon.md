@@ -43,8 +43,9 @@ ExecStart=/usr/local/bin/flow
 Environment=FLOW_DAEMON_MODE=1
 # Without it the daemon exits when idle and, being a clean exit, is not restarted.
 Environment=FLOW_DAEMON_NO_IDLE_STOP=1
-# Only if `node` is not in /usr/bin (nvm, fnm): the shim (`#!/usr/bin/env node`) looks `node` up in PATH.
-# Environment=PATH=/home/<user>/.nvm/versions/node/<version>/bin:/usr/local/bin:/usr/bin:/bin
+# Needed if `node` is not in /usr/bin (nvm, fnm: the shim looks `node` up in PATH), or `aws` is not (sandbox source: ~/.local/bin).
+# It replaces the whole PATH: keep /usr/bin (`systemd-inhibit`).
+# Environment=PATH=/home/<user>/.local/bin:/home/<user>/.nvm/versions/node/<version>/bin:/usr/local/bin:/usr/bin:/bin
 Restart=on-failure
 RestartSec=5
 
@@ -62,6 +63,7 @@ systemctl --user enable --now flow-daemon
 - Check: `systemctl --user status flow-daemon`, `journalctl --user -u flow-daemon`, `flow status` (`[flow] running  pid=...`).
 - Stop: `systemctl --user stop flow-daemon` (or `flow stop`; with `Restart=on-failure` a `flow stop` ending in exit 0 is not restarted). Disable at boot: `systemctl --user disable flow-daemon`.
 - With the unit active, `flow run` finds the live daemon and starts none.
+- A sandbox source runs `aws configure export-credentials` before each model step: without `aws` in the daemon's PATH the step stays queued (`flow logs`: `Step <id> stays queued: ... The AWS CLI ("aws") cannot be started on the host`) until it fails after `worker.notReadyMaxWaitSeconds` (900 s). Add a drop-in, not an edit of the unit: `systemctl --user edit flow-daemon` with `[Service]` and `Environment=PATH=...`, then `systemctl --user restart flow-daemon`. The unit file is the one `systemctl --user show -p FragmentPath flow-daemon` prints.
 
 Alternative without a unit file: `FLOW_DAEMON_NO_IDLE_STOP=1 flow start` in a login session (survives the logout, not a reboot).
 
