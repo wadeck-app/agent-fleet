@@ -2,13 +2,14 @@ name: Cross-OS smoke (advisory)
 
 # Advisory checks of the PUBLISHED flow-cli on macOS and Windows runners. They live in their own workflow so that an unavailable or
 # slow runner (a macOS job was cancelled after 21 min with no runner, run 50844100821) never turns the publish run red or blocks
-# `queue wait ci`. Nothing here gates a publication: it starts after the publish workflow finished successfully.
+# `queue wait ci`. Nothing gates a publication here: the resolve job waits for the publish workflow of the same commit to have
+# published, then the OS jobs test that version.
+# Trigger is `push`, not `workflow_run`: the default branch (main) has no workflows, and GitHub only honours workflow_run and
+# workflow_dispatch from the default branch, so neither would ever start from integration.
 # No pull_request trigger: the publish workflow does not run on pull requests, so there is no published package to test there.
-# Run it by hand for a given commit with workflow_dispatch (sha input).
+# Run it by hand for a given commit with workflow_dispatch (sha input) once this file is on the default branch.
 on:
-    workflow_run:
-        workflows: ['Publish @wadeck-app/flow-cli']
-        types: [completed]
+    push:
         branches: [main, integration]
     workflow_dispatch:
         inputs:
@@ -22,10 +23,10 @@ permissions:
 
 jobs:
     # The published version is not passed between workflows: it is found in the registry by the commit hash it carries
-    # (CalVer YYYY.MM.DD-BBB-<first 8 chars of the sha>).
+    # (CalVer YYYY.MM.DD-BBB-<first 8 chars of the sha>), polled for up to 15 minutes while the publish workflow runs.
     resolve:
-        if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         outputs:
             version: ${{ steps.find.outputs.version }}
         steps:
@@ -38,12 +39,20 @@ jobs:
             - name: Find the published version of the commit
               id: find
               run: |
-                  sha="${{ github.event.inputs.sha || github.event.workflow_run.head_sha }}"
+                  sha="${{ github.event.inputs.sha || github.sha }}"
                   short="${sha:0:8}"
-                  version="$(npm view @wadeck-app/flow-cli versions --json | grep -o "\"[^\"]*-$short\"" | tail -1 | tr -d '"')"
-                  test -n "$version" || { echo "::error::no published @wadeck-app/flow-cli version ends with -$short (the publish job of that commit did not publish, or the sha is wrong)"; exit 1; }
-                  echo "version=$version" >> "$GITHUB_OUTPUT"
-                  echo "published version: $version"
+                  for attempt in $(seq 1 30); do
+                    version="$(npm view @wadeck-app/flow-cli versions --json | grep -o "\"[^\"]*-$short\"" | tail -1 | tr -d '"')"
+                    if [ -n "$version" ]; then
+                      echo "version=$version" >> "$GITHUB_OUTPUT"
+                      echo "published version: $version"
+                      exit 0
+                    fi
+                    echo "attempt $attempt: no published version ends with -$short yet"
+                    sleep 30
+                  done
+                  echo "::error::no published @wadeck-app/flow-cli version ends with -$short after 15 minutes (the publish workflow of that commit did not publish, or the sha is wrong)"
+                  exit 1
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -59,7 +68,7 @@ jobs:
         steps:
             - uses: actions/checkout@v5
               with:
-                  ref: ${{ github.event.inputs.sha || github.event.workflow_run.head_sha }}
+                  ref: ${{ github.event.inputs.sha || github.sha }}
 
             - uses: actions/setup-node@v5
               with:
@@ -123,7 +132,7 @@ jobs:
         steps:
             - uses: actions/checkout@v5
               with:
-                  ref: ${{ github.event.inputs.sha || github.event.workflow_run.head_sha }}
+                  ref: ${{ github.event.inputs.sha || github.sha }}
 
             - uses: actions/setup-node@v5
               with:
