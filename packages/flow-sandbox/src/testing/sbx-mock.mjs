@@ -22,7 +22,8 @@
  *                        `exec opencode ...` then runs that script with the same arguments, environment and standard input (SYNTHETIC: no VM).
  *                        local-header-refused (text of sbx 0.51.0 reported by the live probe: `secret set-custom --header` fails for a local secret),
  *                        bash-canned (SYNTHETIC: `bash` in exec prints SBX_MOCK_BASH_STDOUT instead of running a script, and
- *                        answers the executable lookup; the mock has no VM and no bash), no-bash (SYNTHETIC: every bash exits 127).
+ *                        answers the executable lookup and the credential substitution check with 204; the mock has no VM and no bash),
+ *                        ping-unsubstituted (SYNTHETIC, with bash-canned: the substitution check answers 403), no-bash (SYNTHETIC: every bash exits 127).
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -411,6 +412,11 @@ function runPseudoCommand(sandbox, command, cwd, env) {
 			// SYNTHETIC (scenario bash-canned): no VM, no bash. The executable lookup (`bash -c <script> flow-lookup <names>`)
 			// finds every name; any other bash call (a step's script) prints the canned text and succeeds WITHOUT running it.
 			if (hasScenario('bash-canned')) {
+				// The credential substitution check (`bash -c <curl /ping> flow-credential-check <port>`) prints the HTTP status curl would.
+				if (rest[0] === '-c' && rest[2] === 'flow-credential-check') {
+					process.stdout.write(hasScenario('ping-unsubstituted') ? '403' : '204');
+					return 0;
+				}
 				if (rest[0] === '-c' && rest[2] === 'flow-lookup') {
 					for (const program of rest.slice(3)) process.stdout.write(`${program}=/usr/local/bin/${program}\n`);
 					return 0;

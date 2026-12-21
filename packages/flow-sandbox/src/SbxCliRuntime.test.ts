@@ -862,6 +862,23 @@ describe('SbxCliRuntime notices printed by sbx itself', () => {
 	);
 
 	it.concurrent(
+		'the mock answers the credential substitution check with 204, or 403 under ping-unsubstituted (SYNTHETIC)',
+		async ({ onTestFinished }) => {
+			const ok = world(onTestFinished, 'bash-canned');
+			await ok.runtime.create(createRequest(ok.workspace, ok.meta));
+			const bad = world(onTestFinished, 'bash-canned,ping-unsubstituted');
+			await bad.runtime.create(createRequest(bad.workspace, bad.meta));
+			const check = ['bash', '-c', 'curl ... /ping', 'flow-credential-check', '41234'];
+
+			const accepted = await ok.runtime.exec({ sandbox: 'box-1', command: check });
+			const refused = await bad.runtime.exec({ sandbox: 'box-1', command: check });
+
+			expect(accepted.stdout.trim().endsWith('204')).toBe(true);
+			expect(refused.stdout.trim().endsWith('403')).toBe(true);
+		}
+	);
+
+	it.concurrent(
 		'create fails with the fix when the new sandbox has no bash, naming the sandbox that now exists',
 		async ({ onTestFinished }) => {
 			const { runtime, workspace, meta } = world(onTestFinished, 'no-bash');

@@ -41,6 +41,9 @@ interface Refusal {
 }
 
 type Authorization = { granted: false; refusal: Refusal } | { granted: true; grant: SandboxGrant; alias: string };
+type Authentication = { granted: false; refusal: Refusal } | { granted: true; grant: SandboxGrant };
+
+const SERVED = 'Only GET /credentials?profile=<alias> and GET /ping are served.';
 
 const ALIAS = PROFILE_ALIAS_PATTERN;
 const BEARER = /^Bearer ([A-Za-z0-9._~+/=-]{16,512})$/;
@@ -62,6 +65,8 @@ const STATUS_BY_CODE: Record<AwsCredentialErrorCode, number> = {
  *   for that secret, so the secret itself never enters the VM. The secret maps to the aliases the sandbox may
  *   use; every other alias, an unknown secret or the secret of another sandbox for that alias gets 403.
  * - Serves `GET /credentials?profile=<alias>` with the "process" document of the mapped host profile.
+ * - Serves `GET /ping` (same bearer check, no profile, no credential): the wrapper uses it at preparation time to verify
+ *   that the sbx proxy substitutes the placeholder (SandboxCredentialAccess).
  * - Logs issuance (alias, sandbox, time) and refusals; never a credential, a bearer value or AWS output.
  * - Limits: header size, request time, no request body, concurrent exports.
  *
@@ -257,6 +262,7 @@ export class HostCredentialEndpoint {
 	}
 
 	private async process(request: http.IncomingMessage): Promise<{ status: number; body: unknown }> {
+		if (this.isPing(request)) return this.ping(request);
 		const authorization = this.authorize(request);
 		if (!authorization.granted) {
 			const { refusal } = authorization;
@@ -296,18 +302,58 @@ export class HostCredentialEndpoint {
 		}
 	}
 
+	private isPing(request: http.IncomingMessage): boolean {
+		return new URL(request.url ?? '/', 'http://127.0.0.1').pathname === '/ping';
+	}
+
+	/** Bearer check only: tells the sandbox that its secret reached the wrapper. Issues nothing. */
+	private ping(request: http.IncomingMessage): { status: number; body: unknown } {
+		const authentication = this.authenticate(request);
+		if (!authentication.granted) {
+			const { refusal } = authentication;
+			return { status: refusal.status, body: { error: { code: refusal.code, message: refusal.message } } };
+		}
+		return { status: 200, body: { ok: true } };
+	}
+
 	/** The sandbox and alias of an allowed request, or why it is refused. */
 	private authorize(request: http.IncomingMessage): Authorization {
 		const refuse = (status: number, code: string, message: string): Authorization => ({
 			granted: false,
 			refusal: { status, code, message },
 		});
-		if (request.method !== 'GET') {
-			return refuse(405, 'method-not-allowed', 'Only GET /credentials?profile=<alias> is served.');
-		}
 		const url = new URL(request.url ?? '/', 'http://127.0.0.1');
-		if (url.pathname !== '/credentials') {
-			return refuse(404, 'not-found', 'Only GET /credentials?profile=<alias> is served.');
+		if (request.method === 'GET' && url.pathname !== '/credentials') {
+			return refuse(404, 'not-found', SERVED);
+		}
+		const authentication = this.authenticate(request);
+		if (!authentication.granted) return authentication;
+		const { grant } = authentication;
+		const alias = url.searchParams.get('profile') ?? '';
+		if (!ALIAS.test(alias)) {
+			return refuse(400, 'bad-profile', 'Pass ?profile=<alias> (1 to 64 letters, digits, "_" or "-").');
+		}
+		if (!grant.aliases.has(alias)) {
+			this.options.log.warn(
+				`credential request refused: sandbox=${grant.sandbox} asked for alias "${alias}" outside its set`
+			);
+			return refuse(
+				403,
+				'alias-not-allowed',
+				`Alias "${alias}" is not allowed for sandbox "${grant.sandbox}". Allowed: ${[...grant.aliases].join(', ')}.`
+			);
+		}
+		return { granted: true, grant, alias };
+	}
+
+	/** Method, body and bearer checks shared by every route. */
+	private authenticate(request: http.IncomingMessage): Authentication {
+		const refuse = (status: number, code: string, message: string): Authentication => ({
+			granted: false,
+			refusal: { status, code, message },
+		});
+		if (request.method !== 'GET') {
+			return refuse(405, 'method-not-allowed', SERVED);
 		}
 		const contentLength = request.headers['content-length'];
 		if (
@@ -338,21 +384,7 @@ export class HostCredentialEndpoint {
 				'This secret belongs to no sandbox known to this wrapper. The sandbox may have been removed or created by another run.'
 			);
 		}
-		const alias = url.searchParams.get('profile') ?? '';
-		if (!ALIAS.test(alias)) {
-			return refuse(400, 'bad-profile', 'Pass ?profile=<alias> (1 to 64 letters, digits, "_" or "-").');
-		}
-		if (!grant.aliases.has(alias)) {
-			this.options.log.warn(
-				`credential request refused: sandbox=${grant.sandbox} asked for alias "${alias}" outside its set`
-			);
-			return refuse(
-				403,
-				'alias-not-allowed',
-				`Alias "${alias}" is not allowed for sandbox "${grant.sandbox}". Allowed: ${[...grant.aliases].join(', ')}.`
-			);
-		}
-		return { granted: true, grant, alias };
+		return { granted: true, grant };
 	}
 
 	private grantOf(authorization: string | undefined): SandboxGrant | undefined {

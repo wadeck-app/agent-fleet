@@ -386,6 +386,40 @@ describe('HostCredentialEndpoint serving', () => {
 		for (const forbidden of [wrong, placeholder, almost, secret]) expect(log.text()).not.toContain(forbidden);
 	});
 
+	it('serves GET /ping with the bearer check only: 200 {ok:true} for a granted secret, no profile needed, no credential issued', async () => {
+		const { endpoint, port, source, log } = await started();
+		const secret = endpoint.registerSandbox('box-1', ['claude']);
+
+		const result = await request(port, '/ping', { headers: bearer(secret) });
+
+		expect(result.status).toBe(200);
+		expect(JSON.parse(result.body)).toEqual({ ok: true });
+		expect(source.exported).toEqual([]);
+		expect(log.text()).not.toContain('credentials issued');
+		expect(log.text()).not.toContain(secret);
+	});
+
+	it('refuses GET /ping like /credentials: 401 without a usable header, 403 for an unknown secret, with the placeholder warning', async () => {
+		const { endpoint, port, source, log } = await started();
+		endpoint.registerSandbox('box-1', ['claude']);
+		const placeholder = `kkph${'a'.repeat(32)}`;
+
+		const missing = await request(port, '/ping');
+		const placeholderResult = await request(port, '/ping', { headers: bearer(placeholder) });
+		const unknown = await request(port, '/ping', { headers: bearer('f'.repeat(64)) });
+		const post = await request(port, '/ping', { method: 'POST', headers: bearer(placeholder) });
+
+		expect(missing.status).toBe(401);
+		expect(parse(missing).error.code).toBe('missing-secret');
+		expect(placeholderResult.status).toBe(403);
+		expect(parse(placeholderResult).error.code).toBe('unknown-secret');
+		expect(unknown.status).toBe(403);
+		expect(post.status).toBe(405);
+		expect(log.lines.filter(line => line.includes('still a placeholder'))).toHaveLength(1);
+		expect(log.text()).not.toContain(placeholder);
+		expect(source.exported).toEqual([]);
+	});
+
 	it('still detects a legacy flow-ph- placeholder from an older wrapper, and warns only "unknown" for a plain unknown secret', async () => {
 		const { port, log } = await started();
 		const legacy = `flow-ph-${'b'.repeat(32)}`;

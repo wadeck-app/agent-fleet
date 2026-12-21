@@ -1,6 +1,7 @@
 import type { CredentialGlueInstaller } from './CredentialGlueInstaller';
 import { CredentialPlaceholder } from './CredentialPlaceholder';
 import { CREDENTIAL_TOKEN_VARIABLE } from './CredentialProcessScript';
+import { CredentialSubstitutionCheck } from './CredentialSubstitutionCheck';
 import type { HostCredentialEndpoint } from './HostCredentialEndpoint';
 import type { PathTranslator } from './PathTranslator';
 import { PrivateSecretFile } from './PrivateSecretFile';
@@ -43,8 +44,12 @@ export interface CredentialAccess {
 
 /**
  * Wires one sandbox to the host credential endpoint, in this order:
- * grant (bearer secret + aliases) -> private secret file -> network rules -> sbx custom secret
- * (`localhost` and `host.docker.internal`, placeholder -> secret read from the file by `cat`) -> VM-side script and AWS config.
+ * grant (bearer secret + aliases) -> private secret file -> network rules -> VM-side script and AWS config (the exec
+ * starts the VM) -> sbx custom secret (`localhost` and `host.docker.internal`, placeholder -> secret read from the file
+ * by `cat`) -> substitution check (`GET /ping` from the VM with the placeholder).
+ * The secret is registered once the VM runs: on sbx 0.55.0 a secret registered before the first start stayed a dead
+ * placeholder, whatever its shape, while the same one registered in the running sandbox was substituted (measured, FLOW-60).
+ * The check proves the substitution at preparation time instead of at the first AWS call.
  * The VM ends up with a placeholder and a credential_process profile; no AWS key, no real secret.
  * A failing step rolls back the earlier ones and rethrows its own error.
  */
@@ -68,6 +73,14 @@ export class SandboxCredentialAccess {
 			await networkRules.apply(rulesRequest);
 			undo.push(() => networkRules.revoke(rulesRequest));
 
+			// The exec of the glue starts the VM: the secret must be registered after that (FLOW-60).
+			const installed = await glue.install({
+				sandbox: request.sandbox,
+				endpointPort: endpoint.port,
+				aliases: request.aliases,
+				region: request.region,
+			});
+
 			await runtime.setSecret({
 				sandbox: request.sandbox,
 				// The VM script calls host.docker.internal (through the VM proxy) while the network rule names localhost: sbx substitutes the placeholder only for the hosts listed here.
@@ -80,12 +93,12 @@ export class SandboxCredentialAccess {
 			});
 			undo.push(() => runtime.removeSecret({ sandbox: request.sandbox, placeholder }));
 
-			const installed = await glue.install({
+			await new CredentialSubstitutionCheck(runtime).verify({
 				sandbox: request.sandbox,
 				endpointPort: endpoint.port,
-				aliases: request.aliases,
-				region: request.region,
+				placeholder,
 			});
+
 			log.info(
 				`credential access ready: sandbox=${request.sandbox} aliases=${request.aliases.join(',')} endpointPort=${endpoint.port}`
 			);

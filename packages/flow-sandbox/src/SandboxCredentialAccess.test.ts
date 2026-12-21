@@ -42,7 +42,7 @@ const request: CredentialAccessRequest = {
 };
 
 async function fixture(
-	overrides: { tempInsideWorkspace?: boolean; fixedPlaceholder?: boolean } = {}
+	overrides: { tempInsideWorkspace?: boolean; fixedPlaceholder?: boolean; pingStatus?: string } = {}
 ): Promise<Fixture> {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-sandbox-access-'));
 	roots.push(root);
@@ -69,7 +69,15 @@ async function fixture(
 	endpoints.push(endpoint);
 	await endpoint.start();
 
-	const runtime = new FakeSandboxRuntime({ clock: new FakeClock() });
+	const runtime = new FakeSandboxRuntime({
+		clock: new FakeClock(),
+		// The substitution check (curl /ping in the VM) answers its status; every other command (the glue writes) succeeds.
+		execHandler: request => ({
+			exitCode: 0,
+			stdout: request.command.some(part => part.includes('/ping')) ? (overrides.pingStatus ?? '204') : '',
+			stderr: '',
+		}),
+	});
 	await runtime.create({ name: 'box-1', agent: 'claude', mounts: [{ hostPath: workspace }], cpus: 2, memory: '2g' });
 	const access = new SandboxCredentialAccess({
 		runtime,
@@ -132,7 +140,7 @@ describe('SandboxCredentialAccess.attach', () => {
 			// sbx 0.55.0 does not apply its default headers on host.docker.internal (measured): the VM script sends Authorization.
 			header: 'Authorization',
 		});
-		expect(runtime.callsTo('exec')).toHaveLength(2);
+		expect(runtime.callsTo('exec')).toHaveLength(3);
 
 		// The secret read from the file is accepted by the endpoint for the granted alias only.
 		const secret = fs.readFileSync(secretFileOf(sbxSecret?.valueCommand ?? ''), 'utf8');
@@ -179,6 +187,35 @@ describe('SandboxCredentialAccess.attach', () => {
 	});
 });
 
+describe('SandboxCredentialAccess order', () => {
+	it('installs the VM glue (which starts the VM) before it registers the sbx secret, then checks the substitution', async () => {
+		const { runtime, access } = await fixture();
+
+		await access.attach(request);
+
+		const steps = runtime.calls
+			.map(call => call.method)
+			.filter(method => method === 'exec' || method === 'setSecret');
+		expect(steps).toEqual(['exec', 'exec', 'setSecret', 'exec']);
+		const check = runtime.callsTo('exec')[2];
+		expect(JSON.stringify(check)).toContain('/ping');
+	});
+
+	it('refuses the attach when the sbx proxy did not substitute the placeholder: actionable error, secret removed, rules removed, grant removed, nothing left', async () => {
+		const { runtime, endpoint, access, tempDirectory } = await fixture({ pingStatus: '403' });
+
+		const error = await rejection(access.attach(request));
+
+		expect(error.message).toContain('sandbox "box-1"');
+		expect(error.message).toContain('did not substitute the credential placeholder');
+		expect(runtime.callsTo('removeSecret')).toHaveLength(1);
+		expect(runtime.state('box-1').secrets.size).toBe(0);
+		expect([...runtime.state('box-1').networkRules]).toEqual([]);
+		expect(fs.readdirSync(tempDirectory)).toEqual([]);
+		expect(() => endpoint.registerSandbox('box-1', ['claude'])).not.toThrow();
+	});
+});
+
 describe('SandboxCredentialAccess rollback', () => {
 	// Each entry makes ONE step of attach fail; whatever the step, nothing may stay behind.
 	const failures: { step: string; message: string; inject: (fixture: Fixture) => Error | undefined }[] = [
@@ -207,6 +244,18 @@ describe('SandboxCredentialAccess rollback', () => {
 				const failure = new SandboxError('command-failed', 'sbx secret set-custom failed');
 				runtime.failNext('setSecret', failure);
 				return failure;
+			},
+		},
+		{
+			step: 'checking the substitution',
+			message: 'did not substitute the credential placeholder',
+			inject: ({ runtime }) => {
+				runtime.setExecHandler(request => ({
+					exitCode: 0,
+					stdout: request.command.some(part => part.includes('/ping')) ? '403' : '',
+					stderr: '',
+				}));
+				return undefined;
 			},
 		},
 		{

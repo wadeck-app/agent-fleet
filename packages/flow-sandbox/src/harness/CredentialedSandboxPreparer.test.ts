@@ -45,7 +45,12 @@ beforeEach(async () => {
 		clock: new FakeClock(Date.UTC(2026, 9, 27)),
 		execHandler: request => ({
 			exitCode: 0,
-			stdout: request.command[0] === 'env' ? vmEnvironment : '',
+			stdout:
+				request.command[0] === 'env'
+					? vmEnvironment
+					: request.command.some(part => part.includes('/ping'))
+						? '204'
+						: '',
 			stderr: '',
 		}),
 	});

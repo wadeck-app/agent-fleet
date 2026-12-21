@@ -25,7 +25,15 @@ beforeEach(async () => {
 	root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'flow-exec-preparer-')));
 	for (const directory of ['ws', 'ws.meta', 'secrets']) fs.mkdirSync(path.join(root, directory));
 	log = new RecordingSandboxLog();
-	runtime = new FakeSandboxRuntime({ clock: new FakeClock(Date.UTC(2026, 9, 27)) });
+	runtime = new FakeSandboxRuntime({
+		clock: new FakeClock(Date.UTC(2026, 9, 27)),
+		// The substitution check (curl /ping in the VM) succeeds; every other command succeeds silently.
+		execHandler: request => ({
+			exitCode: 0,
+			stdout: request.command.some(part => part.includes('/ping')) ? '204' : '',
+			stderr: '',
+		}),
+	});
 	await runtime.create({
 		name: SANDBOX,
 		agent: 'claude',
