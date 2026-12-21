@@ -20,7 +20,7 @@ export interface SandboxCredentialAccessOptions {
 	/** Host directory for the private secret files. Must not be inside a mount. */
 	tempDirectory: string;
 	log: SandboxLog;
-	/** Placeholder generator. Default: `gwph` plus 16 random bytes in hex (sbx 0.55.0 did not substitute `flow-ph-` nor `fwph` + hex, measured; see CredentialPlaceholder). Injected for tests only. */
+	/** Placeholder generator. Default: `CredentialPlaceholder.generate()`. Injected for tests only. */
 	generatePlaceholder?: () => string;
 	/** Retry timing of the substitution check (default 15 s, every second). Injected for tests only, so a failing check does not wait for real. */
 	substitutionCheck?: Omit<CredentialSubstitutionCheckOptions, 'log'>;
@@ -49,8 +49,7 @@ export interface CredentialAccess {
  * grant (bearer secret + aliases) -> private secret file -> network rules -> VM-side script and AWS config (the exec
  * starts the VM) -> sbx custom secret (`localhost` and `host.docker.internal`, placeholder -> secret read from the file
  * by `cat`) -> substitution check (`GET /ping` from the VM with the placeholder).
- * The secret is registered once the VM runs: on sbx 0.55.0 a secret registered before the first start stayed a dead
- * placeholder, whatever its shape, while the same one registered in the running sandbox was substituted (measured, FLOW-60).
+ * The secret is registered once the VM runs (registration order is not known to matter; sbx 0.55.0 does not substitute plain-HTTP requests, FLOW-66).
  * The check proves the substitution at preparation time instead of at the first AWS call.
  * The VM ends up with a placeholder and a credential_process profile; no AWS key, no real secret.
  * A failing step rolls back the earlier ones and rethrows its own error.
@@ -90,7 +89,7 @@ export class SandboxCredentialAccess {
 				envVar: CREDENTIAL_TOKEN_VARIABLE,
 				placeholder,
 				valueCommand: secretFile.valueCommand(),
-				// sbx 0.55.0 does not apply its default headers for these hosts (measured); the VM script sends `Authorization: Bearer <placeholder>`.
+				// Registered with an explicit header (unproven that sbx's default headers are not enough on these hosts); the VM script sends `Authorization: Bearer <placeholder>`.
 				header: 'Authorization',
 			});
 			undo.push(() => runtime.removeSecret({ sandbox: request.sandbox, placeholder }));

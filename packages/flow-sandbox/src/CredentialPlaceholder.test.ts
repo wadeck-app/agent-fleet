@@ -11,7 +11,7 @@ describe('CredentialPlaceholder', () => {
 		expect(a).not.toBe(b);
 	});
 
-	// sbx 0.55.0 does not substitute a placeholder made only of lowercase letters and digits (FLOW-65, measured on the box; the FLOW-63 finding about 32 hex was a contaminated test).
+	// The mix is a property of the generator, not a requirement known to matter to sbx (FLOW-66).
 	it('always has an upper-case letter, a lower-case letter and a digit in the tail', () => {
 		for (let index = 0; index < 500; index++) {
 			const tail = CredentialPlaceholder.generate().slice(CredentialPlaceholder.PREFIX.length);

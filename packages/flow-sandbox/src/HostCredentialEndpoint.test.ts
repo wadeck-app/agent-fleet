@@ -379,10 +379,13 @@ describe('HostCredentialEndpoint serving', () => {
 
 		expect(source.exported).toEqual([]);
 		expect(log.lines).toContain(
-			'warn: credential request refused: unknown bearer secret (another sandbox, a removed sandbox or a stale wrapper)'
+			'warn: credential request refused: unknown bearer secret (another sandbox, a removed sandbox, a stale wrapper, or an unsubstituted placeholder of a shape this version does not know)'
 		);
-		expect(log.text()).toContain('the bearer value is still a placeholder');
+		expect(log.text()).toContain('the bearer value looks like a placeholder of this wrapper');
+		expect(log.text()).toContain('recognised by shape');
+		expect(log.text()).toContain('does not substitute plain-HTTP requests');
 		expect(log.text()).toContain('no custom secret for host localhost or host.docker.internal');
+		expect(log.text()).not.toMatch(/lowercase|upper-case/);
 		for (const forbidden of [wrong, placeholder, almost, secret]) expect(log.text()).not.toContain(forbidden);
 	});
 
@@ -415,7 +418,7 @@ describe('HostCredentialEndpoint serving', () => {
 		expect(parse(placeholderResult).error.code).toBe('unknown-secret');
 		expect(unknown.status).toBe(403);
 		expect(post.status).toBe(405);
-		expect(log.lines.filter(line => line.includes('still a placeholder'))).toHaveLength(1);
+		expect(log.lines.filter(line => line.includes('looks like a placeholder of this wrapper'))).toHaveLength(1);
 		expect(log.text()).not.toContain(placeholder);
 		expect(source.exported).toEqual([]);
 	});
@@ -427,7 +430,7 @@ describe('HostCredentialEndpoint serving', () => {
 		const result = await request(port, '/credentials?profile=claude', { headers: bearer(legacy) });
 
 		expect(result.status).toBe(403);
-		expect(log.text()).toContain('the bearer value is still a placeholder');
+		expect(log.text()).toContain('the bearer value looks like a placeholder of this wrapper');
 		expect(log.text()).toContain('fwph.../flow-ph-... from an older wrapper');
 		expect(log.text()).not.toContain(legacy);
 
@@ -435,15 +438,15 @@ describe('HostCredentialEndpoint serving', () => {
 		const previousResult = await request(port, '/credentials?profile=claude', { headers: bearer(previous) });
 
 		expect(previousResult.status).toBe(403);
-		expect(log.lines.filter(line => line.includes('still a placeholder'))).toHaveLength(2);
+		expect(log.lines.filter(line => line.includes('looks like a placeholder of this wrapper'))).toHaveLength(2);
 		expect(log.text()).not.toContain(previous);
 
 		const other = await started();
 		await request(other.port, '/credentials?profile=claude', { headers: bearer('f'.repeat(64)) });
 
-		expect(other.log.text()).not.toContain('still a placeholder');
+		expect(other.log.text()).not.toContain('looks like a placeholder of this wrapper');
 		expect(other.log.lines).toContain(
-			'warn: credential request refused: unknown bearer secret (another sandbox, a removed sandbox or a stale wrapper)'
+			'warn: credential request refused: unknown bearer secret (another sandbox, a removed sandbox, a stale wrapper, or an unsubstituted placeholder of a shape this version does not know)'
 		);
 	});
 

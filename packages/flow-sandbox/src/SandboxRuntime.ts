@@ -87,7 +87,7 @@ export interface SecretRequest {
 	valueCommand: string;
 	/**
 	 * HTTP header the proxy sets to the secret (`sbx secret set-custom --header`). Omitted: sbx applies its own
-	 * default headers, which sbx 0.55.0 does not do for `host.docker.internal` (measured).
+	 * default headers (unproven that they are enough for `host.docker.internal`).
 	 */
 	header?: string;
 }

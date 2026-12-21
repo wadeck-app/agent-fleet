@@ -156,7 +156,7 @@ describe('SandboxCredentialAccess.attach', () => {
 			hosts: ['localhost', 'host.docker.internal'],
 			envVar: 'FLOW_CREDENTIAL_TOKEN',
 			placeholder: 'kkphfixedplaceholder0123456789ab',
-			// sbx 0.55.0 does not apply its default headers on host.docker.internal (measured): the VM script sends Authorization.
+			// Registered with an explicit header (unproven that the default headers are not enough): the VM script sends Authorization.
 			header: 'Authorization',
 		});
 		expect(runtime.callsTo('exec')).toHaveLength(3);

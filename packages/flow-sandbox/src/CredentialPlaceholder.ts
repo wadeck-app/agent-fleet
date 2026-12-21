@@ -6,11 +6,9 @@ const TAIL_LENGTH = 32;
 /**
  * Placeholder the VM holds instead of the host credential secret (credential variant). sbx swaps it for the real secret.
  * Format `kkph` + 32 random alphanumeric characters with at least one upper-case letter, one lower-case letter and one digit.
- * sbx 0.55.0 does NOT substitute a placeholder made only of lowercase letters and digits (flow-ph-, fwph, gwph, kkph with hex,
- * letters or base36 tails all failed; one upper-case letter, or an upper-case tail, was substituted; measured on the box,
- * FLOW-65; the earlier "32 lowercase hex" reading, FLOW-63, came from a contaminated test: `sbx rm` keeps the secrets of a
- * removed sandbox). The exact rule is unknown: do not change the shape without re-measuring with a fresh sandbox name.
- * Only [A-Za-z0-9], so it matches the endpoint bearer pattern.
+ * The shape is NOT known to matter: FLOW-66 measured, with an independent echo server, that sbx 0.55.0 forwards the
+ * placeholder unchanged over plain HTTP whatever its shape (earlier shape findings came from our endpoint's own detection,
+ * and from `sbx rm` keeping the secrets of a removed sandbox). Only [A-Za-z0-9], so it matches the endpoint bearer pattern.
  */
 export class CredentialPlaceholder {
 	static readonly PREFIX = 'kkph';
@@ -28,7 +26,7 @@ export class CredentialPlaceholder {
 		}
 	}
 
-	/** Also true for the `kkph` + lowercase tails of builds 1244 to 1248, which sbx never substituted. */
+	/** Also true for the `kkph` + lowercase tails of builds 1244 to 1248. */
 	static isPlaceholder(value: string): boolean {
 		return (
 			/^kkph[0-9a-zA-Z]{32}$/.test(value) ||

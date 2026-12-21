@@ -64,6 +64,11 @@ describe('CredentialSubstitutionCheck', () => {
 			expect(error.message, status).toContain('sandbox "box-1"');
 			expect(error.message, status).toContain('did not substitute the credential placeholder');
 			expect(error.message, status).toContain(`HTTP ${status}`);
+			expect(error.message, status).toContain('plain-HTTP requests get no host-credential substitution');
+			expect(error.message, status).toContain('sbx settings set secret.allowPlaintextHTTP true');
+			expect(error.message, status).toContain('sbx 0.51.0');
+			expect(error.message, status).toContain('`sbx version`');
+			expect(error.message, status).not.toMatch(/lowercase|upper-case|shape/);
 			expect(error.message, status).not.toContain(PLACEHOLDER);
 		}
 	});
