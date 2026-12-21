@@ -4,6 +4,7 @@ $sources:
         $type: http
         url: /api/modules/flow/plugins
 
+        response: PluginListResponse
 $type: PageContent
 sections:
     - $type: PageHeader

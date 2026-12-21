@@ -3,10 +3,12 @@ $sources:
     workers:
         $type: http
         url: /api/modules/flow/workers
+        response: WorkerListResponse
     recent:
         $type: http
         url: /api/modules/flow/workers/recent
 
+        response: RecentWorkerListResponse
 $type: PageContent
 sections:
     - $type: PageHeader

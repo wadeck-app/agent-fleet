@@ -11,6 +11,7 @@ $sources:
     recent:
         $type: http
         url: /api/modules/flow/widgets/executions
+        response: RunDigest
         poll: 30s
 
 $type: VerticalStack

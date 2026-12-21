@@ -25,21 +25,27 @@ $sources:
     actions:
         $type: http
         url: /api/slots/flow:executions-actions
+        response: SlotNodes
     projectLinks:
         $type: http
         url: /api/slots/flow:executions-project-header
+        response: SlotNodes
     rowLinks:
         $type: http
         url: /api/slots/flow:execution-row-links
+        response: SlotNodes
     rowActions:
         $type: http
         url: /api/slots/flow:execution-row-actions
+        response: SlotNodes
     flows:
         $type: http
         url: /api/modules/flow/flows?limit=8
+        response: FlowListResponse
     executions:
         $type: http
         url: /api/modules/flow/executions
+        response: ExecutionListResponse
         params:
             status: $urlParam.status
             flowContains: $urlParam.flow

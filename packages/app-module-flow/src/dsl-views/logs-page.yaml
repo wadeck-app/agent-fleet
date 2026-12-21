@@ -3,6 +3,7 @@ $sources:
     logs:
         $type: http
         url: /api/modules/flow/logs
+        response: DaemonLogResponse
         params:
             date: $urlParam.date
             lines: $urlParam.lines

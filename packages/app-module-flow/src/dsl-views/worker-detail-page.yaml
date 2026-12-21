@@ -9,6 +9,7 @@ $sources:
     worker:
         $type: http
         url: /api/modules/flow/workers/{workerId}/logs
+        response: WorkerLogResponse
         params:
             workerId: $route.workerId
             lines: $urlParam.lines

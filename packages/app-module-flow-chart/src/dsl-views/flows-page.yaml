@@ -18,6 +18,7 @@ $sources:
     flows:
         $type: http
         url: /api/modules/flow-chart/flows
+        response: FlowIndexResponse
         params:
             page: $urlParam.page
             limit: $urlParam.size

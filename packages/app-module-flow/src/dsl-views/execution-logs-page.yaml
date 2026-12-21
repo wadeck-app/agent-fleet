@@ -16,6 +16,7 @@ $sources:
     logs:
         $type: http
         url: /api/modules/flow/executions/{id}/logs
+        response: ExecutionLogsResponse
         params:
             id: $route.id
             step: $urlParam.step

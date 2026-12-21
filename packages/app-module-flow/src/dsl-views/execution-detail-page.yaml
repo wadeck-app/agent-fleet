@@ -19,6 +19,7 @@ $sources:
         # A placeholder is filled from params; the module id stays literal.
         $type: http
         url: /api/modules/flow/executions/{id}
+        response: ExecutionDetailResponse
         params:
             id: $route.id
             tail: $urlParam.tail
@@ -26,13 +27,16 @@ $sources:
     links:
         $type: http
         url: /api/slots/flow:execution-links
+        response: SlotNodes
     projectLinks:
         $type: http
         url: /api/slots/flow:execution-project-header
+        response: SlotNodes
     actions:
         $type: http
         url: /api/slots/flow:execution-actions
 
+        response: SlotNodes
 $type: PageContent
 sections:
     - $type: VerticalStack

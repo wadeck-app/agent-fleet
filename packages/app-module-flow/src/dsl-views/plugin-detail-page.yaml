@@ -4,6 +4,7 @@ $sources:
         # A placeholder is filled from params; the module id stays literal.
         $type: http
         url: /api/modules/flow/plugins/{id}
+        response: PluginDetailResponse
         params:
             id: $route.id
 
