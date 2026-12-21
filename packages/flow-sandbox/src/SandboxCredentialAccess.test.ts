@@ -42,7 +42,11 @@ const request: CredentialAccessRequest = {
 };
 
 async function fixture(
-	overrides: { tempInsideWorkspace?: boolean; fixedPlaceholder?: boolean; pingStatus?: string } = {}
+	overrides: {
+		tempInsideWorkspace?: boolean;
+		fixedPlaceholder?: boolean;
+		pingStatus?: string | ((attempt: number) => string);
+	} = {}
 ): Promise<Fixture> {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-sandbox-access-'));
 	roots.push(root);
@@ -69,14 +73,21 @@ async function fixture(
 	endpoints.push(endpoint);
 	await endpoint.start();
 
+	const clock = new FakeClock();
+	let pings = 0;
 	const runtime = new FakeSandboxRuntime({
-		clock: new FakeClock(),
+		clock,
 		// The substitution check (curl /ping in the VM) answers its status; every other command (the glue writes) succeeds.
-		execHandler: request => ({
-			exitCode: 0,
-			stdout: request.command.some(part => part.includes('/ping')) ? (overrides.pingStatus ?? '204') : '',
-			stderr: '',
-		}),
+		execHandler: request => {
+			const isPing = request.command.some(part => part.includes('/ping'));
+			const status = overrides.pingStatus ?? '204';
+			if (isPing) pings++;
+			return {
+				exitCode: 0,
+				stdout: isPing ? (typeof status === 'function' ? status(pings) : status) : '',
+				stderr: '',
+			};
+		},
 	});
 	await runtime.create({ name: 'box-1', agent: 'claude', mounts: [{ hostPath: workspace }], cpus: 2, memory: '2g' });
 	const access = new SandboxCredentialAccess({
@@ -91,6 +102,14 @@ async function fixture(
 		}),
 		tempDirectory,
 		log,
+		// The substitution check retries; its sleep only moves the fake clock.
+		substitutionCheck: {
+			clock,
+			sleep: milliseconds => {
+				clock.advance(milliseconds);
+				return Promise.resolve();
+			},
+		},
 		...(overrides.fixedPlaceholder === false
 			? {}
 			: { generatePlaceholder: () => 'kkphfixedplaceholder0123456789ab' }),
@@ -213,6 +232,17 @@ describe('SandboxCredentialAccess order', () => {
 		expect([...runtime.state('box-1').networkRules]).toEqual([]);
 		expect(fs.readdirSync(tempDirectory)).toEqual([]);
 		expect(() => endpoint.registerSandbox('box-1', ['claude'])).not.toThrow();
+	});
+});
+
+describe('SandboxCredentialAccess substitution retries', () => {
+	it('keeps the attach going when the proxy substitutes after a few seconds, and logs when it was seen', async () => {
+		const { runtime, access, log } = await fixture({ pingStatus: attempt => (attempt <= 2 ? '403' : '204') });
+
+		await access.attach(request);
+
+		expect(log.text()).toContain('credential substitution seen: sandbox=box-1 after=2.0s attempts=3');
+		expect(runtime.callsTo('removeSecret')).toHaveLength(0);
 	});
 });
 

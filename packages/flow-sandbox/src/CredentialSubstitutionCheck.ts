@@ -1,6 +1,9 @@
+import type { Clock } from './Clock';
 import { CREDENTIAL_TOKEN_VARIABLE } from './CredentialProcessScript';
 import { SandboxError } from './SandboxError';
+import type { SandboxLog } from './SandboxLog';
 import type { SandboxRuntime } from './SandboxRuntime';
+import { SystemClock } from './SystemClock';
 
 export interface CredentialSubstitutionRequest {
 	sandbox: string;
@@ -9,18 +12,68 @@ export interface CredentialSubstitutionRequest {
 	placeholder: string;
 }
 
+export interface CredentialSubstitutionCheckOptions {
+	/** Receives the one info line written when the substitution is seen. */
+	log?: SandboxLog;
+	/** Total budget in milliseconds. Default 15000. */
+	timeoutMs?: number;
+	/** Pause between attempts in milliseconds. Default 1000. */
+	intervalMs?: number;
+	/** Injected for tests only; default: the wall clock. */
+	clock?: Clock;
+	/** Injected for tests only; default: a real timer. */
+	sleep?: (milliseconds: number) => Promise<void>;
+}
+
 const ACCEPTED_STATUSES = new Set(['200', '204']);
+
+type AttemptOutcome =
+	| { kind: 'substituted' }
+	| { kind: 'refused'; status: string }
+	| { kind: 'unreachable'; exitCode: number; stderr: string };
 
 /**
  * Preparation-time proof that the sbx proxy substitutes the credential placeholder: runs, in the sandbox, the same
  * request as the credential_process script (curl to `host.docker.internal:<port>` with `Authorization: Bearer
  * $FLOW_CREDENTIAL_TOKEN`, through the VM's own proxy settings) against the bearer-only `/ping` of the endpoint.
- * 200/204 means the endpoint saw the real secret. Anything else throws: no silent fallback, no skipped check.
+ * 200/204 means the endpoint saw the real secret. Anything else is retried every second up to 15 s (FLOW-61: the proxy may need seconds to pick up a new secret; the delay itself is not measured), then throws: no silent fallback, no skipped check.
  */
 export class CredentialSubstitutionCheck {
-	constructor(private readonly runtime: SandboxRuntime) {}
+	private readonly timeoutMs: number;
+	private readonly intervalMs: number;
+	private readonly clock: Clock;
+	private readonly sleep: (milliseconds: number) => Promise<void>;
+
+	constructor(
+		private readonly runtime: SandboxRuntime,
+		private readonly options: CredentialSubstitutionCheckOptions = {}
+	) {
+		this.timeoutMs = options.timeoutMs ?? 15000;
+		this.intervalMs = options.intervalMs ?? 1000;
+		this.clock = options.clock ?? new SystemClock();
+		this.sleep = options.sleep ?? (milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds)));
+	}
 
 	async verify(request: CredentialSubstitutionRequest): Promise<void> {
+		const { sandbox } = request;
+		const startedAt = this.clock.now();
+		let attempts = 0;
+		for (;;) {
+			attempts++;
+			const outcome = await this.attempt(request);
+			const elapsedMs = this.clock.now() - startedAt;
+			if (outcome.kind === 'substituted') {
+				this.options.log?.info(
+					`credential substitution seen: sandbox=${sandbox} after=${(elapsedMs / 1000).toFixed(1)}s attempts=${attempts}`
+				);
+				return;
+			}
+			if (elapsedMs >= this.timeoutMs) throw this.failure(request, outcome, attempts, elapsedMs);
+			await this.sleep(this.intervalMs);
+		}
+	}
+
+	private async attempt(request: CredentialSubstitutionRequest): Promise<AttemptOutcome> {
 		const { sandbox, endpointPort } = request;
 		const result = await this.runtime.exec({
 			sandbox,
@@ -34,19 +87,30 @@ export class CredentialSubstitutionCheck {
 			],
 			env: { [CREDENTIAL_TOKEN_VARIABLE]: request.placeholder },
 		});
-		if (result.exitCode !== 0) {
-			throw new SandboxError(
+		if (result.exitCode !== 0) return { kind: 'unreachable', exitCode: result.exitCode, stderr: result.stderr };
+		const status = result.stdout.trim();
+		return ACCEPTED_STATUSES.has(status) ? { kind: 'substituted' } : { kind: 'refused', status };
+	}
+
+	private failure(
+		request: CredentialSubstitutionRequest,
+		outcome: Exclude<AttemptOutcome, { kind: 'substituted' }>,
+		attempts: number,
+		elapsedMs: number
+	): SandboxError {
+		const { sandbox, endpointPort } = request;
+		const retried = `After ${attempts} attempts (retried for ${(elapsedMs / 1000).toFixed(1)} s; the proxy may need seconds to pick up a new secret).`;
+		if (outcome.kind === 'unreachable') {
+			return new SandboxError(
 				'command-failed',
-				`The credential check in sandbox "${sandbox}" could not reach the credential endpoint (curl exit code ${result.exitCode}): ${result.stderr.trim() || '(no error output)'}. ` +
+				`The credential check in sandbox "${sandbox}" could not reach the credential endpoint (last curl exit code ${outcome.exitCode}): ${outcome.stderr.trim() || '(no error output)'}. ${retried} ` +
 					`Check that the wrapper is running, that the network rule localhost:${endpointPort} is in place and that the VM has curl.`,
-				{ sandbox, exitCode: result.exitCode, stderr: result.stderr }
+				{ sandbox, exitCode: outcome.exitCode, stderr: outcome.stderr }
 			);
 		}
-		const status = result.stdout.trim();
-		if (ACCEPTED_STATUSES.has(status)) return;
-		throw new SandboxError(
+		return new SandboxError(
 			'command-failed',
-			`The sbx proxy of sandbox "${sandbox}" did not substitute the credential placeholder: the credential endpoint answered HTTP ${status || '(no status)'} to GET /ping sent with the placeholder as bearer. ` +
+			`The sbx proxy of sandbox "${sandbox}" did not substitute the credential placeholder: the credential endpoint answered HTTP ${outcome.status || '(no status)'} (last status) to GET /ping sent with the placeholder as bearer. ${retried} ` +
 				'The wrapper log has the endpoint side (a "still a placeholder" warning means the request arrived unsubstituted). ' +
 				'No credential is available to this sandbox, so it was not prepared; report it with the output of `sbx version`.',
 			{ sandbox }

@@ -1,7 +1,7 @@
 import type { CredentialGlueInstaller } from './CredentialGlueInstaller';
 import { CredentialPlaceholder } from './CredentialPlaceholder';
 import { CREDENTIAL_TOKEN_VARIABLE } from './CredentialProcessScript';
-import { CredentialSubstitutionCheck } from './CredentialSubstitutionCheck';
+import { CredentialSubstitutionCheck, type CredentialSubstitutionCheckOptions } from './CredentialSubstitutionCheck';
 import type { HostCredentialEndpoint } from './HostCredentialEndpoint';
 import type { PathTranslator } from './PathTranslator';
 import { PrivateSecretFile } from './PrivateSecretFile';
@@ -22,6 +22,8 @@ export interface SandboxCredentialAccessOptions {
 	log: SandboxLog;
 	/** Placeholder generator. Default: `gwph` plus 16 random bytes in hex (sbx 0.55.0 did not substitute `flow-ph-` nor `fwph` + hex, measured; see CredentialPlaceholder). Injected for tests only. */
 	generatePlaceholder?: () => string;
+	/** Retry timing of the substitution check (default 15 s, every second). Injected for tests only, so a failing check does not wait for real. */
+	substitutionCheck?: Omit<CredentialSubstitutionCheckOptions, 'log'>;
 }
 
 export interface CredentialAccessRequest {
@@ -93,7 +95,7 @@ export class SandboxCredentialAccess {
 			});
 			undo.push(() => runtime.removeSecret({ sandbox: request.sandbox, placeholder }));
 
-			await new CredentialSubstitutionCheck(runtime).verify({
+			await new CredentialSubstitutionCheck(runtime, { ...this.options.substitutionCheck, log }).verify({
 				sandbox: request.sandbox,
 				endpointPort: endpoint.port,
 				placeholder,
