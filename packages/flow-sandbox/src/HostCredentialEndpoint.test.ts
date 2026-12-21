@@ -367,7 +367,7 @@ describe('HostCredentialEndpoint serving', () => {
 		const { endpoint, port, source, log } = await started();
 		const secret = endpoint.registerSandbox('box-1', ['claude']);
 		const wrong = 'f'.repeat(64);
-		const placeholder = `gwph${'a'.repeat(32)}`;
+		const placeholder = `kkph${'a'.repeat(32)}`;
 		const almost = `${secret.slice(0, -1)}${secret.endsWith('0') ? '1' : '0'}`;
 
 		for (const presented of [wrong, placeholder, almost]) {

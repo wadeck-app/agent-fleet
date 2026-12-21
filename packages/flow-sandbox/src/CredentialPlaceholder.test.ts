@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { CredentialPlaceholder } from './CredentialPlaceholder';
 
 describe('CredentialPlaceholder', () => {
-	it('generates gwph plus 32 lowercase hex characters, different each time', () => {
+	it('generates kkph plus 32 lowercase hex characters, different each time', () => {
 		const a = CredentialPlaceholder.generate();
 		const b = CredentialPlaceholder.generate();
 
-		expect(a).toMatch(/^gwph[0-9a-f]{32}$/);
+		expect(a).toMatch(/^kkph[0-9a-f]{32}$/);
 		expect(a).not.toBe(b);
 	});
 
@@ -23,8 +23,8 @@ describe('CredentialPlaceholder', () => {
 
 	it('rejects real secrets and malformed values', () => {
 		expect(CredentialPlaceholder.isPlaceholder('f'.repeat(64))).toBe(false);
-		expect(CredentialPlaceholder.isPlaceholder(`gwph${'a'.repeat(31)}`)).toBe(false);
-		expect(CredentialPlaceholder.isPlaceholder(`gwph${'A'.repeat(32)}`)).toBe(false);
+		expect(CredentialPlaceholder.isPlaceholder(`kkph${'a'.repeat(31)}`)).toBe(false);
+		expect(CredentialPlaceholder.isPlaceholder(`kkph${'A'.repeat(32)}`)).toBe(false);
 		expect(CredentialPlaceholder.isPlaceholder('')).toBe(false);
 	});
 });
