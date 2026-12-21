@@ -2,14 +2,28 @@ import type { ModuleContext } from '@wadeck-app/app-core-sdk';
 import type { FlowQueryService } from 'flow-core';
 
 import { replyWithError } from './ErrorReply.js';
-import { replyNotFoundOrError } from './NotFoundNotice.js';
+import { type NoticeFields, replyNotFoundOrError } from './NotFoundNotice.js';
+import type { Row } from './ResponseTypeHelpers.js';
+
+/** `GET /plugins`. */
+export interface PluginListResponse {
+	plugins: Row<ReturnType<FlowQueryService['listPlugins']>[number]>[];
+}
+
+/** `GET /plugins/:id`: the plugin, or the not-found notice. */
+export type PluginDetailResponse = Partial<ReturnType<FlowQueryService['describePlugin']>> &
+	NoticeFields & {
+		found: boolean;
+		optionRows?: { name: string; description: string }[];
+	};
 
 /** `GET /plugins` and `GET /plugins/:id` (`flow plugins list` / `flow plugins show`). The detail also carries `optionRows`: the same options as `{ name, description }` rows, since a DSL table renders arrays, not objects. */
 export function registerPluginRoutes(ctx: ModuleContext, service: FlowQueryService): void {
 	ctx.registerRoute('GET', '/plugins', (_req, reply) => {
 		try {
 			const plugins = service.listPlugins();
-			return reply.code(200).send({ plugins });
+			const body: PluginListResponse = { plugins };
+			return reply.code(200).send(body);
 		} catch (err) {
 			return replyWithError(reply, err);
 		}
@@ -23,7 +37,8 @@ export function registerPluginRoutes(ctx: ModuleContext, service: FlowQueryServi
 				name,
 				description: optionDescription,
 			}));
-			return reply.code(200).send({ ...description, optionRows, found: true });
+			const body: PluginDetailResponse = { ...description, optionRows, found: true };
+			return reply.code(200).send(body);
 		} catch (err) {
 			return replyNotFoundOrError(reply, err, id);
 		}

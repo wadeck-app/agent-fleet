@@ -3,6 +3,9 @@ import type { FlowQueryService } from 'flow-core';
 
 import { replyWithError } from './ErrorReply.js';
 
+/** What `GET /widgets/executions` answers (the type of the widget source, `response: RunDigest`). */
+export type { RunDigest } from 'flow-core';
+
 /**
  * `GET /widgets/executions`: what the dashboard widget view reads about the runs, computed by flow-core
  * (`FlowQueryService.digestRuns`) and served as is. Times are ISO 8601: the view formats them. No error text travels,

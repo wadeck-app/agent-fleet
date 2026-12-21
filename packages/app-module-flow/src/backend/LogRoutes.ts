@@ -10,6 +10,10 @@ import {
 } from 'flow-core';
 
 import { replyWithError } from './ErrorReply.js';
+import type { Row } from './ResponseTypeHelpers.js';
+
+/** `GET /logs`: the tail of one day of the daemon log. */
+export type DaemonLogResponse = Row<ReturnType<FlowQueryService['readLogs']> & { date: string }>;
 
 export const DEFAULT_LOG_LINES = 200;
 export const MAX_LOG_LINES = 5000;
@@ -27,7 +31,8 @@ export function registerLogRoutes(ctx: ModuleContext, service: FlowQueryService)
 			const lines = optionalInteger(query, 'lines', { min: 1, max: MAX_LOG_LINES }) ?? DEFAULT_LOG_LINES;
 			const human = optionalBoolean(query, 'human', true);
 			const log = service.readLogs({ date, lines, human });
-			return reply.code(200).send({ date, ...log, text: stripForServing(log.text) });
+			const body: DaemonLogResponse = { date, ...log, text: stripForServing(log.text) };
+			return reply.code(200).send(body);
 		} catch (err) {
 			return replyWithError(reply, err);
 		}

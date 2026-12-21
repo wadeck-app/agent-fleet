@@ -100,6 +100,16 @@ interface HealthChip {
 	variant: 'primary' | 'secondary';
 }
 
+/** `GET /flows` (below): one page of the flow index. The type of the view source (`response: FlowIndexResponse`). */
+export interface FlowIndexResponse {
+	flows: ReturnType<typeof toIndexRow>[];
+	total: number;
+	limit: number;
+	offset: number;
+	emptyMessage: string;
+	chips: Record<typeof FLOW_HEALTH_ANY | FlowHealth, HealthChip>;
+}
+
 /**
  * The health toggles of the index, with the number of flows each one would show for the current text filter. The DSL
  * cannot repeat a node, so they are four named objects (`any`, then FLOW_HEALTHS), each rendered by one ButtonLink.
@@ -167,7 +177,7 @@ export function registerGraphRoutes(ctx: ModuleContext, service: FlowQueryServic
 			const all = filterFlowSummaries(everything, filter);
 			const flows = all.slice(offset, offset + limit).map(toIndexRow);
 			const sizeAsked = optionalInteger(query, 'limit', { min: 1, max: MAX_FLOWS_LIMIT });
-			return reply.code(200).send({
+			const body: FlowIndexResponse = {
 				flows,
 				total: all.length,
 				limit,
@@ -175,7 +185,8 @@ export function registerGraphRoutes(ctx: ModuleContext, service: FlowQueryServic
 				emptyMessage: emptyMessageOf(all.length, filter.q !== undefined || filter.health !== undefined),
 				// Counts follow the text filter only: a chip says how many flows it would show if clicked.
 				chips: healthChips(filterFlowSummaries(everything, { q: filter.q }), filter, sizeAsked),
-			});
+			};
+			return reply.code(200).send(body);
 		} catch (err) {
 			return replyWithError(reply, err);
 		}

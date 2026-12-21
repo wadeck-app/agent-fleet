@@ -9,7 +9,50 @@ import {
 } from 'flow-core';
 
 import { replyWithError } from './ErrorReply.js';
-import { replyNotFoundOrError } from './NotFoundNotice.js';
+import { type NoticeFields, replyNotFoundOrError } from './NotFoundNotice.js';
+import type { Awaitable, Row } from './ResponseTypeHelpers.js';
+
+type WorkerList = Awaitable<FlowQueryService['listWorkers']>;
+
+/** `GET /workers`. */
+export type WorkerListResponse = Omit<WorkerList, 'workers'> & {
+	workers: Row<WorkerList['workers'][number] & { origin: string }>[];
+};
+
+/** `GET /workers/recent`. */
+export interface RecentWorkerListResponse {
+	recent: Row<Awaitable<FlowQueryService['listRecentWorkers']>[number]>[];
+	count: number;
+}
+
+type WorkerLogs = Awaitable<FlowQueryService['readWorkerLogs']>['logs'];
+
+/** `GET /workers/:workerId/logs`: the log of a worker, or the not-found notice. */
+export type WorkerLogResponse = Partial<Omit<WorkerLogs, 'lines'>> &
+	NoticeFields & {
+		found: boolean;
+		lines?: string[];
+		text?: string;
+		lineCount?: number;
+		requestedLines?: number;
+		hasLines?: boolean;
+		lacksLines?: boolean;
+		hasReason?: boolean;
+		live?: boolean;
+		/** One row, for a DataTable. */
+		summary?: {
+			workerId: string;
+			state: string;
+			heldBy: string;
+			pid: number | string;
+			version: string;
+			sourceId: string;
+			origin: string;
+			hasUserInterface: boolean | string;
+			sizeBytes: number;
+			lastWritten: string;
+		}[];
+	};
 
 /**
  * `GET /workers` (`flow worker list`): live workers, plus the declared sources (never their credential
@@ -30,14 +73,15 @@ export function registerWorkerRoutes(ctx: ModuleContext, service: FlowQueryServi
 		try {
 			// Awaited before reply.code(): a failure must not leave a 200 status set on the error answer.
 			const result = await service.listWorkers();
-			return reply.code(200).send({
+			const body: WorkerListResponse = {
 				...result,
 				// The origin as words, for the table (the summary only has the `ephemeral` flag).
 				workers: result.workers.map(worker => ({
 					...worker,
 					origin: worker.ephemeral ? 'started by the daemon' : 'external',
 				})),
-			});
+			};
+			return reply.code(200).send(body);
 		} catch (err) {
 			return replyWithError(reply, err);
 		}
@@ -50,10 +94,11 @@ export function registerWorkerRoutes(ctx: ModuleContext, service: FlowQueryServi
 	ctx.registerRoute('GET', '/workers/recent', async (_req, reply) => {
 		try {
 			const recent = await service.listRecentWorkers();
-			return reply.code(200).send({
+			const body: RecentWorkerListResponse = {
 				recent: recent.map(entry => ({ ...entry, lastLine: stripForServing(entry.lastLine) })),
 				count: recent.length,
-			});
+			};
+			return reply.code(200).send(body);
 		} catch (err) {
 			return replyWithError(reply, err);
 		}
@@ -76,7 +121,7 @@ export function registerWorkerRoutes(ctx: ModuleContext, service: FlowQueryServi
 				optionalInteger(query, 'lines', { min: 1, max: WORKER_LOG_MAX_LINES }) ?? WORKER_LOG_DEFAULT_LINES;
 			const { worker, key, origin, logs } = await service.readWorkerLogs(workerId, lines);
 			const served = logs.lines.map(line => stripForServing(line));
-			return reply.code(200).send({
+			const body: WorkerLogResponse = {
 				...logs,
 				found: true,
 				lines: served,
@@ -104,7 +149,8 @@ export function registerWorkerRoutes(ctx: ModuleContext, service: FlowQueryServi
 						lastWritten: logs.modifiedAt ?? '',
 					},
 				],
-			});
+			};
+			return reply.code(200).send(body);
 		} catch (err) {
 			return replyNotFoundOrError(reply, err, workerId);
 		}

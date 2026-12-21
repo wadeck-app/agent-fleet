@@ -9,9 +9,30 @@ import {
 } from 'flow-core';
 
 import { withEntryIds } from './LogEntryId.js';
-import { displayLogMessage } from './LogMessageDisplay.js';
-import { buildLogTimeline } from './LogTimeline.js';
-import { replyNotFoundOrError } from './NotFoundNotice.js';
+import { type LogMessageDisplay, displayLogMessage } from './LogMessageDisplay.js';
+import { type LogStepRow, type TimelineEntryFields, buildLogTimeline } from './LogTimeline.js';
+import { type NoticeFields, replyNotFoundOrError } from './NotFoundNotice.js';
+import type { Row } from './ResponseTypeHelpers.js';
+
+/** One line of the logs of a run, once the timeline fields and the display fields are added. */
+export type ExecutionLogEntry = Row<
+	ExecutionLogsView['entries'][number] & LogMessageDisplay & TimelineEntryFields & { id: string }
+>;
+
+/** `GET /executions/:id/logs`: the lines of a run, or the not-found notice. */
+export type ExecutionLogsResponse = Partial<Omit<ExecutionLogsView, 'entries' | 'steps'>> &
+	NoticeFields & {
+		found: boolean;
+		entries?: ExecutionLogEntry[];
+		steps?: LogStepRow[];
+		runDurationMs?: number;
+		limit?: number;
+		offset?: number;
+		stepOptions?: { value: string; label: string }[];
+		hasRecordedOutput?: boolean;
+		notice?: string;
+		hasNotice?: boolean;
+	};
 
 export const DEFAULT_EXECUTION_LOG_LIMIT = 100;
 export const MAX_EXECUTION_LOG_LIMIT = 1000;
@@ -99,7 +120,7 @@ export function registerExecutionLogRoutes(ctx: ModuleContext, service: FlowQuer
 				),
 			});
 			const recordedOutput = stripForServing(logs.recordedOutput);
-			return reply.code(200).send({
+			const body: ExecutionLogsResponse = {
 				...logs,
 				found: true,
 				entries: timeline.entries,
@@ -113,7 +134,8 @@ export function registerExecutionLogRoutes(ctx: ModuleContext, service: FlowQuer
 				hasRecordedOutput: recordedOutput !== '',
 				notice,
 				hasNotice: notice !== '',
-			});
+			};
+			return reply.code(200).send(body);
 		} catch (err) {
 			return replyNotFoundOrError(reply, err, id);
 		}

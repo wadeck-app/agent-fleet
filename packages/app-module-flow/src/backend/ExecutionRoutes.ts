@@ -23,9 +23,36 @@ import {
 
 import { replyWithError } from './ErrorReply.js';
 import { toExecutionDetailRow, toExecutionRow, toFlowRow } from './ExecutionDisplay.js';
-import { replyNotFoundOrError } from './NotFoundNotice.js';
+import { type NoticeFields, replyNotFoundOrError } from './NotFoundNotice.js';
 import { requireProjectId } from './ProjectIdQuery.js';
 import { renderStepsIoText } from './StepIoText.js';
+
+/** `GET /executions`. */
+export interface ExecutionListResponse {
+	items: ReturnType<typeof toExecutionRow>[];
+	total: number;
+	/** Execution files that could not be read. */
+	skipped: number;
+	limit: number;
+	offset: number;
+	emptyMessage: string;
+	countLabel: string;
+}
+
+/** `GET /flows`. */
+export interface FlowListResponse {
+	flows: ReturnType<typeof toFlowRow>[];
+	total: number;
+	caption: string;
+}
+
+/** `GET /executions/:id`: the run, or the not-found notice. */
+export type ExecutionDetailResponse = Partial<ReturnType<typeof toExecutionDetailRow>> &
+	NoticeFields & {
+		found: boolean;
+		/** Recorded inputs and outputs of the steps, as text. */
+		ioText?: string;
+	};
 
 export const MAX_EXECUTIONS_LIMIT = 500;
 export const MAX_TAIL_CHARS = 1_000_000;
@@ -133,7 +160,7 @@ export function registerExecutionRoutes(ctx: ModuleContext, service: FlowQuerySe
 			const rawProjectId = optionalString(query, 'projectId');
 			const projectId = rawProjectId === undefined ? undefined : requireProjectId(rawProjectId);
 			const page = service.listExecutions({ limit, offset, status, flow, flowContains, id, projectId });
-			const body = {
+			const body: ExecutionListResponse = {
 				items: page.items.map(record =>
 					toExecutionRow(toExecutionSummary(stripErrorsForServing(record), service.projectLookup))
 				),
@@ -160,11 +187,12 @@ export function registerExecutionRoutes(ctx: ModuleContext, service: FlowQuerySe
 			const limit = optionalInteger(query, 'limit', { min: 1, max: MAX_EXECUTIONS_LIMIT });
 			const all = service.listFlows();
 			const shown = limit === undefined ? all : all.slice(0, limit);
-			return reply.code(200).send({
+			const body: FlowListResponse = {
 				flows: shown.map(toFlowRow),
 				total: all.length,
 				caption: flowsCaption(shown.length, all.length),
-			});
+			};
+			return reply.code(200).send(body);
 		} catch (err) {
 			return replyWithError(reply, err);
 		}
@@ -189,14 +217,15 @@ export function registerExecutionRoutes(ctx: ModuleContext, service: FlowQuerySe
 				service.projectLookup
 			);
 			// The recorded inputs and outputs come from the served record, in their own field: the step rows stay light.
-			return reply.code(200).send({
+			const body: ExecutionDetailResponse = {
 				found: true,
 				...toExecutionDetailRow(
 					detail,
 					readRecordedRetryPolicies(served.record, definitionsDirOf(service.directories.configDir))
 				),
 				ioText: renderStepsIoText(served.record),
-			});
+			};
+			return reply.code(200).send(body);
 		} catch (err) {
 			return replyNotFoundOrError(reply, err, id);
 		}

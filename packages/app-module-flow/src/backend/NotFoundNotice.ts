@@ -21,6 +21,9 @@ export interface NotFoundNotice {
 	listHref: string;
 }
 
+/** The not-found notice without its discriminator, which every flat response type redeclares as a plain boolean. */
+export type NoticeFields = Partial<Omit<NotFoundNotice, 'found'>>;
+
 const EXECUTIONS_HREF = '/modules/flow/executions';
 const PLUGINS_HREF = '/modules/flow/plugins';
 const WORKERS_HREF = '/modules/flow/workers';
