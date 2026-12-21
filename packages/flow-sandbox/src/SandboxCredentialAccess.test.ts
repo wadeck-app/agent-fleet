@@ -174,15 +174,16 @@ describe('SandboxCredentialAccess.attach', () => {
 		expect(log.text()).not.toContain(secret);
 	});
 
-	it('generates a kkph placeholder with 128 random bits by default, different for each sandbox access', async () => {
+	it('generates a kkph placeholder with 32 random base36 characters by default, different for each sandbox access', async () => {
 		const first = await fixture({ fixedPlaceholder: false });
 		const second = await fixture({ fixedPlaceholder: false });
 
 		const a = await first.access.attach(request);
 		const b = await second.access.attach(request);
 
-		expect(a.env['FLOW_CREDENTIAL_TOKEN']).toMatch(/^kkph[0-9a-f]{32}$/);
-		expect(b.env['FLOW_CREDENTIAL_TOKEN']).toMatch(/^kkph[0-9a-f]{32}$/);
+		expect(a.env['FLOW_CREDENTIAL_TOKEN']).toMatch(/^kkph[0-9a-z]{32}$/);
+		expect(b.env['FLOW_CREDENTIAL_TOKEN']).toMatch(/^kkph[0-9a-z]{32}$/);
+		expect(a.env['FLOW_CREDENTIAL_TOKEN']).not.toMatch(/^kkph[0-9a-f]{32}$/);
 		expect(a.env['FLOW_CREDENTIAL_TOKEN']).not.toBe(b.env['FLOW_CREDENTIAL_TOKEN']);
 	});
 
