@@ -106,7 +106,7 @@ export async function runExecWrapper(argv: readonly string[], env: NodeJS.Proces
 	}).install();
 	cleanup.add('withdraw the presence file', () => presence.withdraw(config.wrapperId));
 	try {
-		const runtime = new SbxCliRuntime();
+		const runtime = new SbxCliRuntime({ log });
 		await requirePrerequisites(runtime, log, config.acceptSshAgentForwarding);
 		const leftovers = new LeftoverSandboxes(runtime, new SystemClock(), log, presence);
 		await leftovers.reportAtStart();

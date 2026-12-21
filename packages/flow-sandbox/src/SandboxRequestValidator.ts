@@ -13,6 +13,7 @@ const AGENT_NAME = /^[a-z][a-z0-9-]*$/;
 const MEMORY = /^([1-9]\d*)([mMgG])$/;
 const ENV_VAR = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const PLACEHOLDER = /^[A-Za-z0-9._-]{8,}$/;
+const HTTP_HEADER_NAME = /^[A-Za-z0-9-]{1,64}$/;
 const HOST_WITHOUT_PORT = /^[A-Za-z0-9*][A-Za-z0-9.*-]*$/;
 
 function invalid(message: string): SandboxError {
@@ -127,6 +128,12 @@ export class SandboxRequestValidator {
 		}
 		if (!ENV_VAR.test(request.envVar)) {
 			throw invalid(`Secret env var "${request.envVar}" is not a valid variable name.`);
+		}
+		if (request.header !== undefined && !HTTP_HEADER_NAME.test(request.header)) {
+			throw invalid(
+				`Secret header "${request.header}" is not valid. Use an HTTP header name of 1 to 64 letters, digits or hyphens, ` +
+					'without spaces or colon (for example "Authorization" or "x-flow-bridge-token").'
+			);
 		}
 		this.placeholder(request.placeholder);
 		if (request.valueCommand.trim() === '') {

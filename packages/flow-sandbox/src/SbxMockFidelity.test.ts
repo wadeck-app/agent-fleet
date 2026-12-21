@@ -163,6 +163,8 @@ describe('sbx mock versus the captured outputs', () => {
 				'n',
 				'--host',
 				'h',
+				'--header',
+				'Authorization',
 				'--env',
 				'E',
 				'--placeholder',

@@ -85,6 +85,11 @@ export interface SecretRequest {
 	placeholder: string;
 	/** Shell command line whose standard output is the secret. The value never appears on a command line. */
 	valueCommand: string;
+	/**
+	 * HTTP header the proxy sets to the secret (`sbx secret set-custom --header`). Omitted: sbx applies its own
+	 * default headers, which sbx 0.55.0 does not do for `host.docker.internal` (measured).
+	 */
+	header?: string;
 }
 
 /** Services of sbx built-in secrets (`sbx secret set --help`, sbx 0.49.2). */

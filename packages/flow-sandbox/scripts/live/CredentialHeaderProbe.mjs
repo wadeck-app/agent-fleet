@@ -88,6 +88,8 @@ try {
 	await runtime.setSecret({
 		sandbox,
 		hosts: ['localhost', 'host.docker.internal'],
+		// Like SandboxCredentialAccess: sbx 0.55.0 substitutes only with an explicit header.
+		header: 'Authorization',
 		envVar: 'FLOW_CREDENTIAL_TOKEN',
 		placeholder,
 		valueCommand: secretFile.valueCommand(),

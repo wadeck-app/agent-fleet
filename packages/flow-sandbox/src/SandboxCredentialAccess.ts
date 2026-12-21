@@ -78,6 +78,8 @@ export class SandboxCredentialAccess {
 				envVar: CREDENTIAL_TOKEN_VARIABLE,
 				placeholder,
 				valueCommand: secretFile.valueCommand(),
+				// sbx 0.55.0 does not apply its default headers for these hosts (measured); the VM script sends `Authorization: Bearer <placeholder>`.
+				header: 'Authorization',
 			});
 			undo.push(() => runtime.removeSecret({ sandbox: request.sandbox, placeholder }));
 

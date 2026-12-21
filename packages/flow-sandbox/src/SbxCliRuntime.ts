@@ -5,6 +5,7 @@ import { HostPathFormatter } from './HostPathFormatter';
 import { describeSupportedSbxVersions, isSupportedSbxVersion, supportedSbxReleaseUrls } from './PinnedSbxVersion';
 import { PrivateEnvFile } from './PrivateEnvFile';
 import { SandboxError } from './SandboxError';
+import type { SandboxLog } from './SandboxLog';
 import { SandboxRequestValidator } from './SandboxRequestValidator';
 import type {
 	CopyInRequest,
@@ -46,6 +47,8 @@ export interface SbxCliRuntimeOptions {
 	createTimeoutMs?: number;
 	/** Time limit of exec. Default: none (a step decides), pass an AbortSignal to stop it. */
 	execTimeoutMs?: number;
+	/** Where notices go (an older sbx refusing `--header`). Default: standard error, as `info: <message>`. */
+	log?: SandboxLog;
 }
 
 const DEFAULT_COMMAND_TIMEOUT_MS = 120_000;
@@ -54,6 +57,8 @@ const DEFAULT_CREATE_TIMEOUT_MS = 600_000;
 const EXEC_SANDBOX_NOT_FOUND_EXIT_CODE = 125;
 /** Largest timer value Node accepts; stands for "no limit". */
 const NO_TIMEOUT_MS = 2 ** 31 - 1;
+/** sbx 0.51.0 refuses `secret set-custom --header` without --cloud with this text (live probe). */
+const HEADER_CLOUD_ONLY = /--header is only supported with --cloud/;
 
 /**
  * The only class that builds `sbx` command lines.
@@ -288,10 +293,30 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 
 	async setSecret(request: SecretRequest): Promise<void> {
 		this.validator.secret(request);
-		const args = ['secret', 'set-custom', '--sandbox', request.sandbox];
-		for (const host of request.hosts) args.push('--host', host);
-		args.push('--env', request.envVar, '--placeholder', request.placeholder, '--command', request.valueCommand);
-		await this.runChecked(args, this.commandTimeoutMs, request.sandbox);
+		const build = (header: string | undefined): string[] => {
+			const args = ['secret', 'set-custom', '--sandbox', request.sandbox];
+			for (const host of request.hosts) args.push('--host', host);
+			if (header !== undefined) args.push('--header', header);
+			args.push('--env', request.envVar, '--placeholder', request.placeholder, '--command', request.valueCommand);
+			return args;
+		};
+		try {
+			await this.runChecked(build(request.header), this.commandTimeoutMs, request.sandbox);
+		} catch (error) {
+			if (
+				request.header === undefined ||
+				!(error instanceof SandboxError) ||
+				!HEADER_CLOUD_ONLY.test(error.stderr ?? '')
+			) {
+				throw error;
+			}
+			// An older sbx (0.51.0, observed) refuses --header for a local secret and replaces the placeholder everywhere; the second failure, if any, is thrown as usual.
+			const notice =
+				'sbx does not accept --header for a local secret (older sbx): registered without it; the placeholder is replaced wherever the sandbox sends it';
+			if (this.options.log !== undefined) this.options.log.info(notice);
+			else console.error(`info: ${notice}`);
+			await this.runChecked(build(undefined), this.commandTimeoutMs, request.sandbox);
+		}
 	}
 
 	async setServiceSecret(request: ServiceSecretRequest): Promise<void> {

@@ -20,6 +20,7 @@
  *                        daemon-unhealthy, policy-garbage, settings-garbage, ssh-setting-missing, ssh-setting-string,
  *   SBX_MOCK_CODEX_CLI / SBX_MOCK_OPENCODE_CLI   Path of a mock model CLI script (flow-engine's codex-mock.mjs, opencode-mock.mjs). `exec codex ...` /
  *                        `exec opencode ...` then runs that script with the same arguments, environment and standard input (SYNTHETIC: no VM).
+ *                        local-header-refused (text of sbx 0.51.0 reported by the live probe: `secret set-custom --header` fails for a local secret),
  *                        bash-canned (SYNTHETIC: `bash` in exec prints SBX_MOCK_BASH_STDOUT instead of running a script, and
  *                        answers the executable lookup; the mock has no VM and no bash), no-bash (SYNTHETIC: every bash exits 127).
  */
@@ -646,11 +647,17 @@ switch (verbMatch ?? argv[0]) {
 		const { values } = parseArgs(argv.slice(2), flagsFromHelp('help-secret-set-custom'));
 		const sandbox = first(values, '--sandbox');
 		if (sandbox) requireSandbox(sandbox);
+		if (hasScenario('local-header-refused') && (values['--header'] ?? []).length > 0) {
+			fail(
+				'error: --header is only supported with --cloud: local custom secrets replace the placeholder wherever the sandbox sends it'
+			);
+		}
 		const hosts = values['--host'] ?? [];
 		if (hosts.some(host => /:\d+$/.test(host))) fail('error: --host takes a host without a port'); // synthetic text, behaviour verified in the research
 		state.secrets.push({
 			sandbox,
 			hosts,
+			headers: values['--header'] ?? [],
 			env: first(values, '--env'),
 			placeholder: first(values, '--placeholder'),
 			command: first(values, '--command'),

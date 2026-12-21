@@ -7,6 +7,7 @@ import type { CreateSandboxRequest } from './SandboxRuntime';
 import type { SbxCliRuntime, SbxCliRuntimeOptions } from './SbxCliRuntime';
 import { rejection } from './testing/ExpectedFailures';
 import { MOCK_SBX_PATH, MockSbxHarness } from './testing/MockSbxHarness';
+import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
 
 // Every call of the mock is a real child process (about 50 ms each): a test spends them on one sandbox that goes
 // through a whole sequence, and the invalid-argument cases (refused before any process starts) share one runtime.
@@ -440,6 +441,14 @@ describe('SbxCliRuntime lifecycle, listing and copy', () => {
 	);
 });
 
+const HEADER_REQUEST = {
+	sandbox: 'box-1',
+	hosts: ['localhost', 'host.docker.internal'],
+	envVar: 'HOST_TOKEN',
+	placeholder: 'flow-ph-0123456789',
+	valueCommand: 'echo s',
+};
+
 describe('SbxCliRuntime network rules and secrets', () => {
 	it.concurrent(
 		'adds and removes per-sandbox rules and secrets with the exact arguments, never machine-wide, keeps secret values off the command line, and drops them with the sandbox',
@@ -525,6 +534,99 @@ describe('SbxCliRuntime network rules and secrets', () => {
 	);
 
 	it.concurrent(
+		'passes --header right after the --host arguments (before --env) only when the secret names a header, and the mock records it',
+		async ({ onTestFinished }) => {
+			const { harness, runtime } = await boxed(onTestFinished);
+			const request = {
+				sandbox: 'box-1',
+				hosts: ['localhost', 'host.docker.internal'],
+				envVar: 'HOST_TOKEN',
+				placeholder: 'flow-ph-0123456789',
+				valueCommand: 'echo s',
+			};
+
+			await runtime.setSecret({ ...request, header: 'Authorization' });
+			await runtime.setSecret({ ...request, placeholder: 'flow-ph-9876543210' });
+
+			const calls = harness.callsWithVerb('secret', 'set-custom');
+			expect(calls.map(call => call.argv)).toEqual([
+				[
+					'secret',
+					'set-custom',
+					'--sandbox',
+					'box-1',
+					'--host',
+					'localhost',
+					'--host',
+					'host.docker.internal',
+					'--header',
+					'Authorization',
+					'--env',
+					'HOST_TOKEN',
+					'--placeholder',
+					'flow-ph-0123456789',
+					'--command',
+					'echo s',
+				],
+				[
+					'secret',
+					'set-custom',
+					'--sandbox',
+					'box-1',
+					'--host',
+					'localhost',
+					'--host',
+					'host.docker.internal',
+					'--env',
+					'HOST_TOKEN',
+					'--placeholder',
+					'flow-ph-9876543210',
+					'--command',
+					'echo s',
+				],
+			]);
+			expect(harness.state().secrets.map(secret => secret.headers)).toEqual([['Authorization'], []]);
+		}
+	);
+
+	it.concurrent(
+		'retries once without --header and logs one line when an older sbx refuses it for a local secret',
+		async ({ onTestFinished }) => {
+			const log = new RecordingSandboxLog();
+			const { harness, runtime } = await boxed(onTestFinished, 'local-header-refused', { log });
+
+			await runtime.setSecret({ ...HEADER_REQUEST, header: 'Authorization' });
+
+			const calls = harness.callsWithVerb('secret', 'set-custom');
+			expect(calls).toHaveLength(2);
+			expect(calls[0]?.argv).toContain('--header');
+			expect(calls[1]?.argv).not.toContain('--header');
+			expect(harness.state().secrets).toHaveLength(1);
+			expect(log.lines).toEqual([
+				'info: sbx does not accept --header for a local secret (older sbx): registered without it; the placeholder is replaced wherever the sandbox sends it',
+			]);
+		}
+	);
+
+	it.concurrent(
+		'accepts --header in one call without a log line, and propagates any other failure after one call',
+		async ({ onTestFinished }) => {
+			const log = new RecordingSandboxLog();
+			const accepted = await boxed(onTestFinished, undefined, { log });
+			await accepted.runtime.setSecret({ ...HEADER_REQUEST, header: 'Authorization' });
+			expect(accepted.harness.callsWithVerb('secret', 'set-custom')).toHaveLength(1);
+			expect(log.lines).toEqual([]);
+
+			// No sandbox "box-1": sbx fails with its own error, which is not the --header refusal.
+			const other = world(onTestFinished, undefined, { log });
+			const error = await rejection(other.runtime.setSecret({ ...HEADER_REQUEST, header: 'Authorization' }));
+			expect(error.kind).toBe('not-found');
+			expect(other.harness.callsWithVerb('secret', 'set-custom')).toHaveLength(1);
+			expect(log.lines).toEqual([]);
+		}
+	);
+
+	it.concurrent(
 		'refuses invalid resources, secrets and service secrets before running any policy or secret command',
 		async ({ onTestFinished }) => {
 			const { harness, runtime } = world(onTestFinished);
@@ -553,13 +655,17 @@ describe('SbxCliRuntime network rules and secrets', () => {
 				placeholder: 'placeholder-1',
 				valueCommand: 'echo s',
 			};
-			const secretCases: [string, Partial<typeof base>, string][] = [
+			const secretCases: [string, Partial<typeof base & { header: string }>, string][] = [
 				['a host with a port', { hosts: ['localhost:19001'] }, 'WITHOUT a port'],
 				['a catch-all host', { hosts: ['*'] }, 'every site'],
 				['no host', { hosts: [] }, 'at least one host'],
 				['a bad env var', { envVar: '1BAD' }, 'not a valid variable name'],
 				['a short placeholder', { placeholder: 'abc' }, 'at least 8 characters'],
 				['an empty value command', { valueCommand: '  ' }, 'valueCommand'],
+				['a header with a colon', { header: 'Authorization:' }, 'Secret header "Authorization:"'],
+				['a header with a space', { header: 'X Token' }, 'for example "Authorization"'],
+				['an empty header', { header: '' }, 'for example "Authorization"'],
+				['a too long header', { header: 'a'.repeat(65) }, 'for example "Authorization"'],
 			];
 			for (const [label, override, message] of secretCases) {
 				const error = await rejection(runtime.setSecret({ ...base, ...override }), label);
