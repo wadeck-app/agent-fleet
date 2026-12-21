@@ -112,6 +112,7 @@ export class CredentialSubstitutionCheck {
 			'command-failed',
 			`The sbx proxy of sandbox "${sandbox}" did not substitute the credential placeholder: the credential endpoint answered HTTP ${outcome.status || '(no status)'} (last status) to GET /ping sent with the placeholder as bearer. ${retried} ` +
 				'The wrapper log has the endpoint side (a "still a placeholder" warning means the request arrived unsubstituted). ' +
+				'sbx 0.55.0 does not substitute placeholders made only of lowercase letters and digits (measured); this wrapper uses upper-case letters. ' +
 				'No credential is available to this sandbox, so it was not prepared; report it with the output of `sbx version`.',
 			{ sandbox }
 		);

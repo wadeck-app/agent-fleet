@@ -375,7 +375,7 @@ export class HostCredentialEndpoint {
 			const presented = BEARER.exec(authorization)?.[1] ?? '';
 			this.options.log.warn(
 				CredentialPlaceholder.isPlaceholder(presented)
-					? 'credential request refused: the bearer value is still a placeholder (kkph..., or gwph.../fwph.../flow-ph-... from an older wrapper): the sbx proxy did not substitute it (the request did not go through the proxy, or the sandbox has no custom secret for host localhost or host.docker.internal)'
+					? 'credential request refused: the bearer value is still a placeholder (kkph..., or gwph.../fwph.../flow-ph-... from an older wrapper; sbx 0.55.0 does not substitute placeholders of lowercase letters and digits only): the sbx proxy did not substitute it (the request did not go through the proxy, or the sandbox has no custom secret for host localhost or host.docker.internal)'
 					: 'credential request refused: unknown bearer secret (another sandbox, a removed sandbox or a stale wrapper)'
 			);
 			return refuse(
