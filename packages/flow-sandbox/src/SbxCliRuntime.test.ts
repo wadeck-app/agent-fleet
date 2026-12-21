@@ -458,7 +458,7 @@ describe('SbxCliRuntime network rules and secrets', () => {
 
 			await runtime.setSecret({
 				sandbox: 'box-1',
-				hosts: ['localhost', 'api.example.com'],
+				hosts: ['localhost', 'host.docker.internal', 'api.example.com'],
 				envVar: 'HOST_TOKEN',
 				placeholder: 'flow-ph-0123456789',
 				valueCommand: 'type C:\\secrets\\token.txt',
@@ -473,6 +473,8 @@ describe('SbxCliRuntime network rules and secrets', () => {
 					'box-1',
 					'--host',
 					'localhost',
+					'--host',
+					'host.docker.internal',
 					'--host',
 					'api.example.com',
 					'--env',

@@ -124,7 +124,7 @@ describe('SandboxCredentialAccess.attach', () => {
 		expect(state.secrets.size).toBe(1);
 		expect(sbxSecret).toMatchObject({
 			sandbox: 'box-1',
-			hosts: ['localhost'],
+			hosts: ['localhost', 'host.docker.internal'],
 			envVar: 'FLOW_CREDENTIAL_TOKEN',
 			placeholder: 'flow-ph-fixed-placeholder',
 		});

@@ -45,7 +45,7 @@ export interface CredentialAccess {
 /**
  * Wires one sandbox to the host credential endpoint, in this order:
  * grant (bearer secret + aliases) -> private secret file -> network rules -> sbx custom secret
- * (`localhost`, placeholder -> secret read from the file by `cat`) -> VM-side script and AWS config.
+ * (`localhost` and `host.docker.internal`, placeholder -> secret read from the file by `cat`) -> VM-side script and AWS config.
  * The VM ends up with a placeholder and a credential_process profile; no AWS key, no real secret.
  * A failing step rolls back the earlier ones and rethrows its own error.
  */
@@ -73,7 +73,8 @@ export class SandboxCredentialAccess {
 
 			await runtime.setSecret({
 				sandbox: request.sandbox,
-				hosts: ['localhost'],
+				// The VM script calls host.docker.internal (through the VM proxy) while the network rule names localhost: sbx substitutes the placeholder only for the hosts listed here.
+				hosts: ['localhost', 'host.docker.internal'],
 				envVar: CREDENTIAL_TOKEN_VARIABLE,
 				placeholder,
 				valueCommand: secretFile.valueCommand(),

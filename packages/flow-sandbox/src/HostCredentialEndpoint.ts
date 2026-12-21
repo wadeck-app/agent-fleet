@@ -65,7 +65,7 @@ const STATUS_BY_CODE: Record<AwsCredentialErrorCode, number> = {
  * - Limits: header size, request time, no request body, concurrent exports.
  *
  * Residual (threat T-07): the agent inside the sandbox can request and use these credentials during the run.
- * The secret is injected on every request to host `localhost` (sbx cannot restrict it to a port), so only
+ * The secret is injected on every request to hosts `localhost` and `host.docker.internal` (sbx cannot restrict it to a port), so only
  * wrapper-owned services may listen on ports the sandbox is allowed to reach.
  */
 export class HostCredentialEndpoint {
@@ -328,7 +328,7 @@ export class HostCredentialEndpoint {
 			const presented = BEARER.exec(authorization)?.[1] ?? '';
 			this.options.log.warn(
 				presented.startsWith('flow-ph-')
-					? 'credential request refused: the bearer value is still a placeholder (flow-ph-...): the sbx proxy did not substitute it (the request did not go through the proxy, or the sandbox has no custom secret for host localhost)'
+					? 'credential request refused: the bearer value is still a placeholder (flow-ph-...): the sbx proxy did not substitute it (the request did not go through the proxy, or the sandbox has no custom secret for host localhost or host.docker.internal)'
 					: 'credential request refused: unknown bearer secret (another sandbox, a removed sandbox or a stale wrapper)'
 			);
 			return refuse(

@@ -382,6 +382,7 @@ describe('HostCredentialEndpoint serving', () => {
 			'warn: credential request refused: unknown bearer secret (another sandbox, a removed sandbox or a stale wrapper)'
 		);
 		expect(log.text()).toContain('the bearer value is still a placeholder');
+		expect(log.text()).toContain('no custom secret for host localhost or host.docker.internal');
 		for (const forbidden of [wrong, placeholder, almost, secret]) expect(log.text()).not.toContain(forbidden);
 	});
 

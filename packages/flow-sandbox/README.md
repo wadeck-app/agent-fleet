@@ -66,7 +66,7 @@ Live acceptance: `SBX_LIVE=1 node --import tsx packages/flow-sandbox/scripts/liv
 
 Mock additions: `help-secret-set` is a real fixture (`CaptureSbxFixtures.mjs --only help-secret-set`). SYNTHETIC-but-copied: the `secret set` output (hand capture, not in `fixtures/`) and the two texts of `policy rm network` for a removed sandbox ("no scoped policy found for sandbox", "is covered by rule ... in sandbox ..."), both seen live.
 
-Limits: the command that reads a secret file runs through cmd.exe on Windows with the PATH of the process that called sbx, so it is the built-in `type` (it was `cat`, which failed once Git for Windows' `usr\bin` was off the PATH: measured, sbx 0.51.0); the secret reaches every request to host `localhost`, so only wrapper-owned services may listen on allowed ports; Codex 0.164.0 cannot resume with `CODEX_HOME` on the mount (RESULTS.md); the image pins 0.149.1.
+Limits: the command that reads a secret file runs through cmd.exe on Windows with the PATH of the process that called sbx, so it is the built-in `type` (it was `cat`, which failed once Git for Windows' `usr\bin` was off the PATH: measured, sbx 0.51.0); the credential secret reaches every request to hosts `localhost` and `host.docker.internal` (the bridge token only `localhost`), so only wrapper-owned services may listen on allowed ports; Codex 0.164.0 cannot resume with `CODEX_HOME` on the mount (RESULTS.md); the image pins 0.149.1.
 
 ## M3: lifecycle, mounts, leftovers
 
