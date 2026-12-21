@@ -367,7 +367,7 @@ describe('HostCredentialEndpoint serving', () => {
 		const { endpoint, port, source, log } = await started();
 		const secret = endpoint.registerSandbox('box-1', ['claude']);
 		const wrong = 'f'.repeat(64);
-		const placeholder = `flow-ph-${'a'.repeat(32)}`;
+		const placeholder = `fwph${'a'.repeat(32)}`;
 		const almost = `${secret.slice(0, -1)}${secret.endsWith('0') ? '1' : '0'}`;
 
 		for (const presented of [wrong, placeholder, almost]) {
@@ -384,6 +384,26 @@ describe('HostCredentialEndpoint serving', () => {
 		expect(log.text()).toContain('the bearer value is still a placeholder');
 		expect(log.text()).toContain('no custom secret for host localhost or host.docker.internal');
 		for (const forbidden of [wrong, placeholder, almost, secret]) expect(log.text()).not.toContain(forbidden);
+	});
+
+	it('still detects a legacy flow-ph- placeholder from an older wrapper, and warns only "unknown" for a plain unknown secret', async () => {
+		const { port, log } = await started();
+		const legacy = `flow-ph-${'b'.repeat(32)}`;
+
+		const result = await request(port, '/credentials?profile=claude', { headers: bearer(legacy) });
+
+		expect(result.status).toBe(403);
+		expect(log.text()).toContain('the bearer value is still a placeholder');
+		expect(log.text()).toContain('flow-ph-... from an older wrapper');
+		expect(log.text()).not.toContain(legacy);
+
+		const other = await started();
+		await request(other.port, '/credentials?profile=claude', { headers: bearer('f'.repeat(64)) });
+
+		expect(other.log.text()).not.toContain('still a placeholder');
+		expect(other.log.lines).toContain(
+			'warn: credential request refused: unknown bearer secret (another sandbox, a removed sandbox or a stale wrapper)'
+		);
 	});
 
 	it('answers an expired SSO session with 503 and the command to run, without logging in or logging AWS output', async () => {

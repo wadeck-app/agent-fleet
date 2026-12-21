@@ -1,6 +1,5 @@
-import { randomBytes } from 'node:crypto';
-
 import type { CredentialGlueInstaller } from './CredentialGlueInstaller';
+import { CredentialPlaceholder } from './CredentialPlaceholder';
 import { CREDENTIAL_TOKEN_VARIABLE } from './CredentialProcessScript';
 import type { HostCredentialEndpoint } from './HostCredentialEndpoint';
 import type { PathTranslator } from './PathTranslator';
@@ -20,7 +19,7 @@ export interface SandboxCredentialAccessOptions {
 	/** Host directory for the private secret files. Must not be inside a mount. */
 	tempDirectory: string;
 	log: SandboxLog;
-	/** Placeholder generator. Default: `flow-ph-` plus 16 random bytes in hex. Injected for tests only. */
+	/** Placeholder generator. Default: `fwph` plus 16 random bytes in hex (sbx 0.55.0 does not substitute `flow-ph-` placeholders, measured). Injected for tests only. */
 	generatePlaceholder?: () => string;
 }
 
@@ -56,9 +55,7 @@ export class SandboxCredentialAccess {
 		this.requireTemporaryDirectoryOutsideMounts();
 		const { runtime, endpoint, networkRules, glue, log } = this.options;
 		const rulesRequest = this.rulesRequest(request, endpoint.port);
-		const placeholder = (
-			this.options.generatePlaceholder ?? (() => `flow-ph-${randomBytes(16).toString('hex')}`)
-		)();
+		const placeholder = (this.options.generatePlaceholder ?? (() => CredentialPlaceholder.generate()))();
 
 		const undo: (() => Promise<void>)[] = [];
 		try {

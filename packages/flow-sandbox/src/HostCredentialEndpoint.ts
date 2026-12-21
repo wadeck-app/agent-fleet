@@ -3,6 +3,7 @@ import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 import { AwsCredentialError, type AwsCredentialErrorCode, type CredentialSource } from './AwsCredentialExporter';
+import { CredentialPlaceholder } from './CredentialPlaceholder';
 import { PROFILE_ALIAS_PATTERN } from './ProfileAlias';
 import { SandboxError } from './SandboxError';
 import type { SandboxLog } from './SandboxLog';
@@ -327,8 +328,8 @@ export class HostCredentialEndpoint {
 		if (grant === undefined) {
 			const presented = BEARER.exec(authorization)?.[1] ?? '';
 			this.options.log.warn(
-				presented.startsWith('flow-ph-')
-					? 'credential request refused: the bearer value is still a placeholder (flow-ph-...): the sbx proxy did not substitute it (the request did not go through the proxy, or the sandbox has no custom secret for host localhost or host.docker.internal)'
+				CredentialPlaceholder.isPlaceholder(presented)
+					? 'credential request refused: the bearer value is still a placeholder (fwph..., or flow-ph-... from an older wrapper): the sbx proxy did not substitute it (the request did not go through the proxy, or the sandbox has no custom secret for host localhost or host.docker.internal)'
 					: 'credential request refused: unknown bearer secret (another sandbox, a removed sandbox or a stale wrapper)'
 			);
 			return refuse(

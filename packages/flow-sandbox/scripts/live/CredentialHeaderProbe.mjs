@@ -45,7 +45,7 @@ const secretsDirectory = path.join(root, 'secrets');
 for (const directory of [workspace, meta, secretsDirectory]) fs.mkdirSync(directory);
 
 const realSecret = randomBytes(24).toString('hex');
-const placeholder = `flow-ph-${randomBytes(16).toString('hex')}`;
+const placeholder = `fwph${randomBytes(16).toString('hex')}`;
 const runtime = new SbxCliRuntime();
 
 // Key: `<channel>-<hostLabel>` taken from the request path.
