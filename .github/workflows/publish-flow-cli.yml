@@ -168,70 +168,10 @@ jobs:
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-    # Installs the package that was just published on a real macOS arm64 runner and runs it (the shim must start under npm's bin
-    # link on that platform). Nothing depends on it and it cannot fail the run
-    # (continue-on-error). Runner label: `macos-latest` (the label project-owner's pipeline gets a runner with); the
-    # previous attempt on `macos-14` was cancelled after 1 s, cause unproven. If this job is cancelled again, remove it:
-    # a cancelled job turned the whole run into `cancelled` (runs 432-435) and broke `queue wait ci`.
-    smoke-macos:
-        needs: [build-and-test, publish]
-        runs-on: macos-latest
-        timeout-minutes: 15
-        continue-on-error: true
-        steps:
-            - uses: actions/checkout@v5
-
-            - uses: actions/setup-node@v5
-              with:
-                  node-version: '24'
-                  registry-url: 'https://npm.pkg.github.com'
-                  scope: '@wadeck-app'
-
-            - name: Install the published CLI
-              run: npm install -g "@wadeck-app/flow-cli@${{ needs.build-and-test.outputs.version }}"
-              env:
-                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-            - name: flow --version prints the published version
-              run: |
-                  out="$(flow --version)"
-                  echo "flow --version: $out"
-                  test -n "$out" || { echo "::error::flow --version printed nothing"; exit 1; }
-                  case "$out" in *"${{ needs.build-and-test.outputs.version }}"*) ;; *) echo "::error::unexpected version: $out"; exit 1;; esac
-
-            # The shared post-publish gate (shared-cli ci/verify, single home since ci-templates 06a055b): installs the previous published
-            # version in a private prefix and config folder (the runner's global install is untouched), updates, checks that the state record
-            # survives a command, rolls back, checks blocked-versions.json and that a plain update is refused, then lifts the block and
-            # updates again. It comes from node_modules, hence the install (no lifecycle script runs).
-            - name: Install dependencies (the shared verify scripts come from node_modules)
-              run: npm ci --ignore-scripts
-              env:
-                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-            - name: flow cli update and flow cli rollback
-              run: |
-                  set -o pipefail
-                  bash node_modules/@wadeck-app/shared-cli/ci/verify/verify-update.sh "${{ needs.build-and-test.outputs.version }}" 2>&1 | tee "${{ runner.temp }}/verify-update.log"
-              env:
-                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  VERIFY_PACKAGE: '@wadeck-app/flow-cli'
-                  VERIFY_BIN: flow
-                  # The previous published build has no --allow-blocked and a shared-updater older than 025, so the block is removed by
-                  # deleting blocked-versions.json. Switch to `flag` once the previous published build has the flag.
-                  VERIFY_UNBLOCK: remove
-                  # The updater registers with app-core and the daemon opens ports unless these are set.
-                  FLOW_DAEMON_PORT: '0'
-                  FLOW_QUEUE_EVENTS: '0'
-                  APP_CORE_PORT: '1'
-
-            - name: Annotate the failure
-              if: failure()
-              run: node node_modules/@wadeck-app/shared-cli/ci/verify/annotate-failure.mjs "verify-update (${{ runner.os }})" "${{ runner.temp }}/verify-update.log"
-
-    # Same check as smoke-macos on a real Linux x64 runner, plus the daemon: `flow start` must leave a daemon that
+    # Installs the published package on a real Linux x64 runner and runs it, plus the daemon: `flow start` must leave a daemon that
     # outlives the step that started it (own session, see DaemonBackgroundSpawner), `flow status` must see it and
     # `flow stop` must end it. HOME and XDG_CONFIG_HOME of the daemon steps point into the runner temp directory so the
-    # daemon files (~/.config/flow) never touch the runner profile. Like smoke-macos: nothing depends on it and it cannot
+    # daemon files (~/.config/flow) never touch the runner profile. Nothing depends on it and it cannot
     # fail the run (continue-on-error): the publish already happened when it runs.
     smoke-linux:
         needs: [build-and-test, publish]
