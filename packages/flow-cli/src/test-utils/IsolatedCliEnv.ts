@@ -15,11 +15,11 @@ export const UNREACHABLE_REGISTRY = 'http://127.0.0.1:9';
 // must not change a test, and the real values must never reach the child. Case-insensitive because
 // Windows env names are, while JS object keys are not.
 const STRIPPED =
-	/^(FLOW_QUEUE_EVENTS$|UPDATER_|LAUNCHER_|CLI_SELF_CHECK|NPM_CONFIG_|FLOW_CONFIG_DIR$|FLOW_DAEMON_PORT$|APP_CORE_PORT$|APP_CORE_CONFIG_DIR$|XDG_CONFIG_HOME$|HOME$|USERPROFILE$|APPDATA$|LOCALAPPDATA$|TEMP$|TMP$|TMPDIR$)/i;
+	/^(FLOW_QUEUE_EVENTS$|UPDATER_|LAUNCHER_|CLI_SELF_CHECK|NPM_CONFIG_|FLOW_CONFIG_DIR$|FLOW_DAEMON_PORT$|APP_CORE_PORT$|APP_CORE_CONFIG_DIR$|APP_CORE_PROFILE$|XDG_CONFIG_HOME$|HOME$|USERPROFILE$|APPDATA$|LOCALAPPDATA$|TEMP$|TMP$|TMPDIR$)/i;
 
 /**
  * Port that app-core registration is pointed at: nothing listens on TCP port 1, so the SDK answers `deferred`/`skipped`
- * instead of registering a source-checkout module with the user's real app-core (4850).
+ * instead of registering a source-checkout module with the user's real app-core (dev 4860 by default, prod 4850).
  */
 export const DEAD_APP_CORE_PORT = '1';
 

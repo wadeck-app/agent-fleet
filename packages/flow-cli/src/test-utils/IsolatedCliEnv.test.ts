@@ -93,7 +93,8 @@ describe('createIsolatedCliEnv app-core registration', () => {
 	});
 
 	// A daemon started from a source checkout registers its dev modules with app-core: the SDK targets
-	// APP_CORE_PORT (else 4850) and APP_CORE_CONFIG_DIR (else ~/.config/app-core).
+	// APP_CORE_PORT (else the port of the profile: dev 4860 by default, prod 4850) and APP_CORE_CONFIG_DIR (else the
+	// config dir of the profile: ~/.config/app-core-dev by default, ~/.config/app-core for prod).
 	it('cannot reach the real app-core: private config dir that does not exist, and a port nothing listens on', () => {
 		process.env['APP_CORE_PORT'] = '4850';
 		process.env['APP_CORE_CONFIG_DIR'] = 'C:/real/app-core';
@@ -102,6 +103,13 @@ describe('createIsolatedCliEnv app-core registration', () => {
 		expect(existsSync(iso.env['APP_CORE_CONFIG_DIR'] as string)).toBe(false);
 		expect(iso.env['APP_CORE_PORT']).toBe(DEAD_APP_CORE_PORT);
 		expect(DEAD_APP_CORE_PORT).not.toBe('4850');
+	});
+
+	// APP_CORE_PROFILE picks the instance (dev or prod) the SDK targets when no port or dir is set: a leaked one must not reach the child.
+	it('does not pass the profile of the parent shell on to the child', () => {
+		process.env['APP_CORE_PROFILE'] = 'prod';
+		iso = createIsolatedCliEnv();
+		expect(iso.env['APP_CORE_PROFILE']).toBeUndefined();
 	});
 
 	it('lets the caller opt back in through `extra` (a test against a FAKE app-core)', () => {
