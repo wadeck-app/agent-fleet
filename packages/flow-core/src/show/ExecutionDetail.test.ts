@@ -548,3 +548,62 @@ describe('renderExecutionDetail of a run waiting for a workspace', () => {
 		expect(out).toContain('still queued');
 	});
 });
+
+describe('renderExecutionDetail of a step deferred by a worker that is not ready', () => {
+	const deferral = {
+		reason: 'sso-expired',
+		message: 'The SSO session expired',
+		phase: 'worker' as const,
+		workerId: '1cf737c3',
+		since: '2026-10-04T14:00:00.000Z',
+		retryAfterSeconds: 30,
+		maxWaitSeconds: 900,
+	};
+	const render = (stepPatch: Record<string, unknown>): string[] =>
+		renderExecutionDetail(
+			{
+				record: {
+					executionId: 'defer001',
+					flowFile: 'f.yml',
+					flowId: 'f',
+					status: 'queued' as const,
+					currentSteps: [],
+					startedAt: '2026-10-04T14:00:00.000Z',
+					completedAt: null,
+					steps: { ask: { status: 'pending' as const, ...stepPatch } },
+				},
+				filePath: '/e/defer001.json',
+			},
+			{ tail: DEFAULT_TAIL_CHARS, full: false }
+		).split('\n');
+
+	it('prints why a pending step waits: worker, reason, message, retry and the end of the bounded wait', () => {
+		expect(render({ deferral })).toContain(
+			'      waiting (worker 1cf737c3 not ready: sso-expired -- The SSO session expired; retry in 30s; fails after 900s)'
+		);
+	});
+
+	it('says the worker did not answer when the daemon timed out (ack, then answer)', () => {
+		const ack = render({
+			deferral: { ...deferral, phase: 'ack', reason: 'worker-unresponsive', message: 'no ack' },
+		});
+		const answer = render({
+			deferral: { ...deferral, phase: 'answer', reason: 'no-answer', message: 'no answer' },
+		});
+		expect(ack).toContain(
+			'      waiting (worker 1cf737c3 did not acknowledge the readiness question: worker-unresponsive -- no ack; retry in 30s; fails after 900s)'
+		);
+		expect(answer).toContain(
+			'      waiting (worker 1cf737c3 did not answer the readiness question: no-answer -- no answer; retry in 30s; fails after 900s)'
+		);
+	});
+
+	it('prints nothing for a step without a deferral, and for a step that is not pending any more', () => {
+		expect(render({}).some(line => line.includes('waiting ('))).toBe(false);
+		expect(
+			render({ status: 'running', startedAt: '2026-10-04T14:00:01.000Z', deferral }).some(l =>
+				l.includes('waiting (')
+			)
+		).toBe(false);
+	});
+});

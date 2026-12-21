@@ -55,6 +55,8 @@ export function startStepEntry(previous: StepState | undefined, params: StepStar
 		io: undefined,
 		frameTruncated: undefined,
 		completedAt: undefined,
+		// A step that now runs no longer waits for a worker to be ready
+		deferral: undefined,
 		// A step that now runs is no longer "not run"
 		skippedReason: undefined,
 		...(params.provenance?.sourceId !== undefined ? { sourceId: params.provenance.sourceId } : {}),

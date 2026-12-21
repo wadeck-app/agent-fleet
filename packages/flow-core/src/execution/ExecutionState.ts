@@ -123,8 +123,34 @@ export interface AttemptOverflow {
 	durationMs: number;
 }
 
+/**
+ * Why a queued step is kept back by a worker that is not ready (`worker.notReadyMaxWaitSeconds`), as `flow show` prints it.
+ * Text is already secret-masked. Written when the step first gets deferred and replaced when the reason changes (the retry
+ * time is the one of that moment, not a live countdown); removed when the step starts, settles, or the run ends.
+ */
+export interface StepDeferralRecord {
+	/** Short code chosen by the worker, or by the daemon for its own timeouts. */
+	reason: string;
+	/** Human text, verbatim from the worker (masked), or the daemon's own for its timeouts. */
+	message: string;
+	/** Which party produced it: the alive ack timed out, the answer timed out, or the worker itself said not ready. */
+	phase: 'ack' | 'answer' | 'worker';
+	/** Id of the worker that was asked. */
+	workerId: string;
+	/** Declared source of that worker, when known. */
+	workerSource?: string;
+	/** ISO time the step was first deferred; the bounded wait counts from here, and a later reason keeps it. */
+	since: string;
+	/** Seconds after which the daemon asked again, as decided when this deferral was recorded. */
+	retryAfterSeconds: number;
+	/** `worker.notReadyMaxWaitSeconds`: the step fails when it has waited that long since `since`. */
+	maxWaitSeconds: number;
+}
+
 export interface StepState {
 	status: StepStatus;
+	/** Present only while a pending step waits for a worker that is not ready; see {@link StepDeferralRecord}. Additive: absent on older records. */
+	deferral?: StepDeferralRecord;
 	startedAt?: string;
 	completedAt?: string;
 	/** True when this step was injected dynamically via provideSteps during execution. */

@@ -68,6 +68,7 @@ export type {
 	ExecutionStatus,
 	FrameTruncation,
 	RecordedValue,
+	StepDeferralRecord,
 	StepIoRecord,
 	StepState,
 	StepStatus,

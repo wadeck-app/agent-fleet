@@ -221,13 +221,18 @@ describe('StepDispatcher - worker readiness', () => {
 			expect(queue.length).toBe(1);
 			expect(assignsTo(w1)).toHaveLength(0);
 			expect(deferred).toHaveBeenCalledTimes(1);
-			expect(deferred).toHaveBeenCalledWith('run-1', 's1', {
-				reason: 'sso-expired',
-				message: 'sso-expired message',
-				phase: 'worker',
-				retryAfterSeconds: 30,
-				workerSource: 'source-w1',
-			});
+			expect(deferred).toHaveBeenCalledWith(
+				'run-1',
+				's1',
+				{
+					reason: 'sso-expired',
+					message: 'sso-expired message',
+					phase: 'worker',
+					retryAfterSeconds: 30,
+					workerSource: 'source-w1',
+				},
+				{ workerId: 'w1', sinceMs: expect.any(Number), maxWaitSeconds: expect.any(Number) }
+			);
 			expect(logged.filter(line => line.includes('stays queued'))).toHaveLength(1);
 			expect(logged[0]).toContain('worker.notReadyMaxWaitSeconds');
 
@@ -320,7 +325,8 @@ describe('StepDispatcher - worker readiness', () => {
 					reason: 'worker-unresponsive',
 					phase: 'ack',
 					message: 'the worker did not acknowledge the readiness question within 3s',
-				})
+				}),
+				expect.objectContaining({ workerId: 'w1' })
 			);
 		});
 
@@ -345,7 +351,8 @@ describe('StepDispatcher - worker readiness', () => {
 					reason: 'no-readiness-answer-in-time',
 					phase: 'answer',
 					message: 'the worker acknowledged but gave no readiness answer within 60s',
-				})
+				}),
+				expect.objectContaining({ workerId: 'w1' })
 			);
 		});
 

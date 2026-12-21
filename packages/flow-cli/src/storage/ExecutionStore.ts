@@ -8,7 +8,12 @@ import { ExecutionMasks } from '../secrets/ExecutionMasks';
 import { AtomicRecordWriter } from './AtomicRecordWriter';
 import { AttemptLedger } from './AttemptLedger';
 import { ExecutionPruner } from './ExecutionPruner';
-import type { ExecutionTransition, ExecutionTransitionListener, StepDeferral } from './ExecutionTransition';
+import type {
+	ExecutionTransition,
+	ExecutionTransitionListener,
+	StepDeferral,
+	StepDeferralContext,
+} from './ExecutionTransition';
 import { InterruptedExecutionReconciler } from './InterruptedExecutionReconciler';
 import { PausedRunSnapshotStore } from './PausedRunSnapshotStore';
 import { failRunningSteps } from './RunningStepsFailer';
@@ -191,11 +196,35 @@ export class ExecutionStore {
 	}
 
 	/**
-	 * Announces that a queued step is kept back by a worker that is not ready (`flow.step.deferred`). Writes nothing: the step
-	 * is still queued, so its record does not change.
+	 * Records why a queued step is kept back by a worker that is not ready (`StepState.deferral`, shown by `flow show`) and
+	 * announces it (`flow.step.deferred`). The step stays `pending` and the run `queued`. A later deferral replaces the record;
+	 * it is removed when the step starts or settles and when the run ends.
+	 *
+	 * @throws Error naming the step when it is not part of the execution
 	 */
-	notifyStepDeferred(executionId: string, stepId: string, deferral: StepDeferral): void {
-		this.notify({ kind: 'step-deferred', state: this.read(executionId), stepId, deferral });
+	notifyStepDeferred(
+		executionId: string,
+		stepId: string,
+		deferral: StepDeferral,
+		context: StepDeferralContext
+	): void {
+		const state = this.read(executionId);
+		const step = state.steps[stepId];
+		if (step === undefined) {
+			throw new Error(`Cannot record the deferral of step "${stepId}": not part of execution ${executionId}.`);
+		}
+		step.deferral = {
+			reason: deferral.reason,
+			message: deferral.message,
+			phase: deferral.phase,
+			workerId: context.workerId,
+			...(deferral.workerSource === undefined ? {} : { workerSource: deferral.workerSource }),
+			since: new Date(context.sinceMs).toISOString(),
+			retryAfterSeconds: deferral.retryAfterSeconds,
+			maxWaitSeconds: context.maxWaitSeconds,
+		};
+		const written = this.write(state);
+		this.notify({ kind: 'step-deferred', state: written, stepId, deferral });
 	}
 
 	markStepCompleted(executionId: string, stepId: string, meta?: StepMeta, result?: StepResultIo): ExecutionState {
@@ -205,6 +234,7 @@ export class ExecutionStore {
 		const wasRunning = step?.status === 'running';
 		if (step) {
 			step.status = 'completed';
+			delete step.deferral;
 			step.completedAt = new Date().toISOString();
 			if (meta !== undefined) {
 				step.meta = meta;
@@ -229,6 +259,7 @@ export class ExecutionStore {
 		if (step) {
 			step.status = 'completed';
 			step.completedAt = new Date().toISOString();
+			delete step.deferral;
 			step.skippedReason = reason;
 		}
 		this.write(state);
@@ -257,6 +288,7 @@ export class ExecutionStore {
 				continue;
 			}
 			step.status = 'pending';
+			delete step.deferral;
 			delete step.skippedReason;
 			delete step.completedAt;
 			delete step.startedAt;
@@ -287,6 +319,7 @@ export class ExecutionStore {
 		const wasRunning = step?.status === 'running';
 		if (step) {
 			step.status = 'failed';
+			delete step.deferral;
 			step.completedAt = new Date().toISOString();
 			if (wasRunning) {
 				AttemptLedger.settle(

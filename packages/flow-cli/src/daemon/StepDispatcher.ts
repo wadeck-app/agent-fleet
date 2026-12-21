@@ -13,11 +13,11 @@ import { DispatchLookups } from './DispatchLookups.js';
 import type { ExecutionHooks } from './ExecutionHooks.js';
 import type { ExecutionRegistry } from './ExecutionRegistry.js';
 import { HostToolRouting } from './HostToolRouting.js';
-import { RunWorkerAffinity } from './RunWorkerAffinity.js';
 import { ReRunKindTracker } from './ReRunKindTracker.js';
 import type { ReadyStep, ReadyStepQueue } from './ReadyStepQueue.js';
 import { RequirementOnlyHint } from './RequirementOnlyHint.js';
 import { RequirementShortage } from './RequirementShortage.js';
+import { RunWorkerAffinity } from './RunWorkerAffinity.js';
 import { StepPlacementBuilder } from './StepPlacementBuilder.js';
 import { StepRouter } from './StepRouter.js';
 import type { UnmetDemandCoverage } from './UnmetDemandCoverage.js';
@@ -295,7 +295,7 @@ export class StepDispatcher {
 	}
 
 	/** Says, in the execution log and as one `flow.step.deferred` event, that a worker is not ready for a queued step. */
-	private reportDeferred({ executionId, stepId, workerId, deferral, maxWaitSeconds }: DeferralReport): void {
+	private reportDeferred({ executionId, stepId, workerId, deferral, maxWaitSeconds, sinceMs }: DeferralReport): void {
 		const mask = (text: string): string => this.daemonSecrets.masks.mask(executionId, text);
 		const masked: StepDeferral = { ...deferral, reason: mask(deferral.reason), message: mask(deferral.message) };
 		const who =
@@ -307,7 +307,7 @@ export class StepDispatcher {
 			`Step ${stepId} stays queued: ${who}: ${masked.reason} -- ${masked.message}. Asking again in ${String(deferral.retryAfterSeconds)}s; the step fails after ${String(maxWaitSeconds)}s of waiting (worker.notReadyMaxWaitSeconds).`,
 			'warning'
 		);
-		this.executionStore.notifyStepDeferred(executionId, stepId, masked);
+		this.executionStore.notifyStepDeferred(executionId, stepId, masked, { workerId, sinceMs, maxWaitSeconds });
 	}
 
 	private dispatchTo(idleWorker: WebSocket, step: ReadyStep, requires: string[] | undefined): void {

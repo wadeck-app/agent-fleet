@@ -3,7 +3,8 @@ import { AttemptLedger } from './AttemptLedger';
 
 /**
  * A finished execution has no step in progress: any step still `running` is failed with `error`.
- * The attempt that was in flight is lost with the execution: recorded as abandoned, with no figures.
+ * The attempt that was in flight is lost with the execution: recorded as abandoned, with no figures. No step is waiting for
+ * a worker any more either: every `deferral` goes.
  *
  * @param mask - hides declared secrets in the error before the attempt entry cuts it
  * @returns the steps of the finished execution (the input state is not changed)
@@ -15,7 +16,7 @@ export function failRunningSteps(
 ): ExecutionState['steps'] {
 	const completedAt = new Date().toISOString();
 	const steps = Object.fromEntries(
-		Object.entries(state.steps).map(([id, step]) => [
+		Object.entries(state.steps).map(([id, { deferral: _deferral, ...step }]) => [
 			id,
 			step.status === 'running'
 				? { ...step, status: 'failed' as StepStatus, error: step.error ?? error, completedAt }

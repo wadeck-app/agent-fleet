@@ -39,6 +39,8 @@ export interface DeferralReport {
 	deferral: StepDeferral;
 	/** `worker.notReadyMaxWaitSeconds`, for the log line. */
 	maxWaitSeconds: number;
+	/** Epoch ms of the first deferral of the step: the bounded wait counts from there. */
+	sinceMs: number;
 }
 
 /** A question the worker has not finished answering. */
@@ -411,6 +413,7 @@ export class WorkerReadiness {
 				stepId: ask.stepId,
 				workerId: deferral.workerId,
 				maxWaitSeconds: Math.round(this.settings.notReadyMaxWaitMs / 1000),
+				sinceMs: deferral.since,
 				deferral: {
 					reason,
 					message,

@@ -15,7 +15,7 @@ export type ExecutionTransition =
 	| { kind: 'step-started'; state: ExecutionState; stepId: string }
 	| { kind: 'step-completed'; state: ExecutionState; stepId: string }
 	| { kind: 'step-failed'; state: ExecutionState; stepId: string }
-	/** A queued step is kept back because the worker it was to go to is not ready; nothing is written to the record. */
+	/** A queued step is kept back because the worker it was to go to is not ready; `state` already carries it in `steps[stepId].deferral`. */
 	| { kind: 'step-deferred'; state: ExecutionState; stepId: string; deferral: StepDeferral };
 
 /** Why a queued step is kept back by a worker that is not ready (one `flow.step.deferred` event). Text already secret-masked. */
@@ -30,6 +30,16 @@ export interface StepDeferral {
 	retryAfterSeconds: number;
 	/** Declared source of the worker that was asked, when known. */
 	workerSource?: string;
+}
+
+/** What the daemon adds to a {@link StepDeferral} so the deferral can be recorded on the step (`StepState.deferral`). */
+export interface StepDeferralContext {
+	/** Id of the worker that was asked. */
+	workerId: string;
+	/** Epoch ms of the first deferral of the step: the bounded wait counts from there. */
+	sinceMs: number;
+	/** `worker.notReadyMaxWaitSeconds`. */
+	maxWaitSeconds: number;
 }
 
 /** Told about every real transition, once. Must not throw into the store. */

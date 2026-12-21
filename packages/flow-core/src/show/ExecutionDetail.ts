@@ -14,6 +14,7 @@ import { isPaused, pausedLines } from '../view/PausedText.js';
 import { isWaitingForWorkspace, statusLabelOf, workspaceWaitLines } from '../view/WorkspaceWaitText.js';
 import { executionRequirementLines, stepRecordedRequirementLines } from './RequirementLines.js';
 import { renderStepCostLines, renderTotalCostLine } from './StepCostLines.js';
+import { stepDeferralLines } from './StepDeferralLines.js';
 import { renderStepIoLines } from './StepIoLines.js';
 
 /** Default number of trailing characters printed for a failed step's stdout/stderr. */
@@ -205,6 +206,7 @@ export function renderExecutionDetail({ record, filePath }: ResolvedExecution, o
 				`      relaunch ${i + 1} (sub-step failed) ${formatStartedUtc(relaunch.at)}: ${firstLine.slice(0, 160)}`
 			);
 		}
+		lines.push(...stepDeferralLines(step, '      '));
 		lines.push(...stepRecordedRequirementLines(record.requirements, stepId, '      '));
 		if (skipReason !== undefined) {
 			lines.push(`      skipped: ${skipReason}`);

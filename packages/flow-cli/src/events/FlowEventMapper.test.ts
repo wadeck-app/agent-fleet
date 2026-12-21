@@ -552,13 +552,18 @@ describe('FlowEventMapper step deferred', () => {
 	});
 
 	it('publishes flow.step.deferred with reason, message, phase, retry and worker source, for the attempt that waits', () => {
-		store.notifyStepDeferred(EXEC_ID, 'a', {
-			reason: 'sso-expired',
-			message: 'The SSO session expired\nsecond line',
-			phase: 'worker',
-			retryAfterSeconds: 30,
-			workerSource: 'sandbox',
-		});
+		store.notifyStepDeferred(
+			EXEC_ID,
+			'a',
+			{
+				reason: 'sso-expired',
+				message: 'The SSO session expired\nsecond line',
+				phase: 'worker',
+				retryAfterSeconds: 30,
+				workerSource: 'sandbox',
+			},
+			{ workerId: 'w1', sinceMs: 0, maxWaitSeconds: 900 }
+		);
 
 		expect(publisher.names()).toEqual(['flow.step.deferred']);
 		expect(publisher.events[0]!.payload).toEqual({
@@ -576,9 +581,15 @@ describe('FlowEventMapper step deferred', () => {
 		});
 	});
 
-	it('writes nothing to the record: the step is still queued', () => {
-		const before = JSON.stringify(store.read(EXEC_ID));
-		store.notifyStepDeferred(EXEC_ID, 'a', { reason: 'r', message: 'm', phase: 'ack', retryAfterSeconds: 5 });
-		expect(JSON.stringify(store.read(EXEC_ID))).toBe(before);
+	it('does not change the run or the step status: the step is still queued and pending', () => {
+		const before = JSON.stringify({ ...store.read(EXEC_ID), steps: undefined });
+		store.notifyStepDeferred(
+			EXEC_ID,
+			'a',
+			{ reason: 'r', message: 'm', phase: 'ack', retryAfterSeconds: 5 },
+			{ workerId: 'w1', sinceMs: 0, maxWaitSeconds: 900 }
+		);
+		expect(JSON.stringify({ ...store.read(EXEC_ID), steps: undefined })).toBe(before);
+		expect(store.read(EXEC_ID).steps['a']!.status).toBe('pending');
 	});
 });
