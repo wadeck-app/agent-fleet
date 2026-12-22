@@ -366,6 +366,12 @@ describe.skipIf(!shouldRunIntegration())('Codex real vs mock compatibility', () 
 			[...prefix, ...common, "Run the shell command 'cat f.txt' and reply with its output only"],
 			workDir
 		);
+		// Opt-in: keep the real JSONL so a schema difference can be read without paying for another run
+		const dumpDir = process.env['CODEX_DUMP_DIR'];
+		if (dumpDir) {
+			writeFileSync(join(dumpDir, 'real-plain.jsonl'), realPlain.stdout);
+			writeFileSync(join(dumpDir, 'real-tool.jsonl'), realTool.stdout);
+		}
 		realFailure = await runProcess(command, [...prefix, ...common, '-m', 'nonexistent-model-xyz', 'hi'], workDir);
 
 		const newDir = (): string => {
@@ -376,6 +382,11 @@ describe.skipIf(!shouldRunIntegration())('Codex real vs mock compatibility', () 
 		const capture = async (scenario: Scenario): Promise<void> => {
 			const real = await runProvider('real', newDir(), { ...scenario.options, prompt: scenario.real });
 			const mock = await runProvider('mock', newDir(), { ...scenario.options, prompt: scenario.mock });
+			if (dumpDir)
+				writeFileSync(
+					join(dumpDir, `real-scenario-${scenario.name.replace(/\W+/g, '-')}.jsonl`),
+					real.result.stdout
+				);
 			scenarioRuns.set(scenario.name, { real, mock });
 		};
 		// Batches keep the number of concurrent real model calls small
@@ -399,6 +410,11 @@ describe.skipIf(!shouldRunIntegration())('Codex real vs mock compatibility', () 
 				skipPermissions: true,
 			}),
 		};
+		if (dumpDir) {
+			writeFileSync(join(dumpDir, 'real-dash.jsonl'), dashRuns.real.result.stdout);
+			writeFileSync(join(dumpDir, 'real-resume.jsonl'), resumeRuns.real.result.stdout);
+			writeFileSync(join(dumpDir, 'mock-resume.jsonl'), resumeRuns.mock.result.stdout);
+		}
 	}, CAPTURE_TIMEOUT * 10);
 
 	afterAll(() => {

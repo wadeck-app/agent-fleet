@@ -3,7 +3,7 @@
 /**
  * Mock codex CLI for deterministic testing.
  *
- * Mirrors the real `codex exec --json` (codex-cli 0.163.0) in the places the provider depends on,
+ * Mirrors the real `codex exec --json` (codex-cli 0.163.0, agent_message.phase from 0.179.0) in the places the provider depends on,
  * and StepRunner.codex.integration.test.ts compares it with the real CLI. What is emulated:
  *
  * Event schema (JSONL on stdout)
@@ -14,8 +14,11 @@
  *       mcp_tool_call     { server, tool, arguments, result: {content[],structured_content}|null,
  *                           error: {message}|null, status: in_progress|completed|failed }
  *       file_change       { changes: [{path, kind}], status }
- *       agent_message     { text }
+ *       agent_message     { text, phase }   (phase is a string since codex-cli 0.179.0; final_answer here)
  *       error             { message }   (diagnostics)
+ *       tool_call         { tool: 'exec' }   (since 0.179.0: bare wrapper started before and completed after the
+ *                           command_execution / mcp_tool_call / file_change item it brackets;
+ *                           NOT emitted by `exec resume`)
  *   {"type":"turn.completed","usage":{input_tokens,cached_input_tokens,cache_write_input_tokens,
  *       output_tokens,reasoning_output_tokens}}
  *   failure: {"type":"error","message":...} then {"type":"turn.failed","error":{"message":...}}, exit 1
@@ -470,8 +473,21 @@ const USAGE = {
 	reasoning_output_tokens: 10,
 };
 
+// codex 0.179.0 brackets each code-mode tool use with a bare tool_call item; opened before the wrapped item, closed by finish()
+let openToolCallId;
+function openToolCall() {
+	// Measured on 0.179.0: `exec resume` reports the wrapped item alone, without the wrapper
+	if (isResume) return;
+	openToolCallId = nextItemId();
+	emit({ type: 'item.started', item: { id: openToolCallId, type: 'tool_call', tool: 'exec' } });
+}
+
 function finish(text, usage = USAGE) {
-	emit({ type: 'item.completed', item: { id: nextItemId(), type: 'agent_message', text } });
+	if (openToolCallId !== undefined) {
+		emit({ type: 'item.completed', item: { id: openToolCallId, type: 'tool_call', tool: 'exec' } });
+		openToolCallId = undefined;
+	}
+	emit({ type: 'item.completed', item: { id: nextItemId(), type: 'agent_message', text, phase: 'final_answer' } });
 	emit({ type: 'turn.completed', usage });
 	process.exit(0);
 }
@@ -480,13 +496,14 @@ function finish(text, usage = USAGE) {
 
 if (prompt.includes('use_tool')) {
 	if (disabledFeatures.has('shell_tool')) finish('NOSHELL');
-	const id = nextItemId();
 	const command = 'cat mock.txt';
 	const denied = runHooks('PreToolUse', 'Bash', { command });
 	if (denied !== undefined) {
 		routerError(`Command blocked by PreToolUse hook: ${denied}. Command: ${command}`);
 		finish('The command was blocked by a PreToolUse hook.');
 	}
+	openToolCall();
+	const id = nextItemId();
 	emit({
 		type: 'item.started',
 		item: { id, type: 'command_execution', command, aggregated_output: '', exit_code: null, status: 'in_progress' },
@@ -518,6 +535,7 @@ if (prompt.includes('use_patch')) {
 	if (sandbox === 'read-only') {
 		routerError('patch rejected: writing is blocked by read-only sandbox; rejected by user approval settings');
 		// codex 0.174.0 still emits the file_change item, with status 'failed' and no file written (verified against the real CLI 2026-12-05).
+		openToolCall();
 		const rejectedId = nextItemId();
 		const rejectedChanges = [{ path: join(process.cwd(), 'note.txt'), kind: 'add' }];
 		emit({
@@ -530,6 +548,7 @@ if (prompt.includes('use_patch')) {
 		});
 		finish('It did not succeed: the read-only sandbox blocked creation of note.txt.');
 	}
+	openToolCall();
 	const id = nextItemId();
 	const changes = [{ path: join(process.cwd(), 'note.txt'), kind: 'add' }];
 	emit({ type: 'item.started', item: { id, type: 'file_change', changes, status: 'in_progress' } });
@@ -555,6 +574,7 @@ if (mcpMatch) {
 		finish('The tool call was blocked by a PreToolUse hook.');
 	}
 
+	openToolCall();
 	emit({ type: 'item.started', item: { ...item, result: null, error: null, status: 'in_progress' } });
 
 	if (server.default_tools_approval_mode !== 'approve' && !approveForMe) {

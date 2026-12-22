@@ -489,6 +489,39 @@ describe('CodexModelProvider', () => {
 			expect(result.stderr).toContain("codex: The model 'nope' does not exist");
 		});
 
+		// codex-cli 0.179.0 wraps every code-mode tool use in a bare { type: 'tool_call', tool: 'exec' } item (no status,
+		// no payload); the wrapped command_execution / mcp_tool_call / file_change item carries the information
+		it('ignores the codex 0.179.0 tool_call wrapper item without warning or a duplicate tool_use', async () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+			const onStreamEvent = vi.fn();
+			const resultPromise = provider.launchBackground(makeBaseOptions({ onStreamEvent }));
+			const lines = [
+				{ type: 'thread.started', thread_id: 't-1' },
+				{ type: 'item.started', item: { id: 'item_3', type: 'tool_call', tool: 'exec' } },
+				{
+					type: 'item.completed',
+					item: {
+						id: 'item_4',
+						type: 'command_execution',
+						command: 'cat f.txt',
+						aggregated_output: 'x',
+						exit_code: 0,
+						status: 'completed',
+					},
+				},
+				{ type: 'item.completed', item: { id: 'item_3', type: 'tool_call', tool: 'exec' } },
+			];
+			setImmediate(() => {
+				const stdout = (mockProcess as unknown as Record<string, EventEmitter>)['stdout'];
+				stdout.emit('data', Buffer.from(lines.map(l => JSON.stringify(l)).join('\n') + '\n'));
+				(mockProcess as EventEmitter).emit('exit', 0);
+			});
+			await resultPromise;
+			expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('tool_call'));
+			const toolUses = onStreamEvent.mock.calls.map(c => c[0]).filter(e => e.type === 'tool_use');
+			expect(toolUses).toHaveLength(1);
+		});
+
 		it('warns loudly on an unrecognized event type instead of silently ignoring it', async () => {
 			const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 			const resultPromise = provider.launchBackground(makeBaseOptions());

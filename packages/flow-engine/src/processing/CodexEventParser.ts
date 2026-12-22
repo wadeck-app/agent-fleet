@@ -1,7 +1,7 @@
 /**
  * CodexEventParser -- turns the JSONL stream of `codex exec --json` into StreamJsonEvents.
  *
- * Event schema verified against codex-cli 0.163.0 (codex-mock.mjs and
+ * Event schema verified against codex-cli 0.163.0, agent_message.phase and tool_call against 0.179.0 (codex-mock.mjs and
  * StepRunner.codex.integration.test.ts compare it field by field with the real CLI):
  *
  *   thread.started { thread_id }
@@ -12,6 +12,7 @@
  *     mcp_tool_call { server, tool, arguments, result: { content[] } | null, error: { message } | null, status }
  *     file_change { changes: [{ path, kind }], status }          (apply_patch)
  *     error { message }                                          (non-fatal diagnostics; codex still exits 0)
+ *     tool_call { tool: 'exec' }                                 (0.179.0+: bare wrapper around the items above, ignored)
  *   error { message }                                            (intermediate, e.g. "Reconnecting... 1/5")
  *
  * Real codex reports no cost, so cost_usd stays 0 here and the caller must not read it as a measurement (the
@@ -270,6 +271,10 @@ export class CodexEventParser {
 				});
 				break;
 			}
+			case 'tool_call':
+				// codex >= 0.179.0 brackets each code-mode tool use with a bare { tool: 'exec' } item (no status, no payload);
+				// the wrapped command_execution / mcp_tool_call / file_change item carries the information.
+				break;
 			case 'error': {
 				// Non-fatal diagnostics (e.g. ignored config settings): codex still exits 0.
 				console.warn(`[CodexModelProvider] codex reported: ${asString(item?.['message'], '(no message)')}`);

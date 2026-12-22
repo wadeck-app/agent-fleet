@@ -359,6 +359,74 @@ describe('codex-mock strictness (mirrors the real CLI)', () => {
 		}
 	);
 
+	// codex-cli 0.179.0 adds item.phase to agent_message (observed values in session logs: commentary, final_answer)
+	it('agent_message carries a string phase, like codex-cli 0.179.0', () => {
+		const events = mock(['exec', '--json', 'hi'])
+			.stdout.split('\n')
+			.filter(line => line.trim())
+			.map(line => JSON.parse(line) as { type: string; item?: { type: string; phase?: unknown } });
+		const message = events.find(e => e.item?.type === 'agent_message');
+
+		expect(message?.item?.phase).toBe('final_answer');
+	});
+
+	// codex-cli 0.179.0 brackets every code-mode tool use with item.started/completed of { type: 'tool_call', tool: 'exec' }
+	it.each(['use_tool', 'use_patch'])(
+		'%s is bracketed by a tool_call wrapper item, like codex-cli 0.179.0',
+		prompt => {
+			const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-wrapper-'));
+			try {
+				const out = spawnSync(process.execPath, [MOCK_PATH, 'exec', '--json', '--approve-for-me', prompt], {
+					encoding: 'utf8',
+					cwd,
+				});
+				const kinds = out.stdout
+					.split('\n')
+					.filter(line => line.trim())
+					.map(line => JSON.parse(line) as { type: string; item?: { type: string } })
+					.map(e => (e.item ? `${e.type}/${e.item.type}` : e.type));
+				const inner = prompt === 'use_tool' ? 'command_execution' : 'file_change';
+
+				expect(kinds).toEqual([
+					'thread.started',
+					'turn.started',
+					'item.started/tool_call',
+					`item.started/${inner}`,
+					`item.completed/${inner}`,
+					'item.completed/tool_call',
+					'item.completed/agent_message',
+					'turn.completed',
+				]);
+			} finally {
+				fs.rmSync(cwd, { recursive: true, force: true });
+			}
+		}
+	);
+
+	// Measured on codex-cli 0.179.0: a resumed run reports the file_change item without the tool_call wrapper,
+	// although the session log shows the model used the exec tool just the same
+	it('a resumed run emits no tool_call wrapper, like codex-cli 0.179.0', () => {
+		const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-resume-wrapper-'));
+		try {
+			const out = spawnSync(process.execPath, [MOCK_PATH, 'exec', 'resume', 'abc', '--json', 'use_patch'], {
+				encoding: 'utf8',
+				cwd,
+			});
+			const kinds = out.stdout
+				.split('\n')
+				.filter(line => line.trim())
+				.map(line => JSON.parse(line) as { type: string; item?: { type: string } })
+				.map(e => (e.item ? `${e.type}/${e.item.type}` : e.type));
+
+			expect(out.status).toBe(0);
+			expect(kinds).not.toContain('item.started/tool_call');
+			expect(kinds).not.toContain('item.completed/tool_call');
+			expect(kinds).toContain('item.completed/file_change');
+		} finally {
+			fs.rmSync(cwd, { recursive: true, force: true });
+		}
+	});
+
 	it('accepts --sandbox on a fresh exec', () => {
 		expect(mock(['exec', '--sandbox', 'read-only', 'hi']).status).toBe(0);
 	});
