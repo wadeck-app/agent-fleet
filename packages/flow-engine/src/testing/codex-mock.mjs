@@ -43,6 +43,7 @@
  * Env
  *   CODEX_MOCK_RESPONSE   overrides response text.
  *   CODEX_MOCK_EXIT_CODE  (default 0) simulates failure (real codex exits 1 on turn.failed).
+ *   CODEX_MOCK_FAILURE_MESSAGE  message of that failure (default: a generic mock message)
  *
  * Special prompt keywords
  *   "use_tool"               a command_execution item before the answer (Bash hooks apply; shell_tool
@@ -399,7 +400,7 @@ if (hasHooks && hooksTrusted) {
 emit({ type: 'turn.started' });
 
 if (exitCode !== 0) {
-	const message = 'mock codex failure (CODEX_MOCK_EXIT_CODE)';
+	const message = process.env['CODEX_MOCK_FAILURE_MESSAGE'] ?? 'mock codex failure (CODEX_MOCK_EXIT_CODE)';
 	emit({ type: 'error', message });
 	emit({ type: 'turn.failed', error: { message } });
 	process.exit(exitCode);

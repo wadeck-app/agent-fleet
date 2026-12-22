@@ -35,6 +35,10 @@ function asString(value: unknown, fallback = ''): string {
 	return typeof value === 'string' ? value : fallback;
 }
 
+/** What Bedrock answers (as a 401) when the account has no subscription to the requested model. */
+const MODEL_ACCESS_DENIED =
+	/AccessDenied|aws-marketplace:Subscribe|subscription to the model could not be established/i;
+
 interface CodexUsage {
 	inputTokens: number;
 	cachedInputTokens: number;
@@ -102,7 +106,15 @@ export class CodexEventParser {
 	 * caller appends this to stderr, where callers look for an actionable error.
 	 */
 	public failureSummary(): string {
-		return this.failureMessages.map(m => `codex: ${m}`).join('\n');
+		const lines = this.failureMessages.map(m => `codex: ${m}`);
+		// A hint only (never a verdict on the account): one per summary, after the unchanged codex lines
+		if (this.failureMessages.some(m => MODEL_ACCESS_DENIED.test(m))) {
+			const model = this.model ? `model '${this.model}'` : 'the requested model';
+			lines.push(
+				`codex: the AWS account may not use ${model} (AccessDenied: no permission to subscribe to it). Enable the model in Bedrock model access or the AWS Marketplace for this account, or choose another model.`
+			);
+		}
+		return lines.join('\n');
 	}
 
 	private usageForResult(usage: CodexUsage): Record<string, unknown> {

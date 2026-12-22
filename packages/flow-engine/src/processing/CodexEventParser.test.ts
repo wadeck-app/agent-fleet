@@ -86,3 +86,39 @@ describe('CodexEventParser usage', () => {
 		expect(warn).toHaveBeenCalledWith(expect.stringContaining('inconsistent'));
 	});
 });
+
+// Sanitized from a real Bedrock failure (account id and user replaced): the account may not subscribe to the model.
+const ACCESS_DENIED_MESSAGE =
+	'unexpected status 401 Unauthorized: Your subscription to the model could not be established. Reason: AccessDeniedError [AccessDeniedException]: User: arn:aws:sts::111122223333:assumed-role/AWSReservedSSO_infra-bedrock-codex-user_0123456789abcdef/someone is not authorized to perform: aws-marketplace:Subscribe on resource: * because no identity-based policy allows the aws-marketplace:Subscribe action';
+
+function summaryOf(model: string | undefined, messages: string[]): string {
+	const parser = new CodexEventParser(model, undefined);
+	parser.feed(messages.map(m => JSON.stringify({ type: 'turn.failed', error: { message: m } })).join('\n') + '\n');
+	parser.flush();
+	return parser.failureSummary();
+}
+
+describe('CodexEventParser failureSummary model access hint', () => {
+	it('names the model after the unchanged codex line when the account is denied', () => {
+		expect(summaryOf('openai.gpt-5.6-luna', [ACCESS_DENIED_MESSAGE])).toBe(
+			`codex: ${ACCESS_DENIED_MESSAGE}\n` +
+				"codex: the AWS account may not use model 'openai.gpt-5.6-luna' (AccessDenied: no permission to subscribe to it). Enable the model in Bedrock model access or the AWS Marketplace for this account, or choose another model."
+		);
+	});
+
+	it.each([undefined, ''])('says "the requested model" when the model is %j', model => {
+		const summary = summaryOf(model, [ACCESS_DENIED_MESSAGE]);
+		expect(summary).toContain('may not use the requested model (AccessDenied');
+		expect(summary).not.toContain('undefined');
+	});
+
+	it('adds one hint only when several failure messages match', () => {
+		const summary = summaryOf('m', [ACCESS_DENIED_MESSAGE, 'AccessDenied again']);
+		expect(summary.match(/may not use model/g)).toHaveLength(1);
+		expect(summary.split('\n')).toHaveLength(3);
+	});
+
+	it('adds no hint to an unrelated failure', () => {
+		expect(summaryOf('m', ["The model 'nope' does not exist"])).toBe("codex: The model 'nope' does not exist");
+	});
+});

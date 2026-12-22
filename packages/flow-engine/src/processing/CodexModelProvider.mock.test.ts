@@ -65,6 +65,24 @@ async function run(prompt: string, overrides: Partial<LaunchOptions> = {}) {
 }
 
 describe('CodexModelProvider against codex-mock', () => {
+	describe('model access failure', () => {
+		it('names the model once in what the step error is built from', async () => {
+			const message =
+				'unexpected status 401 Unauthorized: Your subscription to the model could not be established. Reason: AccessDeniedError [AccessDeniedException]: User: arn:aws:sts::111122223333:assumed-role/Role/someone is not authorized to perform: aws-marketplace:Subscribe on resource: *';
+			const { result } = await run('hello', {
+				model: 'openai.gpt-5.6-luna',
+				env: { CODEX_MOCK_EXIT_CODE: '1', CODEX_MOCK_FAILURE_MESSAGE: message },
+			});
+
+			expect(result.exitCode).toBe(1);
+			// ModelStepExecutor builds the step error as `codex exited with code N\n${stderr}`
+			const stepError = `codex exited with code ${result.exitCode}\n${result.stderr}`;
+			expect(stepError).toContain('aws-marketplace:Subscribe');
+			expect(stepError).toContain("the AWS account may not use model 'openai.gpt-5.6-luna' (AccessDenied");
+			expect(stepError.match(/may not use model/g)).toHaveLength(1);
+		});
+	});
+
 	describe('MCP servers', () => {
 		it('starts the server with the configured args, env and cwd', async () => {
 			const { result, toolUses, finalText } = await run('use_mcp echo info {}', {
