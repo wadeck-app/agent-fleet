@@ -757,9 +757,10 @@ describe('SbxCliRuntime environment, version and binary', () => {
 			expect(error.kind).toBe('version-mismatch');
 			expect(error.message).toContain('sbx 0.50.0 found at');
 			expect(error.message).toContain(MOCK_SBX_PATH);
-			expect(error.message).toContain('validated against sbx 0.51.0 and 0.55.0 only');
+			expect(error.message).toContain('validated against sbx 0.51.0, 0.55.0 and 0.57.0 only');
 			expect(error.message).toContain('https://github.com/docker/sbx-releases/releases/tag/v0.51.0');
 			expect(error.message).toContain('https://github.com/docker/sbx-releases/releases/tag/v0.55.0');
+			expect(error.message).toContain('https://github.com/docker/sbx-releases/releases/tag/v0.57.0');
 			expect(error.message).toContain('SUPPORTED_SBX_VERSIONS');
 			expect(harness.callsWithVerb('create')).toEqual([]);
 
@@ -1002,5 +1003,52 @@ describe('SbxCliRuntime set-custom spawn diagnostics (FLOW-62)', () => {
 		await runtime.setSecret(REQUEST);
 
 		expect(harness.callsWithVerb('secret', 'set-custom')).toHaveLength(1);
+	});
+});
+
+describe('SbxCliRuntime.readSettingText (sbx settings get KEY)', () => {
+	// A script standing in for sbx 0.57.0: answers `version` and `settings get` with the texts captured on the box.
+	function sbx057(
+		onTestFinished: (cleanup: () => void) => void,
+		settingsGet: { stdout: string; stderr: string; exit: number }
+	) {
+		const harness = new MockSbxHarness();
+		onTestFinished(() => harness.dispose());
+		const file = path.join(harness.makeDirectory(), 'sbx057.mjs');
+		fs.writeFileSync(
+			file,
+			[
+				'const argv = process.argv.slice(2);',
+				"if (argv[0] === 'version') { console.log('sbx version v0.57.0 9d19048e5ee8fb0caeefbb564ec858260a6ce6dc (build 49778848696.1)'); process.exit(0); }",
+				`if (argv.join(' ') === 'settings get secret.allowPlaintextHTTP') { process.stdout.write(${JSON.stringify(settingsGet.stdout)}); process.stderr.write(${JSON.stringify(settingsGet.stderr)}); process.exit(${settingsGet.exit}); }`,
+				"console.error('unexpected: ' + argv.join(' ')); process.exit(9);",
+			].join('\n')
+		);
+		return harness.runtime({ binaryPath: file });
+	}
+
+	it.concurrent('returns the trimmed bare value printed by a successful settings get', async ({ onTestFinished }) => {
+		const runtime = sbx057(onTestFinished, { stdout: 'localhost\n', stderr: '', exit: 0 });
+
+		expect(await runtime.readSettingText('secret.allowPlaintextHTTP')).toBe('localhost');
+	});
+
+	it.concurrent('fails with the sbx error text when the key is unknown (exit 1)', async ({ onTestFinished }) => {
+		const runtime = sbx057(onTestFinished, {
+			stdout: '',
+			stderr: 'error: setting "secret.allowPlaintextHTTP" is not defined\n  try: sbx settings ls\n',
+			exit: 1,
+		});
+
+		const error = await rejection(runtime.readSettingText('secret.allowPlaintextHTTP'));
+
+		expect(error.kind).toBe('command-failed');
+		expect(error.message).toContain('is not defined');
+	});
+
+	it.concurrent('fails as unparsable when the command succeeds with an empty output', async ({ onTestFinished }) => {
+		const runtime = sbx057(onTestFinished, { stdout: '', stderr: '', exit: 0 });
+
+		expect((await rejection(runtime.readSettingText('secret.allowPlaintextHTTP'))).kind).toBe('output-unparsable');
 	});
 });

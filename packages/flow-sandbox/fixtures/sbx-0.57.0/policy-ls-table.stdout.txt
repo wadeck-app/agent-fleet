@@ -1,0 +1,4 @@
+POLICY                                 SOURCE   APPLIES TO                          SUMMARY
+4cbd4957-72f4-4bd9-944d-f37c10607b95   local    sandbox:<sandbox>   network: 1 allow
+default-deny-all                       local    all                                 network: deny when no rule decides
+local-policy                           local    all                                 network: 195 allow; filesystem read: 1 allow; filesystem write: 1 allow

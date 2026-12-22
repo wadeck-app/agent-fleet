@@ -1,5 +1,10 @@
 import type { HostFacts } from './HostFacts';
-import { describeSupportedSbxVersions, isSupportedSbxVersion, supportedSbxReleaseUrls } from './PinnedSbxVersion';
+import {
+	describeSupportedSbxVersions,
+	isSbxVersionAtLeast,
+	isSupportedSbxVersion,
+	supportedSbxReleaseUrls,
+} from './PinnedSbxVersion';
 import { SandboxError } from './SandboxError';
 import type { SbxDiagnoseCheck, SbxIntrospection, SettingValue } from './SbxIntrospection';
 
@@ -28,7 +33,10 @@ export type PrerequisiteFindingId =
 	| 'ssh-setting-unreadable'
 	| 'ssh-agent-forwarding-enabled'
 	| 'ssh-agent-forwarding-accepted'
-	| 'ssh-agent-forwarding-off';
+	| 'ssh-agent-forwarding-off'
+	| 'plaintext-http-secret-allowed'
+	| 'plaintext-http-secret-denied'
+	| 'plaintext-http-secret-unreadable';
 
 export interface PrerequisiteFinding {
 	id: PrerequisiteFindingId;
@@ -50,6 +58,11 @@ export interface SbxPrerequisiteOptions {
 
 const SSH_SETTING = 'ssh.agentForwardingEnabled';
 const KVM_DEVICE = '/dev/kvm';
+const PLAINTEXT_HTTP_SETTING = 'secret.allowPlaintextHTTP';
+/** The first sbx with the setting secret.allowPlaintextHTTP (0.55.0 has no setting and never substitutes over plain HTTP). */
+const PLAINTEXT_HTTP_SETTING_SINCE = '0.56.0';
+const PLAINTEXT_HTTP_ACCEPTED: readonly string[] = ['localhost', 'all'];
+const RELEASE_NOTES_URL = 'https://docs.docker.com/ai/sandboxes/release-notes/';
 
 /**
  * Checks that this machine can run sandboxes, and REPORTS (never changes) the settings that decide how
@@ -72,12 +85,14 @@ export class SbxPrerequisiteCheck {
 		// Independent of sbx: reported first and never stops the other checks, so one run shows every fix.
 		this.checkKvm(findings);
 
-		if (!(await this.checkVersion(findings))) return this.report(findings);
+		const version = await this.checkVersion(findings);
+		if (version === undefined) return this.report(findings);
 		await this.checkDiagnose(findings);
 		if (!findings.some(finding => finding.id === 'policy-not-initialized' || finding.id === 'daemon-unreachable')) {
 			await this.reportNetworkMode(findings);
 		}
 		await this.reportSshAgentForwarding(findings);
+		if (isSbxVersionAtLeast(version, PLAINTEXT_HTTP_SETTING_SINCE)) await this.checkPlaintextHttpSecrets(findings);
 		return this.report(findings);
 	}
 
@@ -119,8 +134,8 @@ export class SbxPrerequisiteCheck {
 		}
 	}
 
-	/** Returns false when nothing else can be checked. */
-	private async checkVersion(findings: PrerequisiteFinding[]): Promise<boolean> {
+	/** Returns the sbx version, or undefined when nothing else can be checked. */
+	private async checkVersion(findings: PrerequisiteFinding[]): Promise<string | undefined> {
 		try {
 			const info = await this.sbx.readVersion();
 			if (!isSupportedSbxVersion(info.version)) {
@@ -132,10 +147,10 @@ export class SbxPrerequisiteCheck {
 						`Install one of them (${supportedSbxReleaseUrls()}) or point SBX_PATH / the "binaryPath" option to it.`,
 				});
 				// Every other command refuses to run on a wrong version, so checking further would only repeat this error.
-				return false;
+				return undefined;
 			}
 			findings.push({ id: 'version', severity: 'ok', message: `sbx ${info.version} at ${info.binaryPath}.` });
-			return true;
+			return info.version;
 		} catch (error) {
 			if (!(error instanceof SandboxError)) throw error;
 			if (error.kind === 'binary-missing') {
@@ -147,7 +162,7 @@ export class SbxPrerequisiteCheck {
 					message: `Cannot read the sbx version: ${error.message}`,
 				});
 			}
-			return false;
+			return undefined;
 		}
 	}
 
@@ -321,6 +336,53 @@ export class SbxPrerequisiteCheck {
 				`${SSH_SETTING} is on (the sbx default): code running in a sandbox can list and use the keys of your SSH agent. ` +
 				`Turn it off with "sbx settings set ${SSH_SETTING} false" and "sbx daemon restart", ` +
 				'or accept the risk explicitly with the option acceptSshAgentForwarding: true. flow-sandbox does not change the setting.',
+		});
+	}
+
+	/**
+	 * The credential endpoint of flow-sandbox is plain HTTP, and sbx injects host credentials only into HTTPS requests unless
+	 * secret.allowPlaintextHTTP allows plaintext HTTP. sbx 0.55.0 is not checked here: it has no such setting and
+	 * the credential self-check of the sandbox fails with its own explanation (FLOW-66), so a 0.55.0 machine stays usable for sandboxes
+	 * that do not use the credential endpoint.
+	 */
+	private async checkPlaintextHttpSecrets(findings: PrerequisiteFinding[]): Promise<void> {
+		const fix =
+			`Run "sbx settings set ${PLAINTEXT_HTTP_SETTING} localhost" (the narrowest: only http://localhost and http://host.docker.internal; "all" is also accepted), then run the check again. ` +
+			`Release notes: ${RELEASE_NOTES_URL} . flow-sandbox does not change the setting.`;
+		const why =
+			'The credential endpoint of flow-sandbox is plain HTTP, and sbx injects host credentials only into HTTPS requests unless this setting allows plaintext HTTP, so a model step could not authenticate.';
+		let value: string;
+		try {
+			value = await this.sbx.readSettingText(PLAINTEXT_HTTP_SETTING);
+		} catch (error) {
+			if (!(error instanceof SandboxError)) throw error;
+			findings.push({
+				id: 'plaintext-http-secret-unreadable',
+				severity: 'error',
+				message: `Cannot read the sbx setting ${PLAINTEXT_HTTP_SETTING}: ${error.message} ${why} ${fix}`,
+			});
+			return;
+		}
+		if (PLAINTEXT_HTTP_ACCEPTED.includes(value)) {
+			findings.push({
+				id: 'plaintext-http-secret-allowed',
+				severity: 'ok',
+				message: `${PLAINTEXT_HTTP_SETTING} is "${value}": sbx injects host credentials into the plain-HTTP credential endpoint.`,
+			});
+			return;
+		}
+		if (value === 'none') {
+			findings.push({
+				id: 'plaintext-http-secret-denied',
+				severity: 'error',
+				message: `${PLAINTEXT_HTTP_SETTING} is "none" (the sbx default). ${why} ${fix}`,
+			});
+			return;
+		}
+		findings.push({
+			id: 'plaintext-http-secret-unreadable',
+			severity: 'error',
+			message: `${PLAINTEXT_HTTP_SETTING} answered "${value}", expected none, localhost or all. ${why} ${fix}`,
 		});
 	}
 

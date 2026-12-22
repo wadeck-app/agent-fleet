@@ -408,6 +408,11 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 		return this.parser.parseSettings(result.stdout).get(key);
 	}
 
+	async readSettingText(key: string): Promise<string> {
+		const result = await this.runChecked(['settings', 'get', key], this.commandTimeoutMs);
+		return this.parser.parseSettingText(key, result.stdout);
+	}
+
 	// ---- internals ----
 
 	private requireBinary(): SbxBinary {

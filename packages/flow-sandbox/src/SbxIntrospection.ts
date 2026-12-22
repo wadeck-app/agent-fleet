@@ -44,4 +44,6 @@ export interface SbxIntrospection {
 	readNetworkPolicy(): Promise<NetworkPolicySummary>;
 	/** Returns undefined when sbx has no such setting key. */
 	readSetting(key: string): Promise<SettingValue | undefined>;
+	/** The printed value of `sbx settings get <key>`, trimmed (sbx 0.56.0+ prints the bare value). Fails when sbx has no such key. */
+	readSettingText(key: string): Promise<string>;
 }

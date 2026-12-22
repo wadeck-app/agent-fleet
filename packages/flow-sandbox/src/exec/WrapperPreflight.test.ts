@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { ProfileAliases } from '../ProfileAliases';
-import type { PrerequisiteReport } from '../SbxPrerequisiteCheck';
+import type { SbxIntrospection } from '../SbxIntrospection';
+import { type PrerequisiteReport, SbxPrerequisiteCheck } from '../SbxPrerequisiteCheck';
 import { eachRow } from '../testing/EachRow';
 import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 import { SbxTemplateListing, WrapperPreflight } from './WrapperPreflight';
@@ -195,5 +196,27 @@ describe('WrapperPreflight: KVM findings of a Linux box', () => {
 		await expect(preflight.run(CONFIG)).rejects.toThrow(fix);
 
 		expect(log.lines).toContain(`warn: ${id}: fix: ${fix}`);
+	});
+
+	it('refuses an sbx 0.57.0 whose secret.allowPlaintextHTTP is none, with the real finding text: the warning line and the fix in the error', async () => {
+		const healthy = { name: '', status: 'pass', message: '', detail: '', hint: '' };
+		const sbx: SbxIntrospection = {
+			readVersion: () => Promise.resolve({ version: '0.57.0', commit: undefined, binaryPath: '/stub/sbx' }),
+			readDiagnose: () =>
+				Promise.resolve({
+					checks: ['Daemon', 'Authentication', 'Global network policy'].map(name => ({ ...healthy, name })),
+				}),
+			readNetworkPolicy: () =>
+				Promise.resolve({ mode: 'deny-all' as const, allowedResourceCount: 0, deniedResourceCount: 0 }),
+			readSetting: () => Promise.resolve(false),
+			readSettingText: () => Promise.resolve('none'),
+		};
+		const { preflight, log } = preflightOf(
+			await new SbxPrerequisiteCheck(sbx, { acceptSshAgentForwarding: false }).run()
+		);
+
+		await expect(preflight.run(CONFIG)).rejects.toThrow('sbx settings set secret.allowPlaintextHTTP localhost');
+
+		expect(log.lines.some(line => line.startsWith('warn: plaintext-http-secret-denied: '))).toBe(true);
 	});
 });

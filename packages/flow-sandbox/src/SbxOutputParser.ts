@@ -27,9 +27,10 @@ function tailExcerpt(text: string): string {
  */
 export class SbxOutputParser {
 	parseVersion(output: string): { version: string; commit: string | undefined } {
-		const match = /^sbx version v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)(?:[ \t]+([0-9a-f]{7,40}))?(?:[ \t]+\(build [0-9A-Za-z.-]+\))?\s*$/m.exec(
-			output
-		);
+		const match =
+			/^sbx version v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)(?:[ \t]+([0-9a-f]{7,40}))?(?:[ \t]+\(build [0-9A-Za-z.-]+\))?\s*$/m.exec(
+				output
+			);
 		if (match?.[1] === undefined) {
 			throw new SandboxError(
 				'output-unparsable',
@@ -140,6 +141,15 @@ export class SbxOutputParser {
 			settings.set(entry['key'], entry['value'] as SettingValue);
 		});
 		return settings;
+	}
+
+	/** `sbx settings get <key>` prints the bare value and a newline (captured on 0.57.0). */
+	parseSettingText(key: string, output: string): string {
+		const lines = output.split('\n').filter(line => line.trim() !== '');
+		if (lines.length !== 1 || lines[0] === undefined) {
+			throw this.unparsable(`sbx settings get ${key}`, output, 'expected exactly one line with the value');
+		}
+		return lines[0].trim();
 	}
 
 	private parseJson(output: string, command: string): unknown {

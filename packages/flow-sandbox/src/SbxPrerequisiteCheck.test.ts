@@ -57,6 +57,9 @@ class StateIntrospection implements SbxIntrospection {
 	];
 	policy: NetworkPolicySummary = { mode: 'restricted', allowedResourceCount: 195, deniedResourceCount: 0 };
 	ssh: SettingValue | undefined = true;
+	version = '0.51.0';
+	/** What `sbx settings get secret.allowPlaintextHTTP` answers: its stdout text, or the error it fails with. */
+	plaintext: string | SandboxError = 'localhost';
 
 	patchCheck(name: string, patch: Partial<SbxDiagnoseCheck>): void {
 		this.diagnose = this.diagnose.map(check => (check.name === name ? { ...check, ...patch } : check));
@@ -64,7 +67,7 @@ class StateIntrospection implements SbxIntrospection {
 
 	readVersion(): Promise<SbxVersionInfo> {
 		this.reads.push('version');
-		return Promise.resolve({ version: '0.51.0', commit: undefined, binaryPath: '/stub/sbx' });
+		return Promise.resolve({ version: this.version, commit: undefined, binaryPath: '/stub/sbx' });
 	}
 
 	readDiagnose(): Promise<SbxDiagnoseReport> {
@@ -75,6 +78,13 @@ class StateIntrospection implements SbxIntrospection {
 	readNetworkPolicy(): Promise<NetworkPolicySummary> {
 		this.reads.push('policy');
 		return Promise.resolve(this.policy);
+	}
+
+	readSettingText(key: string): Promise<string> {
+		this.reads.push(`setting-text:${key}`);
+		return this.plaintext instanceof SandboxError
+			? Promise.reject(this.plaintext)
+			: Promise.resolve(this.plaintext);
 	}
 
 	readSetting(): Promise<SettingValue | undefined> {
@@ -189,7 +199,7 @@ describe('SbxPrerequisiteCheck against the sbx mock', () => {
 			expect(searchMessage).toContain('The sbx executable (Docker Sandboxes) was not found. Looked in:');
 			expect(searchMessage).toContain(path.win32.join(emptyHome, 'DockerSandboxes', 'bin', 'sbx.exe'));
 			expect(searchMessage).toContain(
-				'Install sbx 0.51.0 and 0.55.0 (v0.51.0: https://github.com/docker/sbx-releases/releases/tag/v0.51.0, v0.55.0: https://github.com/docker/sbx-releases/releases/tag/v0.55.0)'
+				'Install sbx 0.51.0, 0.55.0 and 0.57.0 (v0.51.0: https://github.com/docker/sbx-releases/releases/tag/v0.51.0, v0.55.0: https://github.com/docker/sbx-releases/releases/tag/v0.55.0, v0.57.0: https://github.com/docker/sbx-releases/releases/tag/v0.57.0)'
 			);
 			expect(searchMessage).toContain('set the SBX_PATH environment variable');
 
@@ -228,8 +238,8 @@ describe('SbxPrerequisiteCheck against the sbx mock', () => {
 			const mismatch = finding(report, 'version-mismatch');
 			expect(mismatch.severity).toBe('error');
 			expect(mismatch.message).toBe(
-				`sbx 0.50.0 found at ${MOCK_SBX_PATH}, but flow-sandbox is validated against sbx 0.51.0 and 0.55.0 only. ` +
-					'Install one of them (v0.51.0: https://github.com/docker/sbx-releases/releases/tag/v0.51.0, v0.55.0: https://github.com/docker/sbx-releases/releases/tag/v0.55.0) or point SBX_PATH / the "binaryPath" option to it.'
+				`sbx 0.50.0 found at ${MOCK_SBX_PATH}, but flow-sandbox is validated against sbx 0.51.0, 0.55.0 and 0.57.0 only. ` +
+					'Install one of them (v0.51.0: https://github.com/docker/sbx-releases/releases/tag/v0.51.0, v0.55.0: https://github.com/docker/sbx-releases/releases/tag/v0.55.0, v0.57.0: https://github.com/docker/sbx-releases/releases/tag/v0.57.0) or point SBX_PATH / the "binaryPath" option to it.'
 			);
 			expect(report.ok).toBe(false);
 			// Every other command refuses to run on a wrong version: reporting them would only repeat this error.
@@ -306,7 +316,9 @@ describe('SbxPrerequisiteCheck on a given state', () => {
 		state.ssh = undefined;
 		const missing = finding(await checkState(state), 'ssh-setting-missing');
 		expect(missing.severity).toBe('error');
-		expect(missing.message).toContain('sbx has no setting "ssh.agentForwardingEnabled" (sbx 0.51.0 and 0.55.0 have it)');
+		expect(missing.message).toContain(
+			'sbx has no setting "ssh.agentForwardingEnabled" (sbx 0.51.0, 0.55.0 and 0.57.0 have it)'
+		);
 		expect(missing.message).toContain('refresh the fixtures');
 
 		state.ssh = 'yes';
@@ -467,5 +479,95 @@ describe('SbxPrerequisiteCheck: KVM on a Linux host', () => {
 		).run();
 
 		expect(report.findings.map(f => f.id)).toEqual(['kvm-device-missing', 'binary-missing']);
+	});
+});
+
+// Canned answers of `sbx settings get secret.allowPlaintextHTTP` captured on sbx 0.57.0: none (unset, source default), localhost, all.
+describe('SbxPrerequisiteCheck: plaintext HTTP for credentials (sbx 0.56.0 and later)', () => {
+	const FIX = 'sbx settings set secret.allowPlaintextHTTP localhost';
+
+	function state(version: string): StateIntrospection {
+		const created = new StateIntrospection();
+		created.ssh = false;
+		created.version = version;
+		return created;
+	}
+
+	it.each([
+		['localhost', 'localhost'],
+		['all', 'all'],
+	])('accepts %s: an ok finding and a passing report', async (_name, value) => {
+		const sbx = state('0.57.0');
+		sbx.plaintext = value;
+
+		const report = await checkState(sbx);
+
+		expect(finding(report, 'plaintext-http-secret-allowed')).toEqual({
+			id: 'plaintext-http-secret-allowed',
+			severity: 'ok',
+			message: `secret.allowPlaintextHTTP is "${value}": sbx injects host credentials into the plain-HTTP credential endpoint.`,
+		});
+		expect(report.ok).toBe(true);
+		expect(sbx.reads).toContain('setting-text:secret.allowPlaintextHTTP');
+	});
+
+	it('fails on none (the default), saying what is wrong, the fix line, the alternative and the doc link', async () => {
+		const sbx = state('0.57.0');
+		sbx.plaintext = 'none';
+
+		const report = await checkState(sbx);
+
+		const denied = finding(report, 'plaintext-http-secret-denied');
+		expect(denied.severity).toBe('error');
+		expect(denied.message).toContain('secret.allowPlaintextHTTP is "none" (the sbx default)');
+		expect(denied.message).toContain('credential endpoint of flow-sandbox is plain HTTP');
+		expect(denied.message).toContain('only into HTTPS requests unless this setting allows plaintext HTTP');
+		expect(denied.message).toContain(`Run "${FIX}"`);
+		expect(denied.message).toContain('"all" is also accepted');
+		expect(denied.message).toContain('https://docs.docker.com/ai/sandboxes/release-notes/');
+		expect(denied.message).toContain('flow-sandbox does not change the setting');
+		expect(report.ok).toBe(false);
+	});
+
+	it('fails when the value is not none, localhost or all, quoting it', async () => {
+		const sbx = state('0.57.0');
+		sbx.plaintext = 'maybe';
+
+		const unreadable = finding(await checkState(sbx), 'plaintext-http-secret-unreadable');
+
+		expect(unreadable.severity).toBe('error');
+		expect(unreadable.message).toContain('answered "maybe"');
+		expect(unreadable.message).toContain(`Run "${FIX}"`);
+		expect(unreadable.message).toContain('https://docs.docker.com/ai/sandboxes/release-notes/');
+	});
+
+	it('fails when the command fails, with the sbx error and the fix', async () => {
+		const sbx = state('0.57.0');
+		sbx.plaintext = new SandboxError(
+			'command-failed',
+			'sbx settings get secret.allowPlaintextHTTP failed with exit code 1: error: setting "secret.allowPlaintextHTTP" is not defined'
+		);
+
+		const report = await checkState(sbx);
+
+		const unreadable = finding(report, 'plaintext-http-secret-unreadable');
+		expect(unreadable.severity).toBe('error');
+		expect(unreadable.message).toContain('Cannot read the sbx setting secret.allowPlaintextHTTP:');
+		expect(unreadable.message).toContain('is not defined');
+		expect(unreadable.message).toContain(`Run "${FIX}"`);
+		expect(report.ok).toBe(false);
+	});
+
+	it('is skipped without any finding before 0.56.0: 0.55.0 stays accepted (its credential self-check fails clearly) and 0.51.0 is untouched', async () => {
+		for (const version of ['0.51.0', '0.55.0']) {
+			const sbx = state(version);
+			sbx.plaintext = 'none';
+
+			const report = await checkState(sbx);
+
+			expect(report.findings.filter(f => f.id.startsWith('plaintext-http-secret'))).toEqual([]);
+			expect(sbx.reads.some(read => read.startsWith('setting-text'))).toBe(false);
+			expect(report.ok).toBe(true);
+		}
 	});
 });
