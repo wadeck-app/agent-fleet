@@ -3,8 +3,8 @@
  * parsers and the mock fidelity tests read. sbx is a 0.x proprietary tool whose JSON shapes already changed once (0.48.0),
  * so any other version is refused rather than tried.
  *
- * To add a version: install it, run `node packages/flow-sandbox/scripts/CaptureSbxFixtures.mjs`, run the gated live check
- * (`SBX_LIVE=1 npx tsx packages/flow-sandbox/scripts/live/SbxLiveCheck.mjs`), add a test that parses the new fixtures, then
+ * To add a version: install it, run `node packages/flow-sandbox/scripts/CaptureSbxFixtures.mjs`, run the gated live checks
+ * (`SBX_LIVE=1 node --import tsx packages/flow-sandbox/scripts/live/SbxContractCheck.mjs` first, then SbxLiveCheck.mjs), add a test that parses the new fixtures, then
  * append it here.
  */
 export const SUPPORTED_SBX_VERSIONS: readonly string[] = ['0.51.0', '0.55.0', '0.57.0'];

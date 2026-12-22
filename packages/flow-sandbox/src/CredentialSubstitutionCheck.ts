@@ -113,7 +113,7 @@ export class CredentialSubstitutionCheck {
 			`The sbx proxy of sandbox "${sandbox}" did not substitute the credential placeholder: the credential endpoint answered HTTP ${outcome.status || '(no status)'} (last status) to GET /ping sent with the placeholder as bearer. ${retried} ` +
 				'The wrapper log has the endpoint side (a "looks like a placeholder of this wrapper" warning means the request arrived unsubstituted). ' +
 				'On sbx 0.55.0 plain-HTTP requests get no host-credential substitution (measured, FLOW-66; sbx documents that host credentials are injected only into HTTPS requests), and the credential endpoint is plain HTTP. ' +
-				'Two ways out: sbx 0.56.0 or later with `sbx settings set secret.allowPlaintextHTTP true` (a host-wide setting), or sbx 0.51.0 (no such rule). Check which one you run with `sbx version`. ' +
+				'Two ways out: sbx 0.56.0 or later with `sbx settings set secret.allowPlaintextHTTP localhost` (a host-wide setting; `all` also works, `none` is the default), or sbx 0.51.0 (no such rule). Check which one you run with `sbx version`. ' +
 				'No credential is available to this sandbox, so it was not prepared.',
 			{ sandbox }
 		);
