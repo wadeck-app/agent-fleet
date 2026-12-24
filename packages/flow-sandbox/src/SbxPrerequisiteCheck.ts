@@ -206,6 +206,7 @@ export class SbxPrerequisiteCheck {
 				title: 'sbx is not signed in to Docker',
 			},
 		});
+		this.explainBackgroundSession(findings);
 		this.fromDiagnose(findings, checks, 'Global network policy', {
 			pass: { id: 'policy-initialized', text: 'The machine-wide network policy is initialized.' },
 			fail: {
@@ -216,6 +217,21 @@ export class SbxPrerequisiteCheck {
 				title: 'The machine-wide network policy is not initialized',
 			},
 		});
+	}
+
+	/**
+	 * On macOS the Docker credentials sit in the login keychain, readable only from the graphical (Aqua) session. A process started over ssh
+	 * (for example a flow daemon auto-started by `flow run` in an ssh shell) runs in the Background session: sbx then reports an "unexpected
+	 * error" for Authentication, and "sbx login" does not help. Observed on Apple silicon, sbx 0.57.0 (FLOW-82).
+	 */
+	private explainBackgroundSession(findings: PrerequisiteFinding[]): void {
+		const finding = findings.find(candidate => candidate.id === 'not-signed-in');
+		const session = this.host?.platform === 'darwin' ? this.host.loginSession?.() : undefined;
+		if (finding === undefined || session === undefined || session === 'Aqua') return;
+		finding.message =
+			`sbx cannot read the Docker credentials: this process runs in the macOS "${session}" launchd session (started over ssh?), where the login keychain is locked to it, not in the graphical "Aqua" session. ` +
+			'Start the process that runs the sandboxes (the flow daemon) from the graphical session of the logged-in user (a launchd LaunchAgent, or the orchestrator on that Mac); "sbx login" does not fix this. ' +
+			`Reported by sbx: ${finding.message.slice(0, finding.message.indexOf('). ') + 1)}`;
 	}
 
 	private fromDiagnose(

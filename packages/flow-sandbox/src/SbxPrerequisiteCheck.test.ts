@@ -571,3 +571,40 @@ describe('SbxPrerequisiteCheck: plaintext HTTP for credentials (sbx 0.56.0 and l
 		}
 	});
 });
+
+// Observed on Apple silicon (sbx 0.57.0): a flow daemon started over ssh (Background launchd session) gets "unexpected error" for the
+// Authentication check, while the same sbx from the graphical (Aqua) session is authenticated. "sbx login" is the wrong advice there.
+describe('SbxPrerequisiteCheck: Docker credentials on macOS', () => {
+	function darwinHost(session: string | undefined): HostFacts {
+		return { platform: 'darwin', deviceAccess: () => 'ok', loginSession: () => session };
+	}
+
+	async function checkWith(host: HostFacts): Promise<PrerequisiteReport> {
+		const state = new StateIntrospection();
+		state.ssh = false;
+		state.patchCheck('Authentication', { status: 'warn', message: 'unexpected error', hint: '' });
+		return new SbxPrerequisiteCheck(state, { acceptSshAgentForwarding: false }, host).run();
+	}
+
+	it('names the Background session and the graphical-session fix instead of "sbx login"', async () => {
+		const report = await checkWith(darwinHost('Background'));
+
+		const found = finding(report, 'not-signed-in');
+		expect(found.severity).toBe('error');
+		expect(found.message).toContain('"Background" launchd session');
+		expect(found.message).toContain('graphical "Aqua" session');
+		expect(found.message).toContain('unexpected error');
+		expect(found.message).not.toContain('sbx login" and follow');
+		expect(report.ok).toBe(false);
+	});
+
+	it.each([
+		['Aqua', 'in the graphical session'],
+		[undefined, 'when the session cannot be read'],
+	])('keeps the sbx login advice (%s: %s)', async session => {
+		const found = finding(await checkWith(darwinHost(session)), 'not-signed-in');
+
+		expect(found.message).toContain('Run "sbx login" and follow the prompts');
+		expect(found.message).not.toContain('launchd session');
+	});
+});

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 
 /** The system answered with an error that is neither "does not exist" nor "not allowed" (ENOTDIR, EIO, ELOOP, EMFILE...). */
@@ -18,6 +19,11 @@ export type DeviceAccess = 'missing' | 'no-access' | 'ok' | DeviceUnreadable;
 export interface HostFacts {
 	platform: NodeJS.Platform;
 	deviceAccess(devicePath: string): DeviceAccess;
+	/**
+	 * macOS only: the launchd session this process runs in (`Aqua` = the logged-in graphical session; `Background` = e.g. started over ssh).
+	 * Absent on other platforms; undefined when it cannot be read.
+	 */
+	loginSession?(): string | undefined;
 }
 
 /** The real host: access is the answer of the operating system to an open for read and write by this process. */
@@ -25,6 +31,15 @@ export class NodeHostFacts implements HostFacts {
 	readonly platform: NodeJS.Platform = process.platform;
 
 	constructor(private readonly access: (path: string, mode: number) => void = fs.accessSync) {}
+
+	loginSession(): string | undefined {
+		if (this.platform !== 'darwin') return undefined;
+		try {
+			return execFileSync('launchctl', ['managername'], { encoding: 'utf8', timeout: 5000 }).trim();
+		} catch {
+			return undefined;
+		}
+	}
 
 	deviceAccess(devicePath: string): DeviceAccess {
 		try {
