@@ -16,6 +16,7 @@ RUN curl -fsSLo /tmp/node.tar.gz https://nodejs.org/dist/v${NODE_VERSION}/node-v
  && echo "${NODE_SHA256}  /tmp/node.tar.gz" | sha256sum -c - \
  && tar -xzf /tmp/node.tar.gz -C /usr/local --strip-components=1 --no-same-owner --exclude=CHANGELOG.md --exclude=LICENSE --exclude=README.md \
  && rm -f /tmp/node.tar.gz \
+ && echo "image build machine: $(uname -m); node on PATH: $(command -v node); version: $(node --version 2>&1)" \
  && test "$(node --version)" = "v${NODE_VERSION}"
 USER agent
 
