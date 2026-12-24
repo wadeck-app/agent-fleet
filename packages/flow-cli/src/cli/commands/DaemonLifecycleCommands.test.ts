@@ -10,6 +10,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { printDaemonPid, runStatusCommand, runStopCommand } from './DaemonLifecycleCommands';
 
 const daemon = vi.hoisted(() => ({ isRunning: vi.fn(), version: vi.fn() }));
+const orch = vi.hoisted(() => ({ detect: vi.fn() }));
+// The real detection runs `orch show flow-daemon`: a test must never depend on the orchestrator of the machine it runs on.
+vi.mock('../../daemon/OrchSupervision.js', () => ({ detectOrchSupervision: orch.detect }));
+const SUPERVISED = { jobId: 'flow-daemon', keepDownCommand: 'orch kill flow-daemon (...)' };
 vi.mock('flow-core', async importOriginal => ({
 	...(await importOriginal<typeof import('flow-core')>()),
 	createRemoteDaemonClient: () => ({ isRunning: daemon.isRunning, version: daemon.version }),
@@ -24,6 +28,8 @@ beforeEach(() => {
 	dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-lifecycle-'));
 	out = [];
 	err = [];
+	orch.detect.mockReset();
+	orch.detect.mockResolvedValue(null);
 	vi.spyOn(process.stdout, 'write').mockImplementation(text => {
 		out.push(String(text));
 		return true;
@@ -71,6 +77,23 @@ describe('flow stop', () => {
 		expect(out.join('')).toContain('[ok] daemon stopped');
 	});
 
+	it('says one line when an orch job restarts the daemon, with the command that keeps it down', async () => {
+		orch.detect.mockResolvedValue(SUPERVISED);
+		await publishDaemon((_req, res) => res.end('ok'));
+		await runStopCommand(dir);
+		expect(out.join('')).toContain(
+			'[note] supervised by orch job flow-daemon: it restarts at once; to keep it down: orch kill flow-daemon'
+		);
+	});
+
+	it('warns, and still reports the stop, when the supervision cannot be determined', async () => {
+		orch.detect.mockRejectedValue(new Error('orch exploded'));
+		await publishDaemon((_req, res) => res.end('ok'));
+		await runStopCommand(dir);
+		expect(out.join('')).toContain('[ok] daemon stopped');
+		expect(err.join('')).toContain('cannot tell whether orch supervises the daemon: orch exploded');
+	});
+
 	it('treats a daemon that hangs up on the quit request as not running, exit 2', async () => {
 		await publishDaemon(req => req.socket.destroy());
 		await expect(runStopCommand(dir)).rejects.toThrow('exit 2');
@@ -105,6 +128,22 @@ describe('flow status', () => {
 		await runStatusCommand(dir, false);
 		expect(out.join('')).toContain('running (version query failed)');
 		expect(err.join('')).toContain('version exploded');
+	});
+
+	it('shows "supervised by orch" in the text and the JSON when an orch job keeps the daemon up', async () => {
+		orch.detect.mockResolvedValue(SUPERVISED);
+		daemon.isRunning.mockResolvedValue(true);
+		daemon.version.mockResolvedValue({ version: '1.2.3', pid: 42 });
+		await runStatusCommand(dir, false);
+		expect(out.join('')).toBe('[flow] running  pid=42  version=1.2.3  supervised by orch job flow-daemon\n');
+		out.length = 0;
+		await runStatusCommand(dir, true);
+		expect(JSON.parse(out.join(''))).toEqual({
+			running: true,
+			version: '1.2.3',
+			pid: 42,
+			supervisedBy: 'orch job flow-daemon',
+		});
 	});
 
 	it('prints the running state as JSON', async () => {

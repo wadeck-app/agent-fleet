@@ -88,7 +88,7 @@ export class MacOrchDaemonJob {
 	}
 }
 
-function runReal(command: string, args: string[]): Promise<CommandResult> {
+export function runCommand(command: string, args: string[]): Promise<CommandResult> {
 	return new Promise(resolve => {
 		execFile(command, args, { encoding: 'utf8' }, (error, stdout, stderr) => {
 			if (error === null) {
@@ -105,9 +105,9 @@ function runReal(command: string, args: string[]): Promise<CommandResult> {
 /** The job wired to the real `orch` and `launchctl`, for the flow bundle at `bundlePath`. */
 export function createRealMacOrchDaemonJob(bundlePath: string, daemonDir: string): MacOrchDaemonJob {
 	return new MacOrchDaemonJob({
-		runOrch: args => runReal('orch', args),
+		runOrch: args => runCommand('orch', args),
 		runLaunchctl: async args => {
-			const result = await runReal('launchctl', args);
+			const result = await runCommand('launchctl', args);
 			if (result.code === null) {
 				throw new Error(`Cannot run 'launchctl ${args.join(' ')}': ${result.stderr}`);
 			}

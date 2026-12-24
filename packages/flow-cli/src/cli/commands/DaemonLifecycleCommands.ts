@@ -6,6 +6,7 @@ import * as http from 'node:http';
 import * as path from 'node:path';
 
 // violations-suppress-start: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
+import { detectOrchSupervision } from '../../daemon/OrchSupervision.js';
 import { VERSION } from '../version.js';
 import { describeCliFailure } from './CliFailureText';
 import { daemonLogHint, isDaemonUnavailable } from './DaemonContactFailure';
@@ -61,6 +62,15 @@ export async function runStopCommand(daemonDir: string): Promise<void> {
 		failWithCause('Could not stop the daemon', err);
 	}
 	process.stdout.write('[ok] daemon stopped\n');
+	const supervision = await detectOrchSupervision().catch((err: unknown) => {
+		process.stderr.write(`[warn] cannot tell whether orch supervises the daemon: ${describeCliFailure(err)}\n`);
+		return null;
+	});
+	if (supervision !== null) {
+		process.stdout.write(
+			`[note] supervised by orch job ${supervision.jobId}: it restarts at once; to keep it down: ${supervision.keepDownCommand}\n`
+		);
+	}
 }
 
 /**
@@ -92,6 +102,10 @@ export async function runStatusCommand(
 		return;
 	}
 
+	const supervision = await detectOrchSupervision().catch((err: unknown) => {
+		process.stderr.write(`[warn] cannot tell whether orch supervises the daemon: ${describeCliFailure(err)}\n`);
+		return null;
+	});
 	try {
 		const info = await client.version();
 		// Dev builds have no CalVer version: nothing to compare.
@@ -103,9 +117,10 @@ export async function runStatusCommand(
 						running: true,
 						version: info.version,
 						pid: info.pid,
+						...(supervision === null ? {} : { supervisedBy: `orch job ${supervision.jobId}` }),
 						...(stale ? { installedVersion, stale: true } : {}),
 					}) + '\n'
-				: `[flow] running  pid=${info.pid}  version=${info.version}\n`
+				: `[flow] running  pid=${info.pid}  version=${info.version}${supervision === null ? '' : `  supervised by orch job ${supervision.jobId}`}\n`
 		);
 		if (stale) {
 			process.stderr.write(
