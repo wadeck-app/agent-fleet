@@ -10,6 +10,7 @@ import { writeDaemonLog } from '../../daemon/DaemonLog';
 import { DAEMON_START_LOCK_FILE, clearDaemonStartError, readDaemonStartError } from '../../daemon/DaemonStartError';
 import { ExclusiveFileLock } from '../../daemon/ExclusiveFileLock';
 import { findLiveDaemon } from '../../daemon/LiveDaemonProbe';
+import { MAC_LAUNCH_AGENT_LABEL, type MacLaunchAgent, createRealMacLaunchAgent } from '../../daemon/MacLaunchAgent';
 import {
 	buildLauncherScriptName,
 	realSweepDeps,
@@ -74,6 +75,10 @@ export interface DaemonWaitDeps {
 	sleep?: (ms: number) => Promise<void>;
 	isProcessAlive?: (pid: number) => boolean;
 	env?: NodeJS.ProcessEnv;
+	/** Defaults to process.platform. Only decides the macOS LaunchAgent path. */
+	platform?: NodeJS.Platform;
+	/** macOS only: defaults to the real launchctl-backed agent. */
+	macLaunchAgent?: Pick<MacLaunchAgent, 'sessionName' | 'install' | 'kickstart'>;
 }
 
 interface DaemonWaitLimits {
@@ -254,6 +259,26 @@ async function launchDaemon(daemonDir: string, limits: DaemonWaitLimits, deps: D
 	// The reason of an earlier failed start must not be taken for the reason of this one.
 	clearDaemonStartError(daemonDir);
 	const spawned: SpawnedDaemon = { directChild: null, lockBefore: readStartLock(daemonDir) };
+
+	if ((deps.platform ?? process.platform) === 'darwin') {
+		const logsDir = path.join(daemonDir, 'logs');
+		const agent = deps.macLaunchAgent ?? createRealMacLaunchAgent(resolvedBundle, logsDir);
+		const session = await agent.sessionName();
+		if (session !== 'Aqua') {
+			// A daemon spawned from this process would live in this session (ssh: 'Background'), where sbx cannot read the
+			// Docker credentials. The LaunchAgent runs it in the user's graphical session. No silent fallback: errors throw.
+			writeDaemonLog(
+				logsDir,
+				'info',
+				`launchd session is '${session}', not 'Aqua': starting the daemon through the LaunchAgent ${MAC_LAUNCH_AGENT_LABEL}`
+			);
+			await agent.install();
+			await agent.kickstart();
+			await waitForDaemon(daemonDir, limits, spawned, deps);
+			return;
+		}
+		writeDaemonLog(logsDir, 'info', `launchd session is 'Aqua': spawning the daemon directly`);
+	}
 
 	if (process.platform === 'win32') {
 		const tempDirectory = os.tmpdir();
