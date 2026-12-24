@@ -22,6 +22,11 @@ if [ ! -d "$repository/node_modules" ]; then
 	exit 2
 fi
 
+if [ ! -f "$repository/node_modules/flow-core/dist/index.js" ]; then
+	echo "RunMacLiveCheck: flow-core is not built ($repository/node_modules/flow-core/dist/index.js missing); the isolated daemon cannot start. Build the workspaces first: npm run build (in $repository)." >&2
+	exit 2
+fi
+
 PATH="$node_bin:$HOME/.local/bin:$HOME/.local/sbx/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export PATH
 SBX_LIVE=1
