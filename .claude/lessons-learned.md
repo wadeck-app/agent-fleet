@@ -392,3 +392,6 @@
 <!-- session 96446ac4 2026-07-30 -->
 - For independent evaluations (code review, coherence audit), user prefers subprocess model (`claude --print` via Bash) over Agent tool subagents — subprocess gets fresh context, no harness inertia
 - User wrote parse-jsonl.js workaround to parse JSONL logs (multiple edits 15:08–15:09), suggesting built-in tools don't handle JSONL parsing — future sessions may need this capability.
+
+## machine run from Git Bash mangles a leading absolute POSIX path (2026-12-24)
+`machine run mac-m2 -- '/Users/x/bin/node ...'` reached the Mac as `C:/Program Files/Git/Users/...` (`/bin/sh: C:/Program: No such file`), costing one user approval. Prefix the call with `MSYS_NO_PATHCONV=1`.
