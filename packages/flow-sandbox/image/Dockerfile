@@ -10,10 +10,19 @@ FROM docker/sandbox-templates:claude-code-docker@sha256:4a94d9144a70df744fd9247e
 # in PATH, so `node`, `npm` and `npx` resolve to it; the distribution package stays (other packages depend on it) and is shadowed.
 # claude is a native binary under ~/.local and does not use Node; codex and opencode are installed below, after this layer.
 ARG NODE_VERSION=24.22.3
-ARG NODE_SHA256=061ec3e3062115705b56b51fa9cc330ab50d34b6969387d4e4b1a50c6809acc2
+ARG NODE_SHA256_X64=061ec3e3062115705b56b51fa9cc330ab50d34b6969387d4e4b1a50c6809acc2
+ARG NODE_SHA256_ARM64=261af2af250dfd7e9f25cf151d1b2713a0adf8f10a9ad116c4947f68627affe8
+# TARGETARCH is set by BuildKit (amd64 or arm64: the sandbox VM follows the host, Apple silicon is arm64). Any other value, or an empty one
+# (legacy builder), stops the build here with the reason: no silent default to x64.
+ARG TARGETARCH
 USER root
-RUN curl -fsSLo /tmp/node.tar.gz https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.gz \
- && echo "${NODE_SHA256}  /tmp/node.tar.gz" | sha256sum -c - \
+RUN case "${TARGETARCH}" in \
+      amd64) node_arch=x64; node_sha256="${NODE_SHA256_X64}" ;; \
+      arm64) node_arch=arm64; node_sha256="${NODE_SHA256_ARM64}" ;; \
+      *) echo "unsupported TARGETARCH '${TARGETARCH}': this image builds for amd64 and arm64 (build with BuildKit)" >&2; exit 1 ;; \
+    esac \
+ && curl -fsSLo /tmp/node.tar.gz https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node_arch}.tar.gz \
+ && echo "${node_sha256}  /tmp/node.tar.gz" | sha256sum -c - \
  && tar -xzf /tmp/node.tar.gz -C /usr/local --strip-components=1 --no-same-owner --exclude=CHANGELOG.md --exclude=LICENSE --exclude=README.md \
  && rm -f /tmp/node.tar.gz \
  && echo "image build machine: $(uname -m); node on PATH: $(command -v node); version: $(node --version 2>&1)" \
@@ -53,7 +62,9 @@ USER agent
 # Chrome's shared libraries come from the distribution (apt), NOT pinned: versions are whatever archive.ubuntu.com serves at build time.
 # `unzip` is installed with them (the base has none) and kept; the apt lists are removed. The build fails if `ldd` finds a missing library.
 ARG CHROME_VERSION=158.0.8127.36
-ARG CHROME_SHA256=dba9cc838e1ce269c33ea68170881127bd15d078fc3ca5891c90802819a4d7c7
+ARG CHROME_SHA256_X64=dba9cc838e1ce269c33ea68170881127bd15d078fc3ca5891c90802819a4d7c7
+# arm64: computed on 2026-12-24 from the download of linux-arm64/chrome-linux-arm64.zip (205790900 bytes; md5 header f6NW+WWJVL2AWXln90uS+A==).
+ARG CHROME_SHA256_ARM64=f811b64a50cbc73f94fda7b3f3b3bf62be5d9409b3207e6ead9b61e6706afffe
 USER root
 RUN apt-get update -qq \
  && apt-get install -y --no-install-recommends \
@@ -64,7 +75,7 @@ RUN apt-get update -qq \
 USER agent
 
 # agent-browser 0.41.0 (the version on the developer host) from its own committed lock (image/browser), `--ignore-scripts` like the model CLIs.
-# Its postinstall only downloads the native binary when it is missing; the npm package already contains bin/agent-browser-linux-x64, so the
+# Its postinstall only downloads the native binary when it is missing; the npm package already contains bin/agent-browser-linux-<x64|arm64>, so the
 # only thing the script would do here is mark that file executable, done by hand. It is symlinked into ~/.local/bin.
 # Chrome goes where `agent-browser install` would put it (~/.agent-browser/browsers/chrome-<version>) and ~/.agent-browser/config.json points at
 # it, so the lookup does not depend on that layout.
@@ -72,13 +83,18 @@ RUN mkdir -p /home/agent/.local/lib/agent-browser /home/agent/.agent-browser/bro
 COPY --chown=agent:agent browser/package.json browser/package-lock.json /home/agent/.local/lib/agent-browser/
 RUN cd /home/agent/.local/lib/agent-browser \
  && npm ci --ignore-scripts --omit=dev \
- && chmod 0755 node_modules/agent-browser/bin/agent-browser-linux-x64 \
+ && case "${TARGETARCH}" in \
+      amd64) browser_arch=x64; chrome_platform=linux64; chrome_sha256="${CHROME_SHA256_X64}" ;; \
+      arm64) browser_arch=arm64; chrome_platform=linux-arm64; chrome_sha256="${CHROME_SHA256_ARM64}" ;; \
+      *) echo "unsupported TARGETARCH '${TARGETARCH}': this image builds for amd64 and arm64 (build with BuildKit)" >&2; exit 1 ;; \
+    esac \
+ && chmod 0755 node_modules/agent-browser/bin/agent-browser-linux-${browser_arch} \
  && ln -sf ../lib/agent-browser/node_modules/.bin/agent-browser /home/agent/.local/bin/agent-browser \
  && npm cache clean --force \
- && curl -fsSLo /tmp/chrome.zip https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chrome-linux64.zip \
- && echo "${CHROME_SHA256}  /tmp/chrome.zip" | sha256sum -c - \
+ && curl -fsSLo /tmp/chrome.zip https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/${chrome_platform}/chrome-${chrome_platform}.zip \
+ && echo "${chrome_sha256}  /tmp/chrome.zip" | sha256sum -c - \
  && unzip -q /tmp/chrome.zip -d /home/agent/.agent-browser/browsers/chrome-${CHROME_VERSION} \
  && rm -f /tmp/chrome.zip \
- && ! ldd /home/agent/.agent-browser/browsers/chrome-${CHROME_VERSION}/chrome-linux64/chrome | grep "not found" \
- && printf '{"executablePath": "/home/agent/.agent-browser/browsers/chrome-%s/chrome-linux64/chrome"}\n' "${CHROME_VERSION}" > /home/agent/.agent-browser/config.json \
+ && ! ldd /home/agent/.agent-browser/browsers/chrome-${CHROME_VERSION}/chrome-${chrome_platform}/chrome | grep "not found" \
+ && printf '{"executablePath": "/home/agent/.agent-browser/browsers/chrome-%s/chrome-%s/chrome"}\n' "${CHROME_VERSION}" "${chrome_platform}" > /home/agent/.agent-browser/config.json \
  && test "$(/home/agent/.local/bin/agent-browser --version)" = "agent-browser 0.41.0"

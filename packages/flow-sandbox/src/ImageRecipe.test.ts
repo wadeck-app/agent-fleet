@@ -30,12 +30,29 @@ describe('image recipe', () => {
 		const dockerfile = read('Dockerfile');
 
 		expect(dockerfile).toMatch(/^ARG NODE_VERSION=24\.\d+\.\d+$/m);
-		expect(dockerfile).toMatch(/^ARG NODE_SHA256=[0-9a-f]{64}$/m);
-		expect(dockerfile).toContain('https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.gz');
+		expect(dockerfile).toMatch(/^ARG NODE_SHA256_X64=[0-9a-f]{64}$/m);
+		expect(dockerfile).toMatch(/^ARG NODE_SHA256_ARM64=[0-9a-f]{64}$/m);
+		expect(dockerfile).toContain('https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node_arch}.tar.gz');
+		expect(dockerfile).toContain('amd64) node_arch=x64; node_sha256="${NODE_SHA256_X64}"');
 		expect(dockerfile).toMatch(/sha256sum -c/);
 		expect(dockerfile).not.toMatch(/\|\s*(sudo\s+)?(ba)?sh\b/);
 		// Before the model CLIs: they are installed and their postinstall runs with the Node the image ships.
 		expect(dockerfile.indexOf('NODE_VERSION')).toBeLessThan(dockerfile.indexOf('npm ci --ignore-scripts'));
+	});
+
+	// The sandbox VM follows the host: Apple silicon builds arm64. Each arch-specific download is chosen by TARGETARCH, with its own pinned
+	// sha256, and an unknown arch stops the build instead of falling back to x64.
+	it('selects node, agent-browser and Chrome by TARGETARCH (amd64 and arm64) and fails on any other value', () => {
+		const dockerfile = read('Dockerfile');
+
+		expect(dockerfile).toMatch(/^ARG TARGETARCH$/m);
+		expect(dockerfile).toContain('amd64) browser_arch=x64; chrome_platform=linux64; chrome_sha256="${CHROME_SHA256_X64}"');
+		expect(dockerfile).toContain('arm64) browser_arch=arm64; chrome_platform=linux-arm64; chrome_sha256="${CHROME_SHA256_ARM64}"');
+		expect(dockerfile).toMatch(/^ARG CHROME_SHA256_X64=[0-9a-f]{64}$/m);
+		expect(dockerfile).toMatch(/^ARG CHROME_SHA256_ARM64=[0-9a-f]{64}$/m);
+		expect(dockerfile).toContain('chrome-${chrome_platform}.zip');
+		// One fail-fast branch per selection (node, browser): no default to x64.
+		expect(dockerfile.match(/unsupported TARGETARCH '\$\{TARGETARCH\}'.*exit 1/g)).toHaveLength(2);
 	});
 
 	it('installs them with npm ci --ignore-scripts and never with an unpinned npm install', () => {
