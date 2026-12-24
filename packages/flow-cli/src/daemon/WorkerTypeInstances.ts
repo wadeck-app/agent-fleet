@@ -4,6 +4,7 @@ import { getErrorMessage } from 'shared-common/utils/getErrorMessage';
 import type { FlowPlugin } from '../config/FlowPlugin.js';
 import type { PluginLoader } from '../config/PluginLoader.js';
 import { raceWithTimeout } from './BoundedWait.js';
+import { BundledPluginsDirectory } from './BundledPluginsDirectory.js';
 import { findBuiltinWorkerType } from './BuiltinWorkerTypes.js';
 import type { ForkWorkerInputs } from './ForkWorkerTypePlugin.js';
 import { INBOUND_PLUGIN_REF, entryNudgeUrlToCopy } from './InboundNudgeOption.js';
@@ -98,7 +99,11 @@ export class WorkerTypeInstances {
 		 * carries the daemon's host services and is the code shipped with this daemon, so a same-named copy left in a
 		 * plugins directory (stale, or planted) must not replace it. Which of the two answered is logged on every build.
 		 */
-		private readonly lookupBuiltin: (typeRef: string) => FlowPlugin | undefined = findBuiltinWorkerType
+		private readonly lookupBuiltin: (typeRef: string) => FlowPlugin | undefined = findBuiltinWorkerType,
+		/** The plugins folder shipped with flow-cli: the directory of a plugin source declared without a pluginsDir. */
+		private readonly bundled: Pick<BundledPluginsDirectory, 'directoryFor' | 'searched'> = new BundledPluginsDirectory(
+			import.meta.url
+		)
 	) {
 		this.buildTimeoutMs = timeouts.buildTimeoutMs ?? DEFAULT_BUILD_TIMEOUT_MS;
 		this.disposeTimeoutMs = timeouts.disposeTimeoutMs ?? DEFAULT_DISPOSE_TIMEOUT_MS;
@@ -121,10 +126,12 @@ export class WorkerTypeInstances {
 					`Fix: flow worker source remove ${sourceId}, then declare it again.`
 			);
 		}
-		// A built-in needs no directory; anything else is loaded from one, so one without it cannot be built.
+		// A built-in needs no directory; anything else is loaded from one (the entry's, else the folder shipped with
+		// flow-cli), so one without it cannot be built. The entry itself is never changed: it keeps following updates.
 		const registered = this.lookupBuiltin(`plugins.${plugin}`);
-		if (registered === undefined && pluginsDir === undefined) {
-			throw noDirectory(sourceId, plugin);
+		const directory = this.directoryOf(plugin, pluginsDir);
+		if (registered === undefined && directory === undefined) {
+			throw noDirectory(sourceId, plugin, this.bundled.searched());
 		}
 
 		// The inbound worker type reads its URL from the options; the entry's own nudgeUrl is copied in first, so the
@@ -133,7 +140,7 @@ export class WorkerTypeInstances {
 			registered !== undefined && plugin === INBOUND_PLUGIN_REF ? entryNudgeUrlToCopy(entry) : undefined;
 
 		// `host` is deliberately not part of the fingerprint: the first caller's findRelay is kept; harmless while there is one relay lookup per daemon.
-		const fingerprint = JSON.stringify([plugin, pluginsDir, entry.options ?? null, entryNudgeUrl ?? null]);
+		const fingerprint = JSON.stringify([plugin, directory, entry.options ?? null, entryNudgeUrl ?? null]);
 		// Re-read after every wait: another contact may have replaced the entry while this one was disposing it, and
 		// overwriting theirs would leave their instance alive and unreferenced.
 		for (;;) {
@@ -155,18 +162,18 @@ export class WorkerTypeInstances {
 
 		const created: CachedInstance = {
 			fingerprint,
-			instance: this.build(entry, plugin, pluginsDir, host, registered, entryNudgeUrl).then(built => {
+			instance: this.build(entry, plugin, directory, host, registered, entryNudgeUrl).then(built => {
 				// Recorded before any caller sees the instance. Not when the entry was disposed or replaced meanwhile: the
 				// answer of an instance nobody holds any more must not outlive it.
 				if (this.cache.get(sourceId) === created) {
 					// Already checked against the manifest by the build; only the normal form is stored.
 					const guarantees = [...new Set(built.guarantees ?? [])].sort();
 					this.exclusivity.set(sourceId, {
-						plugin: exclusivityKey(plugin, pluginsDir),
+						plugin: exclusivityKey(plugin, directory),
 						exclusive: this.requirementOnlyOf(sourceId, built, guarantees),
 					});
-					this.workspaces.record(sourceId, exclusivityKey(plugin, pluginsDir), this.acceptedKinds.get(built));
-					this.guarantees.record(sourceId, exclusivityKey(plugin, pluginsDir), guarantees);
+					this.workspaces.record(sourceId, exclusivityKey(plugin, directory), this.acceptedKinds.get(built));
+					this.guarantees.record(sourceId, exclusivityKey(plugin, directory), guarantees);
 				}
 				return built;
 			}),
@@ -241,7 +248,7 @@ export class WorkerTypeInstances {
 			return false;
 		}
 		const known = this.exclusivity.get(sourceId);
-		if (known?.plugin === exclusivityKey(plugin, pluginsDir)) {
+		if (known?.plugin === exclusivityKey(plugin, this.directoryOf(plugin, pluginsDir))) {
 			return known.exclusive;
 		}
 		return this.lookupBuiltin(`plugins.${plugin}`) === undefined;
@@ -257,7 +264,7 @@ export class WorkerTypeInstances {
 	guaranteesOf(entry: WorkerSourceEntry): string[] {
 		return entry.plugin === undefined
 			? []
-			: this.guarantees.of(entry.sourceId, exclusivityKey(entry.plugin, entry.pluginsDir));
+			: this.guarantees.of(entry.sourceId, exclusivityKey(entry.plugin, this.directoryOf(entry.plugin, entry.pluginsDir)));
 	}
 
 	/**
@@ -270,7 +277,7 @@ export class WorkerTypeInstances {
 	workspacesOf(entry: WorkerSourceEntry): string[] | undefined {
 		return entry.plugin === undefined
 			? undefined
-			: this.workspaces.of(entry.sourceId, exclusivityKey(entry.plugin, entry.pluginsDir));
+			: this.workspaces.of(entry.sourceId, exclusivityKey(entry.plugin, this.directoryOf(entry.plugin, entry.pluginsDir)));
 	}
 
 	/**
@@ -284,7 +291,7 @@ export class WorkerTypeInstances {
 		if (entry.plugin === undefined || this.lookupBuiltin(`plugins.${entry.plugin}`) !== undefined) {
 			return undefined;
 		}
-		return WorkerTypeWorkspaces.readDeclared(this.loader, entry, this.buildTimeoutMs);
+		return WorkerTypeWorkspaces.readDeclared(this.loader, this.withDirectory(entry), this.buildTimeoutMs);
 	}
 
 	/**
@@ -299,7 +306,7 @@ export class WorkerTypeInstances {
 		if (entry.plugin === undefined || this.lookupBuiltin(`plugins.${entry.plugin}`) !== undefined) {
 			return undefined;
 		}
-		return WorkerTypeDeclaredOptions.readDeclared(this.loader, entry, this.buildTimeoutMs);
+		return WorkerTypeDeclaredOptions.readDeclared(this.loader, this.withDirectory(entry), this.buildTimeoutMs);
 	}
 
 	/**
@@ -314,7 +321,27 @@ export class WorkerTypeInstances {
 		if (entry.plugin === undefined || this.lookupBuiltin(`plugins.${entry.plugin}`) !== undefined) {
 			return [];
 		}
-		return WorkerTypeGuarantees.readDeclared(this.loader, entry, this.buildTimeoutMs);
+		return WorkerTypeGuarantees.readDeclared(this.loader, this.withDirectory(entry), this.buildTimeoutMs);
+	}
+
+	/**
+	 * The directory a non built-in plugin is loaded from: the entry's own, else the folder shipped with flow-cli when it
+	 * holds that plugin. Undefined for a built-in without a directory and for a plugin found nowhere.
+	 */
+	private directoryOf(plugin: string, pluginsDir: string | undefined): string | undefined {
+		if (pluginsDir !== undefined || this.lookupBuiltin(`plugins.${plugin}`) !== undefined) {
+			return pluginsDir;
+		}
+		return this.bundled.directoryFor(plugin);
+	}
+
+	/** The entry as the manifest readers need it: with the resolved directory (the stored entry is untouched). */
+	private withDirectory<T extends Pick<WorkerSourceEntry, 'plugin' | 'pluginsDir'>>(entry: T): T {
+		if (entry.plugin === undefined) {
+			return entry;
+		}
+		const directory = this.directoryOf(entry.plugin, entry.pluginsDir);
+		return directory === undefined ? entry : ({ ...entry, pluginsDir: directory } as T);
 	}
 
 	/** Disposes the instance of one source and forgets it. Idempotent; a failing or hanging dispose is logged, never thrown. */

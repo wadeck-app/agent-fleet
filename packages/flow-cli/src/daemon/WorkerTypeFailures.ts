@@ -12,11 +12,21 @@ export function wiringMistake(sourceId: string, what: string): Error {
 }
 
 /** An entry of the registry file that `flow worker source add` would have refused: the user fixes it by declaring it again. */
-export function noDirectory(sourceId: string, plugin: string): Error {
+export function noDirectory(sourceId: string, plugin: string, bundledSearched?: string): Error {
 	return new Error(
 		`worker source "${sourceId}": plugin "${plugin}" is not a built-in worker type of flow and has no pluginsDir, so the daemon would not know where to load it from. ` +
-			`"flow worker source add" would have refused this entry. Fix: flow worker source remove ${sourceId}, then declare it again with --plugins-dir <absolute directory that contains plugin-<pluginId>/>.`
+			`"flow worker source add" would have refused this entry. Fix: flow worker source remove ${sourceId}, then declare it again with --plugins-dir <absolute directory that contains plugin-<pluginId>/>.` +
+			bundledMiss(plugin, bundledSearched)
 	);
+}
+
+/** The sentence saying the folder shipped with flow-cli was searched too, and where; empty when that was not asked. */
+export function bundledMiss(plugin: string, bundledSearched: string | undefined): string {
+	if (bundledSearched === undefined) {
+		return '';
+	}
+	const [pluginId = plugin] = plugin.split('.');
+	return ` The plugins folder shipped with flow-cli ("${bundledSearched}") was searched too and does not hold plugin-${pluginId}/plugin.config.js (a source checkout has no such folder; an installed flow-cli does: reinstall it with "flow cli update" if it is missing).`;
 }
 
 /** The load error matching what answered: a built-in is flow's own code, so the on-disk advice would send the user to fix nothing. */

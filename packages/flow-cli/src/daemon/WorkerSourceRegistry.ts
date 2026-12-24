@@ -11,6 +11,7 @@ import { join } from 'node:path';
 
 import { validateNoLiteralCredentials } from '../config/LiteralCredentials.js';
 import { WorkerSourceCommandRule } from './WorkerSourceCommandRule.js';
+import type { BundledPluginsDirectory } from './BundledPluginsDirectory.js';
 import { WorkerSourceForkRule } from './WorkerSourceForkRule.js';
 import { WorkerSourceInboundRule } from './WorkerSourceInboundRule.js';
 import { WorkerSourcePluginReference } from './WorkerSourcePluginReference.js';
@@ -58,16 +59,22 @@ export class WorkerSourceRegistry {
 	 * @param onRemoved told, in this process only, of each source `remove` or `pruneDead` drops. The daemon uses it to
 	 *        dispose the plugin instance of that source; the CLI process has none to dispose (see WORKERS.md).
 	 */
-	private readonly pluginReference = new WorkerSourcePluginReference();
-	private readonly commandRule = new WorkerSourceCommandRule(this.pluginReference);
-	private readonly inboundRule = new WorkerSourceInboundRule(this.pluginReference);
-	private readonly forkRule = new WorkerSourceForkRule(this.pluginReference);
+	private readonly pluginReference: WorkerSourcePluginReference;
+	private readonly commandRule: WorkerSourceCommandRule;
+	private readonly inboundRule: WorkerSourceInboundRule;
+	private readonly forkRule: WorkerSourceForkRule;
 
 	constructor(
 		private readonly configDir: string,
-		private readonly onRemoved?: (sourceId: string) => void
+		private readonly onRemoved?: (sourceId: string) => void,
+		/** The plugins folder shipped with flow-cli; a plugin it holds needs no pluginsDir. Defaults to the real one. */
+		bundledPlugins?: Pick<BundledPluginsDirectory, 'directoryFor' | 'searched'>
 	) {
 		this.filePath = join(configDir, WORKER_SOURCE_REGISTRY_FILE);
+		this.pluginReference = new WorkerSourcePluginReference(undefined, bundledPlugins);
+		this.commandRule = new WorkerSourceCommandRule(this.pluginReference);
+		this.inboundRule = new WorkerSourceInboundRule(this.pluginReference);
+		this.forkRule = new WorkerSourceForkRule(this.pluginReference);
 	}
 
 	/**

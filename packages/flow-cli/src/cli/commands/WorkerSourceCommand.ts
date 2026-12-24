@@ -6,6 +6,7 @@ import { normalizeError } from 'shared-common/utils/getErrorMessage';
 // violations-suppress: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
 import { flowConfigDir } from '../../config/FlowConfigDir.js';
 // violations-suppress-start: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
+import { BundledPluginsDirectory } from '../../daemon/BundledPluginsDirectory.js';
 import { redactNudgeUrl } from '../../daemon/NudgeUrlCheck.js';
 import { type WorkerSourceEntry, WorkerSourceRegistry } from '../../daemon/WorkerSourceRegistry';
 import { WorkerSourceDeclarations } from './WorkerSourceDeclarations';
@@ -85,7 +86,12 @@ function parseLabels(raw: string | undefined): string[] {
  * Without this the `command` S1 implementation is unreachable: nothing else can put an
  * entry in the registry (D#63).
  */
-export function registerWorkerSourceCommand(program: Command): Command {
+export function registerWorkerSourceCommand(
+	program: Command,
+	bundledPlugins: Pick<BundledPluginsDirectory, 'directoryFor' | 'searched'> = new BundledPluginsDirectory(
+		import.meta.url
+	)
+): Command {
 	const worker = program.command('worker').description('Run a worker, and manage worker sources');
 
 	// What the `add` pre-action hook found about the option names, printed by the action next to the registry's own warnings.
@@ -116,11 +122,11 @@ export function registerWorkerSourceCommand(program: Command): Command {
 		.option('--cwd <path>', 'Directory --command runs in (defaults to the daemon working directory)')
 		.option(
 			'--plugin <ref>',
-			'Worker-type plugin that supplies this source, as <pluginId>.<implName> (needs --plugins-dir unless it is a built-in such as relay.default; --provider is then a free label)'
+			'Worker-type plugin that supplies this source, as <pluginId>.<implName> (needs --plugins-dir unless it is a built-in such as relay.default or ships with flow-cli, such as sandbox.exec; --provider is then a free label)'
 		)
 		.option(
 			'--plugins-dir <path>',
-			'Absolute directory containing plugin-<pluginId>/; not needed for a built-in plugin such as relay.default'
+			'Absolute directory containing plugin-<pluginId>/; not needed for a built-in plugin such as relay.default, nor for a plugin shipped with flow-cli (its folder is then used and follows `flow cli update`)'
 		)
 		.option(
 			'--option <key=value>',
@@ -139,10 +145,16 @@ export function registerWorkerSourceCommand(program: Command): Command {
 					option?: string[];
 				}>();
 				const names = Object.keys(parseOptionPairs(option));
-				if (plugin === undefined || pluginsDir === undefined || names.length === 0) {
+				if (plugin === undefined || names.length === 0) {
 					return undefined;
 				}
-				return WorkerSourceOptionCheck.check(sourceId, plugin, pluginsDir, names).then(
+				// Without --plugins-dir the plugin may come from the folder shipped with flow-cli: check against that one.
+				// Neither (a built-in, or a plugin found nowhere): nothing to read; the declaration itself says what is wrong.
+				const checkedDir = pluginsDir ?? bundledPlugins.directoryFor(plugin);
+				if (checkedDir === undefined) {
+					return undefined;
+				}
+				return WorkerSourceOptionCheck.check(sourceId, plugin, checkedDir, names).then(
 					({ refusal, warning }) => {
 						if (refusal !== undefined) {
 							return fail(new Error(refusal));
@@ -170,7 +182,7 @@ export function registerWorkerSourceCommand(program: Command): Command {
 				}
 			) => {
 				try {
-					const registry = new WorkerSourceRegistry(flowConfigDir());
+					const registry = new WorkerSourceRegistry(flowConfigDir(), undefined, bundledPlugins);
 					const declaredOptions = { ...buildCommandOptions(options), ...parseOptionPairs(options.option) };
 					const { token, sourceToken, entry, warnings } = registry.declare({
 						sourceId,
@@ -231,7 +243,7 @@ export function registerWorkerSourceCommand(program: Command): Command {
 		)
 		.action(async (options: { json?: boolean; validate?: boolean }) => {
 			try {
-				const registry = new WorkerSourceRegistry(flowConfigDir());
+				const registry = new WorkerSourceRegistry(flowConfigDir(), undefined, bundledPlugins);
 				const entries = registry.list();
 				const liveness = options.validate
 					? new Map(entries.map(e => [e.sourceId, registry.livenessOf(e)]))
@@ -328,7 +340,7 @@ export function registerWorkerSourceCommand(program: Command): Command {
 		.description('Remove a declared worker source')
 		.action((sourceId: string) => {
 			try {
-				const registry = new WorkerSourceRegistry(flowConfigDir());
+				const registry = new WorkerSourceRegistry(flowConfigDir(), undefined, bundledPlugins);
 				const plugin = registry.list().find(entry => entry.sourceId === sourceId)?.plugin;
 				const removed = registry.remove(sourceId);
 				if (!removed) {

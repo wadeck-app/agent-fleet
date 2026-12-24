@@ -377,6 +377,33 @@ describe('flow worker source command', () => {
 			expect(errors()).toContain('--plugins-dir');
 		});
 
+		it('mentions the folder shipped with flow-cli when --plugin has no --plugins-dir and that folder lacks the plugin', () => {
+			expect(() => run('add', 'sandbox', '--provider', 'docker-sandbox', '--plugin', 'sandbox.docker')).toThrow(
+				'exit 1'
+			);
+			expect(errors()).toContain('shipped with flow-cli');
+		});
+
+		it('declares --plugin without --plugins-dir when the folder shipped with flow-cli holds it, storing no pluginsDir', () => {
+			const program = new Command();
+			program.exitOverride();
+			registerWorkerSourceCommand(program, {
+				directoryFor: plugin => (plugin === 'sandbox.exec' ? pluginsDir() : undefined),
+				searched: () => '/bundled/sandbox-plugin',
+			});
+			program.parse(['node', 'test', 'worker', 'source', 'add', 'box', '--provider', 'sandbox', '--plugin', 'sandbox.exec']);
+
+			expect(storedSources()[0]).toMatchObject({ plugin: 'sandbox.exec' });
+			expect(storedSources()[0]).not.toHaveProperty('pluginsDir');
+		});
+
+		it('still refuses a relative --plugins-dir', () => {
+			expect(() =>
+				run('add', 'sandbox', '--provider', 'docker-sandbox', '--plugin', 'sandbox.docker', '--plugins-dir', 'rel/dir')
+			).toThrow('exit 1');
+			expect(errors()).toContain('pluginsDir must be an absolute path');
+		});
+
 		it('exits 1 on an --option without "="', () => {
 			expect(() =>
 				run(

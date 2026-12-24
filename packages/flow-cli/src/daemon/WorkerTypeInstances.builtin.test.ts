@@ -48,8 +48,24 @@ function entry(overrides: Partial<WorkerSourceEntry> = {}): WorkerSourceEntry {
 	};
 }
 
-function instances(timeouts: WorkerTypeTimeouts = {}): WorkerTypeInstances {
-	return new WorkerTypeInstances(new PluginLoader(), (level, message) => logged.push({ level, message }), timeouts);
+const NO_BUNDLED_FOLDER = '/no/bundled/sandbox-plugin';
+// A fake folder shipped with flow-cli: it holds exactly the plugins of `holds`, and is the fixture directory.
+const bundledHolding = (...holds: string[]) => ({
+	directoryFor: (plugin: string) => (holds.includes(plugin) ? FIXTURE_PLUGINS_DIR : undefined),
+	searched: () => NO_BUNDLED_FOLDER,
+});
+
+function instances(
+	timeouts: WorkerTypeTimeouts = {},
+	bundled: ReturnType<typeof bundledHolding> = bundledHolding()
+): WorkerTypeInstances {
+	return new WorkerTypeInstances(
+		new PluginLoader(),
+		(level, message) => logged.push({ level, message }),
+		timeouts,
+		undefined,
+		bundled
+	);
 }
 
 function builtin(overrides: Partial<WorkerTypeInstance> = {}, extensionPoint = 'worker-type') {
@@ -259,8 +275,30 @@ describe('WorkerTypeInstances - a built-in without pluginsDir', () => {
 
 		expect(message).toBe(
 			`worker source "sandbox": plugin "${SHADOWED_REF}" is not a built-in worker type of flow and has no pluginsDir, so the daemon would not know where to load it from. ` +
-				'"flow worker source add" would have refused this entry. Fix: flow worker source remove sandbox, then declare it again with --plugins-dir <absolute directory that contains plugin-<pluginId>/>.'
+				'"flow worker source add" would have refused this entry. Fix: flow worker source remove sandbox, then declare it again with --plugins-dir <absolute directory that contains plugin-<pluginId>/>.' +
+				` The plugins folder shipped with flow-cli ("${NO_BUNDLED_FOLDER}") was searched too and does not hold plugin-fixture-sandbox/plugin.config.js (a source checkout has no such folder; an installed flow-cli does: reinstall it with "flow cli update" if it is missing).`
 		);
+	});
+
+	it('loads from the folder shipped with flow-cli when the entry has no directory, logging the resolved path', async () => {
+		const { pluginsDir: _omitted, ...withoutDir } = entry();
+
+		await instances({}, bundledHolding(SHADOWED_REF)).get(withoutDir);
+
+		expect(fixture.created).toHaveLength(1);
+		const line = logged.find(item => item.message.includes('answered by the plugins directory'));
+		expect(line?.message).toContain(`"${FIXTURE_PLUGINS_DIR}"`);
+	});
+
+	it('does not use the shipped folder for a built-in', async () => {
+		const { plugin, created } = builtin();
+		registerBuiltinPlugin(`plugins.${SHADOWED_REF}`, plugin);
+		const { pluginsDir: _omitted, ...withoutDir } = entry();
+
+		await instances({}, bundledHolding(SHADOWED_REF)).get(withoutDir);
+
+		expect(created).toHaveLength(1);
+		expect(fixture.created).toEqual([]);
 	});
 
 	it('reports an entry without a plugin as a wiring mistake', async () => {

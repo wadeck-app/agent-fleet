@@ -1,7 +1,9 @@
 import { isAbsolute } from 'node:path';
 
 import { findBuiltinWorkerType } from './BuiltinWorkerTypes.js';
+import { BundledPluginsDirectory } from './BundledPluginsDirectory.js';
 import type { WorkerSourceDeclaration } from './WorkerSourceRegistry.js';
+import { bundledMiss } from './WorkerTypeFailures.js';
 
 /**
  * `<pluginId>.<implName>`: plain names, because both become path segments below `pluginsDir` (`plugin-<pluginId>/`),
@@ -21,7 +23,10 @@ const TYPE_REFERENCE_PREFIX = 'plugins.';
 export class WorkerSourcePluginReference {
 	constructor(
 		private readonly isBuiltin: (typeRef: string) => boolean = typeRef =>
-			findBuiltinWorkerType(typeRef) !== undefined
+			findBuiltinWorkerType(typeRef) !== undefined,
+		private readonly bundled: Pick<BundledPluginsDirectory, 'directoryFor' | 'searched'> = new BundledPluginsDirectory(
+			import.meta.url
+		)
 	) {}
 
 	/** Whether the ref, as typed, names a registered built-in worker type. An exact match: a typo is not a built-in. */
@@ -62,10 +67,12 @@ export class WorkerSourcePluginReference {
 			);
 		}
 		// A built-in is served from the registry, so it needs no directory; anything else is loaded from one.
-		if (pluginsDir === undefined && !this.isBuiltinRef(plugin)) {
+		// ... or from the folder shipped with flow-cli, when it holds the plugin (the entry then stores no pluginsDir).
+		if (pluginsDir === undefined && !this.isBuiltinRef(plugin) && this.bundled.directoryFor(plugin) === undefined) {
 			throw new Error(
 				`Worker source "${sourceId}" names plugin "${plugin}" but no pluginsDir: the daemon would not know where to load it from. ` +
-					'Pass --plugins-dir <absolute directory that contains plugin-<pluginId>/>.'
+					'Pass --plugins-dir <absolute directory that contains plugin-<pluginId>/>.' +
+					bundledMiss(plugin, this.bundled.searched())
 			);
 		}
 		if (pluginsDir !== undefined && !isAbsolute(pluginsDir)) {
