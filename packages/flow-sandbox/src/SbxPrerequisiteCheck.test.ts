@@ -598,10 +598,8 @@ describe('SbxPrerequisiteCheck: Docker credentials on macOS', () => {
 		expect(report.ok).toBe(false);
 	});
 
-	it.each([
-		['Aqua', 'in the graphical session'],
-		[undefined, 'when the session cannot be read'],
-	])('keeps the sbx login advice (%s: %s)', async session => {
+	// undefined: launchctl could not be read, so nothing is claimed about the session.
+	it.each(['Aqua', undefined])('keeps the sbx login advice when the session is %s', async session => {
 		const found = finding(await checkWith(darwinHost(session)), 'not-signed-in');
 
 		expect(found.message).toContain('Run "sbx login" and follow the prompts');
