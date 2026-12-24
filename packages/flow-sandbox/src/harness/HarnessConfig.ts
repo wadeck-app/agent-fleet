@@ -43,6 +43,8 @@ export interface HarnessConfig {
 	extraAllowedHosts: string[];
 	/** Variables handed to the `aws` CLI (the real home directory when the daemon runs with a redirected one). */
 	awsEnvironment: NodeJS.ProcessEnv;
+	/** Executable then arguments of the command that renews an expired AWS SSO session on demand (`{profile}` = the host profile); empty = never renew. */
+	ssoRenewCommand: string[];
 }
 
 function usage(script: string): string {
@@ -53,7 +55,7 @@ function usage(script: string): string {
 		'  --region <aws region>                       for example us-east-1',
 		'  [--wrapper-id <1-12 [a-z0-9]>] [--labels a,b] [--image <tag>] [--pull always|missing|never] [--agent <kind>]',
 		'  [--cpus <n>] [--memory <2g>] [--idle-minutes <n>] [--max-sandboxes <n>] [--presence-dir <dir>] [--log-file <file>]',
-		'  [--project-path <folder> ...] [--model-env NAME=VALUE ...] [--extra-allowed-host <host:port> ...] [--accept-ssh-agent-forwarding] [--require-guarantees]',
+		'  [--project-path <folder> ...] [--model-env NAME=VALUE ...] [--extra-allowed-host <host:port> ...] [--accept-ssh-agent-forwarding] [--sso-renew-arg=<word> ...] [--require-guarantees]',
 		'Environment (set by the daemon for a built-in:command source): FLOW_DAEMON_WS_URL, FLOW_WORKER_SOURCE_ID, FLOW_WORKER_TOKEN.',
 		'Optional: FLOW_SANDBOX_HOST_HOME, FLOW_SANDBOX_HOST_USERPROFILE, FLOW_SANDBOX_HOST_APPDATA, FLOW_SANDBOX_HOST_LOCALAPPDATA (the real user directories, given to the aws and sbx children only), FLOW_SANDBOX_PRESENCE_DIR (default of --presence-dir, shared with the leftover CLI), SBX_PATH.',
 	].join('\n');
@@ -123,6 +125,7 @@ export class HarnessConfigParser {
 					'model-env': { type: 'string', multiple: true },
 					'extra-allowed-host': { type: 'string', multiple: true },
 					'accept-ssh-agent-forwarding': { type: 'boolean' },
+					'sso-renew-arg': { type: 'string', multiple: true },
 					'require-guarantees': { type: 'boolean' },
 				},
 			}).values;
@@ -232,6 +235,7 @@ export class HarnessConfigParser {
 			modelEnvironment,
 			extraAllowedHosts,
 			awsEnvironment,
+			ssoRenewCommand: (values['sso-renew-arg'] as string[] | undefined) ?? [],
 		};
 	}
 }

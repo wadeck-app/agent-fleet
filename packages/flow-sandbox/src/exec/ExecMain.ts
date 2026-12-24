@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { AwsCliStub } from '../AwsCliStub';
-import { AwsCredentialExporter } from '../AwsCredentialExporter';
+import { AwsCredentialExporter, type CredentialSource } from '../AwsCredentialExporter';
 import { CleanupStack } from '../CleanupStack';
 import { CrashGuard } from '../CrashGuard';
 import { HostCredentialEndpoint } from '../HostCredentialEndpoint';
@@ -16,6 +16,7 @@ import { NodeCommandRunner } from '../NodeCommandRunner';
 import { PresenceDirectory } from '../PresenceDirectory';
 import { PrivateAcl } from '../PrivateAcl';
 import { isProcessAlive } from '../ProcessLiveness';
+import { RenewingCredentialSource } from '../RenewingCredentialSource';
 import { RunMounts } from '../RunMounts';
 import { SandboxCapacity } from '../SandboxCapacity';
 import { SandboxLifecycle } from '../SandboxLifecycle';
@@ -121,10 +122,21 @@ export async function runExecWrapper(argv: readonly string[], env: NodeJS.Proces
 		// One exporter for the credential endpoint and the readiness check.
 		// TEST ONLY: FLOW_SANDBOX_AWS_STUB replaces the AWS CLI by a node script (loud warning, see AwsCliStub).
 		const awsStub = AwsCliStub.fromEnvironment(env, process.execPath, message => log.warn(message));
-		const credentialSource = new AwsCredentialExporter({
+		const awsExporter = new AwsCredentialExporter({
 			...awsStub,
 			commandRunner: new EnvironmentCommandRunner(new NodeCommandRunner(), config.awsEnvironment),
 		});
+		// With a renewer configured (the ssoRenewCommand option), an expired SSO session is renewed once on demand, then the export retried.
+		const credentialSource: CredentialSource =
+			config.ssoRenewCommand.length === 0
+				? awsExporter
+				: new RenewingCredentialSource({
+						inner: awsExporter,
+						commandRunner: new EnvironmentCommandRunner(new NodeCommandRunner(), config.awsEnvironment),
+						argv: config.ssoRenewCommand,
+						log,
+						...(config.logFile === undefined ? {} : { logHint: config.logFile }),
+					});
 		const endpoint = new HostCredentialEndpoint({
 			source: credentialSource,
 			profiles: config.profiles.hostProfiles(),

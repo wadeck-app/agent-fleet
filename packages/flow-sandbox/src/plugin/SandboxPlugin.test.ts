@@ -458,6 +458,30 @@ describe('sandbox plugin: options are flat strings and parsed strictly', () => {
 		expect(plugin.internals.wrapperId('sandbox-1')).toMatch(/^[a-z0-9]{1,12}$/);
 		expect(plugin.internals.wrapperId('sandbox-1')).not.toBe(plugin.internals.wrapperId('sandbox-2'));
 	});
+
+	it('ssoRenewCommand: an absolute existing executable then arguments, one wrapper token per word (a word starting with "-" stays glued to its flag)', async () => {
+		const plugin = await load();
+		const parsed = plugin.internals.parseOptions({
+			...GOOD,
+			ssoRenewCommand: `${process.execPath} --profile {profile} --if-expired`,
+		});
+
+		expect(plugin.internals.wrapperArguments(parsed, 'sandbox-1')).toEqual(
+			expect.arrayContaining([
+				`--sso-renew-arg=${process.execPath}`,
+				'--sso-renew-arg=--profile',
+				'--sso-renew-arg={profile}',
+				'--sso-renew-arg=--if-expired',
+			])
+		);
+		for (const [value, problem] of [
+			['', 'is empty'],
+			['relative/renewer --x', 'absolute path'],
+			['/no/such/renewer', 'not a file that exists'],
+		] as const) {
+			expect(() => plugin.internals.parseOptions({ ...GOOD, ssoRenewCommand: value }), value).toThrow(problem);
+		}
+	});
 });
 
 describe('sandbox plugin: the factory refuses to build with a plain message that says how to fix it', () => {

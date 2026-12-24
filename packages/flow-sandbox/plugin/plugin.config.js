@@ -42,6 +42,7 @@ const EXAMPLES = {
 	idleStopMinutes: 'idleStopMinutes=5',
 	extraAllowedHosts: 'extraAllowedHosts=registry.example.org:443,*.npmjs.org:443',
 	acceptSshAgentForwarding: 'acceptSshAgentForwarding=true',
+	ssoRenewCommand: 'ssoRenewCommand=/opt/auto-aws-sso --profile {profile} --if-expired (absolute executable, then arguments separated by spaces; no shell)',
 	sbxPath: 'sbxPath=C:\\Users\\me\\AppData\\Local\\DockerSandboxes\\bin\\sbx.exe',
 };
 /** The model CLIs a step can run (src/ModelTool.ts: a test keeps the two lists equal). */
@@ -255,6 +256,15 @@ function parseOptions(raw) {
 		}
 		parsed.acceptSshAgentForwarding = raw.acceptSshAgentForwarding === 'true';
 	}
+	if (raw.ssoRenewCommand !== undefined) {
+		// The command a sandbox never names: only this operator option starts it, with no shell, when a host SSO session has expired.
+		const words = raw.ssoRenewCommand.split(' ').filter(word => word !== '');
+		if (!isAbsolute(words[0]))
+			throw optionError('ssoRenewCommand', `must start with an absolute path to the renewer, found ${words[0]}`);
+		if (!isFile(words[0]))
+			throw optionError('ssoRenewCommand', `has an executable that is not a file that exists: ${words[0]}`);
+		parsed.ssoRenewCommand = words;
+	}
 	if (raw.sbxPath !== undefined) {
 		// The network form is recognised by its syntax, before `isAbsolute`: on a POSIX host `\\server\share\sbx.exe` is not absolute and
 		// would otherwise get the less specific message.
@@ -294,6 +304,8 @@ function wrapperArguments(parsed, sourceId) {
 	for (const [flag, value] of pairs) if (value !== undefined) argv.push(flag, value);
 	for (const host of parsed.extraAllowedHosts) argv.push('--extra-allowed-host', host);
 	if (parsed.acceptSshAgentForwarding === true) argv.push('--accept-ssh-agent-forwarding');
+	// One token per word: a word that starts with "-" must not be read as an option of the wrapper.
+	for (const word of parsed.ssoRenewCommand ?? []) argv.push(`--sso-renew-arg=${word}`);
 	// The wrapper refuses a step the daemon did not route by one of this source's guarantees (RequiresGuard).
 	argv.push('--require-guarantees');
 	return argv;
