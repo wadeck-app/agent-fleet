@@ -1,4 +1,5 @@
 import type { FlowEventPublisher } from '../events/FlowEventPublisher.js';
+import type { KeepAwakeMode } from './resolveSleepInhibit.js';
 
 export interface StartDaemonOptions {
 	/**
@@ -27,10 +28,10 @@ export interface StartDaemonOptions {
 	 */
 	idleStopDisabled?: boolean;
 	/**
-	 * Hold a logind sleep inhibitor while an execution is running (`FLOW_DAEMON_INHIBIT_SLEEP=1`, Linux only, see
-	 * `resolveSleepInhibit`). Omitted means false.
+	 * Keep the machine awake while a run is active and until its `run_end` ack (on by default in the CLI, off with
+	 * `FLOW_DAEMON_INHIBIT_SLEEP=0`, see `resolveSleepInhibit`). Omitted means off, so tests and embedders spawn nothing.
 	 */
-	inhibitSleep?: boolean;
+	keepAwake?: KeepAwakeMode;
 	/**
 	 * The packaged app-module to register with app-core on start. Omitted means the daemon does not
 	 * talk to app-core at all (tests and embedders); the CLI entry always passes it.

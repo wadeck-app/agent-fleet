@@ -5,29 +5,44 @@ import { resolveSleepInhibit } from './resolveSleepInhibit.js';
 const ENV = 'FLOW_DAEMON_INHIBIT_SLEEP';
 
 describe('resolveSleepInhibit', () => {
-	it('is off without a problem when unset, empty or "0"', () => {
+	it('is on by default: systemd-inhibit on Linux, caffeinate on macOS', () => {
 		expect([
 			resolveSleepInhibit({}, 'linux'),
 			resolveSleepInhibit({ [ENV]: '' }, 'linux'),
-			resolveSleepInhibit({ [ENV]: '0' }, 'win32'),
-		]).toEqual([{ enabled: false }, { enabled: false }, { enabled: false }]);
+			resolveSleepInhibit({}, 'darwin'),
+			resolveSleepInhibit({ [ENV]: '1' }, 'darwin'),
+			resolveSleepInhibit({ [ENV]: '1' }, 'linux'),
+		]).toEqual([
+			{ mode: 'systemd-inhibit' },
+			{ mode: 'systemd-inhibit' },
+			{ mode: 'caffeinate' },
+			{ mode: 'caffeinate' },
+			{ mode: 'systemd-inhibit' },
+		]);
 	});
 
-	it('is on for "1" on Linux', () => {
-		expect(resolveSleepInhibit({ [ENV]: '1' }, 'linux')).toEqual({ enabled: true });
+	it.each(['linux', 'darwin', 'win32'] as const)('is off with a visible notice naming the variable for "0" on %s', platform => {
+		const result = resolveSleepInhibit({ [ENV]: '0' }, platform);
+
+		expect(result.mode).toBe('off');
+		expect(result.problem).toBeUndefined();
+		expect(result.notice).toMatch(new RegExp(`${ENV}=0.*off`));
 	});
 
 	it.each(['true', 'yes', '2', ' 1'])('is off with a problem naming the accepted values for "%s"', value => {
 		const result = resolveSleepInhibit({ [ENV]: value }, 'linux');
 
-		expect(result.enabled).toBe(false);
-		expect(result.problem).toMatch(new RegExp(`${ENV}="${value}".*"1".*"0"`));
+		expect(result.mode).toBe('off');
+		expect(result.problem).toMatch(new RegExp(`${ENV}="${value}".*"0".*"1"`));
 	});
 
-	it('is off with a Linux-only problem for "1" on another platform', () => {
-		const result = resolveSleepInhibit({ [ENV]: '1' }, 'win32');
+	it.each(['win32', 'freebsd'] as const)('is off with a one-line problem naming the platform on %s, set or not', platform => {
+		const unset = resolveSleepInhibit({}, platform);
+		const set = resolveSleepInhibit({ [ENV]: '1' }, platform);
 
-		expect(result.enabled).toBe(false);
-		expect(result.problem).toMatch(/Linux-only.*win32/);
+		for (const result of [unset, set]) {
+			expect(result.mode).toBe('off');
+			expect(result.problem).toMatch(new RegExp(`Linux and macOS.*${platform}.*${ENV}=0`));
+		}
 	});
 });

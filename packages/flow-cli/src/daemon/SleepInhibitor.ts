@@ -1,3 +1,5 @@
+import type { KeepAwake } from './KeepAwake.js';
+
 /** What the inhibitor needs from the child it starts. A `ChildProcess` satisfies it. */
 export interface SleepInhibitorChild {
 	on(event: 'error', listener: (error: Error) => void): unknown;
@@ -15,7 +17,7 @@ export interface SleepInhibitorOptions {
 	log: (level: 'info' | 'error', message: string) => void;
 }
 
-/** The variable that turns the inhibitor on; named in the messages so the fix is actionable. */
+/** The variable that turns the keep-awake off with "0" (on by default); named in the messages so the fix is actionable. */
 export const INHIBIT_SLEEP_ENV = 'FLOW_DAEMON_INHIBIT_SLEEP';
 
 /**
@@ -25,7 +27,7 @@ export const INHIBIT_SLEEP_ENV = 'FLOW_DAEMON_INHIBIT_SLEEP';
  * A failure (no systemd-inhibit, child exited) is logged, never thrown, and is not retried until the count goes back to
  * 0 and rises again: no respawn loop.
  */
-export class SleepInhibitor {
+export class SleepInhibitor implements KeepAwake {
 	private child: SleepInhibitorChild | undefined;
 	private previousCount = 0;
 	private disposed = false;
@@ -102,7 +104,7 @@ export class SleepInhibitor {
 	private logFailure(cause: string): void {
 		this.options.log(
 			'error',
-			`Sleep inhibitor failed: ${cause}. The machine may suspend during a run. Fix: install systemd (systemd-inhibit must be in the PATH of the daemon), or unset ${INHIBIT_SLEEP_ENV}. Not retried before the next idle-to-running transition.`
+			`Sleep inhibitor failed: ${cause}. The machine may suspend during a run. Fix: install systemd (systemd-inhibit must be in the PATH of the daemon), or set ${INHIBIT_SLEEP_ENV}=0. Not retried before the next idle-to-running transition.`
 		);
 	}
 }

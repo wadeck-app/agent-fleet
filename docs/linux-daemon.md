@@ -69,17 +69,18 @@ Alternative without a unit file: `FLOW_DAEMON_NO_IDLE_STOP=1 flow start` in a lo
 
 ## Do not suspend during a run
 
-A box with an idle-suspend timer can suspend in the middle of a model run (low CPU). Opt in, in the unit:
+A box with an idle-suspend timer can suspend in the middle of a model run (low CPU). On by default; opt out, in the unit:
 
 ```ini
-Environment=FLOW_DAEMON_INHIBIT_SLEEP=1
+Environment=FLOW_DAEMON_INHIBIT_SLEEP=0
 ```
 
-- While at least one run is active, the daemon holds a logind sleep inhibitor (`systemd-inhibit --what=sleep ... tail --pid=<daemon> -f /dev/null`); it is released when none is.
+- While at least one run is active, the daemon holds a logind sleep inhibitor (`systemd-inhibit --what=sleep ... tail --pid=<daemon> -f /dev/null`); it is released when none is. A run counts until its workers acknowledged `run_end` (or the ack timeout expired).
+- macOS: the same hold is `/usr/bin/caffeinate -s -w <daemon pid>`. `-s` works on AC power only: on battery the Mac may still sleep (logged once at the first hold).
 - Paused runs do not hold it.
 - Check: `systemd-inhibit --list` shows a `flow` entry (`flow: <n> active execution(s)`) while a run is active.
 - Needs systemd-logind and `systemd-inhibit` in the daemon's `PATH`. If it cannot start, the daemon logs an error (`flow logs`) and runs on without it; it retries at the next idle-to-running transition only.
-- Accepted values: `1` (on), `0` or unset (off). Any other value, or `1` on a non-Linux platform, is logged as an error at start and leaves it off.
+- Accepted values: `0` (off, logged at start), `1` or unset (on). Any other value is logged as an error at start and leaves it off. On a platform other than Linux and macOS it is off, with an error line at start (set `0` to silence it).
 
 ## Untested
 

@@ -91,7 +91,7 @@ describe('SleepInhibitor', () => {
 		children[0].emit('exit', null, null);
 
 		expect(errors()).toHaveLength(1);
-		expect(errors()[0]).toMatch(/ENOENT.*install systemd.*unset FLOW_DAEMON_INHIBIT_SLEEP/);
+		expect(errors()[0]).toMatch(/ENOENT.*install systemd.*set FLOW_DAEMON_INHIBIT_SLEEP=0/);
 	});
 
 	it('logs the error when spawn throws synchronously', () => {

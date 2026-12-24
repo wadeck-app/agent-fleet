@@ -79,6 +79,12 @@ export class RunEndCoordinator {
 	 * from the execution registry during that time, so this is what says the daemon still has work.
 	 */
 	private readonly finishing = new Set<Promise<void>>();
+	/**
+	 * Runs from `begin` until their acknowledgement wait is over (acknowledged, timed out, or failed): what keeps the
+	 * machine awake after the run left the execution registry. Not the workspace release that follows.
+	 */
+	private readonly awaitingEnd = new Set<string>();
+	private awaitingEndListener: ((count: number) => void) | undefined;
 	private stopping: Promise<void> | undefined;
 
 	constructor(
@@ -109,6 +115,7 @@ export class RunEndCoordinator {
 		}
 		const run: Run = { executionId, reason, recipients, sourceIds: sourcesOf(recipients) };
 		this.running.set(executionId, run);
+		this.setAwaitingEnd(executionId, true);
 		return {
 			finish: afterAck => {
 				const finished = this.finish(run, afterAck);
@@ -117,6 +124,29 @@ export class RunEndCoordinator {
 				return finished;
 			},
 		};
+	}
+
+	/**
+	 * Calls the listener with the number of runs between `begin` and the end of their acknowledgement wait, after every
+	 * change. One listener: a second call is a wiring mistake and throws.
+	 */
+	onAwaitingEndChange(listener: (count: number) => void): void {
+		if (this.awaitingEndListener !== undefined) {
+			throw new Error('RunEndCoordinator.onAwaitingEndChange: a listener is already registered.');
+		}
+		this.awaitingEndListener = listener;
+	}
+
+	private setAwaitingEnd(executionId: string, awaiting: boolean): void {
+		const before = this.awaitingEnd.size;
+		if (awaiting) {
+			this.awaitingEnd.add(executionId);
+		} else {
+			this.awaitingEnd.delete(executionId);
+		}
+		if (this.awaitingEnd.size !== before) {
+			this.awaitingEndListener?.(this.awaitingEnd.size);
+		}
 	}
 
 	/**
@@ -213,6 +243,7 @@ export class RunEndCoordinator {
 			this.reportError(run.executionId, `run_end handling failed: ${describe(err)}`);
 		} finally {
 			this.running.delete(run.executionId);
+			this.setAwaitingEnd(run.executionId, false);
 		}
 		try {
 			await afterAck();

@@ -476,3 +476,79 @@ describe('runEndSettingsOf -- daemon worker.* config to coordinator settings', (
 		expect(runEndSettingsOf(worker)).toEqual({ enabled: false, ackTimeoutMs: 7_000 });
 	});
 });
+
+describe('RunEndCoordinator -- runs awaiting their end (keeps the machine awake)', () => {
+	it('counts a run from begin until its ack, before the follow-up runs', async () => {
+		const { coordinator, connect, serve, supervisor, sentTo } = setup();
+		const counts: number[] = [];
+		coordinator.onAwaitingEndChange(count => counts.push(count));
+		const worker = connect();
+		supervisor.settleAssignment(serve(worker, 'e1'));
+		let countWhenFollowUpRan: number | undefined;
+
+		const finished = coordinator.begin('e1', 'completed')!.finish(() => {
+			countWhenFollowUpRan = counts.at(-1);
+			return Promise.resolve();
+		});
+		expect(counts).toEqual([1]);
+		await vi.waitFor(() => expect(sentTo(worker)).toHaveLength(1));
+		expect(counts).toEqual([1]);
+
+		coordinator.handleAck(worker, 'e1');
+		await finished;
+
+		expect(counts).toEqual([1, 0]);
+		expect(countWhenFollowUpRan).toBe(0);
+	});
+
+	it('releases when the ack wait times out', async () => {
+		vi.useFakeTimers();
+		const { coordinator, connect, serve, supervisor } = setup();
+		const counts: number[] = [];
+		coordinator.onAwaitingEndChange(count => counts.push(count));
+		supervisor.settleAssignment(serve(connect(), 'e1'));
+
+		const finished = coordinator.begin('e1', 'failed')!.finish(() => Promise.resolve());
+		await vi.advanceTimersByTimeAsync(ACK_TIMEOUT_MS);
+		await finished;
+
+		expect(counts).toEqual([1, 0]);
+	});
+
+	it('counts two runs separately', async () => {
+		const { coordinator, connect, serve, supervisor, sentTo } = setup();
+		const counts: number[] = [];
+		coordinator.onAwaitingEndChange(count => counts.push(count));
+		const worker = connect();
+		supervisor.settleAssignment(serve(worker, 'e1'));
+		supervisor.settleAssignment(serve(worker, 'e2', 's2'));
+
+		const first = coordinator.begin('e1', 'completed')!.finish(() => Promise.resolve());
+		const second = coordinator.begin('e2', 'completed')!.finish(() => Promise.resolve());
+		await vi.waitFor(() => expect(sentTo(worker)).toHaveLength(2));
+		coordinator.handleAck(worker, 'e1');
+		await first;
+		coordinator.handleAck(worker, 'e2');
+		await second;
+
+		expect(counts).toEqual([1, 2, 1, 0]);
+	});
+
+	it('counts nothing when nobody has to be told', () => {
+		const { coordinator } = setup();
+		const counts: number[] = [];
+		coordinator.onAwaitingEndChange(count => counts.push(count));
+
+		expect(coordinator.begin('e1', 'completed')).toBeUndefined();
+		expect(counts).toEqual([]);
+	});
+
+	it('refuses a second listener', () => {
+		const { coordinator } = setup();
+		coordinator.onAwaitingEndChange(() => undefined);
+
+		expect(() => {
+			coordinator.onAwaitingEndChange(() => undefined);
+		}).toThrow(/already registered/);
+	});
+});

@@ -38,6 +38,8 @@ import { RelayRegistry } from './RelayRegistry.js';
 import { runEndSettingsOf } from './RunEndCoordinator.js';
 import type { RunProject } from './RunProjectResolver.js';
 import { SharedTokenAuthenticator } from './SharedTokenAuthenticator.js';
+import { CaffeinateKeepAwake } from './CaffeinateKeepAwake.js';
+import { KeepAwakeSources } from './KeepAwakeSources.js';
 import { SleepInhibitor } from './SleepInhibitor.js';
 import { removeStaleDaemonFiles } from './StaleDaemonFiles.js';
 import { type StartDaemonOptions, assertValidStartDaemonOptions } from './StartDaemonOptions.js';
@@ -151,8 +153,8 @@ async function startOwningDaemon(
 	 * `startPeriodicUpdateCheck`.
 	 */
 	let updateCheckTimer: ReturnType<typeof setInterval> | undefined;
-	/** Only when `options.inhibitSleep`; built by onStart, disposed at shutdown. */
-	let sleepInhibitor: SleepInhibitor | undefined;
+	/** Only when `options.keepAwake` is not off; built by onStart, disposed at shutdown. */
+	let keepAwakeSources: KeepAwakeSources | undefined;
 
 	const startupTasks = new DaemonStartupTasks(logsDir, eventPublisher);
 	const shutdown = new DaemonShutdownSequence({
@@ -175,7 +177,7 @@ async function startOwningDaemon(
 			}
 		},
 		disposeSleepInhibitor: () => {
-			sleepInhibitor?.dispose();
+			keepAwakeSources?.dispose();
 		},
 		terminateForkedWorkers: graceMs => terminateForkedWorkers?.(graceMs),
 		getWorkerListenerPort: () => workerListener?.boundPort,
@@ -392,17 +394,26 @@ async function startOwningDaemon(
 					},
 					HostToolsPolicyResolver.of(config)
 				);
-				if (options.inhibitSleep === true) {
-					const inhibitor = new SleepInhibitor({
-						spawn: (command, args) => spawn(command, args, { stdio: 'ignore' }),
+				if (options.keepAwake !== undefined && options.keepAwake !== 'off') {
+					const keepAwakeOptions = {
+						spawn: (command: string, args: string[]) => spawn(command, args, { stdio: 'ignore' }),
 						daemonPid: process.pid,
-						log: (level, message) => {
+						log: (level: 'info' | 'error', message: string) => {
 							writeDaemonLog(logsDir, level, message);
 						},
-					});
-					sleepInhibitor = inhibitor;
+					};
+					const sources = new KeepAwakeSources(
+						options.keepAwake === 'caffeinate'
+							? new CaffeinateKeepAwake(keepAwakeOptions)
+							: new SleepInhibitor(keepAwakeOptions)
+					);
+					keepAwakeSources = sources;
+					// The hold lasts from the first start to the last run_end ack: the registry alone drops to 0 before the ack.
 					commandHandler.onRunningExecutionsChange(count => {
-						inhibitor.setActiveCount(count);
+						sources.setRunning(count);
+					});
+					commandHandler.onAwaitingRunEndChange(count => {
+						sources.setAwaitingRunEnd(count);
 					});
 				}
 				runtime = {

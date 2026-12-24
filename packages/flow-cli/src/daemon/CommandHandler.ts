@@ -376,6 +376,11 @@ export class CommandHandler {
 		this.executions.onActiveChange(listener);
 	}
 
+	/** Told how many runs await the end of their `run_end` acknowledgement wait, after every change; see {@link RunEndCoordinator.onAwaitingEndChange}. */
+	onAwaitingRunEndChange(listener: (awaitingCount: number) => void): void {
+		this.pipeline.runEnd.onAwaitingEndChange(listener);
+	}
+
 	/** Drops work scheduled for later, when the daemon is shutting down; see {@link UnmetDemandCoverage.stop}. */
 	stopBackgroundWork(): void {
 		// First: the stop releases slots (the workers go, the runs end); no waiting run may take one on its way out.
