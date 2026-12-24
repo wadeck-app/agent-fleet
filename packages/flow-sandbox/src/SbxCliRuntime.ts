@@ -53,6 +53,8 @@ export interface SbxCliRuntimeOptions {
 
 const DEFAULT_COMMAND_TIMEOUT_MS = 120_000;
 const DEFAULT_CREATE_TIMEOUT_MS = 600_000;
+/** `sbx create` refused the mounts (live text of sbx 0.57.0: "error: mount policy denied: <path>: fs:mount:read denied: denied by policy"). */
+const MOUNT_POLICY_DENIED = /mount policy denied/;
 /** `sbx exec` on a missing sandbox exits 125 (sbx 0.51.0, fixture err-exec-missing); the other verbs exit 1. */
 const EXEC_SANDBOX_NOT_FOUND_EXIT_CODE = 125;
 /** Largest timer value Node accepts; stands for "no limit". */
@@ -129,8 +131,50 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 			const native = this.paths.toNative(mount.hostPath, 'Mount path');
 			args.push(mount.readOnly === true ? `${native}:ro` : native);
 		}
-		await this.runChecked(args, this.createTimeoutMs, request.name);
+		try {
+			await this.runChecked(args, this.createTimeoutMs, request.name);
+		} catch (error) {
+			if (!(error instanceof SandboxError) || !MOUNT_POLICY_DENIED.test(error.stderr ?? '')) throw error;
+			await this.recoverFromStaleDaemon(args, request.name, error);
+		}
 		await this.absorbFirstBashBanner(request.name);
+	}
+
+	/**
+	 * FLOW-87. A long-running sbx daemon can start refusing every mount ("mount policy denied ... denied by policy") while
+	 * `sbx diagnose` still says authenticated: its log then says `policy_deny_reason=authentication_required` and only a daemon
+	 * restart cures it (live, mac-m2 2026-12-24). The text printed by the CLI cannot tell this from a real policy denial, so the
+	 * daemon is restarted ONCE and the create is retried ONCE; a second refusal is reported with what was seen and done.
+	 * A restart stops the running sandboxes: it is refused (and said so) while any other sandbox is running.
+	 */
+	private async recoverFromStaleDaemon(args: readonly string[], sandbox: string, denied: SandboxError): Promise<void> {
+		const firstLine = (denied.stderr ?? '').split('\n').find(line => line.startsWith('error:')) ?? denied.message;
+		const running = (await this.list()).filter(info => info.status === 'running' && info.name !== sandbox);
+		if (running.length > 0) {
+			throw new SandboxError(
+				'command-failed',
+				`sbx refused the mounts of "${sandbox}" (${firstLine}). This may be a stale sbx daemon (its log says "authentication_required" while "sbx diagnose" says authenticated), ` +
+					`which a daemon restart cures, but ${running.length} other sandbox(es) are running (${running.map(info => info.name).join(', ')}) and a restart would stop them: nothing was restarted. ` +
+					'Run "sbx daemon restart" once they are over; if the refusal stays, the sbx policy really denies these paths ("sbx policy ls").',
+				{ sandbox, argv: denied.argv, exitCode: denied.exitCode, stderr: denied.stderr }
+			);
+		}
+		this.options.log?.warn(
+			`sbx refused the mounts of "${sandbox}" (${firstLine}); restarting the sbx daemon once (a stale daemon does this) and retrying the create.`
+		);
+		await this.runChecked(['daemon', 'restart'], this.commandTimeoutMs);
+		try {
+			await this.runChecked(args, this.createTimeoutMs, sandbox);
+		} catch (error) {
+			if (!(error instanceof SandboxError) || !MOUNT_POLICY_DENIED.test(error.stderr ?? '')) throw error;
+			throw new SandboxError(
+				'command-failed',
+				`sbx refused the mounts of "${sandbox}" (${firstLine}); the sbx daemon was restarted ("sbx daemon restart") and the create retried once: sbx refused again (${(error.stderr ?? '').split('\n').find(line => line.startsWith('error:')) ?? error.message}). ` +
+					'The sbx policy denies these paths: read "sbx policy ls" and the sandboxd daemon.log (reason and matched rule are logged there).',
+				{ sandbox, argv: error.argv, exitCode: error.exitCode, stderr: error.stderr }
+			);
+		}
+		this.options.log?.info(`The create of "${sandbox}" succeeded after the sbx daemon restart.`);
 	}
 
 	/**

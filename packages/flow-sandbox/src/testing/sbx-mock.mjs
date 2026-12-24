@@ -432,6 +432,15 @@ function runPseudoCommand(sandbox, command, cwd, env) {
 }
 
 switch (verbMatch ?? argv[0]) {
+	case 'daemon': {
+		recordCall();
+		// SYNTHETIC: only `daemon restart`; it counts the restarts and does not stop the mock sandboxes.
+		if (argv[1] !== 'restart') fail('sbx-mock: only `daemon restart` is supported', 2);
+		state.daemonRestarts = (state.daemonRestarts ?? 0) + 1;
+		saveState(state);
+		process.stdout.write('Stopped daemon\n');
+		break;
+	}
 	case 'ls': {
 		recordCall();
 		parseArgs(argv.slice(1), flagsFromHelp('help-ls'));
@@ -471,6 +480,15 @@ switch (verbMatch ?? argv[0]) {
 		const [agent, ...mounts] = positionals;
 		if (!name || !agent) fail('error: create needs --name and an agent in this mock', 2);
 		if (state.sandboxes[name]) fail(`error: sandbox '${name}' already exists`); // synthetic text
+		// SYNTHETIC scenario stale-daemon: the live text of sbx 0.57.0 (daemon.log: policy_deny_reason=authentication_required), until `daemon restart`.
+		// stale-daemon-forever: the restart does not cure it (a real policy denial).
+		if ((hasScenario('stale-daemon') && !state.daemonRestarts) || hasScenario('stale-daemon-forever')) {
+			const denied = mounts.map(mount => mount.replace(/:ro$/, ''));
+			fail(
+				'info: "claude" now ships as a kit; resolving docker.io/sbx/claude:latest\n' +
+					`error: mount policy denied: ${denied.map(m => `${m}: fs:mount:read denied: denied by policy; fs:mount:write denied: denied by policy`).join(', ')}`
+			);
+		}
 		const cpus = first(values, '--cpus');
 		const memory = first(values, '-m', '--memory');
 		const workspaces = mounts.map(mount => mount.replace(/:ro$/, ''));

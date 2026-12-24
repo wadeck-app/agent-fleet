@@ -108,6 +108,53 @@ describe('SbxCliRuntime create', () => {
 		}
 	);
 
+	describe('a stale sbx daemon refusing the mounts (FLOW-87)', () => {
+		it.concurrent('restarts the daemon once and retries the create, and says so', async ({ onTestFinished }) => {
+			const log = new RecordingSandboxLog();
+			const { harness, runtime, workspace, meta } = world(onTestFinished, 'stale-daemon', { log });
+
+			await runtime.create(createRequest(workspace, meta));
+
+			expect(harness.callsWithVerb('create')).toHaveLength(2);
+			expect(harness.callsWithVerb('daemon', 'restart')).toHaveLength(1);
+			expect(harness.state().sandboxes['box-1']).toBeDefined();
+			expect(log.text()).toContain('restarting the sbx daemon once');
+			expect(log.text()).toContain('succeeded after the sbx daemon restart');
+		});
+
+		it.concurrent('restarts once only: a second refusal is reported with what was seen and done', async ({ onTestFinished }) => {
+			const { harness, runtime, workspace, meta } = world(onTestFinished, 'stale-daemon-forever');
+
+			const error = await rejection(runtime.create(createRequest(workspace, meta)));
+
+			expect(error.kind).toBe('command-failed');
+			expect(error.message).toContain('mount policy denied');
+			expect(error.message).toContain('"sbx daemon restart"');
+			expect(error.message).toContain('sbx policy ls');
+			expect(error.message).not.toContain('sbx login');
+			expect(harness.callsWithVerb('create')).toHaveLength(2);
+			expect(harness.callsWithVerb('daemon', 'restart')).toHaveLength(1);
+		});
+
+		it.concurrent('does not restart while another sandbox runs (a restart would stop it)', async ({ onTestFinished }) => {
+			const { harness, runtime, workspace, meta } = world(onTestFinished, 'stale-daemon');
+			fs.writeFileSync(
+				path.join(harness.stateDir, 'state.json'),
+				JSON.stringify({
+					sandboxes: { other: { name: 'other', id: 'mock-other', agent: 'shell', status: 'running', mounts: [], workspaces: [], created_at: '2026-10-26T00:00:00Z' } },
+					rules: [],
+					secrets: [],
+				})
+			);
+
+			const error = await rejection(runtime.create(createRequest(workspace, meta)));
+
+			expect(error.message).toContain('other');
+			expect(error.message).toContain('nothing was restarted');
+			expect(harness.callsWithVerb('daemon', 'restart')).toHaveLength(0);
+		});
+	});
+
 	it.concurrent(
 		'converts a Git Bash style mount path to the Windows form sbx.exe needs',
 		async ({ onTestFinished }) => {
