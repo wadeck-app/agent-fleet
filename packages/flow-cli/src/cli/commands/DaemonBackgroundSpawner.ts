@@ -10,7 +10,7 @@ import { writeDaemonLog } from '../../daemon/DaemonLog';
 import { DAEMON_START_LOCK_FILE, clearDaemonStartError, readDaemonStartError } from '../../daemon/DaemonStartError';
 import { ExclusiveFileLock } from '../../daemon/ExclusiveFileLock';
 import { findLiveDaemon } from '../../daemon/LiveDaemonProbe';
-import { MAC_LAUNCH_AGENT_LABEL, type MacLaunchAgent, createRealMacLaunchAgent } from '../../daemon/MacLaunchAgent';
+import { ORCH_DAEMON_JOB_ID, type MacOrchDaemonJob, createRealMacOrchDaemonJob } from '../../daemon/MacOrchDaemonJob';
 import {
 	buildLauncherScriptName,
 	realSweepDeps,
@@ -75,10 +75,10 @@ export interface DaemonWaitDeps {
 	sleep?: (ms: number) => Promise<void>;
 	isProcessAlive?: (pid: number) => boolean;
 	env?: NodeJS.ProcessEnv;
-	/** Defaults to process.platform. Only decides the macOS LaunchAgent path. */
+	/** Defaults to process.platform. Only decides the macOS orch job path. */
 	platform?: NodeJS.Platform;
-	/** macOS only: defaults to the real launchctl-backed agent. */
-	macLaunchAgent?: Pick<MacLaunchAgent, 'sessionName' | 'install' | 'kickstart'>;
+	/** macOS only: defaults to the real orch/launchctl-backed job. */
+	macOrchDaemonJob?: Pick<MacOrchDaemonJob, 'sessionName' | 'trigger'>;
 }
 
 interface DaemonWaitLimits {
@@ -262,18 +262,17 @@ async function launchDaemon(daemonDir: string, limits: DaemonWaitLimits, deps: D
 
 	if ((deps.platform ?? process.platform) === 'darwin') {
 		const logsDir = path.join(daemonDir, 'logs');
-		const agent = deps.macLaunchAgent ?? createRealMacLaunchAgent(resolvedBundle, logsDir);
-		const session = await agent.sessionName();
+		const job = deps.macOrchDaemonJob ?? createRealMacOrchDaemonJob(resolvedBundle, daemonDir);
+		const session = await job.sessionName();
 		if (session !== 'Aqua') {
 			// A daemon spawned from this process would live in this session (ssh: 'Background'), where sbx cannot read the
-			// Docker credentials. The LaunchAgent runs it in the user's graphical session. No silent fallback: errors throw.
+			// Docker credentials. The orch job runs it in the user's graphical session. No silent fallback: errors throw.
 			writeDaemonLog(
 				logsDir,
 				'info',
-				`launchd session is '${session}', not 'Aqua': starting the daemon through the LaunchAgent ${MAC_LAUNCH_AGENT_LABEL}`
+				`launchd session is '${session}', not 'Aqua': starting the daemon through the orch job ${ORCH_DAEMON_JOB_ID}`
 			);
-			await agent.install();
-			await agent.kickstart();
+			await job.trigger();
 			await waitForDaemon(daemonDir, limits, spawned, deps);
 			return;
 		}

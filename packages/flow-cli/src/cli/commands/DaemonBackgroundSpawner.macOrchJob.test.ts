@@ -41,67 +41,61 @@ const clock = () => {
 	};
 };
 
-function fakeAgent(session: string, order: string[], kickstart?: () => Promise<void>) {
+function fakeJob(session: string, order: string[], trigger?: () => Promise<void>) {
 	return {
 		sessionName: () => {
 			order.push('sessionName');
 			return Promise.resolve(session);
 		},
-		install: () => {
-			order.push('install');
-			return Promise.resolve();
-		},
-		kickstart:
-			kickstart ??
+		trigger:
+			trigger ??
 			(async () => {
-				order.push('kickstart');
+				order.push('trigger');
 				await writePortFile(dir, 1234, process.pid);
 			}),
 	};
 }
 
 describe('spawnDaemonBackground on macOS', () => {
-	it('outside Aqua: installs then kickstarts the LaunchAgent and does not spawn', async () => {
+	it('outside Aqua: triggers the orch job and does not spawn', async () => {
 		const order: string[] = [];
 		const started = await spawnDaemonBackground(dir, 2000, {
 			...clock(),
 			platform: 'darwin',
-			macLaunchAgent: fakeAgent('Background', order),
+			macOrchDaemonJob: fakeJob('Background', order),
 		});
 		expect(started).toBe(true);
-		expect(order).toEqual(['sessionName', 'install', 'kickstart']);
+		expect(order).toEqual(['sessionName', 'trigger']);
 		expect(harness.spawn).not.toHaveBeenCalled();
 	});
 
-	it('in Aqua: spawns directly, the LaunchAgent is not used', async () => {
+	it('in Aqua: spawns directly, the orch job is not used', async () => {
 		const order: string[] = [];
 		harness.spawn.mockImplementation(() => {
 			void writePortFile(dir, 1234, process.pid);
 			return Object.assign(new EventEmitter(), { unref: () => undefined, pid: 4242 });
 		});
-		await spawnDaemonBackground(dir, 2000, { platform: 'darwin', macLaunchAgent: fakeAgent('Aqua', order) });
+		await spawnDaemonBackground(dir, 2000, { platform: 'darwin', macOrchDaemonJob: fakeJob('Aqua', order) });
 		expect(order).toEqual(['sessionName']);
 		expect(harness.spawn).toHaveBeenCalledTimes(1);
 	});
 
-	it('propagates a missing gui domain error and never falls back to a direct spawn', async () => {
+	it('propagates a missing job error and never falls back to a direct spawn', async () => {
 		const order: string[] = [];
-		const agent = fakeAgent('Background', order, () =>
-			Promise.reject(new Error('launchd domain gui/501 does not exist. Log in once on the Mac screen'))
-		);
-		await expect(spawnDaemonBackground(dir, 2000, { ...clock(), platform: 'darwin', macLaunchAgent: agent })).rejects.toThrow(
-			/gui\/501 does not exist/
+		const job = fakeJob('Background', order, () => Promise.reject(new Error("The orch job 'flow-daemon' does not exist. Create it once: orch add ...")));
+		await expect(spawnDaemonBackground(dir, 2000, { ...clock(), platform: 'darwin', macOrchDaemonJob: job })).rejects.toThrow(
+			/orch add/
 		);
 		expect(harness.spawn).not.toHaveBeenCalled();
 	});
 
-	it('does not touch the LaunchAgent on other platforms', async () => {
+	it('does not touch the orch job on other platforms', async () => {
 		const order: string[] = [];
 		harness.spawn.mockImplementation(() => {
 			void writePortFile(dir, 1234, process.pid);
 			return Object.assign(new EventEmitter(), { unref: () => undefined, pid: 4242 });
 		});
-		await spawnDaemonBackground(dir, 2000, { platform: 'linux', macLaunchAgent: fakeAgent('Background', order) });
+		await spawnDaemonBackground(dir, 2000, { platform: 'linux', macOrchDaemonJob: fakeJob('Background', order) });
 		expect(order).toEqual([]);
 		expect(harness.spawn).toHaveBeenCalledTimes(1);
 	});
