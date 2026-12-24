@@ -87,7 +87,9 @@ describe('RunRequestHandler -- a workspace that cannot be provided', () => {
 	}
 
 	beforeEach(async () => {
-		tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'run-git-failure-'));
+		// realpath: on macOS os.tmpdir() is /var/folders/..., and the baseDir validation refuses anything under /var as a system
+		// directory; the real path (/private/var/...) is not refused, so the test reaches the git failure it is about.
+		tmpDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'run-git-failure-')));
 		({ dispose: disposeProject } = await registerFolderAsProject(tmpDir));
 		fs.mkdirSync(path.join(tmpDir, 'daemon'), { recursive: true });
 		vi.clearAllMocks();

@@ -13,6 +13,7 @@ function job(orch: CommandResult, launchctl: CommandResult = { code: 0, stdout: 
 		nodePath: '/n/node',
 		bundlePath: '/b/flow.cjs',
 		daemonDir: '/home/u/.config/flow',
+		launchDir: '/home/u',
 	});
 	return { instance, calls };
 }
@@ -40,8 +41,9 @@ describe('MacOrchDaemonJob', () => {
 			(rejected: unknown) => rejected as Error
 		);
 		expect(error.message).toContain("'flow-daemon' does not exist");
+		expect(error.message).toContain('project plugin config');
 		expect(error.message).toContain(
-			'orch add startup flow-daemon --command "/n/node /b/flow.cjs" --env FLOW_DAEMON_MODE=1 --timeout 0 --restart-on-exit --liveness-strategy portFile --liveness-port-file "/home/u/.config/flow/config.port"'
+			'orch add startup flow-daemon --command "/n/node /b/flow.cjs" --cwd "/home/u" --env FLOW_DAEMON_MODE=1 --timeout 0 --restart-on-exit --liveness-strategy portFile --liveness-port-file "/home/u/.config/flow/config.port"'
 		);
 	});
 

@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import * as os from 'node:os';
 
 /** Outcome of one external command; a non-zero exit is data, `code: null` means the command could not be run at all. */
 export interface CommandResult {
@@ -18,6 +19,12 @@ export interface MacOrchDaemonJobDeps {
 	bundlePath: string;
 	/** Daemon directory: its `config.port` is the liveness file of the job. */
 	daemonDir: string;
+	/**
+	 * Launch folder of the job (`--cwd`). The daemon loads the plugins declared by the PROJECT of its launch folder, and prints
+	 * "No project plugin config loaded" when the folder is in no project: on a worker, whose plugins come from its worker sources,
+	 * the home directory is right; a Mac whose project config declares plugins must use that project's folder instead.
+	 */
+	launchDir: string;
 }
 
 /** Id of the orch job that keeps the flow daemon alive in the graphical session. */
@@ -52,10 +59,11 @@ export class MacOrchDaemonJob {
 
 	/** The command that creates the job, to print in every error that says it is missing. */
 	addCommand(): string {
-		const { nodePath, bundlePath, daemonDir } = this.deps;
+		const { nodePath, bundlePath, daemonDir, launchDir } = this.deps;
 		return [
 			`orch add startup ${ORCH_DAEMON_JOB_ID}`,
 			`--command ${quote(`${nodePath} ${bundlePath}`)}`,
+			`--cwd ${quote(launchDir)}`,
 			'--env FLOW_DAEMON_MODE=1',
 			'--timeout 0 --restart-on-exit',
 			`--liveness-strategy portFile --liveness-port-file ${quote(`${daemonDir}/config.port`)}`,
@@ -68,7 +76,9 @@ export class MacOrchDaemonJob {
 		if (result.code === 0) {
 			return;
 		}
-		const why = `The flow daemon must run in the graphical session of this Mac (a daemon started from this ssh/background session cannot give sbx the Docker credentials), so flow did not start it itself.`;
+		const why =
+			`The flow daemon must run in the graphical session of this Mac (a daemon started from this ssh/background session cannot give sbx the Docker credentials), so flow did not start it itself. ` +
+			`The job's --cwd is the folder the daemon loads its project plugin config from: if a registered project of this Mac declares plugins, use that project's folder instead of ${this.deps.launchDir}.`;
 		if (result.code === null) {
 			throw new Error(
 				`${why} 'orch' cannot be run (${result.stderr.trim()}): install the orchestrator (orch) on this Mac and create the job: ${this.addCommand()}`
@@ -116,5 +126,6 @@ export function createRealMacOrchDaemonJob(bundlePath: string, daemonDir: string
 		nodePath: process.execPath,
 		bundlePath,
 		daemonDir,
+		launchDir: os.homedir(),
 	});
 }
