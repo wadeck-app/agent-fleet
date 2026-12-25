@@ -128,7 +128,7 @@ describe('RequestLoopRunner', () => {
 		await runner.stop();
 	});
 
-	it('logs a failing publication with a fix about the coordinator and keeps cycling', async () => {
+	it('logs a failing publication with a fix about "machine list" and keeps cycling', async () => {
 		const publish = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error('unknown peer'));
 		publish.mockResolvedValue();
 		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, availability: { publish }, pollMs: 1000, log });
@@ -136,7 +136,7 @@ describe('RequestLoopRunner', () => {
 		await vi.advanceTimersByTimeAsync(1000);
 
 		expect(log).toHaveBeenCalledTimes(1);
-		expect(log).toHaveBeenCalledWith('error', expect.stringMatching(/Availability publication failed: unknown peer.*Fix: check requests\.coordinator/));
+		expect(log).toHaveBeenCalledWith('error', expect.stringMatching(/Availability publication failed: unknown peer.*Fix: check that "machine list --json" works/));
 		expect(publish).toHaveBeenCalledTimes(2);
 		await runner.stop();
 	});
@@ -174,7 +174,7 @@ describe('RequestLoopRunner', () => {
 		await vi.advanceTimersByTimeAsync(1000);
 
 		expect(log).toHaveBeenCalledTimes(1);
-		expect(log).toHaveBeenCalledWith('error', expect.stringMatching(/Worker directory ingestion failed: machine not installed.*Fix:.*inbox --topic worker-presence/));
+		expect(log).toHaveBeenCalledWith('error', expect.stringMatching(/Worker directory ingestion failed: machine not installed.*Fix:.*inbox --topic worker-registration/));
 		expect(processOnce).toHaveBeenCalledTimes(2);
 		expect(ingest).toHaveBeenCalledTimes(2);
 		await runner.stop();

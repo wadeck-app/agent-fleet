@@ -1,26 +1,26 @@
 import { FOLLOW_POLL_INTERVAL_MS } from '@wadeck-app/shared-cli/FollowSnapshot';
 import { LiveRegion } from '@wadeck-app/shared-cli/LiveRegion';
 import type { Command } from 'commander';
-import * as path from 'node:path';
 import { FlowQueryService, WorkerListError, formatWorkerLine } from 'flow-core';
 import type { WorkerListResult } from 'flow-core';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
 
 // violations-suppress-start: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
-import { FlowConfigLoader } from '../../config/FlowConfig.js';
 import { flowConfigDir } from '../../config/FlowConfigDir.js';
 import { FileWorkerDirectoryStore } from '../../requests/FileWorkerDirectoryStore.js';
+import { MachineCli } from '../../requests/MachineCli.js';
+import { MachinePeerOnlineState } from '../../requests/MachinePeerOnlineState.js';
 import { WorkerMachineListing } from '../../requests/WorkerMachineListing.js';
 // violations-suppress-end: ts/no-deep-relative
+import { NodeProcessRunner } from './NodeProcessRunner';
 import { report, ts } from './WorkerReport';
 
 /** `flow worker list --machines`: the machines the coordinator heard of, not the live connections of the daemon. */
 async function runWorkerListMachines(): Promise<void> {
 	try {
-		const configDir = flowConfigDir();
-		const { presenceFreshnessSeconds } = FlowConfigLoader.load(path.join(configDir, 'config.yml')).dispatch;
-		const store = new FileWorkerDirectoryStore(FileWorkerDirectoryStore.defaultDirectory(configDir));
-		for (const line of await WorkerMachineListing.read(store, new Date(), presenceFreshnessSeconds)) {
+		const store = new FileWorkerDirectoryStore(FileWorkerDirectoryStore.defaultDirectory(flowConfigDir()));
+		const peers = new MachinePeerOnlineState(new MachineCli(new NodeProcessRunner()));
+		for (const line of await WorkerMachineListing.read(store, peers, new Date())) {
 			console.log(line);
 		}
 	} catch (err) {
@@ -136,7 +136,7 @@ export function registerWorkerListCommand(worker: Command): void {
 		)
 		.option(
 			'--machines',
-			'List the machines registered with this coordinator (awake/asleep, free/busy) from the worker documents received through requests.coordinator, instead of the daemon connections'
+			'List the machines that registered their flows with this machine (online/offline, from "machine list") from the worker registrations it collected (requests.collectWorkers), instead of the daemon connections'
 		)
 		.action(async (options: { json?: boolean; follow?: boolean; machines?: boolean }) => {
 			if (options.machines === true) {

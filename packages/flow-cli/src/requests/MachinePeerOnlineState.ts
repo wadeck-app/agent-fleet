@@ -1,0 +1,60 @@
+import type { MachineCli } from './MachineCli.js';
+import type { PeerOnlineState, PeerState } from './PeerOnlineState.js';
+
+const LIST_ARGS = ['list', '--json'];
+const OFF_NETWORK_TEXT = 'not on this network';
+const EXCERPT_LENGTH = 200;
+
+/**
+ * Peers from `machine list --json`. A peer is online only when `reachable.state` is `direct`; a peer without a `reachable`
+ * entry (not probed yet) is not online. Output that is not the expected JSON throws: guessing would route requests wrongly.
+ */
+export class MachinePeerOnlineState implements PeerOnlineState {
+	constructor(private readonly machine: MachineCli) {}
+
+	async peers(): Promise<PeerState[]> {
+		const outcome = await this.machine.run(LIST_ARGS);
+		if (outcome.exitCode !== 0) {
+			throw this.machine.failure(LIST_ARGS, outcome);
+		}
+		return this.parse(outcome.stdout);
+	}
+
+	private parse(stdout: string): PeerState[] {
+		const excerpt = stdout.length > EXCERPT_LENGTH ? `${stdout.slice(0, EXCERPT_LENGTH)}...` : stdout;
+		const fail = (reason: string): Error =>
+			new Error(
+				`Cannot read the peers from "${this.machine.commandText(LIST_ARGS)}": ${reason}. Output: ${JSON.stringify(excerpt)}. ` +
+					'Fix: run the command by hand; if the output is as expected, update flow-cli to the version that matches this machine CLI.'
+			);
+		let value: unknown;
+		try {
+			value = JSON.parse(stdout);
+		} catch (error) {
+			throw fail(`not valid JSON (${String(error)})`);
+		}
+		const peers = (value as { peers?: unknown } | null)?.peers;
+		if (!Array.isArray(peers)) {
+			throw fail('no "peers" array');
+		}
+		return peers.map((item: unknown, index): PeerState => {
+			const peer = (item ?? {}) as { name?: unknown; reachable?: unknown };
+			if (typeof peer.name !== 'string' || peer.name === '') {
+				throw fail(`"peers[${String(index)}].name" is not a non-empty string`);
+			}
+			if (peer.reachable === undefined) {
+				return { name: peer.name, online: false, offNetwork: false };
+			}
+			const reachable = peer.reachable as { state?: unknown; cause?: unknown; text?: unknown } | null;
+			if (reachable === null || typeof reachable !== 'object' || typeof reachable.state !== 'string') {
+				throw fail(`"peers[${String(index)}].reachable.state" is not a string`);
+			}
+			const reason = [reachable.cause, reachable.text].filter((part): part is string => typeof part === 'string').join(' ');
+			return {
+				name: peer.name,
+				online: reachable.state === 'direct',
+				offNetwork: reachable.state !== 'direct' && reason.toLowerCase().includes(OFF_NETWORK_TEXT),
+			};
+		});
+	}
+}

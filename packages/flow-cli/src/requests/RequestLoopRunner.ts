@@ -68,14 +68,14 @@ export class RequestLoopRunner {
 			await this.attempt(
 				'Availability publication failed',
 				() => availability.publish(),
-				'check requests.coordinator (a machine known by "machine") and that every flows.yml of a registered project is readable'
+				'check that "machine list --json" works and that every flows.yml of a registered project is readable'
 			);
 		}
 		if (directory !== undefined && !this.stopped) {
 			await this.attempt(
 				'Worker directory ingestion failed',
 				() => directory.ingest().then(() => undefined),
-				'check that the "machine" CLI works ("machine --version" and "machine inbox --topic worker-presence --json") and the worker directory store is writable'
+				'check that the "machine" CLI works ("machine --version" and "machine inbox --topic worker-registration --json") and the worker directory store is writable'
 			);
 		}
 		if (this.stopped) {

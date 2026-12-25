@@ -7,9 +7,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FileWorkerDirectoryStore } from './FileWorkerDirectoryStore.js';
 import type { WorkerEntry } from './WorkerDirectoryStore.js';
 
-const entry = (machine: string, freeSlots = 1): WorkerEntry => ({
+const entry = (machine: string, version = '1'): WorkerEntry => ({
 	machine,
-	presence: { v: 1, kind: 'worker-presence', machine, at: '2026-12-25T11:20:00Z', freeSlots, running: [] },
+	registration: { v: 1, kind: 'worker-registration', machine, version, flows: [], registeredAt: '2026-12-25T11:20:00Z' },
 });
 
 describe('FileWorkerDirectoryStore', () => {
@@ -35,10 +35,10 @@ describe('FileWorkerDirectoryStore', () => {
 	});
 
 	it('round-trips an entry and replaces it on a second put', async () => {
-		await store.put(entry('mac-m2', 1));
-		await store.put(entry('mac-m2', 0));
-		expect(await store.get('mac-m2')).toEqual(entry('mac-m2', 0));
-		expect(await store.list()).toEqual([entry('mac-m2', 0)]);
+		await store.put(entry('mac-m2', '1'));
+		await store.put(entry('mac-m2', '2'));
+		expect(await store.get('mac-m2')).toEqual(entry('mac-m2', '2'));
+		expect(await store.list()).toEqual([entry('mac-m2', '2')]);
 	});
 
 	it('leaves no temp file behind', async () => {
@@ -67,5 +67,11 @@ describe('FileWorkerDirectoryStore', () => {
 		await store.put(entry('a'));
 		await writeFile(join(directory, 'workers', 'a.json'), '{"x":1}', 'utf8');
 		await expect(store.list()).rejects.toThrow(/unknown shape.*Fix:/);
+	});
+
+	it('refuses an entry without a registration (an entry of a version that kept only a presence)', async () => {
+		await store.put(entry('a'));
+		await writeFile(join(directory, 'workers', 'a.json'), '{"machine":"a","presence":{}}', 'utf8');
+		await expect(store.get('a')).rejects.toThrow(/no "registration".*Fix: delete it/);
 	});
 });

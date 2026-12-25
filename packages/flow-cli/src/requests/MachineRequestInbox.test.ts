@@ -25,10 +25,10 @@ describe('MachineRequestInbox', () => {
 
 		it('reads the topic it was given (worker documents)', async () => {
 			const runner = new FakeProcessRunner();
-			const inbox = new MachineRequestInbox(new MachineCli(runner), vi.fn<RequestLog>(), 'worker-presence');
+			const inbox = new MachineRequestInbox(new MachineCli(runner), vi.fn<RequestLog>(), 'worker-registration');
 			runner.answer(0, '{"messages":[]}');
 			await inbox.next();
-			expect(runner.runs[0].args).toEqual(['inbox', '--topic', 'worker-presence', '--json']);
+			expect(runner.runs[0].args).toEqual(['inbox', '--topic', 'worker-registration', '--json']);
 		});
 
 		it('returns an empty list for an empty inbox', async () => {

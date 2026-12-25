@@ -69,22 +69,16 @@ Opt-in: with `enabled: false` the daemon reads no inbox. Any invalid value stops
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `requests.enabled` | `false` | Starts the request loop in the daemon. While on, the daemon never idle-stops. |
-| `requests.collectWorkers` | `false` | Coordinator role, independent of `enabled`: collects worker announcements (`flow-worker-directory.md`). |
+| `requests.collectWorkers` | `false` | Coordinator role, independent of `enabled`: collects the workers' registrations (`flow-worker-directory.md`). Any machine can coordinate: set it on each one you dispatch from. |
 | `requests.workerName` | none, required when enabled | This machine's name as known by `machine`; reported as `by`. No hostname fallback. |
-| `requests.coordinator` | none, required when enabled | Machine that dispatches requests; receives this worker's `worker-registration` and `worker-presence`. |
-| `requests.pollSeconds` | `30` | Seconds between inbox reads (and presence sends: keep it below `dispatch.presenceFreshnessSeconds`). Whole number, at least 5. |
+| `requests.pollSeconds` | `30` | Seconds between inbox reads. Whole number, at least 5. |
 | `requests.storeDir` | `<flow config dir>/requests` | Request records (idempotency memory). Absolute path or `~/...`. |
 
 A failing `machine` is logged in the daemon log (`Requests: ...`) and retried at the next poll; the daemon keeps running.
 
 ### Availability (`docs/flow-worker-directory.md`)
 
-After each poll the daemon sends, with `machine send <coordinator> <topic>` (topic = document kind, no key):
-
-- `worker-registration`: at the first poll and whenever its content changes (flows of every registered project from `.flow/flows.yml` and the registry-side `flows.yml`, `capacity` = `queue.concurrency`, version). A flow file that cannot be read sends nothing and is logged.
-- `worker-presence`: every poll. `running` = requests received or running; `freeSlots` = capacity minus those, at least 0.
-
-A send that fails is logged and retried at the next poll. No `worker-unregistration` is sent yet.
+After each poll the daemon hands its `worker-registration` (flows of every registered project from `.flow/flows.yml` and the registry-side `flows.yml`, version) to every peer of `machine list --json`, with `machine send <peer> worker-registration` and no `--wake`. It does so at the first poll and whenever the content changes, and again while a peer has not received it. A flow file that cannot be read sends nothing and is logged. A send that fails is logged per peer and retried at the next poll. Delivery details: `flow-worker-directory.md`.
 
 ## Versioning
 

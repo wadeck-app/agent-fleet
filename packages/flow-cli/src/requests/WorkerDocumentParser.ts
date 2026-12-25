@@ -1,6 +1,6 @@
-import type { WorkerFlow, WorkerPresence, WorkerRegistration } from './WorkerDocuments.js';
+import type { WorkerFlow, WorkerRegistration } from './WorkerDocuments.js';
 
-/** Reads the raw v1 worker documents of a coordinator inbox. Every failure is an Error whose message is the reason to log. */
+/** Reads a raw v1 `worker-registration` received through the machine inbox. Every failure is an Error whose message is the reason to log. */
 export class WorkerDocumentParser {
 	/** @throws Error naming the first thing wrong with the document. */
 	static registration(raw: string): WorkerRegistration {
@@ -16,10 +16,6 @@ export class WorkerDocumentParser {
 			}
 			return { flow, project };
 		});
-		const capacity = document.capacity;
-		if (typeof capacity !== 'number' || !Number.isInteger(capacity) || capacity < 1) {
-			throw new Error(`"capacity" must be a whole number of at least 1, got ${JSON.stringify(capacity)}`);
-		}
 		if (typeof document.version !== 'string' || document.version === '') {
 			throw new Error('"version" must be a non-empty string');
 		}
@@ -28,30 +24,8 @@ export class WorkerDocumentParser {
 			kind: 'worker-registration',
 			machine: WorkerDocumentParser.machine(document),
 			version: document.version,
-			capacity,
 			flows: parsedFlows,
 			registeredAt: WorkerDocumentParser.date(document, 'registeredAt'),
-		};
-	}
-
-	/** @throws Error naming the first thing wrong with the document. */
-	static presence(raw: string): WorkerPresence {
-		const document = WorkerDocumentParser.object(raw, 'worker-presence');
-		const freeSlots = document.freeSlots;
-		if (typeof freeSlots !== 'number' || !Number.isInteger(freeSlots) || freeSlots < 0) {
-			throw new Error(`"freeSlots" must be a whole number of at least 0, got ${JSON.stringify(freeSlots)}`);
-		}
-		const running = document.running;
-		if (!Array.isArray(running) || running.some(id => typeof id !== 'string' || id === '')) {
-			throw new Error('"running" must be an array of non-empty request ids');
-		}
-		return {
-			v: 1,
-			kind: 'worker-presence',
-			machine: WorkerDocumentParser.machine(document),
-			at: WorkerDocumentParser.date(document, 'at'),
-			freeSlots,
-			running: running as string[],
 		};
 	}
 

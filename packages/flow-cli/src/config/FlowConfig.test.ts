@@ -447,14 +447,13 @@ describe('FlowConfigLoader.loadForDaemon - one config location (D#58)', () => {
 
 describe('FlowConfigLoader.load - requests', () => {
 	const load = (yamlText: string): ReturnType<typeof FlowConfigLoader.load> => FlowConfigLoader.load(writeConfig('requests.yaml', yamlText));
-	const enabled = 'requests:\n  enabled: true\n  workerName: mac-m2\n  coordinator: thinkcentre\n';
+	const enabled = 'requests:\n  enabled: true\n  workerName: mac-m2\n';
 
-	it('is off by default, with a 30 s poll, no worker name and no coordinator', () => {
+	it('is off by default, with a 30 s poll and no worker name', () => {
 		expect(FlowConfigLoader.DEFAULT.requests).toEqual({
 			enabled: false,
 			collectWorkers: false,
 			workerName: undefined,
-			coordinator: undefined,
 			pollSeconds: 30,
 			storeDir: undefined,
 		});
@@ -462,19 +461,19 @@ describe('FlowConfigLoader.load - requests', () => {
 
 	it('reads every key', () => {
 		const config = load(`${enabled}  pollSeconds: 5\n  storeDir: ${JSON.stringify(path.join(tmpDir, 'store'))}\n`);
-		expect(config.requests).toEqual({ enabled: true, collectWorkers: false, workerName: 'mac-m2', coordinator: 'thinkcentre', pollSeconds: 5, storeDir: path.join(tmpDir, 'store') });
+		expect(config.requests).toEqual({ enabled: true, collectWorkers: false, workerName: 'mac-m2', pollSeconds: 5, storeDir: path.join(tmpDir, 'store') });
 	});
 
 	it('expands a leading ~ in storeDir', () => {
 		expect(load(`${enabled}  storeDir: ~/requests\n`).requests.storeDir).toBe(path.join(os.homedir(), 'requests'));
 	});
 
-	it('collectWorkers alone is valid: a coordinator needs no workerName and no coordinator', () => {
+	it('collectWorkers alone is valid: a machine that coordinates needs no workerName', () => {
 		const { requests } = load('requests:\n  collectWorkers: true\n');
-		expect(requests).toMatchObject({ enabled: false, collectWorkers: true, workerName: undefined, coordinator: undefined });
+		expect(requests).toMatchObject({ enabled: false, collectWorkers: true, workerName: undefined });
 	});
 
-	it('collectWorkers does not relax the worker role: enabled still requires workerName and coordinator', () => {
+	it('collectWorkers does not relax the worker role: enabled still requires workerName', () => {
 		expect(() => load('requests:\n  enabled: true\n  collectWorkers: true\n')).toThrow('requests.workerName is not set');
 		expect(load(`${enabled}  collectWorkers: true\n`).requests).toMatchObject({ enabled: true, collectWorkers: true });
 	});
@@ -489,10 +488,7 @@ describe('FlowConfigLoader.load - requests', () => {
 		['a non-boolean enabled', 'requests:\n  enabled: "yes"\n', 'requests.enabled in'],
 		['a non-boolean collectWorkers', 'requests:\n  collectWorkers: "yes"\n', 'requests.collectWorkers in'],
 		['enabled without workerName', 'requests:\n  enabled: true\n', 'requests.workerName is not set'],
-		['enabled without coordinator', 'requests:\n  enabled: true\n  workerName: mac-m2\n', 'requests.coordinator is not set'],
-		['a blank coordinator', 'requests:\n  coordinator: " "\n', 'requests.coordinator in'],
-		['a coordinator starting with a dash', 'requests:\n  coordinator: "-x"\n', 'requests.coordinator in'],
-		['a non-string coordinator', 'requests:\n  coordinator: 7\n', 'requests.coordinator in'],
+		['the removed coordinator key', `${enabled}  coordinator: thinkcentre\n`, 'requests.coordinator in'],
 		['a blank workerName','requests:\n  workerName: " "\n', 'requests.workerName in'],
 		['a non-string workerName', 'requests:\n  workerName: 12\n', 'requests.workerName in'],
 		['a pollSeconds below 5', `${enabled}  pollSeconds: 4\n`, 'requests.pollSeconds in'],
@@ -509,8 +505,8 @@ describe('FlowConfigLoader.load - requests', () => {
 describe('FlowConfigLoader.load - dispatch', () => {
 	const load = (yamlText: string): ReturnType<typeof FlowConfigLoader.load> => FlowConfigLoader.load(writeConfig('dispatch.yaml', yamlText));
 
-	it('defaults to 120 s of presence freshness, 600 s to answer and a 30 s retry', () => {
-		expect(FlowConfigLoader.DEFAULT.dispatch).toEqual({ presenceFreshnessSeconds: 120, answerTimeoutSeconds: 600, retrySeconds: 30 });
+	it('defaults to 600 s to answer and a 30 s retry', () => {
+		expect(FlowConfigLoader.DEFAULT.dispatch).toEqual({ answerTimeoutSeconds: 600, retrySeconds: 30 });
 	});
 
 	it('keeps the defaults when the section is absent', () => {
@@ -518,21 +514,17 @@ describe('FlowConfigLoader.load - dispatch', () => {
 	});
 
 	it('reads every key', () => {
-		expect(load('dispatch:\n  presenceFreshnessSeconds: 60\n  answerTimeoutSeconds: 1\n  retrySeconds: 5\n').dispatch).toEqual({
-			presenceFreshnessSeconds: 60,
-			answerTimeoutSeconds: 1,
-			retrySeconds: 5,
-		});
+		expect(load('dispatch:\n  answerTimeoutSeconds: 1\n  retrySeconds: 5\n').dispatch).toEqual({ answerTimeoutSeconds: 1, retrySeconds: 5 });
 	});
 
 	it('overrides one key and keeps the defaults of the others', () => {
-		expect(load('dispatch:\n  retrySeconds: 10\n').dispatch).toEqual({ presenceFreshnessSeconds: 120, answerTimeoutSeconds: 600, retrySeconds: 10 });
+		expect(load('dispatch:\n  retrySeconds: 10\n').dispatch).toEqual({ answerTimeoutSeconds: 600, retrySeconds: 10 });
 	});
 
 	it.each([
 		['a scalar section', 'dispatch: true\n', 'dispatch in'],
 		['an unknown key', 'dispatch:\n  retry: 5\n', 'dispatch.retry in'],
-		['a zero presenceFreshnessSeconds', 'dispatch:\n  presenceFreshnessSeconds: 0\n', 'dispatch.presenceFreshnessSeconds in'],
+		['the removed presenceFreshnessSeconds key', 'dispatch:\n  presenceFreshnessSeconds: 60\n', 'dispatch.presenceFreshnessSeconds in'],
 		['a negative answerTimeoutSeconds', 'dispatch:\n  answerTimeoutSeconds: -3\n', 'dispatch.answerTimeoutSeconds in'],
 		['a fractional retrySeconds', 'dispatch:\n  retrySeconds: 2.5\n', 'dispatch.retrySeconds in'],
 		['a string retrySeconds', 'dispatch:\n  retrySeconds: "30"\n', 'dispatch.retrySeconds in'],

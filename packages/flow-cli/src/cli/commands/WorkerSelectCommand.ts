@@ -1,13 +1,15 @@
 import type { Command } from 'commander';
-import * as path from 'node:path';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
 
 // violations-suppress-start: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
-import { FlowConfigLoader } from '../../config/FlowConfig.js';
 import { flowConfigDir } from '../../config/FlowConfigDir.js';
 import { FileWorkerDirectoryStore } from '../../requests/FileWorkerDirectoryStore.js';
+import { MachineCli } from '../../requests/MachineCli.js';
+import { MachinePeerOnlineState } from '../../requests/MachinePeerOnlineState.js';
+import type { PeerOnlineState } from '../../requests/PeerOnlineState.js';
 import { WorkerSelectionReport } from '../../requests/WorkerSelectionReport.js';
 // violations-suppress-end: ts/no-deep-relative
+import { NodeProcessRunner } from './NodeProcessRunner';
 import { report } from './WorkerReport';
 
 interface WorkerSelectOptions {
@@ -22,12 +24,17 @@ function usageError(message: string): never {
 
 /**
  * `flow worker select <flow> <project>` -- the interface a dispatcher calls to choose the machine for a request: the
- * selection rule of docs/flow-worker-directory.md applied to the directory the daemon fills (`requests.collectWorkers`).
+ * selection rule of docs/flow-worker-directory.md applied to the directory the daemon fills (`requests.collectWorkers`)
+ * and to the online peers reported by `machine list --json`.
  *
  * @exits 0 for a worker and for "pending" (a pending request is an answer, not a failure); 2 on a usage error; 1 when the
- *        directory is empty or cannot be read.
+ *        directory is empty or cannot be read, or `machine` cannot say who is online.
  */
-export function registerWorkerSelectCommand(worker: Command, getConfigDir: () => string = flowConfigDir, now: () => Date = () => new Date()): void {
+export function registerWorkerSelectCommand(
+	worker: Command,
+	getConfigDir: () => string = flowConfigDir,
+	getPeers: () => PeerOnlineState = () => new MachinePeerOnlineState(new MachineCli(new NodeProcessRunner()))
+): void {
 	worker
 		.command('select')
 		.description('Choose the machine that should run a flow request, from the worker directory (see requests.collectWorkers)')
@@ -44,14 +51,11 @@ export function registerWorkerSelectCommand(worker: Command, getConfigDir: () =>
 				usageError('--exclude needs a machine name.');
 			}
 			try {
-				const configDir = getConfigDir();
-				const { presenceFreshnessSeconds } = FlowConfigLoader.load(path.join(configDir, 'config.yml')).dispatch;
 				const selection = await WorkerSelectionReport.read({
-					store: new FileWorkerDirectoryStore(FileWorkerDirectoryStore.defaultDirectory(configDir)),
+					store: new FileWorkerDirectoryStore(FileWorkerDirectoryStore.defaultDirectory(getConfigDir())),
+					peers: getPeers(),
 					flow,
 					project,
-					now: now(),
-					presenceFreshnessSeconds,
 					excluded: new Set(excluded),
 				});
 				console.log(options.json === true ? WorkerSelectionReport.json(selection) : WorkerSelectionReport.text(selection));

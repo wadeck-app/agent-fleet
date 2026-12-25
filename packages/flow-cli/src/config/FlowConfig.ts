@@ -187,24 +187,20 @@ export interface FlowConfigData {
 		/** Starts the request loop in the daemon. Default: false. Nothing runs, nothing is read, when false. */
 		enabled: boolean;
 		/**
-		 * Coordinator role, independent of the worker role: the daemon reads the worker-registration and worker-presence
-		 * documents from the machine inbox into the worker directory (docs/flow-worker-directory.md). Default: false.
-		 * Needs neither workerName nor coordinator; shares pollSeconds with the worker loop.
+		 * Coordinator role, independent of the worker role (any machine can coordinate): the daemon reads the
+		 * worker-registration documents from the machine inbox into the worker directory (docs/flow-worker-directory.md).
+		 * Default: false. Needs no workerName; shares pollSeconds with the worker loop.
 		 */
 		collectWorkers: boolean;
 		/** The name of this machine as known by `machine` (reported as `by`). Required when enabled; no hostname fallback. */
 		workerName: string | undefined;
-		/** The machine that dispatches requests and receives this worker's registration and presence. Required when enabled; no default. */
-		coordinator: string | undefined;
 		/** Seconds between two reads of the inbox. Default: 30. Whole number, at least 5. */
 		pollSeconds: number;
 		/** Where the request records are kept. Default: undefined, read as `<flow config dir>/requests`. Absolute path or `~/...`. */
 		storeDir: string | undefined;
 	};
-	/** Coordinator side of the flow requests: when a worker counts as awake and how long to wait for it (docs/flow-worker-directory.md). */
+	/** Coordinator side of the flow requests: how long to wait for a chosen worker and how often to look at a pending request (docs/flow-worker-directory.md). */
 	dispatch: {
-		/** A worker presence older than this, in seconds, means "not awake". Default: 120. Whole number, at least 1. */
-		presenceFreshnessSeconds: number;
 		/** Seconds a chosen worker has to list the request as running or answer with a result. Default: 600. Whole number, at least 1. */
 		answerTimeoutSeconds: number;
 		/** Seconds between two looks at a pending request. Default: 30. Whole number, at least 1. */
@@ -249,10 +245,10 @@ const MAX_NOT_READY_MAX_WAIT_SECONDS = 7200;
 const MIN_REQUEST_POLL_SECONDS = 5;
 
 /** Keys accepted under `requests`. */
-const REQUESTS_KEYS: readonly string[] = ['enabled', 'collectWorkers', 'workerName', 'coordinator', 'pollSeconds', 'storeDir'];
+const REQUESTS_KEYS: readonly string[] = ['enabled', 'collectWorkers', 'workerName', 'pollSeconds', 'storeDir'];
 
 /** Keys accepted under `dispatch`; each is a whole number of seconds, at least 1. */
-const DISPATCH_KEYS: readonly string[] = ['presenceFreshnessSeconds', 'answerTimeoutSeconds', 'retrySeconds'];
+const DISPATCH_KEYS: readonly string[] = ['answerTimeoutSeconds', 'retrySeconds'];
 
 /** Keys accepted under `validation`. */
 const VALIDATION_KEYS: readonly string[] = ['hostToolsUnderConfinedProfile'];
@@ -283,8 +279,8 @@ export class FlowConfigLoader {
 		workspace: { retainDays: 30, maxWorkspaces: 50 },
 		opencode: { configAnthropic: undefined, configOpenai: undefined },
 		validation: { hostToolsUnderConfinedProfile: undefined },
-		requests: { enabled: false, collectWorkers: false, workerName: undefined, coordinator: undefined, pollSeconds: 30, storeDir: undefined },
-		dispatch: { presenceFreshnessSeconds: 120, answerTimeoutSeconds: 600, retrySeconds: 30 },
+		requests: { enabled: false, collectWorkers: false, workerName: undefined, pollSeconds: 30, storeDir: undefined },
+		dispatch: { answerTimeoutSeconds: 600, retrySeconds: 30 },
 	};
 
 	/**
@@ -434,7 +430,7 @@ export class FlowConfigLoader {
 				);
 			}
 		}
-		const { enabled, collectWorkers, workerName, coordinator, pollSeconds, storeDir } = config.requests;
+		const { enabled, collectWorkers, workerName, pollSeconds, storeDir } = config.requests;
 		if (typeof enabled !== 'boolean') {
 			throw new Error(
 				`requests.enabled in "${configFile}" must be true or false, got ${JSON.stringify(enabled)}. Fix or remove the key (default: false).`
@@ -453,16 +449,6 @@ export class FlowConfigLoader {
 		if (enabled && workerName === undefined) {
 			throw new Error(
 				`requests.enabled is true in "${configFile}" but requests.workerName is not set. Set requests.workerName to the name of this machine as known by "machine" (no hostname is guessed), or set requests.enabled to false.`
-			);
-		}
-		if (coordinator !== undefined && (typeof coordinator !== 'string' || coordinator.trim() === '' || coordinator.startsWith('-'))) {
-			throw new Error(
-				`requests.coordinator in "${configFile}" must be a non-empty machine name not starting with "-", got ${JSON.stringify(coordinator)}. Fix or remove the key.`
-			);
-		}
-		if (enabled && coordinator === undefined) {
-			throw new Error(
-				`requests.enabled is true in "${configFile}" but requests.coordinator is not set. Set requests.coordinator to the name, as known by "machine", of the machine that dispatches requests (it receives the registration and presence of this worker), or set requests.enabled to false.`
 			);
 		}
 		if (typeof pollSeconds !== 'number' || !Number.isInteger(pollSeconds) || pollSeconds < MIN_REQUEST_POLL_SECONDS) {

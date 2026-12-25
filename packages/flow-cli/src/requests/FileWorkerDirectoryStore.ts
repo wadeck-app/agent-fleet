@@ -66,12 +66,12 @@ export class FileWorkerDirectoryStore implements WorkerDirectoryStore {
 		try {
 			value = JSON.parse(text);
 		} catch (error) {
-			throw new Error(`Worker directory entry ${file} is not valid JSON (${String(error)}). Fix: delete it; the worker announces itself again with its next registration and presence.`);
+			throw new Error(`Worker directory entry ${file} is not valid JSON (${String(error)}). Fix: delete it; the worker announces itself again when its flows or version change, or when its daemon is reset.`);
 		}
 		const entry = value as Partial<WorkerEntry> | null;
-		if (entry === null || typeof entry !== 'object' || typeof entry.machine !== 'string' || entry.machine === '') {
-			throw new Error(`Worker directory entry ${file} has an unknown shape (no "machine"). Fix: delete it, or update flow-cli if it was written by a newer version.`);
+		if (entry === null || typeof entry !== 'object' || typeof entry.machine !== 'string' || entry.machine === '' || typeof entry.registration !== 'object' || entry.registration === null) {
+			throw new Error(`Worker directory entry ${file} has an unknown shape (no "machine" or no "registration"). Fix: delete it, or update flow-cli if it was written by a newer version.`);
 		}
-		return entry as WorkerEntry;
+		return { machine: entry.machine, registration: entry.registration };
 	}
 }

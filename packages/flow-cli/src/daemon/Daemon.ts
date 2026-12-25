@@ -485,7 +485,6 @@ async function startOwningDaemon(
 							now: () => new Date(),
 						}),
 						catalog: new RegistryWorkerCatalog(DaemonRunGatewayPortsFactory.defaultRegistryDir()),
-						capacity: config.queue.concurrency,
 						version: VERSION,
 						now: () => new Date(),
 						log,
@@ -495,7 +494,7 @@ async function startOwningDaemon(
 					if (requestSettings.enabled) {
 						log(
 							'info',
-							`started for worker "${String(requestSettings.workerName)}" (coordinator "${String(requestSettings.coordinator)}"), polling every ${String(requestSettings.pollSeconds)}s; idle stop is off`
+							`started for worker "${String(requestSettings.workerName)}", polling every ${String(requestSettings.pollSeconds)}s; idle stop is off`
 						);
 					}
 					if (requestSettings.collectWorkers) {
