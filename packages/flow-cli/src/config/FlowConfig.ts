@@ -195,6 +195,15 @@ export interface FlowConfigData {
 		/** Where the request records are kept. Default: undefined, read as `<flow config dir>/requests`. Absolute path or `~/...`. */
 		storeDir: string | undefined;
 	};
+	/** Coordinator side of the flow requests: when a worker counts as awake and how long to wait for it (docs/flow-worker-directory.md). */
+	dispatch: {
+		/** A worker presence older than this, in seconds, means "not awake". Default: 120. Whole number, at least 1. */
+		presenceFreshnessSeconds: number;
+		/** Seconds a chosen worker has to list the request as running or answer with a result. Default: 600. Whole number, at least 1. */
+		answerTimeoutSeconds: number;
+		/** Seconds between two looks at a pending request. Default: 30. Whole number, at least 1. */
+		retrySeconds: number;
+	};
 }
 
 /**
@@ -236,6 +245,9 @@ const MIN_REQUEST_POLL_SECONDS = 5;
 /** Keys accepted under `requests`. */
 const REQUESTS_KEYS: readonly string[] = ['enabled', 'workerName', 'coordinator', 'pollSeconds', 'storeDir'];
 
+/** Keys accepted under `dispatch`; each is a whole number of seconds, at least 1. */
+const DISPATCH_KEYS: readonly string[] = ['presenceFreshnessSeconds', 'answerTimeoutSeconds', 'retrySeconds'];
+
 /** Keys accepted under `validation`. */
 const VALIDATION_KEYS: readonly string[] = ['hostToolsUnderConfinedProfile'];
 
@@ -266,6 +278,7 @@ export class FlowConfigLoader {
 		opencode: { configAnthropic: undefined, configOpenai: undefined },
 		validation: { hostToolsUnderConfinedProfile: undefined },
 		requests: { enabled: false, workerName: undefined, coordinator: undefined, pollSeconds: 30, storeDir: undefined },
+		dispatch: { presenceFreshnessSeconds: 120, answerTimeoutSeconds: 600, retrySeconds: 30 },
 	};
 
 	/**
@@ -338,6 +351,12 @@ export class FlowConfigLoader {
 					: loaded?.requests === undefined
 						? FlowConfigLoader.DEFAULT.requests
 						: loaded.requests,
+				// A scalar here must reach assertDispatchSettings, not be turned into keys; unknown keys are kept for it to report.
+				dispatch: FlowConfigLoader.isMapping(loaded?.dispatch)
+					? { ...FlowConfigLoader.DEFAULT.dispatch, ...loaded.dispatch }
+					: loaded?.dispatch === undefined
+						? FlowConfigLoader.DEFAULT.dispatch
+						: loaded.dispatch,
 				opencode: {
 					...FlowConfigLoader.DEFAULT.opencode,
 					...loaded?.opencode,
@@ -357,7 +376,34 @@ export class FlowConfigLoader {
 		FlowConfigLoader.assertWorkerRunEndSettings(merged, configFile);
 		FlowConfigLoader.assertValidationSettings(merged, configFile);
 		FlowConfigLoader.assertRequestsSettings(merged, configFile);
+		FlowConfigLoader.assertDispatchSettings(merged, configFile);
 		return merged;
+	}
+
+	/** @throws Error naming the key, the value and the fix: a silently defaulted timing would send requests on rules the user did not choose. */
+	private static assertDispatchSettings(config: FlowConfigData, configFile: string): void {
+		const section: unknown = config.dispatch;
+		if (!FlowConfigLoader.isMapping(section)) {
+			throw new Error(
+				`dispatch in "${configFile}" must be a mapping (accepted keys: ${DISPATCH_KEYS.join(', ')}), got ${JSON.stringify(section)}. Fix or remove the key.`
+			);
+		}
+		for (const key of Object.keys(section)) {
+			if (!DISPATCH_KEYS.includes(key)) {
+				throw new Error(
+					`dispatch.${key} in "${configFile}" is not a known setting (accepted keys: ${DISPATCH_KEYS.join(', ')}). Fix or remove the key.`
+				);
+			}
+		}
+		for (const key of DISPATCH_KEYS) {
+			const value: unknown = section[key];
+			if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
+				const fallback = FlowConfigLoader.DEFAULT.dispatch[key as keyof FlowConfigData['dispatch']];
+				throw new Error(
+					`dispatch.${key} in "${configFile}" must be a whole number of seconds, at least 1, got ${JSON.stringify(value)}. Fix or remove the key (default: ${String(fallback)}).`
+				);
+			}
+		}
 	}
 
 	private static isMapping(value: unknown): value is Record<string, unknown> {

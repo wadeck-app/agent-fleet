@@ -55,7 +55,7 @@ describe('DaemonRequestLoopFactory', () => {
 		await vi.advanceTimersByTimeAsync(5000);
 
 		expect(sendTopics()).toEqual(['worker-registration', 'worker-presence', 'worker-presence']);
-		expect(run).toHaveBeenCalledWith('machine', ['send', 'thinkcentre', 'worker-registration', '--stdin', '--json'], {
+		expect(run).toHaveBeenCalledWith('machine', ['send', 'thinkcentre', 'worker-registration', '--stdin', '--key', expect.stringMatching(/^worker-registration-mac-m2-/), '--json'], {
 			stdin: expect.stringContaining('"flow":"sandbox-probe"'),
 		});
 		await runner.stop();

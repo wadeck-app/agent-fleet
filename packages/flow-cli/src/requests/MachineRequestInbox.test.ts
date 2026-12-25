@@ -23,6 +23,14 @@ describe('MachineRequestInbox', () => {
 			expect(runner.runs).toEqual([{ program: 'machine', args: ['inbox', '--topic', 'flow-request', '--json'], stdin: undefined }]);
 		});
 
+		it('reads the topic it was given (worker documents)', async () => {
+			const runner = new FakeProcessRunner();
+			const inbox = new MachineRequestInbox(new MachineCli(runner), vi.fn<RequestLog>(), 'worker-presence');
+			runner.answer(0, '{"messages":[]}');
+			await inbox.next();
+			expect(runner.runs[0].args).toEqual(['inbox', '--topic', 'worker-presence', '--json']);
+		});
+
 		it('returns an empty list for an empty inbox', async () => {
 			const { runner, inbox } = build();
 			runner.answer(0, '{"messages":[]}');

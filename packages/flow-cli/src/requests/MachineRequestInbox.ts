@@ -2,18 +2,22 @@ import type { InboxDocument, RequestInbox } from './RequestInbox.js';
 import type { MachineCli } from './MachineCli.js';
 import type { RequestLog } from './RequestWorkerLoop.js';
 
-const TOPIC = 'flow-request';
+const REQUEST_TOPIC = 'flow-request';
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 
-/** Request documents carried by `machine`: one inbox message per document, its id is the ack handle, its peer the sender. */
+/**
+ * Documents of one topic carried by `machine` (flow requests by default; the coordinator also reads the worker topics):
+ * one inbox message per document, its id is the ack handle, its peer the sender.
+ */
 export class MachineRequestInbox implements RequestInbox {
 	constructor(
 		private readonly machine: MachineCli,
 		private readonly log: RequestLog,
+		private readonly topic: string = REQUEST_TOPIC,
 	) {}
 
 	async next(): Promise<InboxDocument[]> {
-		const args = ['inbox', '--topic', TOPIC, '--json'];
+		const args = ['inbox', '--topic', this.topic, '--json'];
 		const result = await this.machine.run(args);
 		if (result.exitCode !== 0) {
 			throw this.machine.failure(args, result);

@@ -493,3 +493,41 @@ describe('FlowConfigLoader.load - requests', () => {
 		expect(() => load(text)).toThrow(/Fix|Set requests/);
 	});
 });
+
+describe('FlowConfigLoader.load - dispatch', () => {
+	const load = (yamlText: string): ReturnType<typeof FlowConfigLoader.load> => FlowConfigLoader.load(writeConfig('dispatch.yaml', yamlText));
+
+	it('defaults to 120 s of presence freshness, 600 s to answer and a 30 s retry', () => {
+		expect(FlowConfigLoader.DEFAULT.dispatch).toEqual({ presenceFreshnessSeconds: 120, answerTimeoutSeconds: 600, retrySeconds: 30 });
+	});
+
+	it('keeps the defaults when the section is absent', () => {
+		expect(load('queue:\n  concurrency: 2\n').dispatch).toEqual(FlowConfigLoader.DEFAULT.dispatch);
+	});
+
+	it('reads every key', () => {
+		expect(load('dispatch:\n  presenceFreshnessSeconds: 60\n  answerTimeoutSeconds: 1\n  retrySeconds: 5\n').dispatch).toEqual({
+			presenceFreshnessSeconds: 60,
+			answerTimeoutSeconds: 1,
+			retrySeconds: 5,
+		});
+	});
+
+	it('overrides one key and keeps the defaults of the others', () => {
+		expect(load('dispatch:\n  retrySeconds: 10\n').dispatch).toEqual({ presenceFreshnessSeconds: 120, answerTimeoutSeconds: 600, retrySeconds: 10 });
+	});
+
+	it.each([
+		['a scalar section', 'dispatch: true\n', 'dispatch in'],
+		['an unknown key', 'dispatch:\n  retry: 5\n', 'dispatch.retry in'],
+		['a zero presenceFreshnessSeconds', 'dispatch:\n  presenceFreshnessSeconds: 0\n', 'dispatch.presenceFreshnessSeconds in'],
+		['a negative answerTimeoutSeconds', 'dispatch:\n  answerTimeoutSeconds: -3\n', 'dispatch.answerTimeoutSeconds in'],
+		['a fractional retrySeconds', 'dispatch:\n  retrySeconds: 2.5\n', 'dispatch.retrySeconds in'],
+		['a string retrySeconds', 'dispatch:\n  retrySeconds: "30"\n', 'dispatch.retrySeconds in'],
+		['a null retrySeconds', 'dispatch:\n  retrySeconds: null\n', 'dispatch.retrySeconds in'],
+	])('refuses %s, naming the key, the file and a fix', (_name, text, expected) => {
+		expect(() => load(text)).toThrow(expected);
+		expect(() => load(text)).toThrow('dispatch.yaml');
+		expect(() => load(text)).toThrow(/Fix/);
+	});
+});

@@ -1,0 +1,71 @@
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { FileWorkerDirectoryStore } from './FileWorkerDirectoryStore.js';
+import type { WorkerEntry } from './WorkerDirectoryStore.js';
+
+const entry = (machine: string, freeSlots = 1): WorkerEntry => ({
+	machine,
+	presence: { v: 1, kind: 'worker-presence', machine, at: '2026-12-25T11:20:00Z', freeSlots, running: [] },
+});
+
+describe('FileWorkerDirectoryStore', () => {
+	let directory: string;
+	let store: FileWorkerDirectoryStore;
+
+	beforeEach(async () => {
+		directory = await mkdtemp(join(tmpdir(), 'worker-directory-'));
+		store = new FileWorkerDirectoryStore(join(directory, 'workers'));
+	});
+
+	afterEach(async () => {
+		await rm(directory, { recursive: true, force: true });
+	});
+
+	it('keeps the directory under the flow config dir', () => {
+		expect(FileWorkerDirectoryStore.defaultDirectory(join('x', 'flow'))).toBe(join('x', 'flow', 'worker-directory'));
+	});
+
+	it('is empty before anything is saved (the directory does not exist yet)', async () => {
+		expect(await store.list()).toEqual([]);
+		expect(await store.get('a')).toBeUndefined();
+	});
+
+	it('round-trips an entry and replaces it on a second put', async () => {
+		await store.put(entry('mac-m2', 1));
+		await store.put(entry('mac-m2', 0));
+		expect(await store.get('mac-m2')).toEqual(entry('mac-m2', 0));
+		expect(await store.list()).toEqual([entry('mac-m2', 0)]);
+	});
+
+	it('leaves no temp file behind', async () => {
+		await store.put(entry('a'));
+		expect(await readdir(join(directory, 'workers'))).toEqual(['a.json']);
+	});
+
+	it('keeps machines whose names are unsafe as file names apart', async () => {
+		const names = ['../evil', 'a/b', 'a:b', 'what*', 'a b'];
+		for (const name of names) {
+			await store.put(entry(name));
+		}
+		expect((await store.list()).map(item => item.machine).sort()).toEqual([...names].sort());
+		expect((await readdir(join(directory, 'workers'))).every(file => /^[A-Za-z0-9._%-]+$/.test(file))).toBe(true);
+		expect(await store.get('../evil')).toEqual(entry('../evil'));
+	});
+
+	it('refuses a file that is not JSON, naming the file and a fix', async () => {
+		await store.put(entry('a'));
+		await writeFile(join(directory, 'workers', 'a.json'), '{oops', 'utf8');
+		await expect(store.get('a')).rejects.toThrow(/a\.json is not valid JSON.*Fix:/);
+		await expect(store.list()).rejects.toThrow('not valid JSON');
+	});
+
+	it('refuses a file of unknown shape', async () => {
+		await store.put(entry('a'));
+		await writeFile(join(directory, 'workers', 'a.json'), '{"x":1}', 'utf8');
+		await expect(store.list()).rejects.toThrow(/unknown shape.*Fix:/);
+	});
+});

@@ -20,13 +20,24 @@ A sleeping machine publishes nothing, so "asleep" is derived (registered, no fre
 
 `running` lists the `requestId` of every request the machine holds (started or waiting for a slot). The latest document per machine and kind wins.
 
-## Settings (dispatcher, none is a constant)
+## Settings (`config.yml`, section `dispatch`; none is a constant)
+
+Each is a whole number of seconds, at least 1; an invalid value or unknown key stops the load with the key, the file and the fix.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `dispatch.presenceFreshnessSeconds` | 120 | A presence older than this is "not awake". |
+| `dispatch.presenceFreshnessSeconds` | 120 | A presence older than this is "not awake". Keep it above `requests.pollSeconds` of the workers. |
 | `dispatch.answerTimeoutSeconds` | 600 | Time a chosen worker has to list the request in `running` or answer with a result. |
 | `dispatch.retrySeconds` | 30 | Interval at which a pending request is looked at again. |
+
+## Coordinator side (code in `packages/flow-cli/src/requests/`)
+
+Not wired yet: no daemon calls `WorkerDirectory.ingest()` (and `MachineRequestInbox` with the two topics), so the store stays empty until that is done; sending requests and `flow-withdraw` are not implemented.
+
+- `WorkerDirectory` reads the topics `worker-registration` and `worker-presence` from the coordinator's inbox, validates, saves, then acks. A malformed document is logged with its reason and acked (it never loops). A document not newer than the kept one (`registeredAt` / `at`) is logged and acked.
+- The latest registration and presence per machine are kept in `<flow config dir>/worker-directory/<machine>.json` (`FileWorkerDirectoryStore`).
+- `WorkerSelector.select` is pure and returns `{ kind: 'worker', worker, asleep }` (`asleep`: the caller asks machine to wake it) or `{ kind: 'pending', reason }`. "Last seen" is the later of the presence and the registration date.
+- Workers the caller excludes (no answer) are skipped. When every candidate is excluded the reason is `every registered worker for <flow> was asked and did not answer`.
 
 ## Selection rule
 
@@ -47,7 +58,7 @@ After `dispatch.answerTimeoutSeconds` without a `running` listing or a result, t
 
 ## What `flow worker list --machines` prints
 
-One line per registered machine, in words:
+Reads the directory store (not the daemon connections); cannot be combined with `--json` or `--follow`. Fails with `no worker announced itself yet; check requests.coordinator on the workers (and that requests.enabled is true there)` when no registration was ever received. One line per registered machine, ordered by name, in words (ages: `s`, `min`, `h`, `d`):
 
 - `mac-m2  registered, asleep (last seen 12 min ago)`
 - `thinkcentre  awake, free (1 of 2 slots)`

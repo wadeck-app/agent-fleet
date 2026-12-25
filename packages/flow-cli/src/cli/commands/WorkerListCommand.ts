@@ -1,14 +1,33 @@
 import { FOLLOW_POLL_INTERVAL_MS } from '@wadeck-app/shared-cli/FollowSnapshot';
 import { LiveRegion } from '@wadeck-app/shared-cli/LiveRegion';
 import type { Command } from 'commander';
+import * as path from 'node:path';
 import { FlowQueryService, WorkerListError, formatWorkerLine } from 'flow-core';
 import type { WorkerListResult } from 'flow-core';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
 
 // violations-suppress-start: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
+import { FlowConfigLoader } from '../../config/FlowConfig.js';
 import { flowConfigDir } from '../../config/FlowConfigDir.js';
+import { FileWorkerDirectoryStore } from '../../requests/FileWorkerDirectoryStore.js';
+import { WorkerMachineListing } from '../../requests/WorkerMachineListing.js';
 // violations-suppress-end: ts/no-deep-relative
 import { report, ts } from './WorkerReport';
+
+/** `flow worker list --machines`: the machines the coordinator heard of, not the live connections of the daemon. */
+async function runWorkerListMachines(): Promise<void> {
+	try {
+		const configDir = flowConfigDir();
+		const { presenceFreshnessSeconds } = FlowConfigLoader.load(path.join(configDir, 'config.yml')).dispatch;
+		const store = new FileWorkerDirectoryStore(FileWorkerDirectoryStore.defaultDirectory(configDir));
+		for (const line of await WorkerMachineListing.read(store, new Date(), presenceFreshnessSeconds)) {
+			console.log(line);
+		}
+	} catch (err) {
+		report('[fail]', normalizeError(err).message);
+		process.exit(1);
+	}
+}
 
 /** `flow worker list` with neither `--json` nor `--follow`: one full read, then exit. */
 async function runWorkerListOnce(service: FlowQueryService, json: boolean): Promise<void> {
@@ -115,7 +134,19 @@ export function registerWorkerListCommand(worker: Command): void {
 			'-f, --follow',
 			'Keep following the worker list (tail -f style: only new/changed workers are printed after the initial read) until interrupted (Ctrl-C), instead of exiting after one read'
 		)
-		.action(async (options: { json?: boolean; follow?: boolean }) => {
+		.option(
+			'--machines',
+			'List the machines registered with this coordinator (awake/asleep, free/busy) from the worker documents received through requests.coordinator, instead of the daemon connections'
+		)
+		.action(async (options: { json?: boolean; follow?: boolean; machines?: boolean }) => {
+			if (options.machines === true) {
+				if (options.json === true || options.follow === true) {
+					report('[fail]', '--machines cannot be combined with --json or --follow (not supported yet). Fix: run "flow worker list --machines" alone.');
+					process.exit(1);
+				}
+				await runWorkerListMachines();
+				return;
+			}
 			const service = FlowQueryService.forConfigDir(flowConfigDir());
 			const json = options.json === true;
 			if (options.follow === true) {
