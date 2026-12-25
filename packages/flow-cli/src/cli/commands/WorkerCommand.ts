@@ -23,6 +23,7 @@ import { WorkerOutputShipper } from '../../worker/WorkerOutputShipper';
 import { resolveWorkerProjects } from '../../worker/WorkerProjects';
 import { WorkerConnection } from './WorkerConnection';
 import { registerWorkerListCommand } from './WorkerListCommand';
+import { registerWorkerSelectCommand } from './WorkerSelectCommand';
 import { report, ts } from './WorkerReport';
 import { WorkerSelfUpdate } from './WorkerSelfUpdate';
 import { printWorkerRegistryStatus, printWorkerStartupBanner } from './WorkerStartupBanner';
@@ -57,6 +58,7 @@ interface WorkerOptions {
  */
 export function registerWorkerCommand(worker: Command): void {
 	registerWorkerListCommand(worker);
+	registerWorkerSelectCommand(worker);
 	registerWorkerUpdateCommand(worker);
 
 	worker

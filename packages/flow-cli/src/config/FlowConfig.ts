@@ -186,6 +186,12 @@ export interface FlowConfigData {
 	requests: {
 		/** Starts the request loop in the daemon. Default: false. Nothing runs, nothing is read, when false. */
 		enabled: boolean;
+		/**
+		 * Coordinator role, independent of the worker role: the daemon reads the worker-registration and worker-presence
+		 * documents from the machine inbox into the worker directory (docs/flow-worker-directory.md). Default: false.
+		 * Needs neither workerName nor coordinator; shares pollSeconds with the worker loop.
+		 */
+		collectWorkers: boolean;
 		/** The name of this machine as known by `machine` (reported as `by`). Required when enabled; no hostname fallback. */
 		workerName: string | undefined;
 		/** The machine that dispatches requests and receives this worker's registration and presence. Required when enabled; no default. */
@@ -243,7 +249,7 @@ const MAX_NOT_READY_MAX_WAIT_SECONDS = 7200;
 const MIN_REQUEST_POLL_SECONDS = 5;
 
 /** Keys accepted under `requests`. */
-const REQUESTS_KEYS: readonly string[] = ['enabled', 'workerName', 'coordinator', 'pollSeconds', 'storeDir'];
+const REQUESTS_KEYS: readonly string[] = ['enabled', 'collectWorkers', 'workerName', 'coordinator', 'pollSeconds', 'storeDir'];
 
 /** Keys accepted under `dispatch`; each is a whole number of seconds, at least 1. */
 const DISPATCH_KEYS: readonly string[] = ['presenceFreshnessSeconds', 'answerTimeoutSeconds', 'retrySeconds'];
@@ -277,7 +283,7 @@ export class FlowConfigLoader {
 		workspace: { retainDays: 30, maxWorkspaces: 50 },
 		opencode: { configAnthropic: undefined, configOpenai: undefined },
 		validation: { hostToolsUnderConfinedProfile: undefined },
-		requests: { enabled: false, workerName: undefined, coordinator: undefined, pollSeconds: 30, storeDir: undefined },
+		requests: { enabled: false, collectWorkers: false, workerName: undefined, coordinator: undefined, pollSeconds: 30, storeDir: undefined },
 		dispatch: { presenceFreshnessSeconds: 120, answerTimeoutSeconds: 600, retrySeconds: 30 },
 	};
 
@@ -428,10 +434,15 @@ export class FlowConfigLoader {
 				);
 			}
 		}
-		const { enabled, workerName, coordinator, pollSeconds, storeDir } = config.requests;
+		const { enabled, collectWorkers, workerName, coordinator, pollSeconds, storeDir } = config.requests;
 		if (typeof enabled !== 'boolean') {
 			throw new Error(
 				`requests.enabled in "${configFile}" must be true or false, got ${JSON.stringify(enabled)}. Fix or remove the key (default: false).`
+			);
+		}
+		if (typeof collectWorkers !== 'boolean') {
+			throw new Error(
+				`requests.collectWorkers in "${configFile}" must be true or false, got ${JSON.stringify(collectWorkers)}. Fix or remove the key (default: false).`
 			);
 		}
 		if (workerName !== undefined && (typeof workerName !== 'string' || workerName.trim() === '')) {

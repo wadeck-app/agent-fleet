@@ -32,7 +32,7 @@ Each is a whole number of seconds, at least 1; an invalid value or unknown key s
 
 ## Coordinator side (code in `packages/flow-cli/src/requests/`)
 
-Not wired yet: no daemon calls `WorkerDirectory.ingest()` (and `MachineRequestInbox` with the two topics), so the store stays empty until that is done; sending requests and `flow-withdraw` are not implemented.
+Flow does not send requests, read results or send `flow-withdraw`: the coordinator's task-cli sends `flow-request`, reads `flow-result`, and calls `flow worker select` to choose the machine. The daemon fills the store when `requests.collectWorkers` is on (last section).
 
 - `WorkerDirectory` reads the topics `worker-registration` and `worker-presence` from the coordinator's inbox, validates, saves, then acks. A malformed document is logged with its reason and acked (it never loops). A document not newer than the kept one (`registeredAt` / `at`) is logged and acked.
 - The latest registration and presence per machine are kept in `<flow config dir>/worker-directory/<machine>.json` (`FileWorkerDirectoryStore`).
@@ -64,3 +64,14 @@ Reads the directory store (not the daemon connections); cannot be combined with 
 - `thinkcentre  awake, free (1 of 2 slots)`
 - `pc-wfollonier  awake, busy (0 of 1 slots, running k4b48rqg)`
 - `yoga6  not registered` is not printed: only registered machines appear.
+
+## Coordinator configuration and `flow worker select`
+
+`requests.collectWorkers: true` (default `false`) makes the daemon call `WorkerDirectory.ingest()` once per `requests.pollSeconds` cycle and never idle-stop. It is independent of the worker role: no `workerName` or `coordinator` needed, and `requests.enabled` keeps its own required keys. Daemon log: `Requests: collecting worker announcements`. Restart the daemon after changing it.
+
+`flow worker select <flow> <project> [--exclude <worker>]... [--json]` applies the selection rule to the store (`dispatch.*` settings) and prints one line:
+
+- `{"worker":"<name>","asleep":bool}`, or in words `worker: <name> (awake, free)` / `worker: <name> (asleep: ask machine to wake it ...)`.
+- `{"pending":true,"reason":"..."}`, or `pending: <reason>`.
+
+Exit 0 for both answers; 2 on a usage error; 1 when the directory is empty (`no worker announced itself yet; ... requests.collectWorkers ...`) or unreadable.

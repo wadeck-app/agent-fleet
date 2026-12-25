@@ -5,6 +5,7 @@ import type { ProcessRunner } from '../cli/commands/NodeProcessRunner.js';
 import { AvailabilityPublisher } from '../requests/AvailabilityPublisher.js';
 import { DaemonRunGateway, type DaemonRunGatewayPorts } from '../requests/DaemonRunGateway.js';
 import { FileRequestStore } from '../requests/FileRequestStore.js';
+import { FileWorkerDirectoryStore } from '../requests/FileWorkerDirectoryStore.js';
 import type { RequestStore } from '../requests/RequestStore.js';
 import { MachineAvailabilityOutbox } from '../requests/MachineAvailabilityOutbox.js';
 import { MachineCli } from '../requests/MachineCli.js';
@@ -13,11 +14,14 @@ import { MachineResultOutbox } from '../requests/MachineResultOutbox.js';
 import { RequestLoopRunner } from '../requests/RequestLoopRunner.js';
 import { type RequestLog, RequestWorkerLoop } from '../requests/RequestWorkerLoop.js';
 import type { WorkerCatalog } from '../requests/WorkerCatalog.js';
+import { WorkerDirectory } from '../requests/WorkerDirectory.js';
+import type { WorkerDirectoryStore } from '../requests/WorkerDirectoryStore.js';
+import { PRESENCE_TOPIC, REGISTRATION_TOPIC } from '../requests/WorkerDocuments.js';
 
 export interface DaemonRequestLoopDeps {
-	/** `config.requests`, already validated and enabled. */
+	/** `config.requests`, already validated; at least one of `enabled` (worker role) and `collectWorkers` (coordinator role). */
 	settings: FlowConfig['requests'];
-	/** The flow config directory: the default store lives in `<configDir>/requests`. */
+	/** The flow config directory: the default stores live in `<configDir>/requests` and `<configDir>/worker-directory`. */
 	configDir: string;
 	/** Starts the `machine` program (the real NodeProcessRunner in the daemon). */
 	processRunner: ProcessRunner;
@@ -32,19 +36,37 @@ export interface DaemonRequestLoopDeps {
 	log: RequestLog;
 	/** Tests only: replaces the file store under the config directory. */
 	store?: RequestStore;
+	/** Tests only: replaces the worker directory store under the config directory. */
+	directoryStore?: WorkerDirectoryStore;
 }
 
-/** Assembles the request loop of the daemon from its settings and ports. Not started: the caller starts it. */
+/** Assembles the request roles of the daemon from its settings and ports. Not started: the caller starts it. */
 export class DaemonRequestLoopFactory {
-	/** @throws Error when the settings are not enabled with a worker name and a coordinator: the config loader refuses that, this guards other callers. */
+	/**
+	 * @throws Error when neither role is on, or the worker role lacks a worker name or a coordinator: the config loader
+	 *         refuses that, this guards other callers.
+	 */
 	static create(deps: DaemonRequestLoopDeps): RequestLoopRunner {
-		const { enabled, workerName, coordinator, pollSeconds, storeDir } = deps.settings;
-		if (!enabled || workerName === undefined || coordinator === undefined) {
-			throw new Error(
-				'The request loop was asked for without requests.enabled, requests.workerName and requests.coordinator. Fix: set all three in config.yml.'
-			);
+		const { enabled, collectWorkers, workerName, coordinator, pollSeconds, storeDir } = deps.settings;
+		if (!enabled && !collectWorkers) {
+			throw new Error('The request loop was asked for with neither requests.enabled (worker) nor requests.collectWorkers (coordinator). Fix: set one of them in config.yml.');
+		}
+		if (enabled && (workerName === undefined || coordinator === undefined)) {
+			throw new Error('The worker loop was asked for without requests.workerName and requests.coordinator. Fix: set both in config.yml, or set requests.enabled to false.');
 		}
 		const machine = new MachineCli(deps.processRunner);
+		const pollMs = pollSeconds * 1000;
+		const directory = collectWorkers
+			? new WorkerDirectory({
+					registrations: new MachineRequestInbox(machine, deps.log, REGISTRATION_TOPIC),
+					presences: new MachineRequestInbox(machine, deps.log, PRESENCE_TOPIC),
+					store: deps.directoryStore ?? new FileWorkerDirectoryStore(FileWorkerDirectoryStore.defaultDirectory(deps.configDir)),
+					log: deps.log,
+				})
+			: undefined;
+		if (!enabled || workerName === undefined || coordinator === undefined) {
+			return new RequestLoopRunner({ directory, pollMs, log: deps.log });
+		}
 		const store = deps.store ?? new FileRequestStore(storeDir ?? path.join(deps.configDir, 'requests'));
 		const loop = new RequestWorkerLoop({
 			inbox: new MachineRequestInbox(machine, deps.log),
@@ -66,6 +88,6 @@ export class DaemonRequestLoopFactory {
 			now: deps.now,
 			log: deps.log,
 		});
-		return new RequestLoopRunner({ loop, availability, pollMs: pollSeconds * 1000, log: deps.log });
+		return new RequestLoopRunner({ loop, availability, directory, pollMs, log: deps.log });
 	}
 }

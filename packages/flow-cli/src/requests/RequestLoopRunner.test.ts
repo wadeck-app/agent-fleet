@@ -141,6 +141,60 @@ describe('RequestLoopRunner', () => {
 		await runner.stop();
 	});
 
+	it('ingests the worker directory after the worker steps, in the same cycle', async () => {
+		const ingest = vi.fn(() => {
+			journal.push('ingest');
+			return Promise.resolve(0);
+		});
+		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, directory: { ingest }, pollMs: 1000, log });
+		runner.start();
+		await vi.advanceTimersByTimeAsync(1000);
+
+		expect(journal).toEqual(['recover', 'process', 'ingest', 'process', 'ingest']);
+		await runner.stop();
+	});
+
+	it('runs the directory alone, without a worker loop, once per cycle', async () => {
+		const ingest = vi.fn(() => Promise.resolve(1));
+		const runner = new RequestLoopRunner({ directory: { ingest }, pollMs: 1000, log });
+		runner.start();
+		await vi.advanceTimersByTimeAsync(2000);
+
+		expect(ingest).toHaveBeenCalledTimes(3);
+		expect(recover).not.toHaveBeenCalled();
+		expect(processOnce).not.toHaveBeenCalled();
+		await runner.stop();
+	});
+
+	it('logs a failing ingestion with a fix and keeps the worker loop and the polling going', async () => {
+		const ingest = vi.fn<() => Promise<number>>().mockRejectedValueOnce(new Error('machine not installed'));
+		ingest.mockResolvedValue(0);
+		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, directory: { ingest }, pollMs: 1000, log });
+		runner.start();
+		await vi.advanceTimersByTimeAsync(1000);
+
+		expect(log).toHaveBeenCalledTimes(1);
+		expect(log).toHaveBeenCalledWith('error', expect.stringMatching(/Worker directory ingestion failed: machine not installed.*Fix:.*inbox --topic worker-presence/));
+		expect(processOnce).toHaveBeenCalledTimes(2);
+		expect(ingest).toHaveBeenCalledTimes(2);
+		await runner.stop();
+	});
+
+	it('a failing worker cycle does not prevent the ingestion', async () => {
+		processOnce.mockRejectedValueOnce(new Error('boom'));
+		const ingest = vi.fn(() => Promise.resolve(0));
+		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, directory: { ingest }, pollMs: 1000, log });
+		runner.start();
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(ingest).toHaveBeenCalledTimes(1);
+		await runner.stop();
+	});
+
+	it('refuses to be built with neither a worker loop nor a directory', () => {
+		expect(() => new RequestLoopRunner({ pollMs: 1000, log })).toThrow('requests.collectWorkers');
+	});
+
 	it('refuses to start twice', () => {
 		const runner = makeRunner();
 		runner.start();

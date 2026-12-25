@@ -69,6 +69,7 @@ Opt-in: with `enabled: false` the daemon reads no inbox. Any invalid value stops
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `requests.enabled` | `false` | Starts the request loop in the daemon. While on, the daemon never idle-stops. |
+| `requests.collectWorkers` | `false` | Coordinator role, independent of `enabled`: collects worker announcements (`flow-worker-directory.md`). |
 | `requests.workerName` | none, required when enabled | This machine's name as known by `machine`; reported as `by`. No hostname fallback. |
 | `requests.coordinator` | none, required when enabled | Machine that dispatches requests; receives this worker's `worker-registration` and `worker-presence`. |
 | `requests.pollSeconds` | `30` | Seconds between inbox reads (and presence sends: keep it below `dispatch.presenceFreshnessSeconds`). Whole number, at least 5. |

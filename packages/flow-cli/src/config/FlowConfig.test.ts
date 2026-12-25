@@ -452,6 +452,7 @@ describe('FlowConfigLoader.load - requests', () => {
 	it('is off by default, with a 30 s poll, no worker name and no coordinator', () => {
 		expect(FlowConfigLoader.DEFAULT.requests).toEqual({
 			enabled: false,
+			collectWorkers: false,
 			workerName: undefined,
 			coordinator: undefined,
 			pollSeconds: 30,
@@ -461,11 +462,21 @@ describe('FlowConfigLoader.load - requests', () => {
 
 	it('reads every key', () => {
 		const config = load(`${enabled}  pollSeconds: 5\n  storeDir: ${JSON.stringify(path.join(tmpDir, 'store'))}\n`);
-		expect(config.requests).toEqual({ enabled: true, workerName: 'mac-m2', coordinator: 'thinkcentre', pollSeconds: 5, storeDir: path.join(tmpDir, 'store') });
+		expect(config.requests).toEqual({ enabled: true, collectWorkers: false, workerName: 'mac-m2', coordinator: 'thinkcentre', pollSeconds: 5, storeDir: path.join(tmpDir, 'store') });
 	});
 
 	it('expands a leading ~ in storeDir', () => {
 		expect(load(`${enabled}  storeDir: ~/requests\n`).requests.storeDir).toBe(path.join(os.homedir(), 'requests'));
+	});
+
+	it('collectWorkers alone is valid: a coordinator needs no workerName and no coordinator', () => {
+		const { requests } = load('requests:\n  collectWorkers: true\n');
+		expect(requests).toMatchObject({ enabled: false, collectWorkers: true, workerName: undefined, coordinator: undefined });
+	});
+
+	it('collectWorkers does not relax the worker role: enabled still requires workerName and coordinator', () => {
+		expect(() => load('requests:\n  enabled: true\n  collectWorkers: true\n')).toThrow('requests.workerName is not set');
+		expect(load(`${enabled}  collectWorkers: true\n`).requests).toMatchObject({ enabled: true, collectWorkers: true });
 	});
 
 	it('accepts a disabled section without a worker name', () => {
@@ -476,6 +487,7 @@ describe('FlowConfigLoader.load - requests', () => {
 		['a scalar section', 'requests: true\n', 'requests in'],
 		['an unknown key', 'requests:\n  poll: 5\n', 'requests.poll in'],
 		['a non-boolean enabled', 'requests:\n  enabled: "yes"\n', 'requests.enabled in'],
+		['a non-boolean collectWorkers', 'requests:\n  collectWorkers: "yes"\n', 'requests.collectWorkers in'],
 		['enabled without workerName', 'requests:\n  enabled: true\n', 'requests.workerName is not set'],
 		['enabled without coordinator', 'requests:\n  enabled: true\n  workerName: mac-m2\n', 'requests.coordinator is not set'],
 		['a blank coordinator', 'requests:\n  coordinator: " "\n', 'requests.coordinator in'],

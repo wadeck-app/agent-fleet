@@ -161,7 +161,7 @@ async function startOwningDaemon(
 	let updateCheckTimer: ReturnType<typeof setInterval> | undefined;
 	/** Only when `options.keepAwake` is not off; built by onStart, disposed at shutdown. */
 	let keepAwakeSources: KeepAwakeSources | undefined;
-	/** Only when `requests.enabled`; built and started by onStart, stopped at shutdown. Not a run: keep-awake ignores it. */
+	/** Only when `requests.enabled` or `requests.collectWorkers`; built and started by onStart, stopped at shutdown. Not a run: keep-awake ignores it. */
 	let requestLoop: RequestLoopRunner | undefined;
 
 	const startupTasks = new DaemonStartupTasks(logsDir, eventPublisher);
@@ -203,8 +203,8 @@ async function startOwningDaemon(
 		},
 		() => daemonHandle.stop('idle'),
 		// A daemon that polls for requests must not idle-stop: nobody would be left to read the inbox.
-		(options.idleStopDisabled ?? false) || config.requests.enabled,
-		options.idleStopDisabled === true ? undefined : 'requests.enabled in config.yml (the daemon polls the request inbox)'
+		(options.idleStopDisabled ?? false) || config.requests.enabled || config.requests.collectWorkers,
+		options.idleStopDisabled === true ? undefined : 'requests.enabled or requests.collectWorkers in config.yml (the daemon polls the request inbox)'
 	);
 	const stopWhenIdle = options.stopWhenIdle ?? true;
 	const workerMessages = new DaemonWorkerMessageHandler(
@@ -468,7 +468,7 @@ async function startOwningDaemon(
 				}
 
 				const requestSettings = config.requests;
-				if (requestSettings.enabled) {
+				if (requestSettings.enabled || requestSettings.collectWorkers) {
 					const log = (level: 'info' | 'error', message: string): void => {
 						writeDaemonLog(logsDir, level, `Requests: ${message}`);
 					};
@@ -492,10 +492,15 @@ async function startOwningDaemon(
 					});
 					requestLoop = loop;
 					loop.start();
-					log(
-						'info',
-						`started for worker "${String(requestSettings.workerName)}" (coordinator "${String(requestSettings.coordinator)}"), polling every ${String(requestSettings.pollSeconds)}s; idle stop is off`
-					);
+					if (requestSettings.enabled) {
+						log(
+							'info',
+							`started for worker "${String(requestSettings.workerName)}" (coordinator "${String(requestSettings.coordinator)}"), polling every ${String(requestSettings.pollSeconds)}s; idle stop is off`
+						);
+					}
+					if (requestSettings.collectWorkers) {
+						log('info', 'collecting worker announcements');
+					}
 				} else if (JSON.stringify(requestSettings) !== JSON.stringify(FlowConfigLoader.DEFAULT.requests)) {
 					writeDaemonLog(
 						logsDir,
