@@ -253,6 +253,7 @@
         "**.debian.org:443",
         "archlinux.org:443",
         "alpinelinux.org:443",
+        "cdn.alpinelinux.org:443",
         "dl-cdn.alpinelinux.org:443",
         "centos.org:443",
         "fedoraproject.org:443",
@@ -367,9 +368,71 @@
       ]
     },
     {
-      "id": "bb29233c-666c-40d8-b8de-05366c7efee8",
-      "name": "bb29233c-666c-40d8-b8de-05366c7efee8",
-      "policy_id": "4cbd4957-72f4-4bd9-944d-f37c10607b95",
+      "id": "45f91aa1-ee4d-424a-b8ca-415abd9651c5",
+      "name": "kit:flow-sbx-image-builder-48b67cae",
+      "policy_id": "d91ba07c-070a-4c20-bb77-3afe4aea3aef",
+      "scope": "sandbox:flow-sbx-image-builder-48b67cae",
+      "applies_to": "sandbox:flow-sbx-image-builder-48b67cae",
+      "resource_type": "network",
+      "decision": "allow",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80"
+      ],
+      "origin": "scoped",
+      "layer": "local",
+      "status": "active",
+      "editable": false,
+      "sandbox_id": "flow-sbx-image-builder-48b67cae",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "actions": [
+        "net:connect:tcp"
+      ]
+    },
+    {
+      "id": "577de842-b0c5-4b43-8bdc-4f9643406680",
+      "name": "kit:flow-sbx-image-builder-c35e4c24",
+      "policy_id": "253dc872-e5bd-493c-bf92-e226b1324762",
+      "scope": "sandbox:flow-sbx-image-builder-c35e4c24",
+      "applies_to": "sandbox:flow-sbx-image-builder-c35e4c24",
+      "resource_type": "network",
+      "decision": "allow",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80"
+      ],
+      "origin": "scoped",
+      "layer": "local",
+      "status": "active",
+      "editable": false,
+      "sandbox_id": "flow-sbx-image-builder-c35e4c24",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "actions": [
+        "net:connect:tcp"
+      ]
+    },
+    {
+      "id": "86b5fa7e-ed0d-49e4-afbc-42de7f8ead75",
+      "name": "86b5fa7e-ed0d-49e4-afbc-42de7f8ead75",
+      "policy_id": "5102fd2e-2d93-401d-8008-7feae44b2e50",
       "scope": "sandbox:<sandbox>",
       "applies_to": "sandbox:<sandbox>",
       "resource_type": "network",

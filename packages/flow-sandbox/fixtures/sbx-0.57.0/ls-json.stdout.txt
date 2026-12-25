@@ -1,20 +1,62 @@
 [
   {
     "name": "<sandbox>",
-    "id": "43f79521-d17f-4e5a-a266-3c27bd985c39",
+    "id": "b3391701-9ca2-4dad-be31-f62c596c9f76",
     "agent": "shell",
     "status": "running",
-    "last_used_at": "2026-12-22T09:59:58.9649901Z",
+    "last_used_at": "2026-12-24T08:59:12.3328486Z",
     "mounts": [
-      "/tmp/flow-sbx-capture-275D2h:/tmp/flow-sbx-capture-275D2h"
+      "C:\\Users\\<user>\\AppData\\Local\\Temp\\flow-sbx-capture-MHYZA1:/c/Users/<user>/AppData/Local/Temp/flow-sbx-capture-MHYZA1"
     ],
     "workspaces": [
-      "/tmp/flow-sbx-capture-275D2h"
+      "C:\\Users\\<user>\\AppData\\Local\\Temp\\flow-sbx-capture-MHYZA1"
     ],
     "cpus": 2,
     "memory": "2g",
     "memory_mib": 2048,
-    "created_at": "2026-12-22T09:59:56Z",
-    "effective_working_dir": "/tmp/flow-sbx-capture-275D2h"
+    "created_at": "2026-12-24T08:59:08Z",
+    "effective_working_dir": "/c/Users/<user>/AppData/Local/Temp/flow-sbx-capture-MHYZA1"
+  },
+  {
+    "name": "flow-sbx-image-builder-48b67cae",
+    "id": "ef8a686f-4eb8-4a2f-8b1e-ab1fd9b12ff0",
+    "agent": "claude",
+    "status": "stopped",
+    "last_used_at": "2026-12-22T15:42:24.2394658Z",
+    "mounts": [
+      "C:\\Users\\<user>\\AppData\\Local\\Temp\\flow-sbx-image-QxCpxu\\context:/c/Users/<user>/AppData/Local/Temp/flow-sbx-image-QxCpxu/context",
+      "C:\\Users\\<user>\\AppData\\Local\\Temp\\flow-sbx-image-QxCpxu\\out:/c/Users/<user>/AppData/Local/Temp/flow-sbx-image-QxCpxu/out",
+      "C:\\Users\\<user>\\AppData\\Local\\DockerSandboxes\\sandboxes\\state\\agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "C:\\Users\\<user>\\AppData\\Local\\Temp\\flow-sbx-image-QxCpxu\\context",
+      "C:\\Users\\<user>\\AppData\\Local\\Temp\\flow-sbx-image-QxCpxu\\out"
+    ],
+    "cpus": 2,
+    "memory": "2g",
+    "memory_mib": 2048,
+    "created_at": "2026-12-22T15:41:49Z",
+    "effective_working_dir": "/c/Users/<user>/AppData/Local/Temp/flow-sbx-image-QxCpxu/context"
+  },
+  {
+    "name": "flow-sbx-image-builder-c35e4c24",
+    "id": "c79984c0-7805-4068-ae7d-46de579ec7df",
+    "agent": "claude",
+    "status": "stopped",
+    "last_used_at": "2026-12-22T15:43:20.0127777Z",
+    "mounts": [
+      "C:\\Users\\<user>\\AppData\\Local\\Temp\\flow-sbx-image-MipOG0\\context:/c/Users/<user>/AppData/Local/Temp/flow-sbx-image-MipOG0/context",
+      "C:\\Users\\<user>\\AppData\\Local\\Temp\\flow-sbx-image-MipOG0\\out:/c/Users/<user>/AppData/Local/Temp/flow-sbx-image-MipOG0/out",
+      "C:\\Users\\<user>\\AppData\\Local\\DockerSandboxes\\sandboxes\\state\\agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "C:\\Users\\<user>\\AppData\\Local\\Temp\\flow-sbx-image-MipOG0\\context",
+      "C:\\Users\\<user>\\AppData\\Local\\Temp\\flow-sbx-image-MipOG0\\out"
+    ],
+    "cpus": 2,
+    "memory": "2g",
+    "memory_mib": 2048,
+    "created_at": "2026-12-22T15:43:15Z",
+    "effective_working_dir": "/c/Users/<user>/AppData/Local/Temp/flow-sbx-image-MipOG0/context"
   }
 ]

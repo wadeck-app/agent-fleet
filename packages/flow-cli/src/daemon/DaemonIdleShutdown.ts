@@ -45,7 +45,9 @@ export class DaemonIdleShutdown {
 		private readonly stopPeriodicWork: () => void,
 		private readonly stopDaemon: () => Promise<void>,
 		/** FLOW_DAEMON_NO_IDLE_STOP=1: idleness never stops the daemon (no check, no grace stop, no watchdog). */
-		private readonly idleStopDisabled = false
+		private readonly idleStopDisabled = false,
+		/** Why it is disabled, for the log line. */
+		private readonly disabledBecause = 'FLOW_DAEMON_NO_IDLE_STOP=1'
 	) {}
 
 	/**
@@ -61,7 +63,7 @@ export class DaemonIdleShutdown {
 			writeDaemonLog(
 				this.logsDir,
 				'info',
-				'idle shutdown disabled by FLOW_DAEMON_NO_IDLE_STOP=1: the daemon only stops on flow stop, an update or a signal'
+				`idle shutdown disabled by ${this.disabledBecause}: the daemon only stops on flow stop, an update or a signal`
 			);
 			return;
 		}

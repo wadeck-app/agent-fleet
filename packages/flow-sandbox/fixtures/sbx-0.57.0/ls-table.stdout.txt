@@ -1,2 +1,4 @@
-SANDBOX                     AGENT   STATUS      PORTS   WORKSPACE                      CREATED
-<sandbox>   shell   ● running           /tmp/flow-sbx-capture-275D2h   3s
+SANDBOX                           AGENT    STATUS      PORTS   WORKSPACE                                                                                                                        CREATED
+<sandbox>         shell    ● running           C:\Users\<user>\AppData\Local\Temp\flow-sbx-capture-MHYZA1                                                                       4s
+flow-sbx-image-builder-48b67cae   claude   ○ stopped           C:\Users\<user>\AppData\Local\Temp\flow-sbx-image-QxCpxu\context, C:\Users\<user>\AppData\Local\Temp\flow-sbx-image-QxCpxu\out   1d
+flow-sbx-image-builder-c35e4c24   claude   ○ stopped           C:\Users\<user>\AppData\Local\Temp\flow-sbx-image-MipOG0\context, C:\Users\<user>\AppData\Local\Temp\flow-sbx-image-MipOG0\out   1d

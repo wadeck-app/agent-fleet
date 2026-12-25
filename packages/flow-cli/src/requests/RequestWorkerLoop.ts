@@ -127,6 +127,7 @@ export class RequestWorkerLoop {
 			const record: RequestRecord = { state: 'received', request, peer: document.peer };
 			await this.options.store.put(record);
 			await this.options.inbox.ack(document.handle);
+			this.options.log('info', `Request ${request.requestId} received from ${document.peer}: flow ${request.flow} of project ${request.project}`);
 			await this.advance(record, false);
 			return;
 		}
@@ -289,6 +290,7 @@ export class RequestWorkerLoop {
 	private async deliver(record: FinishedRecord): Promise<void> {
 		await this.options.outbox.send({ peer: record.peer, result: record.result });
 		await this.options.store.put({ state: 'delivered', request: record.request, peer: record.peer, result: record.result });
+		this.options.log('info', `Result of request ${record.request.requestId} (${record.result.status}) sent to ${record.peer}`);
 	}
 
 	private logFailure(what: string, error: unknown, fix: string): void {

@@ -62,6 +62,19 @@ The whole document is at most 16 KiB.
 - `by` is the worker machine name; `executionId` is the id shown by `flow history` there.
 - Every request gets exactly one final result; a duplicate request gets the same result again, never a second run.
 
+## Worker configuration (`config.yml`, section `requests`)
+
+Opt-in: with `enabled: false` the daemon reads no inbox. Any invalid value stops the daemon start with the key and the fix.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `requests.enabled` | `false` | Starts the request loop in the daemon. While on, the daemon never idle-stops. |
+| `requests.workerName` | none, required when enabled | This machine's name as known by `machine`; reported as `by`. No hostname fallback. |
+| `requests.pollSeconds` | `30` | Seconds between inbox reads. Whole number, at least 5. |
+| `requests.storeDir` | `<flow config dir>/requests` | Request records (idempotency memory). Absolute path or `~/...`. |
+
+A failing `machine` is logged in the daemon log (`Requests: ...`) and retried at the next poll; the daemon keeps running.
+
 ## Versioning
 
 A new optional field keeps `v: 1`. A change that removes or reinterprets a field is `v: 2`; a worker that does not know a version answers `refused`.

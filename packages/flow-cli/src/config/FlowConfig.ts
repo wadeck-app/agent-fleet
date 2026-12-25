@@ -182,6 +182,17 @@ export interface FlowConfigData {
 		 */
 		hostToolsUnderConfinedProfile: HostToolsMode | undefined;
 	};
+	/** Worker side of the flow requests received through `machine` (docs/flow-request-format.md). Opt-in. */
+	requests: {
+		/** Starts the request loop in the daemon. Default: false. Nothing runs, nothing is read, when false. */
+		enabled: boolean;
+		/** The name of this machine as known by `machine` (reported as `by`). Required when enabled; no hostname fallback. */
+		workerName: string | undefined;
+		/** Seconds between two reads of the inbox. Default: 30. Whole number, at least 5. */
+		pollSeconds: number;
+		/** Where the request records are kept. Default: undefined, read as `<flow config dir>/requests`. Absolute path or `~/...`. */
+		storeDir: string | undefined;
+	};
 }
 
 /**
@@ -217,6 +228,12 @@ const MAX_READINESS_ANSWER_SECONDS = 60;
 const MIN_NOT_READY_MAX_WAIT_SECONDS = 1;
 const MAX_NOT_READY_MAX_WAIT_SECONDS = 7200;
 
+/** Smallest `requests.pollSeconds`: each poll starts the `machine` program. */
+const MIN_REQUEST_POLL_SECONDS = 5;
+
+/** Keys accepted under `requests`. */
+const REQUESTS_KEYS: readonly string[] = ['enabled', 'workerName', 'pollSeconds', 'storeDir'];
+
 /** Keys accepted under `validation`. */
 const VALIDATION_KEYS: readonly string[] = ['hostToolsUnderConfinedProfile'];
 
@@ -246,6 +263,7 @@ export class FlowConfigLoader {
 		workspace: { retainDays: 30, maxWorkspaces: 50 },
 		opencode: { configAnthropic: undefined, configOpenai: undefined },
 		validation: { hostToolsUnderConfinedProfile: undefined },
+		requests: { enabled: false, workerName: undefined, pollSeconds: 30, storeDir: undefined },
 	};
 
 	/**
@@ -308,6 +326,16 @@ export class FlowConfigLoader {
 				workspace: { ...FlowConfigLoader.DEFAULT.workspace, ...loaded?.workspace },
 				// Taken as written (not spread): a scalar here must reach assertValidationSettings, not be turned into keys.
 				validation: loaded?.validation === undefined ? FlowConfigLoader.DEFAULT.validation : loaded.validation,
+				// A scalar here must reach assertRequestsSettings, not be turned into keys; unknown keys are kept for it to report.
+				requests: FlowConfigLoader.isMapping(loaded?.requests)
+					? {
+							...FlowConfigLoader.DEFAULT.requests,
+							...loaded.requests,
+							...(typeof loaded.requests.storeDir === 'string' ? { storeDir: expandHome(loaded.requests.storeDir) } : {}),
+						}
+					: loaded?.requests === undefined
+						? FlowConfigLoader.DEFAULT.requests
+						: loaded.requests,
 				opencode: {
 					...FlowConfigLoader.DEFAULT.opencode,
 					...loaded?.opencode,
@@ -326,7 +354,58 @@ export class FlowConfigLoader {
 		// Outside the try: a value out of range is not a parse problem to fall back from, it is a mistake to report.
 		FlowConfigLoader.assertWorkerRunEndSettings(merged, configFile);
 		FlowConfigLoader.assertValidationSettings(merged, configFile);
+		FlowConfigLoader.assertRequestsSettings(merged, configFile);
 		return merged;
+	}
+
+	private static isMapping(value: unknown): value is Record<string, unknown> {
+		return typeof value === 'object' && value !== null && !Array.isArray(value);
+	}
+
+	/**
+	 * @throws Error naming the key, the value and the fix: a request loop that silently does not start (or starts under a
+	 *         guessed name) would leave the requesters waiting for results nobody sends.
+	 */
+	private static assertRequestsSettings(config: FlowConfigData, configFile: string): void {
+		const section: unknown = config.requests;
+		if (!FlowConfigLoader.isMapping(section)) {
+			throw new Error(
+				`requests in "${configFile}" must be a mapping (accepted keys: ${REQUESTS_KEYS.join(', ')}), got ${JSON.stringify(section)}. Fix or remove the key.`
+			);
+		}
+		for (const key of Object.keys(section)) {
+			if (!REQUESTS_KEYS.includes(key)) {
+				throw new Error(
+					`requests.${key} in "${configFile}" is not a known setting (accepted keys: ${REQUESTS_KEYS.join(', ')}). Fix or remove the key.`
+				);
+			}
+		}
+		const { enabled, workerName, pollSeconds, storeDir } = config.requests;
+		if (typeof enabled !== 'boolean') {
+			throw new Error(
+				`requests.enabled in "${configFile}" must be true or false, got ${JSON.stringify(enabled)}. Fix or remove the key (default: false).`
+			);
+		}
+		if (workerName !== undefined && (typeof workerName !== 'string' || workerName.trim() === '')) {
+			throw new Error(
+				`requests.workerName in "${configFile}" must be a non-empty string (the machine name as known by "machine"), got ${JSON.stringify(workerName)}. Fix or remove the key.`
+			);
+		}
+		if (enabled && workerName === undefined) {
+			throw new Error(
+				`requests.enabled is true in "${configFile}" but requests.workerName is not set. Set requests.workerName to the name of this machine as known by "machine" (no hostname is guessed), or set requests.enabled to false.`
+			);
+		}
+		if (typeof pollSeconds !== 'number' || !Number.isInteger(pollSeconds) || pollSeconds < MIN_REQUEST_POLL_SECONDS) {
+			throw new Error(
+				`requests.pollSeconds in "${configFile}" must be a whole number of seconds, at least ${String(MIN_REQUEST_POLL_SECONDS)}, got ${JSON.stringify(pollSeconds)}. Fix or remove the key (default: 30).`
+			);
+		}
+		if (storeDir !== undefined && (typeof storeDir !== 'string' || !path.isAbsolute(storeDir))) {
+			throw new Error(
+				`requests.storeDir in "${configFile}" must be an absolute path (or start with ~/), got ${JSON.stringify(storeDir)}. Fix or remove the key (default: <flow config dir>/requests).`
+			);
+		}
 	}
 
 	/**

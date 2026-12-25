@@ -27,6 +27,8 @@ export interface DaemonShutdownSequenceDeps {
 	stopStalledSweep: () => void;
 	/** Releases the sleep inhibitor, if one was enabled. */
 	disposeSleepInhibitor: () => void;
+	/** Stops the request loop's polling, if one was enabled (a cycle in progress ends on its own). */
+	stopRequestLoop?: () => void;
 	/** Ends forked workers that ignored the request to exit, once the grace has passed. */
 	terminateForkedWorkers: (graceMs: number) => void;
 	/** The port the worker listener bound, or undefined if it never did. */
@@ -59,6 +61,7 @@ export class DaemonShutdownSequence {
 		this.deps.disposeIdleShutdown();
 		this.deps.stopStalledSweep();
 		this.deps.disposeSleepInhibitor();
+		this.deps.stopRequestLoop?.();
 		const runtime = this.deps.getRuntimeIfStarted();
 		runtime?.commandHandler.stopBackgroundWork();
 		// Every stop path releases the worker listener, not only the idle one. An open listener and

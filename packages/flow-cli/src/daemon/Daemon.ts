@@ -6,7 +6,10 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { getErrorMessage } from 'shared-common/utils/getErrorMessage';
 
+import { waitForCompletion } from '../cli/commands/ExecutionCompletionWaiter.js';
+import { NodeProcessRunner } from '../cli/commands/NodeProcessRunner.js';
 import { VERSION } from '../cli/version.js';
+import { RequestLoopRunner } from '../requests/RequestLoopRunner.js';
 import { type FlowConfig, FlowConfigLoader } from '../config/FlowConfig';
 import { flowConfigDir } from '../config/FlowConfigDir.js';
 import { PluginLoader } from '../config/PluginLoader.js';
@@ -50,6 +53,8 @@ import { WorkerRegistry } from './WorkerRegistry.js';
 import { WorkerSourceRegistry } from './WorkerSourceRegistry.js';
 import { WorkerTypeCatalog } from './WorkerTypeCatalog.js';
 import { WorkerTypeInstances } from './WorkerTypeInstances.js';
+import { DaemonRequestLoopFactory } from './DaemonRequestLoopFactory.js';
+import { DaemonRunGatewayPortsFactory } from './DaemonRunGatewayPortsFactory.js';
 import { createDaemonCommands } from './createDaemonCommands.js';
 import { loadFlowHooks } from './loadFlowHooks.js';
 import { resolveClaudePath } from './resolveClaudePath.js';
@@ -155,6 +160,8 @@ async function startOwningDaemon(
 	let updateCheckTimer: ReturnType<typeof setInterval> | undefined;
 	/** Only when `options.keepAwake` is not off; built by onStart, disposed at shutdown. */
 	let keepAwakeSources: KeepAwakeSources | undefined;
+	/** Only when `requests.enabled`; built and started by onStart, stopped at shutdown. Not a run: keep-awake ignores it. */
+	let requestLoop: RequestLoopRunner | undefined;
 
 	const startupTasks = new DaemonStartupTasks(logsDir, eventPublisher);
 	const shutdown = new DaemonShutdownSequence({
@@ -179,6 +186,9 @@ async function startOwningDaemon(
 		disposeSleepInhibitor: () => {
 			keepAwakeSources?.dispose();
 		},
+		stopRequestLoop: () => {
+			void requestLoop?.stop();
+		},
 		terminateForkedWorkers: graceMs => terminateForkedWorkers?.(graceMs),
 		getWorkerListenerPort: () => workerListener?.boundPort,
 	});
@@ -191,7 +201,9 @@ async function startOwningDaemon(
 			}
 		},
 		() => daemonHandle.stop('idle'),
-		options.idleStopDisabled ?? false
+		// A daemon that polls for requests must not idle-stop: nobody would be left to read the inbox.
+		(options.idleStopDisabled ?? false) || config.requests.enabled,
+		options.idleStopDisabled === true ? undefined : 'requests.enabled in config.yml (the daemon polls the request inbox)'
 	);
 	const stopWhenIdle = options.stopWhenIdle ?? true;
 	const workerMessages = new DaemonWorkerMessageHandler(
@@ -214,12 +226,14 @@ async function startOwningDaemon(
 
 	fs.mkdirSync(resolvedDaemonDir, { recursive: true, mode: 0o700 });
 
+	// One table for the IPC server and for the request loop, which calls `run` in-process (same guard against a stopping daemon).
+	const commands = guardRunAgainstStop(createDaemonCommands(config, getRuntime), idleShutdown);
 	const daemonHandle: DaemonHandle = await createDaemon({
 		configDir: resolvedDaemonDir,
 		appVersion: VERSION,
 		...(options.port !== undefined ? { port: options.port } : {}),
 		idleTimeout: null,
-		commands: guardRunAgainstStop(createDaemonCommands(config, getRuntime), idleShutdown),
+		commands,
 		health: () =>
 			buildDaemonHealth({
 				isIdle: () => idleShutdown.isIdle(),
@@ -450,6 +464,40 @@ async function startOwningDaemon(
 				// Worker messages are not the only moment a daemon can become idle (see IDLE_WATCHDOG_INTERVAL_MS).
 				if (stopWhenIdle) {
 					idleShutdown.startWatchdog(options.idleCheckIntervalMs ?? IDLE_WATCHDOG_INTERVAL_MS);
+				}
+
+				const requestSettings = config.requests;
+				if (requestSettings.enabled) {
+					const log = (level: 'info' | 'error', message: string): void => {
+						writeDaemonLog(logsDir, level, `Requests: ${message}`);
+					};
+					const loop = DaemonRequestLoopFactory.create({
+						settings: requestSettings,
+						configDir: resolvedDaemonDir,
+						processRunner: new NodeProcessRunner(),
+						gatewayPorts: DaemonRunGatewayPortsFactory.create({
+							configDir: resolvedDaemonDir,
+							registryDir: DaemonRunGatewayPortsFactory.defaultRegistryDir(),
+							runCommand: commands['run'] as (payload: unknown) => Promise<unknown>,
+							executionStore,
+							waitForEnd: executionId => waitForCompletion(executionId, resolvedDaemonDir, Number.POSITIVE_INFINITY),
+							now: () => new Date(),
+						}),
+						now: () => new Date(),
+						log,
+					});
+					requestLoop = loop;
+					loop.start();
+					log(
+						'info',
+						`started for worker "${String(requestSettings.workerName)}", polling every ${String(requestSettings.pollSeconds)}s; idle stop is off`
+					);
+				} else if (JSON.stringify(requestSettings) !== JSON.stringify(FlowConfigLoader.DEFAULT.requests)) {
+					writeDaemonLog(
+						logsDir,
+						'info',
+						'Requests: not started, requests.enabled is false although other requests.* keys are set in config.yml. Set requests.enabled to true to receive flow requests.'
+					);
 				}
 			},
 		},

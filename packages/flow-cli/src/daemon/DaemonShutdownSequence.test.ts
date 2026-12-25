@@ -14,7 +14,7 @@ vi.mock('./DaemonWorkerShutdown.js', async importOriginal => ({
 	shutDownWorkers,
 }));
 
-function build(overrides: { runtime?: DaemonRuntime; port?: number; flush?: () => Promise<void> } = {}) {
+function build(overrides: { runtime?: DaemonRuntime; port?: number; flush?: () => Promise<void>; withRequestLoop?: boolean } = {}) {
 	const calls: string[] = [];
 	const sequence = new DaemonShutdownSequence({
 		logsDir: 'logs',
@@ -26,6 +26,7 @@ function build(overrides: { runtime?: DaemonRuntime; port?: number; flush?: () =
 		disposeIdleShutdown: () => calls.push('idle'),
 		stopStalledSweep: () => calls.push('sweep'),
 		disposeSleepInhibitor: () => undefined,
+		...(overrides.withRequestLoop === true ? { stopRequestLoop: () => calls.push('requestLoop') } : {}),
 		terminateForkedWorkers: graceMs => calls.push(`terminate:${String(graceMs)}`),
 		getWorkerListenerPort: () => overrides.port,
 	});
@@ -43,6 +44,12 @@ describe('DaemonShutdownSequence', () => {
 		const { sequence, calls } = build();
 		sequence.run('idle');
 		expect(calls).toEqual(['updateCheck', 'idle', 'sweep', `terminate:${String(FORKED_WORKER_EXIT_GRACE_MS)}`]);
+	});
+
+	it('stops the request loop with the other background work when one is enabled', () => {
+		const { sequence, calls } = build({ withRequestLoop: true });
+		sequence.run('idle');
+		expect(calls).toEqual(['updateCheck', 'idle', 'sweep', 'requestLoop', `terminate:${String(FORKED_WORKER_EXIT_GRACE_MS)}`]);
 	});
 
 	it('logs who stopped the daemon except for idle, which logs its own line', () => {

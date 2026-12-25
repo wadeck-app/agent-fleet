@@ -6,15 +6,15 @@
       "name": "CLI binary",
       "status": "pass",
       "message": "found",
-      "detail": "/usr/bin/sbx",
+      "detail": "C:\\Users\\<user>\\AppData\\Local\\DockerSandboxes\\bin\\sbx.exe",
       "hint": ""
     },
     {
       "id": "binary-version",
       "name": "Binary version",
-      "status": "warn",
-      "message": "could not check for updates",
-      "detail": "unexpected status code: 403",
+      "status": "pass",
+      "message": "v0.57.0",
+      "detail": "",
       "hint": ""
     },
     {
@@ -22,7 +22,7 @@
       "name": "Host processes",
       "status": "pass",
       "message": "2 sbx, 0 containerd-shim-nerdbox-v1",
-      "detail": "sbx PID 1560728: /usr/bin/sbx\nsbx PID 1578750: /usr/bin/sbx",
+      "detail": "sbx PID 32912: C:\\Users\\<user>\\AppData\\Local\\DockerSandboxes\\bin\\sbx.exe\nsbx PID 33372: C:\\Users\\<user>\\AppData\\Local\\DockerSandboxes\\bin\\sbx.exe",
       "hint": ""
     },
     {
@@ -37,7 +37,7 @@
       "id": "daemon-diagnostics",
       "name": "Daemon diagnostics",
       "status": "pass",
-      "message": "collected (220747 bytes)",
+      "message": "collected (302547 bytes)",
       "detail": "",
       "hint": ""
     },
@@ -46,7 +46,7 @@
       "name": "Virtualization",
       "status": "pass",
       "message": "supported",
-      "detail": "/dev/kvm is accessible",
+      "detail": "WHvCapabilityCodeHypervisorPresent is true",
       "hint": ""
     },
     {
@@ -54,7 +54,7 @@
       "name": "mkfs.erofs",
       "status": "pass",
       "message": "found",
-      "detail": "/usr/libexec/mkfs.erofs, default block size 4096 bytes, guest kernel page size 4096 bytes",
+      "detail": "C:\\Users\\<user>\\AppData\\Local\\DockerSandboxes\\libexec\\mkfs.erofs.exe, default block size 4096 bytes, guest kernel page size 4096 bytes",
       "hint": ""
     },
     {
@@ -62,14 +62,14 @@
       "name": "mkfs.ext4",
       "status": "pass",
       "message": "found",
-      "detail": "/usr/libexec/mkfs.ext4, mke2fs 1.47.4 (6-Mar-2025)",
+      "detail": "C:\\Users\\<user>\\AppData\\Local\\DockerSandboxes\\libexec\\mkfs.ext4.exe, mke2fs 1.47.3 (8-Jul-2025)",
       "hint": ""
     },
     {
       "id": "root-user",
       "name": "Root user",
-      "status": "pass",
-      "message": "not running as root",
+      "status": "skip",
+      "message": "not applicable on this platform",
       "detail": "",
       "hint": ""
     },
@@ -93,8 +93,8 @@
       "id": "disk-space",
       "name": "Disk space",
       "status": "pass",
-      "message": "71.69GiB free",
-      "detail": "71.69GiB free of 97.87GiB on the state directory's volume",
+      "message": "1.705TiB free",
+      "detail": "1.705TiB free of 1.861TiB on the state directory's volume",
       "hint": ""
     },
     {
@@ -117,7 +117,7 @@
       "id": "version-match",
       "name": "Version match",
       "status": "pass",
-      "message": "v0.57.0 9d19048e5ee8fb0caeefbb564ec858260a6ce6dc (build 49778848696.1)",
+      "message": "v0.57.0 9d19048e5ee8fb0caeefbb564ec858260a6ce6dc (build 49776327632.1)",
       "detail": "",
       "hint": ""
     },
@@ -125,7 +125,7 @@
       "id": "socket",
       "name": "Socket",
       "status": "pass",
-      "message": "responsive",
+      "message": "path configured",
       "detail": "",
       "hint": ""
     },
@@ -141,7 +141,7 @@
       "id": "claude-desktop-ssh-shell",
       "name": "Claude Desktop SSH shell",
       "status": "skip",
-      "message": "only required on Windows",
+      "message": "local SSH not configured",
       "detail": "",
       "hint": ""
     },
@@ -157,22 +157,22 @@
       "id": "global-network-policy",
       "name": "Global network policy",
       "status": "pass",
-      "message": "initialized (balanced, modified)",
+      "message": "initialized (balanced)",
       "detail": "",
       "hint": ""
     },
     {
       "id": "tls-trust-store",
       "name": "TLS trust store",
-      "status": "skip",
-      "message": "no system verifier to override on linux",
-      "detail": "",
+      "status": "pass",
+      "message": "not overridden in this shell",
+      "detail": "A daemon started from another shell logs a warning at startup if its environment overrides it",
       "hint": ""
     }
   ],
   "summary": {
-    "pass": 16,
-    "warn": 1,
+    "pass": 17,
+    "warn": 0,
     "fail": 0,
     "skip": 4
   }

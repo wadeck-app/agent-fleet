@@ -1,4 +1,6 @@
-POLICY                                 SOURCE   APPLIES TO                          SUMMARY
-4cbd4957-72f4-4bd9-944d-f37c10607b95   local    sandbox:<sandbox>   network: 1 allow
-default-deny-all                       local    all                                 network: deny when no rule decides
-local-policy                           local    all                                 network: 195 allow; filesystem read: 1 allow; filesystem write: 1 allow
+POLICY                                 SOURCE   APPLIES TO                                SUMMARY
+253dc872-e5bd-493c-bf92-e226b1324762   kit      sandbox:flow-sbx-image-builder-c35e4c24   network: 8 allow
+d91ba07c-070a-4c20-bb77-3afe4aea3aef   kit      sandbox:flow-sbx-image-builder-48b67cae   network: 8 allow
+5102fd2e-2d93-401d-8008-7feae44b2e50   local    sandbox:<sandbox>         network: 1 allow
+default-deny-all                       local    all                                       network: deny when no rule decides
+local-policy                           local    all                                       network: 196 allow; filesystem read: 1 allow; filesystem write: 1 allow

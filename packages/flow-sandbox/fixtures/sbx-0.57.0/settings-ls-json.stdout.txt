@@ -478,9 +478,9 @@
     "description": "Allow sandboxes to list SSH agent keys and sign, but not add, remove or lock keys. Disabling blocks new agent connections; existing connections remain active. After enabling, restart the daemon, then restart sandboxes that started with forwarding disabled.",
     "key": "ssh.agentForwardingEnabled",
     "requires_restart": true,
-    "source": "override",
+    "source": "default",
     "type": "bool",
-    "value": false
+    "value": true
   },
   {
     "default": "",
