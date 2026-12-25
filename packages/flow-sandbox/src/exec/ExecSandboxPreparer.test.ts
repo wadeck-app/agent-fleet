@@ -176,6 +176,69 @@ describe('ExecSandboxPreparer', () => {
 		expect(Object.keys(model).some(name => name.startsWith('FLOW_BRIDGE'))).toBe(false);
 	});
 
+	it('writes no settings.json and no renew script without a renewer', async () => {
+		await preparer().prepare(SANDBOX, mounts);
+
+		expect(fs.existsSync(path.join(root, 'ws.meta', 'sessions', 'claude', 'settings.json'))).toBe(false);
+		const written = runtime.callsTo('exec').map(call => JSON.stringify(call.request));
+		expect(written.some(text => text.includes('renew-auth.sh'))).toBe(false);
+	});
+
+	describe('with a renewer configured', () => {
+		const settingsFile = (): string => path.join(root, 'ws.meta', 'sessions', 'claude', 'settings.json');
+
+		beforeEach(async () => {
+			await endpoint.stop();
+			endpoint = new HostCredentialEndpoint({
+				source: { export: () => Promise.resolve(DOCUMENT) },
+				renewer: { renew: () => Promise.resolve(undefined) },
+				profiles: { claude: 'host-profile', codex: 'host-codex', opencode: 'host-opencode' },
+				log,
+				wallClock: () => new Date(),
+			});
+			await endpoint.start();
+		});
+
+		it('installs the renew script and creates settings.json with awsAuthRefresh for the claude alias', async () => {
+			await preparer().prepare(SANDBOX, mounts);
+
+			expect(JSON.parse(fs.readFileSync(settingsFile(), 'utf8'))).toEqual({
+				awsAuthRefresh: '/home/agent/.flow-credentials/renew-auth.sh claude',
+			});
+			const written = runtime.callsTo('exec').map(call => JSON.stringify(call.request));
+			expect(written.some(text => text.includes('renew-auth.sh'))).toBe(true);
+		});
+
+		it('merges into an existing settings.json of the session store without clobbering its keys', async () => {
+			fs.mkdirSync(path.dirname(settingsFile()), { recursive: true });
+			fs.writeFileSync(settingsFile(), JSON.stringify({ model: 'x', env: { A: '1' } }));
+
+			await preparer().prepare(SANDBOX, mounts);
+
+			expect(JSON.parse(fs.readFileSync(settingsFile(), 'utf8'))).toEqual({
+				model: 'x',
+				env: { A: '1' },
+				awsAuthRefresh: '/home/agent/.flow-credentials/renew-auth.sh claude',
+			});
+		});
+
+		it('warns and keeps an awsAuthRefresh the operator already set', async () => {
+			fs.mkdirSync(path.dirname(settingsFile()), { recursive: true });
+			fs.writeFileSync(settingsFile(), JSON.stringify({ awsAuthRefresh: 'my-login' }));
+
+			await preparer().prepare(SANDBOX, mounts);
+
+			expect(JSON.parse(fs.readFileSync(settingsFile(), 'utf8'))).toEqual({ awsAuthRefresh: 'my-login' });
+			expect(log.text()).toContain('already sets awsAuthRefresh to another command');
+		});
+
+		it('writes no claude settings for a codex first tool', async () => {
+			await preparer().prepare(SANDBOX, mounts, 'codex');
+
+			expect(fs.existsSync(settingsFile())).toBe(false);
+		});
+	});
+
 	it('does not copy the proxy variables (sbx exec keeps the sandbox environment)', async () => {
 		const prepared = await preparer().prepare(SANDBOX, mounts);
 		expect(Object.keys(prepared.envFor('model', 'claude')).some(name => /proxy/i.test(name))).toBe(false);

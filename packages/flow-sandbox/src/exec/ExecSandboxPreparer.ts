@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
+import { ClaudeAuthRefreshSettings } from '../ClaudeAuthRefreshSettings';
 import { CodexBedrockSettings } from '../CodexBedrockSettings';
 import { CredentialGlueInstaller } from '../CredentialGlueInstaller';
 import { describeError } from '../ErrorText';
@@ -93,6 +94,18 @@ export class ExecSandboxPreparer {
 			const store = stores.prepare(tool);
 			switch (tool) {
 				case 'claude':
+					// Only with a renewer configured: Claude runs this script when its credentials are expired (POST /renew on the host).
+					if (access.renewScriptPath !== undefined) {
+						const outcome = ClaudeAuthRefreshSettings.apply(
+							store.hostDirectory,
+							`${access.renewScriptPath} ${alias}`
+						);
+						if (outcome === 'kept-existing') {
+							options.log.warn(
+								`${path.join(store.hostDirectory, ClaudeAuthRefreshSettings.FILE)} already sets awsAuthRefresh to another command: kept, so Claude will not ask the host to renew an expired SSO session.`
+							);
+						}
+					}
 					return {
 						...access.env,
 						AWS_PROFILE: alias,

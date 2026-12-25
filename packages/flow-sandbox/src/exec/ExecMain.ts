@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { AwsCliStub } from '../AwsCliStub';
-import { AwsCredentialExporter, type CredentialSource } from '../AwsCredentialExporter';
+import { AwsCredentialExporter } from '../AwsCredentialExporter';
 import { CleanupStack } from '../CleanupStack';
 import { CrashGuard } from '../CrashGuard';
 import { HostCredentialEndpoint } from '../HostCredentialEndpoint';
@@ -126,10 +126,10 @@ export async function runExecWrapper(argv: readonly string[], env: NodeJS.Proces
 			...awsStub,
 			commandRunner: new EnvironmentCommandRunner(new NodeCommandRunner(), config.awsEnvironment),
 		});
-		// With a renewer configured (the ssoRenewCommand option), an expired SSO session is renewed once on demand, then the export retried.
-		const credentialSource: CredentialSource =
+		// The export is NOT wrapped with the renewer: the VM asks for a renewal (POST /renew, Claude's awsAuthRefresh hook), so the export and the readiness check stay check-only.
+		const renewer =
 			config.ssoRenewCommand.length === 0
-				? awsExporter
+				? undefined
 				: new RenewingCredentialSource({
 						inner: awsExporter,
 						commandRunner: new EnvironmentCommandRunner(new NodeCommandRunner(), config.awsEnvironment),
@@ -138,7 +138,8 @@ export async function runExecWrapper(argv: readonly string[], env: NodeJS.Proces
 						...(config.logFile === undefined ? {} : { logHint: config.logFile }),
 					});
 		const endpoint = new HostCredentialEndpoint({
-			source: credentialSource,
+			source: awsExporter,
+			...(renewer === undefined ? {} : { renewer }),
 			profiles: config.profiles.hostProfiles(),
 			log,
 			wallClock: () => new Date(),
@@ -251,7 +252,7 @@ export async function runExecWrapper(argv: readonly string[], env: NodeJS.Proces
 			workerLogs,
 			readinessCheck: new ProfileReadinessCheck({
 				aliases: config.profiles,
-				credentialSource,
+				credentialSource: awsExporter,
 				clock: new SystemClock(),
 				scheduler: new SystemScheduler(),
 				log: line => log.info(line),

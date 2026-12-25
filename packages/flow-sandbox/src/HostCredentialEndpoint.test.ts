@@ -10,6 +10,7 @@ import {
 	type CredentialSource,
 } from './AwsCredentialExporter';
 import { HostCredentialEndpoint, type HostCredentialEndpointOptions } from './HostCredentialEndpoint';
+import { RenewingCredentialSource } from './RenewingCredentialSource';
 import { failure, rejection } from './testing/ExpectedFailures';
 import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
 import { ScriptedCommandRunner } from './testing/ScriptedCommandRunner';
@@ -627,5 +628,225 @@ describe('HostCredentialEndpoint request limits', () => {
 
 		expect(Date.now() - startedAt).toBeLessThan(5000);
 		expect(answer).toMatch(/^HTTP\/1\.1 (400|408) /);
+	});
+});
+
+describe('HostCredentialEndpoint POST /renew', () => {
+	const expired = (): AwsCredentialError =>
+		new AwsCredentialError('sso-expired', 'The AWS SSO session of profile "host-claude" has expired.');
+
+	/** A source that fails with sso-expired until `renewed()` is called. */
+	function expiringSource(): CredentialSource & { renewed: () => void } {
+		let valid = false;
+		return {
+			renewed: () => (valid = true),
+			export: () => (valid ? Promise.resolve(DOCUMENT) : Promise.reject(expired())),
+		};
+	}
+
+	function post(port: number, secret: string, alias = 'claude'): Promise<HttpResult> {
+		return request(port, `/renew?profile=${alias}`, {
+			method: 'POST',
+			headers: { ...bearer(secret), 'Content-Length': '0' },
+		});
+	}
+
+	it('answers 404 when no renewer is configured (even for a granted secret), and the served text does not mention /renew', async () => {
+		const { endpoint, port } = await started();
+		const secret = endpoint.registerSandbox('box-1', ['claude']);
+
+		const result = await post(port, secret);
+		const wrongMethod = await request(port, '/renew?profile=claude', { headers: bearer(secret) });
+
+		expect(result.status).toBe(404);
+		expect(parse(result).error.code).toBe('renew-not-configured');
+		expect(parse(result).error.message).toContain('aws sso login');
+		expect(wrongMethod.status).toBe(404);
+		expect(parse(wrongMethod).error.message).not.toContain('/renew');
+		expect(endpoint.renewEnabled).toBe(false);
+	});
+
+	it('answers 200 renewed:false without running the renewer while the host session is valid', async () => {
+		const renew = vi.fn(() => Promise.resolve(undefined));
+		const { endpoint, port, source } = await started({ renewer: { renew } });
+		const secret = endpoint.registerSandbox('box-1', ['claude']);
+
+		const result = await post(port, secret);
+
+		expect(result.status).toBe(200);
+		expect(JSON.parse(result.body)).toEqual({ ok: true, renewed: false });
+		expect(renew).not.toHaveBeenCalled();
+		expect(source.exported).toEqual(['host-claude']);
+		expect(result.body).not.toContain(DOCUMENT.AccessKeyId);
+	});
+
+	it('runs the renewer for the HOST profile of the alias when the session is expired and answers 200 renewed:true', async () => {
+		const source = expiringSource();
+		const renew = vi.fn((_hostProfile: string) => {
+			source.renewed();
+			return Promise.resolve<string | undefined>(undefined);
+		});
+		const { endpoint, port, log } = await started({ source, renewer: { renew } });
+		const secret = endpoint.registerSandbox('box-1', ['claude']);
+
+		const result = await post(port, secret);
+
+		expect(result.status).toBe(200);
+		expect(JSON.parse(result.body)).toEqual({ ok: true, renewed: true });
+		expect(renew).toHaveBeenCalledTimes(1);
+		expect(renew).toHaveBeenCalledWith('host-claude');
+		expect(endpoint.renewEnabled).toBe(true);
+		expect(log.text()).toContain('renewal requested: sandbox=box-1 alias=claude');
+		expect(log.text()).not.toContain(secret);
+	});
+
+	it('answers 503 with the cause and the log path when the renewer failed', async () => {
+		const { endpoint, port } = await started({
+			source: expiringSource(),
+			renewer: {
+				renew: () => Promise.resolve('"/opt/sso" failed (exit code 1: no browser)'),
+				logHint: '/tmp/wrapper.log',
+			},
+		});
+		const secret = endpoint.registerSandbox('box-1', ['claude']);
+
+		const result = await post(port, secret);
+
+		expect(result.status).toBe(503);
+		expect(parse(result).error.code).toBe('sso-renewal-failed');
+		expect(parse(result).error.message).toContain('exit code 1: no browser');
+		expect(parse(result).error.message).toContain('(details: /tmp/wrapper.log)');
+	});
+
+	it('maps an export failure that is not an expiry to its usual status without running the renewer', async () => {
+		const renew = vi.fn(() => Promise.resolve(undefined));
+		const source: CredentialSource = {
+			export: () => Promise.reject(new AwsCredentialError('profile-not-found', 'No such profile.')),
+		};
+		const { endpoint, port } = await started({ source, renewer: { renew } });
+		const secret = endpoint.registerSandbox('box-1', ['claude']);
+
+		const result = await post(port, secret);
+
+		expect(result.status).toBe(500);
+		expect(parse(result).error.code).toBe('profile-not-found');
+		expect(renew).not.toHaveBeenCalled();
+	});
+
+	it('refuses like /credentials: 401 without a header, 403 for an unknown secret or an alias outside the set, 400 for a bad alias, 405 on the wrong method, 413 for a body', async () => {
+		const renew = vi.fn(() => Promise.resolve(undefined));
+		const { endpoint, port } = await started({ renewer: { renew } });
+		const secret = endpoint.registerSandbox('box-1', ['claude']);
+
+		const noHeader = await request(port, '/renew?profile=claude', {
+			method: 'POST',
+			headers: { 'Content-Length': '0' },
+		});
+		const unknown = await post(port, 'f'.repeat(64));
+		const outside = await post(port, secret, 'codex');
+		const bad = await post(port, secret, '..');
+		const credentialsByPost = await request(port, '/credentials?profile=claude', {
+			method: 'POST',
+			headers: bearer(secret),
+		});
+		const withBody = await request(port, '/renew?profile=claude', {
+			method: 'POST',
+			headers: { ...bearer(secret), 'Content-Length': '5' },
+			body: 'hello',
+		});
+
+		expect(noHeader.status).toBe(401);
+		expect(unknown.status).toBe(403);
+		expect(parse(unknown).error.code).toBe('unknown-secret');
+		expect(outside.status).toBe(403);
+		expect(parse(outside).error.code).toBe('alias-not-allowed');
+		expect(bad.status).toBe(400);
+		expect(credentialsByPost.status).toBe(405);
+		expect(parse(credentialsByPost).error.message).toContain('POST /renew');
+		expect(withBody.status).toBe(413);
+		expect(renew).not.toHaveBeenCalled();
+	});
+
+	it('answers 429 while the maximum number of renewals is waiting, then serves again', async () => {
+		let release: () => void = () => undefined;
+		const gate = new Promise<void>(resolve => {
+			release = resolve;
+		});
+		let renewalStarted: () => void = () => undefined;
+		const running = new Promise<void>(resolve => {
+			renewalStarted = resolve;
+		});
+		const source = expiringSource();
+		const renew = vi.fn(async () => {
+			renewalStarted();
+			await gate;
+			source.renewed();
+			return undefined;
+		});
+		const { endpoint, port } = await started({ source, renewer: { renew }, maxConcurrentExports: 1 });
+		const secret = endpoint.registerSandbox('box-1', ['claude']);
+
+		const slow = post(port, secret);
+		await running;
+		const busy = await post(port, secret);
+		release();
+		const first = await slow;
+
+		expect(busy.status).toBe(429);
+		expect(parse(busy).error.code).toBe('busy');
+		expect(first.status).toBe(200);
+	});
+
+	it('with the real runner, two simultaneous requests for one profile run the renewer once (single-flight, no shell, {profile} replaced)', async () => {
+		let release: () => void = () => undefined;
+		const gate = new Promise<void>(resolve => {
+			release = resolve;
+		});
+		const source = expiringSource();
+		const runner = new ScriptedCommandRunner([], async () => {
+			await gate;
+			source.renewed();
+			return { exitCode: 0, stdout: '', stderr: '' };
+		});
+		const renewer = new RenewingCredentialSource({
+			inner: source,
+			commandRunner: runner,
+			argv: ['/opt/sso', '--profile', '{profile}'],
+			log: new RecordingSandboxLog(),
+			logHint: '/tmp/wrapper.log',
+		});
+		const { endpoint, port } = await started({ source, renewer });
+		const secret = endpoint.registerSandbox('box-1', ['claude']);
+
+		const first = post(port, secret);
+		const second = post(port, secret);
+		await vi.waitFor(() => expect(runner.requests).toHaveLength(1));
+		release();
+		const results = await Promise.all([first, second]);
+
+		expect(results.map(result => result.status)).toEqual([200, 200]);
+		expect(runner.requests).toHaveLength(1);
+		expect(runner.requests[0]).toMatchObject({ command: '/opt/sso', args: ['--profile', 'host-claude'] });
+	});
+
+	it('answers 503 again within the backoff after a failed renewal, without starting the renewer again', async () => {
+		const runner = new ScriptedCommandRunner([{ exitCode: 1, stdout: '', stderr: 'no browser\n' }]);
+		const source = expiringSource();
+		const renewer = new RenewingCredentialSource({
+			inner: source,
+			commandRunner: runner,
+			argv: ['/opt/sso'],
+			log: new RecordingSandboxLog(),
+			logHint: '/tmp/wrapper.log',
+		});
+		const { endpoint, port } = await started({ source, renewer });
+		const secret = endpoint.registerSandbox('box-1', ['claude']);
+
+		const first = await post(port, secret);
+		const second = await post(port, secret);
+
+		expect([first.status, second.status]).toEqual([503, 503]);
+		expect(parse(second).error.message).toContain('not retried before 60 s');
+		expect(runner.requests).toHaveLength(1);
 	});
 });

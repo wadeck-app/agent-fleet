@@ -35,6 +35,8 @@ interface Renewal {
  * A failed renewal is remembered for `minIntervalAfterFailureMs`: the same refusal is answered at once, with its cause, instead of
  * starting the renewer again for every request. Without a renewer, nothing changes: the wrapper never logs in by itself.
  *
+ * ExecMain does not wrap the credential export with it any more: the VM asks for the renewal on demand (POST /renew of
+ * HostCredentialEndpoint, which calls `renew`); `export` stays for callers that want the decorator.
  * The renewer is an operator-configured command (a worker source option), never something a sandbox can name: the VM sends none.
  */
 export class RenewingCredentialSource implements CredentialSource {
@@ -71,8 +73,13 @@ export class RenewingCredentialSource implements CredentialSource {
 		}
 	}
 
-	/** undefined = renewed; a text = why not. */
-	private renew(hostProfile: string): Promise<string | undefined> {
+	/** Where the renewer output went (the wrapper log), for failure messages. */
+	get logHint(): string | undefined {
+		return this.options.logHint;
+	}
+
+	/** Runs the renewer once for the profile (single-flight, 60 s backoff after a failure). undefined = renewed; a text = why not. */
+	renew(hostProfile: string): Promise<string | undefined> {
 		const running = this.running.get(hostProfile);
 		if (running !== undefined) return running.promise;
 		const previous = this.failedAt.get(hostProfile);

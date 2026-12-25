@@ -21,9 +21,8 @@ export interface ProfileReadinessCheckOptions {
 /**
  * "Are you ready for this step?": a model step is ready when the credentials of its tool's host profile resolve
  * (`aws configure export-credentials`, through the injected source). The check itself starts nothing: it only calls the source.
- * With the ssoRenewCommand option the injected source is a RenewingCredentialSource, which runs the configured renewer once on an
- * expired session (the 8 s limit of a check does not cancel it: the next check finds the renewal done); without it the wrapper
- * never logs in by itself.
+ * The check never logs in and never renews: an expired session is reported as `sso-expired`. Renewal (ssoRenewCommand option) is
+ * asked on demand by the VM (POST /renew of HostCredentialEndpoint), not by this check.
  *
  * - A script step (no tool) is ready without any AWS call.
  * - A tool without alias makes `ProfileAliases.aliasFor` throw a SandboxError; it propagates unchanged (that

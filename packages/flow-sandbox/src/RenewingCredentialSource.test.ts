@@ -56,6 +56,18 @@ describe('RenewingCredentialSource', () => {
 		expect(log.text()).toContain('running the configured renewer');
 	});
 
+	it('renew() runs the renewer on its own (the on-demand route): undefined when renewed, the cause when not, and exposes the log hint', async () => {
+		const { source, runner } = build(scriptedSource([]), [OK, { exitCode: 2, stdout: '', stderr: 'denied' }]);
+
+		expect(await source.renew('p')).toBeUndefined();
+		expect(await source.renew('q')).toBe('"/opt/auto-aws-sso" failed (exit code 2: denied)');
+		expect(runner.requests.map(request => request.args)).toEqual([
+			['--profile', 'p', '--if-expired'],
+			['--profile', 'q', '--if-expired'],
+		]);
+		expect(source.logHint).toBe('/tmp/wrapper.log');
+	});
+
 	it('reports an expiry right after a successful renewal as is, without renewing again', async () => {
 		const inner = scriptedSource([expired(), expired()]);
 		const { source, runner } = build(inner, [OK]);

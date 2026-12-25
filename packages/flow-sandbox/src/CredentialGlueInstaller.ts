@@ -1,5 +1,6 @@
 import { AwsConfigFile } from './AwsConfigFile';
 import { CredentialProcessScript } from './CredentialProcessScript';
+import { RenewProcessScript } from './RenewProcessScript';
 import { SandboxError } from './SandboxError';
 import type { SandboxRuntime } from './SandboxRuntime';
 
@@ -8,6 +9,8 @@ export interface CredentialGlueRequest {
 	endpointPort: number;
 	aliases: readonly string[];
 	region: string;
+	/** Also install the `awsAuthRefresh` script (only when the endpoint serves POST /renew). */
+	renewScript?: boolean;
 }
 
 /** Where the glue lives in the VM and which variable points the AWS tools to it. */
@@ -16,13 +19,15 @@ export interface InstalledCredentialGlue {
 	awsConfigPath: string;
 	/** Environment for the tool process: `AWS_CONFIG_FILE` and `AWS_REGION`. The profile is chosen by the caller (`AWS_PROFILE`). */
 	env: Readonly<Record<string, string>>;
+	/** The `awsAuthRefresh` script (`<script> <alias>`); present only when `renewScript` was requested. */
+	renewScriptPath?: string;
 }
 
 const DEFAULT_DIRECTORY = '/home/agent/.flow-credentials';
 
 /**
- * Writes the two VM-side files of the credential path: the credential_process script (mode 0700) and the AWS
- * config file that uses it. They live under the VM home, NOT on a mount, so they are neither visible on the host
+ * Writes the VM-side files of the credential path: the credential_process script (mode 0700) and the AWS
+ * config file that uses it, plus the renew script (0700) when asked. They live under the VM home, NOT on a mount, so they are neither visible on the host
  * nor part of the run's files; they disappear with the sandbox and survive stop/start.
  */
 export class CredentialGlueInstaller {
@@ -37,13 +42,17 @@ export class CredentialGlueInstaller {
 		// Render first: nothing is written when the request is invalid.
 		const script = CredentialProcessScript.render(request.endpointPort);
 		const config = AwsConfigFile.render({ aliases: request.aliases, region: request.region, scriptPath });
+		const renewScriptPath = `${this.directory}/renew-auth.sh`;
+		const renewScript = request.renewScript === true ? RenewProcessScript.render(request.endpointPort) : undefined;
 
 		await this.write(request.sandbox, scriptPath, '0700', script);
 		await this.write(request.sandbox, awsConfigPath, '0600', config);
+		if (renewScript !== undefined) await this.write(request.sandbox, renewScriptPath, '0700', renewScript);
 		return {
 			scriptPath,
 			awsConfigPath,
 			env: { AWS_CONFIG_FILE: awsConfigPath, AWS_REGION: request.region },
+			...(renewScript === undefined ? {} : { renewScriptPath }),
 		};
 	}
 

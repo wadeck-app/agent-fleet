@@ -40,6 +40,8 @@ export interface CredentialAccessRequest {
 export interface CredentialAccess {
 	/** Environment for every tool process of the sandbox: the placeholder, `AWS_CONFIG_FILE` and `AWS_REGION`. Add `AWS_PROFILE=<alias>`. */
 	env: Readonly<Record<string, string>>;
+	/** VM path of the `awsAuthRefresh` script; present only when the endpoint serves POST /renew. */
+	renewScriptPath?: string;
 	/** Undoes `attach` on a sandbox that still exists. Not needed when the sandbox is removed (sbx drops its rules and secrets). */
 	detach(): Promise<void>;
 }
@@ -80,6 +82,7 @@ export class SandboxCredentialAccess {
 				endpointPort: endpoint.port,
 				aliases: request.aliases,
 				region: request.region,
+				renewScript: endpoint.renewEnabled,
 			});
 
 			await runtime.setSecret({
@@ -106,6 +109,7 @@ export class SandboxCredentialAccess {
 			let detached = false;
 			return {
 				env: { ...installed.env, [CREDENTIAL_TOKEN_VARIABLE]: placeholder },
+				...(installed.renewScriptPath === undefined ? {} : { renewScriptPath: installed.renewScriptPath }),
 				detach: async () => {
 					if (detached) return;
 					detached = true;

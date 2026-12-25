@@ -8,6 +8,7 @@ import { CredentialGlueInstaller } from './CredentialGlueInstaller';
 import { CredentialProcessScript } from './CredentialProcessScript';
 import { FakeClock } from './FakeClock';
 import { type FakeExecHandler, FakeSandboxRuntime } from './FakeSandboxRuntime';
+import { RenewProcessScript } from './RenewProcessScript';
 import { SandboxError } from './SandboxError';
 import type { ExecRequest } from './SandboxRuntime';
 import { BashRequirement } from './testing/BashRequirement';
@@ -67,6 +68,25 @@ describe('CredentialGlueInstaller', () => {
 			'[profile codex]\ncredential_process = /home/agent/.flow-credentials/credential-process.sh codex\n'
 		);
 		expect(seen.every(call => call.sandbox === 'box-1' && call.env === undefined)).toBe(true);
+	});
+
+	it('writes the renew script (0700) next to the credential script only when asked, and reports its path', async () => {
+		const seen: ExecRequest[] = [];
+		const runtime = await runtimeWith(execRequest => {
+			seen.push(execRequest);
+			return { exitCode: 0, stdout: '', stderr: '' };
+		});
+
+		const without = await new CredentialGlueInstaller(runtime).install(request);
+		const writtenWithout = seen.length;
+		const withRenew = await new CredentialGlueInstaller(runtime).install({ ...request, renewScript: true });
+
+		expect(without.renewScriptPath).toBeUndefined();
+		expect(writtenWithout).toBe(2);
+		expect(withRenew.renewScriptPath).toBe('/home/agent/.flow-credentials/renew-auth.sh');
+		expect(seen).toHaveLength(5);
+		expect(seen[4]?.command.slice(-2)).toEqual(['/home/agent/.flow-credentials/renew-auth.sh', '0700']);
+		expect(seen[4]?.stdin).toBe(RenewProcessScript.render(41234));
 	});
 
 	it('uses another directory when given one', async () => {
