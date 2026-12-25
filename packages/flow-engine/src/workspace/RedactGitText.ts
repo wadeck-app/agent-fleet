@@ -22,18 +22,15 @@ const AUTH_SCHEME_VALUE = /\b(basic|bearer)\s+[A-Za-z0-9+/=._~-]{8,}/gi;
 /** `password=...`, `token: ...`, `api_key=...`. */
 const NAMED_SECRET = /\b(password|passwd|secret|token|api[_-]?key)(\s*[:=]\s*)\S+/gi;
 
-/** Any long unbroken run of token characters; a plain hash (commit id) is not a secret and is kept. */
-const LONG_OPAQUE_RUN = /[A-Za-z0-9_+/=-]{40,}/g;
-const HASH = /^[0-9a-f]{40,64}$/i;
-
+// No catch-all on "long unbroken runs of token characters": it cannot tell a secret from a path, so it hid workspace
+// paths of 40+ characters (FLOW-89) while protecting nothing it could name. Only shapes that identify a secret are masked.
 function maskSecrets(line: string): string {
 	return line
 		.replace(URL_USERINFO, `$1${REPLACEMENT}@`)
 		.replace(KNOWN_TOKEN, REPLACEMENT)
 		.replace(AUTHORIZATION_HEADER, `$1${REPLACEMENT}`)
 		.replace(AUTH_SCHEME_VALUE, `$1 ${REPLACEMENT}`)
-		.replace(NAMED_SECRET, `$1$2${REPLACEMENT}`)
-		.replace(LONG_OPAQUE_RUN, run => (HASH.test(run) ? run : REPLACEMENT));
+		.replace(NAMED_SECRET, `$1$2${REPLACEMENT}`);
 }
 
 /**

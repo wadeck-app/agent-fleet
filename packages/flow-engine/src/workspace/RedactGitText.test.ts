@@ -17,7 +17,6 @@ describe('redactGitText', () => {
 		['http.extraheader: Authorization: Basic dXNlcjpwYXNzd29yZA==', 'dXNlcjpwYXNzd29yZA=='],
 		['Authorization: Bearer abc.def.ghi-123456', 'abc.def.ghi-123456'],
 		['password=hunter22 failed', 'hunter22'],
-		['key AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEf used', 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEf'],
 		['ssh://me:p@ss@host.example/repo.git', 'p@ss'],
 	])('removes the secret from %j', (input, secret) => {
 		const out = redactGitText(input);
@@ -34,6 +33,13 @@ describe('redactGitText', () => {
 	it('keeps commit hashes, which are not secrets', () => {
 		const sha = 'a'.repeat(40);
 		expect(redactGitText(`HEAD is now at ${sha} init`)).toContain(sha);
+	});
+
+	// A long path is not a secret: it must stay readable, the user has to know which folder is the problem (FLOW-89).
+	it.each([redactGitText, redactSecrets])('keeps a workspace path of more than 40 characters', redact => {
+		const dir = '/var/folders/02/lbrpvg8d7g74zvt627kb7gxc0000gn/T/run-waiting-fBwtbw/pool/ws-1';
+		expect(dir.length).toBeGreaterThan(40);
+		expect(redact(`Failed to allocate the workspace: ${dir} is gone`)).toContain(dir);
 	});
 
 	it('caps the number of lines and their length and says how many were dropped', () => {
