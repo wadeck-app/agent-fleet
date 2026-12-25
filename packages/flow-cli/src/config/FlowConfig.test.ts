@@ -447,15 +447,21 @@ describe('FlowConfigLoader.loadForDaemon - one config location (D#58)', () => {
 
 describe('FlowConfigLoader.load - requests', () => {
 	const load = (yamlText: string): ReturnType<typeof FlowConfigLoader.load> => FlowConfigLoader.load(writeConfig('requests.yaml', yamlText));
-	const enabled = 'requests:\n  enabled: true\n  workerName: mac-m2\n';
+	const enabled = 'requests:\n  enabled: true\n  workerName: mac-m2\n  coordinator: thinkcentre\n';
 
-	it('is off by default, with a 30 s poll and no worker name', () => {
-		expect(FlowConfigLoader.DEFAULT.requests).toEqual({ enabled: false, workerName: undefined, pollSeconds: 30, storeDir: undefined });
+	it('is off by default, with a 30 s poll, no worker name and no coordinator', () => {
+		expect(FlowConfigLoader.DEFAULT.requests).toEqual({
+			enabled: false,
+			workerName: undefined,
+			coordinator: undefined,
+			pollSeconds: 30,
+			storeDir: undefined,
+		});
 	});
 
 	it('reads every key', () => {
 		const config = load(`${enabled}  pollSeconds: 5\n  storeDir: ${JSON.stringify(path.join(tmpDir, 'store'))}\n`);
-		expect(config.requests).toEqual({ enabled: true, workerName: 'mac-m2', pollSeconds: 5, storeDir: path.join(tmpDir, 'store') });
+		expect(config.requests).toEqual({ enabled: true, workerName: 'mac-m2', coordinator: 'thinkcentre', pollSeconds: 5, storeDir: path.join(tmpDir, 'store') });
 	});
 
 	it('expands a leading ~ in storeDir', () => {
@@ -471,7 +477,11 @@ describe('FlowConfigLoader.load - requests', () => {
 		['an unknown key', 'requests:\n  poll: 5\n', 'requests.poll in'],
 		['a non-boolean enabled', 'requests:\n  enabled: "yes"\n', 'requests.enabled in'],
 		['enabled without workerName', 'requests:\n  enabled: true\n', 'requests.workerName is not set'],
-		['a blank workerName', 'requests:\n  workerName: " "\n', 'requests.workerName in'],
+		['enabled without coordinator', 'requests:\n  enabled: true\n  workerName: mac-m2\n', 'requests.coordinator is not set'],
+		['a blank coordinator', 'requests:\n  coordinator: " "\n', 'requests.coordinator in'],
+		['a coordinator starting with a dash', 'requests:\n  coordinator: "-x"\n', 'requests.coordinator in'],
+		['a non-string coordinator', 'requests:\n  coordinator: 7\n', 'requests.coordinator in'],
+		['a blank workerName','requests:\n  workerName: " "\n', 'requests.workerName in'],
 		['a non-string workerName', 'requests:\n  workerName: 12\n', 'requests.workerName in'],
 		['a pollSeconds below 5', `${enabled}  pollSeconds: 4\n`, 'requests.pollSeconds in'],
 		['a fractional pollSeconds', `${enabled}  pollSeconds: 5.5\n`, 'requests.pollSeconds in'],

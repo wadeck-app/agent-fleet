@@ -115,6 +115,32 @@ describe('RequestLoopRunner', () => {
 		expect(processOnce).toHaveBeenCalledTimes(0);
 	});
 
+	it('publishes the availability after each process, in the same cycle', async () => {
+		const publish = vi.fn(() => {
+			journal.push('publish');
+			return Promise.resolve();
+		});
+		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, availability: { publish }, pollMs: 1000, log });
+		runner.start();
+		await vi.advanceTimersByTimeAsync(1000);
+
+		expect(journal).toEqual(['recover', 'process', 'publish', 'process', 'publish']);
+		await runner.stop();
+	});
+
+	it('logs a failing publication with a fix about the coordinator and keeps cycling', async () => {
+		const publish = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error('unknown peer'));
+		publish.mockResolvedValue();
+		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, availability: { publish }, pollMs: 1000, log });
+		runner.start();
+		await vi.advanceTimersByTimeAsync(1000);
+
+		expect(log).toHaveBeenCalledTimes(1);
+		expect(log).toHaveBeenCalledWith('error', expect.stringMatching(/Availability publication failed: unknown peer.*Fix: check requests\.coordinator/));
+		expect(publish).toHaveBeenCalledTimes(2);
+		await runner.stop();
+	});
+
 	it('refuses to start twice', () => {
 		const runner = makeRunner();
 		runner.start();

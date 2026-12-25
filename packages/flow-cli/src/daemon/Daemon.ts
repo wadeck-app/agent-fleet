@@ -9,6 +9,7 @@ import { getErrorMessage } from 'shared-common/utils/getErrorMessage';
 import { waitForCompletion } from '../cli/commands/ExecutionCompletionWaiter.js';
 import { NodeProcessRunner } from '../cli/commands/NodeProcessRunner.js';
 import { VERSION } from '../cli/version.js';
+import { RegistryWorkerCatalog } from '../requests/RegistryWorkerCatalog.js';
 import { RequestLoopRunner } from '../requests/RequestLoopRunner.js';
 import { type FlowConfig, FlowConfigLoader } from '../config/FlowConfig';
 import { flowConfigDir } from '../config/FlowConfigDir.js';
@@ -483,6 +484,9 @@ async function startOwningDaemon(
 							waitForEnd: executionId => waitForCompletion(executionId, resolvedDaemonDir, Number.POSITIVE_INFINITY),
 							now: () => new Date(),
 						}),
+						catalog: new RegistryWorkerCatalog(DaemonRunGatewayPortsFactory.defaultRegistryDir()),
+						capacity: config.queue.concurrency,
+						version: VERSION,
 						now: () => new Date(),
 						log,
 					});
@@ -490,7 +494,7 @@ async function startOwningDaemon(
 					loop.start();
 					log(
 						'info',
-						`started for worker "${String(requestSettings.workerName)}", polling every ${String(requestSettings.pollSeconds)}s; idle stop is off`
+						`started for worker "${String(requestSettings.workerName)}" (coordinator "${String(requestSettings.coordinator)}"), polling every ${String(requestSettings.pollSeconds)}s; idle stop is off`
 					);
 				} else if (JSON.stringify(requestSettings) !== JSON.stringify(FlowConfigLoader.DEFAULT.requests)) {
 					writeDaemonLog(

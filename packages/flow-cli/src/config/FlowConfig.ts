@@ -188,6 +188,8 @@ export interface FlowConfigData {
 		enabled: boolean;
 		/** The name of this machine as known by `machine` (reported as `by`). Required when enabled; no hostname fallback. */
 		workerName: string | undefined;
+		/** The machine that dispatches requests and receives this worker's registration and presence. Required when enabled; no default. */
+		coordinator: string | undefined;
 		/** Seconds between two reads of the inbox. Default: 30. Whole number, at least 5. */
 		pollSeconds: number;
 		/** Where the request records are kept. Default: undefined, read as `<flow config dir>/requests`. Absolute path or `~/...`. */
@@ -232,7 +234,7 @@ const MAX_NOT_READY_MAX_WAIT_SECONDS = 7200;
 const MIN_REQUEST_POLL_SECONDS = 5;
 
 /** Keys accepted under `requests`. */
-const REQUESTS_KEYS: readonly string[] = ['enabled', 'workerName', 'pollSeconds', 'storeDir'];
+const REQUESTS_KEYS: readonly string[] = ['enabled', 'workerName', 'coordinator', 'pollSeconds', 'storeDir'];
 
 /** Keys accepted under `validation`. */
 const VALIDATION_KEYS: readonly string[] = ['hostToolsUnderConfinedProfile'];
@@ -263,7 +265,7 @@ export class FlowConfigLoader {
 		workspace: { retainDays: 30, maxWorkspaces: 50 },
 		opencode: { configAnthropic: undefined, configOpenai: undefined },
 		validation: { hostToolsUnderConfinedProfile: undefined },
-		requests: { enabled: false, workerName: undefined, pollSeconds: 30, storeDir: undefined },
+		requests: { enabled: false, workerName: undefined, coordinator: undefined, pollSeconds: 30, storeDir: undefined },
 	};
 
 	/**
@@ -380,7 +382,7 @@ export class FlowConfigLoader {
 				);
 			}
 		}
-		const { enabled, workerName, pollSeconds, storeDir } = config.requests;
+		const { enabled, workerName, coordinator, pollSeconds, storeDir } = config.requests;
 		if (typeof enabled !== 'boolean') {
 			throw new Error(
 				`requests.enabled in "${configFile}" must be true or false, got ${JSON.stringify(enabled)}. Fix or remove the key (default: false).`
@@ -394,6 +396,16 @@ export class FlowConfigLoader {
 		if (enabled && workerName === undefined) {
 			throw new Error(
 				`requests.enabled is true in "${configFile}" but requests.workerName is not set. Set requests.workerName to the name of this machine as known by "machine" (no hostname is guessed), or set requests.enabled to false.`
+			);
+		}
+		if (coordinator !== undefined && (typeof coordinator !== 'string' || coordinator.trim() === '' || coordinator.startsWith('-'))) {
+			throw new Error(
+				`requests.coordinator in "${configFile}" must be a non-empty machine name not starting with "-", got ${JSON.stringify(coordinator)}. Fix or remove the key.`
+			);
+		}
+		if (enabled && coordinator === undefined) {
+			throw new Error(
+				`requests.enabled is true in "${configFile}" but requests.coordinator is not set. Set requests.coordinator to the name, as known by "machine", of the machine that dispatches requests (it receives the registration and presence of this worker), or set requests.enabled to false.`
 			);
 		}
 		if (typeof pollSeconds !== 'number' || !Number.isInteger(pollSeconds) || pollSeconds < MIN_REQUEST_POLL_SECONDS) {

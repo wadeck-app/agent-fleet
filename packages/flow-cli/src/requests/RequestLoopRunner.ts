@@ -4,6 +4,8 @@ export interface RequestLoopRunnerOptions {
 	loop: Pick<RequestWorkerLoop, 'recover' | 'process'>;
 	/** Pause between the end of a cycle and the start of the next one. */
 	pollMs: number;
+	/** Called after each `process()` (the held requests are then up to date); failures are logged and survived. */
+	availability?: { publish(): Promise<void> };
 	log: RequestLog;
 }
 
@@ -51,6 +53,14 @@ export class RequestLoopRunner {
 			return;
 		}
 		await this.attempt('Request cycle failed', () => this.options.loop.process());
+		const availability = this.options.availability;
+		if (availability !== undefined && !this.stopped) {
+			await this.attempt(
+				'Availability publication failed',
+				() => availability.publish(),
+				'check requests.coordinator (a machine known by "machine") and that every flows.yml of a registered project is readable'
+			);
+		}
 		if (this.stopped) {
 			return;
 		}
@@ -62,12 +72,16 @@ export class RequestLoopRunner {
 		this.timer.unref();
 	}
 
-	private async attempt(what: string, task: () => Promise<void>): Promise<void> {
+	private async attempt(
+		what: string,
+		task: () => Promise<void>,
+		fix = 'check that the "machine" CLI works ("machine --version") and the request store is readable'
+	): Promise<void> {
 		try {
 			await task();
 		} catch (error) {
 			const cause = error instanceof Error ? error.message : String(error);
-			this.options.log('error', `${what}: ${cause}. Fix: check that the "machine" CLI works ("machine --version") and the request store is readable; the next cycle retries in ${String(Math.round(this.options.pollMs / 1000))}s.`);
+			this.options.log('error', `${what}: ${cause}. Fix: ${fix}; the next cycle retries in ${String(Math.round(this.options.pollMs / 1000))}s.`);
 		}
 	}
 }
