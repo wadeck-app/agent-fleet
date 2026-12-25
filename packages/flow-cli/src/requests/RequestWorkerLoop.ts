@@ -116,7 +116,7 @@ export class RequestWorkerLoop {
 			by: this.options.workerName,
 			finishedAt: this.options.now().toISOString(),
 		});
-		await this.options.outbox.send(result);
+		await this.options.outbox.send({ peer: document.peer, result });
 		await this.options.inbox.ack(document.handle);
 		this.options.log('info', `Request ${error.requestId} refused: ${error.reason}`);
 	}
@@ -124,7 +124,7 @@ export class RequestWorkerLoop {
 	private async accept(document: InboxDocument, request: FlowRequest): Promise<void> {
 		const existing = await this.options.store.get(request.requestId);
 		if (existing === undefined) {
-			const record: RequestRecord = { state: 'received', request };
+			const record: RequestRecord = { state: 'received', request, peer: document.peer };
 			await this.options.store.put(record);
 			await this.options.inbox.ack(document.handle);
 			await this.advance(record, false);
@@ -151,7 +151,7 @@ export class RequestWorkerLoop {
 		try {
 			switch (record.state) {
 				case 'received':
-					await this.startRun(record.request);
+					await this.startRun(record.request, record.peer);
 					return;
 				case 'running':
 					await this.resumeRunning(record);
@@ -161,7 +161,7 @@ export class RequestWorkerLoop {
 					return;
 				case 'delivered':
 					if (resendDelivered) {
-						await this.options.outbox.send(record.result);
+						await this.options.outbox.send({ peer: record.peer, result: record.result });
 					}
 					return;
 				default:
@@ -172,7 +172,7 @@ export class RequestWorkerLoop {
 		}
 	}
 
-	private async startRun(request: FlowRequest): Promise<void> {
+	private async startRun(request: FlowRequest, peer: string): Promise<void> {
 		let started: { executionId: string };
 		try {
 			started = await this.options.gateway.start({
@@ -186,12 +186,12 @@ export class RequestWorkerLoop {
 		} catch (error) {
 			if (error instanceof RunStartError) {
 				this.options.log('info', `Request ${request.requestId} refused (${error.kind}): ${error.reason}`);
-				await this.finish(request, 'refused', `${error.reason} Fix: ${error.fix}`, undefined);
+				await this.finish(request, peer, 'refused', `${error.reason} Fix: ${error.fix}`, undefined);
 				return;
 			}
 			throw error;
 		}
-		const running: RunningRecord = { state: 'running', request, executionId: started.executionId };
+		const running: RunningRecord = { state: 'running', request, peer, executionId: started.executionId };
 		await this.options.store.put(running);
 		this.watch(running);
 	}
@@ -212,6 +212,7 @@ export class RequestWorkerLoop {
 				);
 				await this.finish(
 					record.request,
+					record.peer,
 					'failed',
 					`Run ${record.executionId} is unknown to the worker after a restart; it was not restarted, to avoid a second run. Submit again with a new requestId if still needed.`,
 					record.executionId,
@@ -241,11 +242,12 @@ export class RequestWorkerLoop {
 		const executionId = record.executionId;
 		switch (end.status) {
 			case 'completed':
-				await this.finish(record.request, 'completed', `Run ${executionId} completed.`, executionId, end.outputs);
+				await this.finish(record.request, record.peer, 'completed', `Run ${executionId} completed.`, executionId, end.outputs);
 				return;
 			case 'failed':
 				await this.finish(
 					record.request,
+					record.peer,
 					'failed',
 					end.lastError ?? `Run ${executionId} failed and reported no error message; see flow history on ${this.options.workerName}.`,
 					executionId,
@@ -253,7 +255,7 @@ export class RequestWorkerLoop {
 				);
 				return;
 			case 'cancelled':
-				await this.finish(record.request, 'cancelled', `Run ${executionId} was cancelled.`, executionId, end.outputs);
+				await this.finish(record.request, record.peer, 'cancelled', `Run ${executionId} was cancelled.`, executionId, end.outputs);
 				return;
 			default:
 				throw new Error(`Unknown run end status ${String((end as { status: unknown }).status)}`);
@@ -263,6 +265,7 @@ export class RequestWorkerLoop {
 	/** Stores the result BEFORE sending it, so a failed send never loses it. */
 	private async finish(
 		request: FlowRequest,
+		peer: string,
 		status: ResultStatus,
 		comment: string,
 		executionId: string | undefined,
@@ -278,14 +281,14 @@ export class RequestWorkerLoop {
 			by: this.options.workerName,
 			finishedAt: this.options.now().toISOString(),
 		});
-		const finished: FinishedRecord = { state: 'finished', request, result };
+		const finished: FinishedRecord = { state: 'finished', request, peer, result };
 		await this.options.store.put(finished);
 		await this.deliver(finished);
 	}
 
 	private async deliver(record: FinishedRecord): Promise<void> {
-		await this.options.outbox.send(record.result);
-		await this.options.store.put({ state: 'delivered', request: record.request, result: record.result });
+		await this.options.outbox.send({ peer: record.peer, result: record.result });
+		await this.options.store.put({ state: 'delivered', request: record.request, peer: record.peer, result: record.result });
 	}
 
 	private logFailure(what: string, error: unknown, fix: string): void {

@@ -25,7 +25,7 @@ What a requester (for example the task tool on a coordinator) asks of flow, and 
 | `requestId` | 1 to 64 chars `[A-Za-z0-9._-]`, chosen by the requester. The same id is the same request: flow starts at most one run for it and resends the same result. |
 | `flow` | A flow id, optionally `id@x.y.z`. The requester picks the flow; flow never maps a task type to a flow. |
 | `project` | Name or id of a project registered on the worker. The flow is looked up there. |
-| `params` | Flat object, string values only: they are the run inputs. Unknown keys are refused by the flow's own input check. |
+| `params` | Flat object, string values only: they are the run inputs. The daemon does not check them when it accepts the run: a missing required input ends the run as `failed`, not `refused`. |
 | `requester` | Free text, at most 80 chars, recorded in the run origin. |
 | `ref` | Opaque object the requester wants back unchanged. At most 1 KiB. |
 | `createdAt` | ISO 8601 UTC. |
@@ -54,10 +54,10 @@ The whole document is at most 16 KiB.
 | `completed` | The run ended `completed`. |
 | `failed` | The run ended `failed`; `comment` carries its last error. |
 | `cancelled` | The run was cancelled. |
-| `refused` | No run was started: unknown `v`, malformed document, unknown flow, unknown project, missing input. `comment` names the cause and the fix. `executionId` is absent. |
+| `refused` | No run was started: unknown `v`, malformed document, unknown flow, unknown project. `comment` names the cause and the fix. `executionId` is absent. |
 
 - `comment` is at most 2000 chars and always says what happened; a failure is never silent.
-- `outputs` is optional, string values, at most 8 KiB in total.
+- `outputs` is optional, string values, at most 8 KiB in total. Today the daemon does not keep a run's outputs, so a worker sends none.
 - A document whose `requestId` cannot be read gets no result: flow logs it with the cause.
 - `by` is the worker machine name; `executionId` is the id shown by `flow history` there.
 - Every request gets exactly one final result; a duplicate request gets the same result again, never a second run.

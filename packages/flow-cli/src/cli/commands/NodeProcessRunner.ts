@@ -10,7 +10,12 @@ export interface ProcessResult {
 /** Spawns a program and collects its output; injected so tests never start a real process. */
 export interface ProcessRunner {
 	/** Rejects with a ProgramNotFoundError when the program cannot be found. */
-	run(program: string, args: string[]): Promise<ProcessResult>;
+	run(program: string, args: string[], options?: ProcessRunOptions): Promise<ProcessResult>;
+}
+
+export interface ProcessRunOptions {
+	/** Text written to the program stdin, then closed. Without it stdin is closed immediately. */
+	stdin?: string;
 }
 
 export class ProgramNotFoundError extends Error {
@@ -30,7 +35,7 @@ const WINDOWS_SHELL_METACHARACTERS = /["%^&|<>()!\r\n]/;
 export class NodeProcessRunner implements ProcessRunner {
 	constructor(private readonly platform: NodeJS.Platform = process.platform) {}
 
-	run(program: string, args: string[]): Promise<ProcessResult> {
+	run(program: string, args: string[], runOptions: ProcessRunOptions = {}): Promise<ProcessResult> {
 		const useShell = this.platform === 'win32';
 		if (useShell) {
 			for (const argument of [program, ...args]) {
@@ -45,9 +50,10 @@ export class NodeProcessRunner implements ProcessRunner {
 		}
 		const finalArgs = useShell ? args.map(argument => (/\s/.test(argument) ? `"${argument}"` : argument)) : args;
 		return new Promise((resolve, reject) => {
-			const options: { windowsHide: true; stdio: ['ignore', 'pipe', 'pipe'] } = {
+			const stdinMode: 'pipe' | 'ignore' = runOptions.stdin === undefined ? 'ignore' : 'pipe';
+			const options: { windowsHide: true; stdio: ['pipe' | 'ignore', 'pipe', 'pipe'] } = {
 				windowsHide: true,
-				stdio: ['ignore', 'pipe', 'pipe'],
+				stdio: [stdinMode, 'pipe', 'pipe'],
 			};
 			// One command line for cmd.exe (arguments were checked and quoted above), so node does not warn about unescaped shell arguments.
 			const child = useShell
@@ -56,10 +62,16 @@ export class NodeProcessRunner implements ProcessRunner {
 						shell: true,
 					})
 				: spawn(program, finalArgs, options);
+			if (runOptions.stdin !== undefined) {
+				// A program that exits before reading everything breaks the pipe: its exit code and stderr (reported below) tell why.
+				child.stdin?.on('error', () => undefined);
+				child.stdin?.end(runOptions.stdin);
+			}
 			const out: Buffer[] = [];
 			const err: Buffer[] = [];
-			child.stdout.on('data', (chunk: Buffer) => out.push(chunk));
-			child.stderr.on('data', (chunk: Buffer) => err.push(chunk));
+			// Both streams are 'pipe' in the options above; the union stdio type only makes them nullable for the compiler.
+			child.stdout?.on('data', (chunk: Buffer) => out.push(chunk));
+			child.stderr?.on('data', (chunk: Buffer) => err.push(chunk));
 			child.on('error', (error: NodeJS.ErrnoException) => {
 				reject(error.code === 'ENOENT' ? new ProgramNotFoundError(program) : error);
 			});

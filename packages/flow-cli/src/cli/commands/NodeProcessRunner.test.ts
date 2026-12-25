@@ -13,6 +13,14 @@ describe('NodeProcessRunner', () => {
 		);
 	});
 
+	it('passes the stdin text to the program', async () => {
+		const script = 'process.stdin.pipe(process.stdout)';
+		// 'linux' = no cmd.exe, whose metacharacter check would refuse the parentheses of the script.
+		const result = await new NodeProcessRunner('linux').run(process.execPath, ['-e', script], { stdin: 'hello {"a":1}' });
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toBe('hello {"a":1}');
+	});
+
 	it.each(['a"b', 'a%PATH%', 'a&b', 'a|b', 'a^b', 'a<b', 'a>b', 'a(b', 'a!b', 'a\nb'])(
 		'refuses to hand %j to cmd.exe on Windows',
 		async argument => {

@@ -7,8 +7,8 @@ export class FakeRequestInbox implements RequestInbox {
 
 	constructor(private readonly journal?: string[]) {}
 
-	push(handle: string, raw: string): void {
-		this.pending.push({ handle, raw });
+	push(handle: string, raw: string, peer = 'requester-mac'): void {
+		this.pending.push({ handle, peer, raw });
 	}
 
 	async next(): Promise<InboxDocument[]> {

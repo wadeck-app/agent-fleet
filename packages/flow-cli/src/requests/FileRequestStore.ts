@@ -68,6 +68,9 @@ export class FileRequestStore implements RequestStore {
 		if (record === null || typeof record !== 'object' || !STATES.includes(String(record.state)) || typeof record.request?.requestId !== 'string') {
 			throw new Error(`Request record ${file} has an unknown shape. Fix: delete it, or update flow-cli if it was written by a newer version.`);
 		}
+		if (typeof record.peer !== 'string' || record.peer === '') {
+			throw new Error(`Request record ${file} has no peer (the machine the result goes back to). Fix: delete it (the requester will resend; check flow history for a run already started), or set "peer" to the requester machine name.`);
+		}
 		return record as RequestRecord;
 	}
 }

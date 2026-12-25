@@ -9,7 +9,7 @@ describe('InMemoryRequestStore', () => {
 	it('stores copies, journals saves, and can fail the next write', async () => {
 		const journal: string[] = [];
 		const store = new InMemoryRequestStore(journal);
-		const record = { state: 'received' as const, request };
+		const record = { state: 'received' as const, request, peer: 'mac-a' };
 		await store.put(record);
 		record.request.flow = 'mutated';
 		expect((await store.get('r1'))?.request.flow).toBe('f');
@@ -18,7 +18,7 @@ describe('InMemoryRequestStore', () => {
 		expect(journal).toEqual(['save:received']);
 
 		store.failNextPut();
-		await expect(store.put({ state: 'received', request })).rejects.toThrow(/simulated/);
-		await store.put({ state: 'received', request });
+		await expect(store.put({ state: 'received', request, peer: 'mac-a' })).rejects.toThrow(/simulated/);
+		await store.put({ state: 'received', request, peer: 'mac-a' });
 	});
 });

@@ -361,7 +361,7 @@ describe('RequestWorkerLoop', () => {
 
 		it('a crash between ack and start: the received record starts exactly one run', async () => {
 			const { gateway, store, outbox, makeLoop } = build();
-			await store.put({ state: 'received', request: storedRequest() });
+			await store.put({ state: 'received', request: storedRequest(), peer: 'stored-peer' });
 			const restarted = makeLoop();
 			await restarted.recover();
 			await restarted.recover();
@@ -373,7 +373,7 @@ describe('RequestWorkerLoop', () => {
 
 		it('a run unknown to the daemon is reported failed, not restarted', async () => {
 			const { gateway, store, outbox, errors, makeLoop } = build();
-			await store.put({ state: 'running', request: storedRequest(), executionId: 'exec-9' });
+			await store.put({ state: 'running', request: storedRequest(), peer: 'stored-peer', executionId: 'exec-9' });
 			await makeLoop().recover();
 			expect(gateway.startCalls).toHaveLength(0);
 			expect(outbox.sent[0]).toMatchObject({ status: 'failed', executionId: 'exec-9' });
@@ -386,10 +386,68 @@ describe('RequestWorkerLoop', () => {
 			await store.put({
 				state: 'finished',
 				request: storedRequest(),
+				peer: 'stored-peer',
 				result: { v: 1, kind: 'flow-result', requestId: 'k1', status: 'completed', comment: 'ok', executionId: 'e1', by: 'mac-m2', finishedAt: '2026-12-25T11:03:00Z' },
 			});
 			await makeLoop().process();
 			expect(outbox.sent).toHaveLength(1);
+		});
+	});
+
+	describe('peer', () => {
+		it('sends every result to the machine that sent the request, and stores it in the record', async () => {
+			const { inbox, outbox, gateway, store, loop } = build();
+			inbox.push('h1', document(), 'mac-a');
+			inbox.push('h2', document({ requestId: 'k2' }), 'mac-b');
+			await loop.process();
+			expect((await store.get('k1'))?.peer).toBe('mac-a');
+			expect((await store.get('k2'))?.peer).toBe('mac-b');
+			gateway.end('exec-2', COMPLETED);
+			gateway.end('exec-1', COMPLETED);
+			await loop.idle();
+			expect(outbox.sent.map((result, index) => [result.requestId, outbox.peers[index]]).sort()).toEqual([
+				['k1', 'mac-a'],
+				['k2', 'mac-b'],
+			]);
+		});
+
+		it('a refusal for an invalid document goes to the peer of that document', async () => {
+			const { inbox, outbox, loop } = build();
+			inbox.push('h1', document({ v: 2 }), 'mac-a');
+			await loop.process();
+			expect(outbox.peers).toEqual(['mac-a']);
+		});
+
+		it('a refusal at run start goes to the peer', async () => {
+			const { inbox, outbox, gateway, loop } = build();
+			gateway.startError = new RunStartError('unknown-flow', 'Flow unknown.', 'Fix it.');
+			inbox.push('h1', document(), 'mac-a');
+			await loop.process();
+			expect(outbox.peers).toEqual(['mac-a']);
+		});
+
+		it('a duplicate keeps the first peer: the resent result goes to it, not to the sender of the duplicate', async () => {
+			const { inbox, outbox, gateway, store, loop } = build();
+			inbox.push('h1', document(), 'mac-a');
+			await loop.process();
+			gateway.end('exec-1', COMPLETED);
+			await loop.idle();
+
+			inbox.push('h2', document(), 'mac-b');
+			await loop.process();
+			expect((await store.get('k1'))?.peer).toBe('mac-a');
+			expect(outbox.peers).toEqual(['mac-a', 'mac-a']);
+		});
+
+		it('recovery sends to the stored peer', async () => {
+			const { inbox, outbox, gateway, makeLoop, loop } = build();
+			inbox.push('h1', document(), 'mac-a');
+			await loop.process();
+			outbox.failNext();
+			gateway.end('exec-1', COMPLETED);
+			await loop.idle();
+			await makeLoop().recover();
+			expect(outbox.peers).toEqual(['mac-a']);
 		});
 	});
 });
