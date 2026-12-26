@@ -22,6 +22,7 @@ interface WorkerApplyOptions {
 	at?: string;
 	schema?: string;
 	entry?: string;
+	by?: string;
 	stdin?: boolean;
 }
 
@@ -45,6 +46,7 @@ export function registerWorkerApplyCommand(
 		.option('--at <iso>', 'ISO 8601 UTC date of the entry (the registration date; never read from a clock)')
 		.option('--schema <n>', 'Apply format of the command (current: 1)')
 		.option('--entry <id>', 'Id of the entry, the same on every machine')
+		.option('--by <id>', 'Identity of the proposer (letters, digits, ".", "_", "-"); the first register of a name binds it to this identity')
 		.option('--stdin', 'Read the registration from stdin (register only)')
 		.action(async (operation: string | undefined, options: WorkerApplyOptions) => {
 			let body: string | undefined;
@@ -62,6 +64,7 @@ export function registerWorkerApplyCommand(
 				at: options.at,
 				schema: options.schema,
 				entry: options.entry,
+				by: options.by,
 				body,
 			});
 			if (result.exitCode === WORKER_APPLY_EXIT.done) {

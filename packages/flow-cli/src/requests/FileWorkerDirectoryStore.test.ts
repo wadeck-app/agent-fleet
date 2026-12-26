@@ -98,4 +98,15 @@ describe('FileWorkerDirectoryStore', () => {
 		await store.put({ ...entry('a'), entry: 'p9' });
 		expect((await store.get('a'))?.entry).toBe('p9');
 	});
+
+	it('keeps `by` on the entry and on the removal mark; files written without it read as unbound', async () => {
+		await store.put({ ...entry('a'), by: 'uuid-a' });
+		expect((await store.get('a'))?.by).toBe('uuid-a');
+		await store.remove({ machine: 'a', at: '2026-12-25T12:00:00Z', entry: 'u1', by: 'uuid-a' });
+		expect(await store.getRemoval('a')).toEqual({ machine: 'a', at: '2026-12-25T12:00:00Z', entry: 'u1', by: 'uuid-a' });
+		await store.put(entry('b'));
+		expect((await store.get('b'))?.by).toBeUndefined();
+		await store.remove({ machine: 'b', at: '2026-12-25T12:00:00Z', entry: 'u2' });
+		expect((await store.getRemoval('b'))?.by).toBeUndefined();
+	});
 });

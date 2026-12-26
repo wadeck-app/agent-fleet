@@ -12,6 +12,7 @@ const register = (overrides: Partial<WorkerApplyRequest> = {}): WorkerApplyReque
 	at: '2026-12-25T10:00:00Z',
 	schema: '1',
 	entry: 'p1',
+	by: 'uuid-a',
 	body: body(),
 	...overrides,
 });
@@ -91,6 +92,8 @@ describe('WorkerRegistrationApplier', () => {
 		['bad date', register({ at: '2026-12-25' })],
 		['impossible date', register({ at: '2026-13-45T10:00:00Z' })],
 		['bad entry', register({ entry: 'a b' })],
+		['missing by', register({ by: undefined })],
+		['bad by', register({ by: 'a b' })],
 		['missing body', register({ body: undefined })],
 		['body not json', register({ body: 'nope' })],
 		['body with an unknown key', register({ body: '{"version":"1","flows":[],"x":1}' })],
@@ -109,6 +112,95 @@ describe('WorkerRegistrationApplier', () => {
 		const result = await applier.apply(register());
 		expect(result.exitCode).toBe(WORKER_APPLY_EXIT.failed);
 		expect(result.message).toMatch(/Fix:/);
+	});
+
+	describe('ownership of a name (--by)', () => {
+		const uuid = '14695579-c70a-44ea-9831-5284c05ea5a2';
+
+		it('the first register binds the name to its --by', async () => {
+			const { store, applier } = make();
+			await applier.apply(register({ by: uuid }));
+			expect((await store.get('mac'))?.by).toBe(uuid);
+		});
+
+		it('a register or unregister of another --by is refused (exit 3) with the owner, and changes nothing', async () => {
+			const { store, applier } = make();
+			await applier.apply(register({ by: 'uuid-a' }));
+			const before = store.snapshot();
+			for (const request of [register({ by: 'uuid-b', at: '2026-12-25T12:00:00Z', entry: 'x1' }), unregister({ by: 'uuid-b', at: '2026-12-25T12:00:00Z', entry: 'x2' })]) {
+				const result = await applier.apply(request);
+				expect(result.exitCode).toBe(WORKER_APPLY_EXIT.refused);
+				expect(result.message).toBe('mac is registered by uuid-a: only that machine can change it.');
+			}
+			expect(store.snapshot()).toEqual(before);
+		});
+
+		it('the same --by keeps working: newest wins, idempotent on the entry, unregister allowed', async () => {
+			const { store, applier } = make();
+			await applier.apply(register());
+			await applier.apply(register({ at: '2026-12-25T11:00:00Z', entry: 'p2', body: body([['test', 'app']]) }));
+			expect((await store.get('mac'))?.registration.flows).toEqual([{ flow: 'test', project: 'app' }]);
+			expect((await applier.apply(register({ at: '2026-12-25T11:00:00Z', entry: 'p2', body: body([['test', 'app']]) }))).message).toMatch(/already applied/);
+			expect((await applier.apply(unregister({ at: '2026-12-25T12:00:00Z', entry: 'u1' }))).message).toMatch(/unregistered/);
+		});
+
+		it('a removal mark keeps the owner: another --by cannot take the removed name', async () => {
+			const { store, applier } = make();
+			await applier.apply(register());
+			await applier.apply(unregister({ at: '2026-12-25T11:00:00Z', entry: 'u1' }));
+			expect((await store.getRemoval('mac'))?.by).toBe('uuid-a');
+			const result = await applier.apply(register({ by: 'uuid-b', at: '2026-12-25T13:00:00Z', entry: 'x1' }));
+			expect(result.exitCode).toBe(WORKER_APPLY_EXIT.refused);
+			expect((await applier.apply(register({ at: '2026-12-25T13:00:00Z', entry: 'p3' }))).exitCode).toBe(0);
+		});
+
+		it('two names are owned independently', async () => {
+			const { store, applier } = make();
+			await applier.apply(register({ by: 'uuid-a' }));
+			expect((await applier.apply(register({ machine: 'win', by: 'uuid-b', entry: 'p2' }))).exitCode).toBe(0);
+			expect((await store.get('win'))?.by).toBe('uuid-b');
+		});
+
+		it('an entry written before --by is unbound: the next applied register binds it', async () => {
+			const { store, applier } = make();
+			await store.put({ machine: 'mac', registration: { v: 1, kind: 'worker-registration', machine: 'mac', version: '1.0', flows: [], registeredAt: '2026-12-25T09:00:00Z' }, entry: 'old' });
+			expect((await applier.apply(register({ by: 'uuid-b' }))).exitCode).toBe(0);
+			expect((await store.get('mac'))?.by).toBe('uuid-b');
+			expect((await applier.apply(register({ by: 'uuid-a', at: '2026-12-25T11:00:00Z', entry: 'p2' }))).exitCode).toBe(WORKER_APPLY_EXIT.refused);
+		});
+
+		it('replaying the same log twice gives the same state, refusals included', async () => {
+			const requests = [register(), register({ by: 'uuid-b', entry: 'x1', at: '2026-12-25T11:00:00Z' }), unregister({ at: '2026-12-25T12:00:00Z', entry: 'u1' }), register({ by: 'uuid-b', entry: 'x2', at: '2026-12-25T13:00:00Z' })];
+			const { store, applier } = make();
+			const first: number[] = [];
+			for (const request of requests) first.push((await applier.apply(request)).exitCode);
+			const once = store.snapshot();
+			const second: number[] = [];
+			for (const request of requests) second.push((await applier.apply(request)).exitCode);
+			expect(first).toEqual([0, 3, 0, 3]);
+			expect(second).toEqual(first);
+			expect(store.snapshot()).toEqual(once);
+		});
+
+		it('interleavings of one owner converge whatever the arrival order', async () => {
+			const requests = [
+				register({ entry: 'p1', at: '2026-12-25T10:00:01Z' }),
+				register({ entry: 'p2', at: '2026-12-25T10:00:03Z', body: body([['test', 'app']]) }),
+				unregister({ entry: 'u1', at: '2026-12-25T10:00:02Z' }),
+				unregister({ entry: 'u2', at: '2026-12-25T10:00:04Z' }),
+			];
+			const permutations = (items: WorkerApplyRequest[]): WorkerApplyRequest[][] =>
+				items.length <= 1 ? [items] : items.flatMap((item, index) => permutations([...items.slice(0, index), ...items.slice(index + 1)]).map(rest => [item, ...rest]));
+			const states = new Set<string>();
+			for (const order of permutations(requests)) {
+				const { store, applier } = make();
+				for (const request of order) await applier.apply(request);
+				const { entries, removals } = store.snapshot();
+				const kept = new Set(entries.map(entry => entry.machine));
+				states.add(JSON.stringify({ entries: entries.map(entry => [entry.registration, entry.by]), removals: removals.filter(removal => !kept.has(removal.machine)).map(removal => [removal.machine, removal.at, removal.by]) }));
+			}
+			expect(states.size).toBe(1);
+		});
 	});
 
 	it('replaying the same entries in the same order twice gives the same state', async () => {

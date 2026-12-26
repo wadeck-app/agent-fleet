@@ -77,7 +77,7 @@ export class FileWorkerDirectoryStore implements WorkerDirectoryStore {
 		if (removal === null || typeof removal !== 'object' || removal.machine !== machine || typeof removal.at !== 'string' || typeof removal.entry !== 'string') {
 			throw new Error(`Worker removal mark ${file} has an unknown shape. Fix: delete it, or update flow-cli if it was written by a newer version.`);
 		}
-		return { machine: removal.machine, at: removal.at, entry: removal.entry };
+		return { machine: removal.machine, at: removal.at, entry: removal.entry, ...(typeof removal.by === 'string' ? { by: removal.by } : {}) };
 	}
 
 	async remove(removal: WorkerRemoval): Promise<void> {
@@ -114,6 +114,11 @@ export class FileWorkerDirectoryStore implements WorkerDirectoryStore {
 		if (entry === null || typeof entry !== 'object' || typeof entry.machine !== 'string' || entry.machine === '' || typeof entry.registration !== 'object' || entry.registration === null) {
 			throw new Error(`Worker directory entry ${file} has an unknown shape (no "machine" or no "registration"). Fix: delete it, or update flow-cli if it was written by a newer version.`);
 		}
-		return { machine: entry.machine, registration: entry.registration, ...(typeof entry.entry === 'string' ? { entry: entry.entry } : {}) };
+		return {
+			machine: entry.machine,
+			registration: entry.registration,
+			...(typeof entry.entry === 'string' ? { entry: entry.entry } : {}),
+			...(typeof entry.by === 'string' ? { by: entry.by } : {}),
+		};
 	}
 }

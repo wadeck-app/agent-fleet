@@ -18,6 +18,8 @@ export interface WorkerApplyRequest {
 	schema: string | undefined;
 	/** Id of the replicated entry, the same on every node. */
 	entry: string | undefined;
+	/** Opaque identity of whoever proposed the entry (the same on every node). The first register of a name binds it to this identity. */
+	by: string | undefined;
 	/** What stdin held; undefined when `--stdin` was not given. */
 	body: string | undefined;
 }
@@ -30,6 +32,7 @@ export interface WorkerApplyResult {
 
 const MACHINE_NAME = /^[A-Za-z0-9._-]{1,128}$/;
 const ENTRY_ID = /^[A-Za-z0-9._:-]{1,128}$/;
+const BY_ID = /^[A-Za-z0-9._-]{1,128}$/;
 const SCHEMA_NUMBER = /^[1-9]\d{0,5}$/;
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 
@@ -48,6 +51,10 @@ class Refusal extends Error {
  *
  * Per machine the newest event (by `--at`) wins; an unregister beats a register of the same date; two registers of the same date keep the
  * greater content. The result does not depend on the order the entries arrive in, and a replayed entry is a no-op: nothing is journaled.
+ *
+ * Ownership: the first applied register (or unregister) of a name records its `--by`; any later command on that name with another `--by` is
+ * refused, whatever the dates. The verdict derives from the directory only, so it is the same on every node replaying the same log order.
+ * Entries written before `--by` existed carry none: they are unbound and bind at the next applied command.
  */
 export class WorkerRegistrationApplier {
 	constructor(private readonly store: WorkerDirectoryStore) {}
@@ -78,11 +85,13 @@ export class WorkerRegistrationApplier {
 		}
 		const entry = WorkerRegistrationApplier.value(request.entry, ENTRY_ID, '--entry', 'the id of the replicated entry (letters, digits, ".", "_", ":" and "-", 128 characters at most)');
 
+		const by = WorkerRegistrationApplier.value(request.by, BY_ID, '--by', 'the identity of the proposer (letters, digits, ".", "_" and "-", 128 characters at most)');
+
 		if (request.operation === 'unregister') {
 			if (request.body !== undefined) {
 				throw new Refusal('unregister takes no stdin: --stdin is not accepted.');
 			}
-			return this.unregister(machine, at, entry);
+			return this.unregister(machine, at, entry, by);
 		}
 		if (request.body === undefined) {
 			throw new Refusal(`register takes its registration as JSON on stdin (at most ${String(REGISTRATION_BODY_MAX_BYTES)} bytes): --stdin is missing.`);
@@ -94,7 +103,14 @@ export class WorkerRegistrationApplier {
 		} catch (error) {
 			throw new Refusal(`refused: ${error instanceof Error ? error.message : String(error)}. Fix: propose a registration made by "flow" itself (requests.enabled on the worker).`);
 		}
-		return this.register(registration, entry);
+		return this.register(registration, entry, by);
+	}
+
+	/** Refuses when the name is already bound to another identity (by its registration or its removal mark). */
+	private static checkOwner(machine: string, owner: string | undefined, by: string): void {
+		if (owner !== undefined && owner !== by) {
+			throw new Refusal(`${machine} is registered by ${owner}: only that machine can change it.`);
+		}
 	}
 
 	private checkSchema(raw: string | undefined): void {
@@ -122,14 +138,15 @@ export class WorkerRegistrationApplier {
 		return raw;
 	}
 
-	private async register(registration: WorkerRegistration, entry: string): Promise<WorkerApplyResult> {
+	private async register(registration: WorkerRegistration, entry: string, by: string): Promise<WorkerApplyResult> {
 		const { machine, registeredAt } = registration;
 		const at = Date.parse(registeredAt);
 		const removal = await this.store.getRemoval(machine);
+		const kept = await this.store.get(machine);
+		WorkerRegistrationApplier.checkOwner(machine, kept?.by ?? removal?.by, by);
 		if (removal !== undefined && at <= Date.parse(removal.at)) {
 			return WorkerRegistrationApplier.done(`register of ${machine} (${entry}) ignored: the machine was unregistered at ${removal.at}, later than or at ${registeredAt}.`);
 		}
-		const kept = await this.store.get(machine);
 		if (kept !== undefined) {
 			const keptAt = Date.parse(kept.registration.registeredAt);
 			const keptContent = WorkerDocuments.registrationContent(kept.registration);
@@ -146,22 +163,23 @@ export class WorkerRegistrationApplier {
 				return WorkerRegistrationApplier.done(`register of ${machine} (${entry}) ignored: another registration of the same date wins.`);
 			}
 		}
-		await this.store.put({ machine, registration, entry });
+		await this.store.put({ machine, registration, entry, by });
 		return WorkerRegistrationApplier.done(`registered ${machine} with ${String(registration.flows.length)} flow(s) at ${registeredAt} (${entry}).`);
 	}
 
-	private async unregister(machine: string, atText: string, entry: string): Promise<WorkerApplyResult> {
+	private async unregister(machine: string, atText: string, entry: string, by: string): Promise<WorkerApplyResult> {
 		const at = Date.parse(atText);
 		const kept = await this.store.get(machine);
+		const removal = await this.store.getRemoval(machine);
+		WorkerRegistrationApplier.checkOwner(machine, kept?.by ?? removal?.by, by);
 		if (kept !== undefined && at < Date.parse(kept.registration.registeredAt)) {
 			return WorkerRegistrationApplier.done(`unregister of ${machine} (${entry}) ignored: the registration kept is dated ${kept.registration.registeredAt}, later than ${atText}.`);
 		}
-		const removal = await this.store.getRemoval(machine);
 		if (kept === undefined && removal !== undefined && at <= Date.parse(removal.at)) {
 			return WorkerRegistrationApplier.done(`unregister of ${machine} (${entry}) already applied.`);
 		}
 		// A registration kept next to an older mark is newer than it (a register is applied only after the mark), so the new mark is never older.
-		await this.store.remove({ machine, at: atText, entry });
+		await this.store.remove({ machine, at: atText, entry, by });
 		return WorkerRegistrationApplier.done(`unregistered ${machine} at ${atText} (${entry}).`);
 	}
 

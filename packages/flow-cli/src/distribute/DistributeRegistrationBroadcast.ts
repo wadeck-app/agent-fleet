@@ -13,7 +13,8 @@ import { DistributeCommands } from './DistributeCommands.js';
  * directory is the same everywhere (docs/flow-distribute.md).
  *
  * Proposes only when the content changed since the last accepted proposal (kept in the state store), so a restart does not fill the log.
- * `machine distribute` exit 0 is "done" or "queued" (the entry is accepted either way); 1 is a failure, thrown with its cause and a fix.
+ * `machine distribute` answers "done (entry n)" or "queued as <id>" (accepted); any other exit-0 text (e.g. "refused by the tool") and exit 1 are
+ * thrown with the cause and a fix, and nothing is saved.
  */
 export class DistributeRegistrationBroadcast implements RegistrationBroadcast {
 	constructor(
@@ -46,11 +47,27 @@ export class DistributeRegistrationBroadcast implements RegistrationBroadcast {
 		this.log('info', `Proposed the unregister of ${machine} to the replicated log: ${answer}`);
 	}
 
+	/**
+	 * Exit 0 does not mean applied: `machine distribute` also answers `done (entry 32): refused by the tool: [fail] ...` when the entry is in the log
+	 * but the applier refused it on this node. Only a plain `done (entry n)` or `queued as <id>; ...` is accepted; anything else is thrown with
+	 * machine's own words, so nothing is saved and the next call proposes again.
+	 */
+	private acceptedAnswer(args: string[], answer: string): string {
+		if (/^done \(entry \d+\)$/.test(answer) || /^queued as \S+/.test(answer)) {
+			return answer;
+		}
+		const shown = answer === '' ? '(machine printed nothing)' : answer;
+		const fix = /refused by the tool/.test(answer)
+			? 'the entry is in the replicated log but the registration was refused on this machine; read the cause above (a name can only be changed by the machine that registered it first), then check "flow distribute check" (docs/flow-distribute.md)'
+			: 'check the state with "machine distribute status" and "flow distribute check" (docs/flow-distribute.md)';
+		throw new Error(`"${this.machine.commandText(args)}" was not applied: ${shown}. Fix: ${fix}.`);
+	}
+
 	/** @returns what machine printed (`done (entry n)` or `queued as <id>; ...`). */
 	private async propose(args: string[], stdin?: string): Promise<string> {
 		const outcome = await this.machine.run(args, stdin);
 		if (outcome.exitCode === 0) {
-			return outcome.stdout.trim() || '(machine printed nothing)';
+			return this.acceptedAnswer(args, outcome.stdout.trim());
 		}
 		const failure = this.machine.failure(args, outcome);
 		// machine's own cause and fix (daemon not running, not allowed on a peer, ...) are kept as they are.

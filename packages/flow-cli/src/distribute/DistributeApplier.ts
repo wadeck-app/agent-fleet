@@ -29,7 +29,7 @@ interface ParsedWords {
 /**
  * `flow distribute apply <operation> --machine <name> --schema <n> [--stdin]`: the command `<@flow-apply>` expands to on every machine. The ONLY place
  * that maps the context of `machine distribute` (MACHINE_LOG_*) onto the plain flags of the generic `flow worker apply`
- * (id -> --entry, date -> --at); it decides nothing about the directory itself (LAYER-2, LAYER-3).
+ * (id -> --entry, date -> --at, proposer -> --by); it decides nothing about the directory itself (LAYER-2, LAYER-3).
  */
 export class DistributeApplier {
 	constructor(private readonly deps: DistributeApplierDeps) {}
@@ -41,19 +41,16 @@ export class DistributeApplier {
 			const parsed = DistributeApplier.parse(words);
 			const context = MachineLogContextReader.read(this.deps.env);
 			if (context.proposer === undefined) {
-				throw new DistributeRefusal('MACHINE_LOG_PROPOSER is not set: the proposer of the entry cannot be checked. This command is meant to be run by `machine distribute`; it cannot be run by hand.');
+				throw new DistributeRefusal('MACHINE_LOG_PROPOSER is not set: the proposer of the entry (the owner of the name) is unknown. This command is meant to be run by `machine distribute`; it cannot be run by hand.');
 			}
-			if (parsed.machine !== context.proposer) {
-				throw new DistributeRefusal(
-					`${parsed.operation} of ${JSON.stringify(parsed.machine)} was proposed by ${JSON.stringify(context.proposer)}: a machine registers only itself. Fix: propose it from that machine (requests.workerName must be the name of the machine in "machine").`
-				);
-			}
+			// Which proposer may change which name is decided by the generic layer from the log alone: the first register binds name -> proposer.
 			const result = await this.deps.apply({
 				operation: parsed.operation,
 				machine: parsed.machine,
 				at: context.at,
 				schema: parsed.schema,
 				entry: context.proposalId,
+				by: context.proposer,
 				body: parsed.stdin ? this.deps.readStdin() : undefined,
 			});
 			return { exitCode: DistributeApplier.exitCodeOf(result.exitCode), message: result.message };

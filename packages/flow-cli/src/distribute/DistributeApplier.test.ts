@@ -17,7 +17,7 @@ describe('DistributeApplier', () => {
 	it('maps the log context onto the plain flags of the generic apply', async () => {
 		const { applier, apply } = make();
 		expect(await applier.run(REGISTER)).toEqual({ exitCode: 0, message: 'ok' });
-		expect(apply).toHaveBeenCalledWith({ operation: 'register', machine: 'mac', at: '2025-12-25T10:00:00.000Z', schema: '1', entry: 'p1', body: '{"version":"1","flows":[]}' });
+		expect(apply).toHaveBeenCalledWith({ operation: 'register', machine: 'mac', at: '2025-12-25T10:00:00.000Z', schema: '1', entry: 'p1', by: 'mac', body: '{"version":"1","flows":[]}' });
 	});
 
 	it('reads stdin only with --stdin', async () => {
@@ -37,12 +37,16 @@ describe('DistributeApplier', () => {
 		expect((await applier.run(REGISTER)).exitCode).toBe(expected);
 	});
 
-	it('refuses (10) a machine that is not the proposer', async () => {
-		const { applier, apply } = make(undefined, { ...ENV, MACHINE_LOG_PROPOSER: 'other' });
-		const outcome = await applier.run(REGISTER);
-		expect(outcome.exitCode).toBe(10);
-		expect(outcome.message).toMatch(/registers only itself.*Fix:/);
-		expect(apply).not.toHaveBeenCalled();
+	it('passes the proposer (a machine uuid, not the name) as --by and does not compare it with --machine', async () => {
+		const uuid = '14695579-c70a-44ea-9831-5284c05ea5a2';
+		const { applier, apply } = make(undefined, { ...ENV, MACHINE_LOG_PROPOSER: uuid });
+		expect((await applier.run(['register', '--machine', 'mac-m2', '--schema', '1', '--stdin'])).exitCode).toBe(0);
+		expect(apply.mock.calls[0]?.[0]).toMatchObject({ machine: 'mac-m2', by: uuid });
+	});
+
+	it('a refusal of the generic layer (name owned by another proposer) is 10 with its message', async () => {
+		const { applier } = make({ exitCode: 3, message: 'mac is registered by other: only that machine can change it.' });
+		expect(await applier.run(REGISTER)).toEqual({ exitCode: 10, message: 'mac is registered by other: only that machine can change it.' });
 	});
 
 	it('refuses (10) when the proposer is unknown', async () => {

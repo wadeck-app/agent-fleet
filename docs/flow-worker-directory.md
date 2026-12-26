@@ -12,7 +12,20 @@ Register body (stdin, JSON, 4 KiB at most, strict keys, no control characters, n
 { "version": "2026.12.25-1275-729aef3a", "flows": [ { "flow": "sandbox-probe", "project": "flow-probe" } ] }
 ```
 
-Stored per machine in `<flow config dir>/worker-directory/` as the registration (`kind: worker-registration`, `registeredAt` = the entry date) plus the `entry` id; an unregister leaves a `.removed` mark.
+Stored per machine in `<flow config dir>/worker-directory/` as the registration (`kind: worker-registration`, `registeredAt` = the entry date) plus the `entry` id and `by`; an unregister leaves a `.removed` mark that also keeps `by`.
+
+## Ownership of a name
+
+`by` is the identity of the proposer (`MACHINE_LOG_PROPOSER`, the machine id, never the name). The first applied register or unregister of a name records it; it is derived from the log only, so every machine replaying the same log order reaches the same verdict.
+
+| Event | Result |
+| --- | --- |
+| register or unregister, name not seen | records `by` |
+| same `by` as recorded | the apply rules below |
+| other `by` (also on a removed name) | refused (exit 3, plugin 10): `<name> is registered by <by>: only that machine can change it.`; nothing changes |
+| entry or mark written before `by` existed | unbound: the next applied command binds it |
+
+The check runs before the date rules. Two proposers racing for a free name are decided by the log order.
 
 ## Apply rules (per machine, by entry date)
 

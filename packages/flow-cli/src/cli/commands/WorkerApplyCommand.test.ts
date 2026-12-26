@@ -36,22 +36,30 @@ describe('flow worker apply command', () => {
 		registerWorkerApplyCommand(worker, () => configDir, () => stdin());
 		return worker.parseAsync(['node', 'test', 'apply', ...args]);
 	};
-	const flags = ['--machine', 'mac', '--at', '2026-12-25T10:00:00Z', '--schema', '1', '--entry', 'p1'];
+	const flags = ['--machine', 'mac', '--at', '2026-12-25T10:00:00Z', '--schema', '1', '--entry', 'p1', '--by', 'uuid-a'];
 
 	it('registers from stdin and prints [ok]', async () => {
 		await run('register', ...flags, '--stdin');
 		expect((await store().get('mac'))?.registration.flows).toEqual([{ flow: 'build', project: 'app' }]);
+		expect((await store().get('mac'))?.by).toBe('uuid-a');
 		expect(String(logSpy.mock.calls[0]?.[0])).toMatch(/^\[ok\] registered mac/);
 	});
 
 	it('unregisters', async () => {
 		await run('register', ...flags, '--stdin');
-		await run('unregister', '--machine', 'mac', '--at', '2026-12-25T11:00:00Z', '--schema', '1', '--entry', 'u1');
+		await run('unregister', '--machine', 'mac', '--at', '2026-12-25T11:00:00Z', '--schema', '1', '--entry', 'u1', '--by', 'uuid-a');
 		expect(await store().get('mac')).toBeUndefined();
 	});
 
+	it('exits 3 when another --by changes a name', async () => {
+		await run('register', ...flags, '--stdin');
+		await expect(run('unregister', '--machine', 'mac', '--at', '2026-12-25T11:00:00Z', '--schema', '1', '--entry', 'u1', '--by', 'uuid-b')).rejects.toThrow('exit 3');
+		expect(errorSpy.mock.calls.join('\n')).toMatch(/registered by uuid-a/);
+		expect(await store().get('mac')).toBeDefined();
+	});
+
 	it('exits 4 on an unsupported schema', async () => {
-		await expect(run('register', '--machine', 'mac', '--at', '2026-12-25T10:00:00Z', '--schema', '9', '--entry', 'p1', '--stdin')).rejects.toThrow('exit 4');
+		await expect(run('register', '--machine', 'mac', '--at', '2026-12-25T10:00:00Z', '--schema', '9', '--entry', 'p1', '--by', 'uuid-a', '--stdin')).rejects.toThrow('exit 4');
 		expect(errorSpy.mock.calls.join('\n')).toMatch(/update flow/);
 	});
 

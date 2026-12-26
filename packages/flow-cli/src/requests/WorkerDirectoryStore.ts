@@ -6,11 +6,15 @@ export interface WorkerEntry {
 	registration: WorkerRegistration;
 	/** The replicated entry (`--entry`) that wrote this registration. */
 	entry?: string;
+	/** The `--by` of the first register of this name: only that identity can change the name afterwards. Absent on entries written before `--by` existed (unbound; bound at the next register). */
+	by?: string;
 }
 
 /** The mark an unregister leaves: a registration dated at or before `at` can no longer bring the machine back. */
 export interface WorkerRemoval {
 	machine: string;
+	/** Same as `WorkerEntry.by`; kept on the mark so a removed name cannot be taken over by another identity. Absent on marks written before `--by` existed. */
+	by?: string;
 	/** ISO 8601 UTC, the date of the unregister entry. */
 	at: string;
 	entry: string;
