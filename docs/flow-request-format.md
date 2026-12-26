@@ -69,7 +69,6 @@ Opt-in: with `enabled: false` the daemon reads no inbox. Any invalid value stops
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `requests.enabled` | `false` | Starts the request loop in the daemon. While on, the daemon never idle-stops. |
-| `requests.collectWorkers` | `false` | Coordinator role, independent of `enabled`: collects the workers' registrations (`flow-worker-directory.md`). Any machine can coordinate: set it on each one you dispatch from. |
 | `requests.workerName` | none, required when enabled | This machine's name as known by `machine`; reported as `by`. No hostname fallback. |
 | `requests.pollSeconds` | `30` | Seconds between inbox reads. Whole number, at least 5. |
 | `requests.storeDir` | `<flow config dir>/requests` | Request records (idempotency memory). Absolute path or `~/...`. |
@@ -78,7 +77,7 @@ A failing `machine` is logged in the daemon log (`Requests: ...`) and retried at
 
 ### Availability (`docs/flow-worker-directory.md`)
 
-After each poll the daemon hands its `worker-registration` (flows of every registered project from `.flow/flows.yml` and the registry-side `flows.yml`, version) to every peer of `machine list --json`, with `machine send <peer> worker-registration` and no `--wake`. It does so at the first poll and whenever the content changes, and again while a peer has not received it. A flow file that cannot be read sends nothing and is logged. A send that fails is logged per peer and retried at the next poll. Delivery details: `flow-worker-directory.md`.
+After each poll the daemon proposes its registration (flows of every registered project from `.flow/flows.yml` and the registry-side `flows.yml`, version) as ONE replicated command of `machine distribute`, at the first poll and whenever the content changes. Every machine applies it, so every machine knows the workers without any setting. A flow file that cannot be read proposes nothing and is logged; a failed proposal is logged and retried at the next poll. On a graceful stop the daemon proposes the unregister. Details: `flow-distribute.md`, `flow-worker-directory.md`.
 
 ## Versioning
 

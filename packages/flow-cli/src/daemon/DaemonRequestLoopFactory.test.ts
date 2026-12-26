@@ -4,7 +4,6 @@ import type { ProcessRunner } from '../cli/commands/NodeProcessRunner.js';
 import type { DaemonRunGatewayPorts } from '../requests/DaemonRunGateway.js';
 import { InMemoryAnnouncementStateStore } from '../requests/InMemoryAnnouncementStateStore.js';
 import { InMemoryRequestStore } from '../requests/InMemoryRequestStore.js';
-import { InMemoryWorkerDirectoryStore } from '../requests/InMemoryWorkerDirectoryStore.js';
 import { DaemonRequestLoopFactory, type DaemonRequestLoopDeps } from './DaemonRequestLoopFactory.js';
 
 describe('DaemonRequestLoopFactory', () => {
@@ -12,10 +11,10 @@ describe('DaemonRequestLoopFactory', () => {
 	const log = vi.fn();
 
 	const inboxReads = (): number => run.mock.calls.filter(([, args]) => args[0] === 'inbox').length;
-	const sendTopics = (): string[] => run.mock.calls.filter(([, args]) => args[0] === 'send').map(([, args]) => args[2] ?? '');
+	const distributeCalls = (): string[][] => run.mock.calls.filter(([, args]) => args[0] === 'distribute').map(([, args]) => args);
 
 	const makeDeps = (settings: Partial<DaemonRequestLoopDeps['settings']> = {}): DaemonRequestLoopDeps => ({
-		settings: { enabled: true, collectWorkers: false, workerName: 'mac-m2', pollSeconds: 30, storeDir: undefined, ...settings },
+		settings: { enabled: true, workerName: 'mac-m2', pollSeconds: 30, storeDir: undefined, ...settings },
 		configDir: '/nonexistent-flow-config',
 		processRunner: { run },
 		gatewayPorts: {} as DaemonRunGatewayPorts,
@@ -24,7 +23,6 @@ describe('DaemonRequestLoopFactory', () => {
 		now: () => new Date('2026-12-25T12:00:00.000Z'),
 		log,
 		store: new InMemoryRequestStore(),
-		directoryStore: new InMemoryWorkerDirectoryStore(),
 		announcementStore: new InMemoryAnnouncementStateStore(),
 	});
 
@@ -32,13 +30,9 @@ describe('DaemonRequestLoopFactory', () => {
 		vi.useFakeTimers();
 		run.mockReset();
 		log.mockReset();
-		// `machine list --json` answers one peer that is online; every other command (inbox) answers an empty inbox.
+		// `machine distribute` answers "done"; every other command (inbox) answers an empty inbox.
 		run.mockImplementation((_program, args) =>
-			Promise.resolve(
-				args[0] === 'list'
-					? { exitCode: 0, stdout: JSON.stringify({ peers: [{ name: 'thinkcentre', reachable: { state: 'direct' } }] }), stderr: '' }
-					: { exitCode: 0, stdout: '{"messages":[]}', stderr: '' }
-			)
+			Promise.resolve(args[0] === 'distribute' ? { exitCode: 0, stdout: 'done (entry 7)\n', stderr: '' } : { exitCode: 0, stdout: '{"messages":[]}', stderr: '' })
 		);
 	});
 
@@ -59,45 +53,36 @@ describe('DaemonRequestLoopFactory', () => {
 		expect(log).not.toHaveBeenCalledWith('error', expect.anything());
 	});
 
-	it('announces the flows to every peer once, and nothing more while they are unchanged', async () => {
+	it('proposes the registration to the replicated log once, and nothing more while it is unchanged', async () => {
 		const runner = DaemonRequestLoopFactory.create(makeDeps({ pollSeconds: 5 }));
 		runner.start();
 		await vi.advanceTimersByTimeAsync(5000);
 
-		expect(sendTopics()).toEqual(['worker-registration']);
-		expect(run).toHaveBeenCalledWith('machine', ['send', 'thinkcentre', 'worker-registration', '--stdin', '--key', expect.stringMatching(/^worker-registration-mac-m2-/), '--json'], {
-			stdin: expect.stringContaining('"flow":"sandbox-probe"'),
-		});
+		expect(distributeCalls()).toEqual([['distribute', '--stdin', '--', '<@flow>', 'register', '--machine', 'mac-m2', '--schema', '1', '--stdin']]);
+		expect(run).toHaveBeenCalledWith('machine', expect.arrayContaining(['register']), { stdin: JSON.stringify({ version: '1.2.3', flows: [{ flow: 'sandbox-probe', project: 'flow-probe' }] }) });
 		await runner.stop();
 	});
 
-	it('keeps reading the inbox when a peer cannot be reached: logged with a fix, retried at the next cycle', async () => {
-		run.mockImplementation((_program, args) => {
-			if (args[0] === 'list') {
-				return Promise.resolve({ exitCode: 0, stdout: JSON.stringify({ peers: [{ name: 'thinkcentre', reachable: { state: 'direct' } }] }), stderr: '' });
-			}
-			return Promise.resolve(args[0] === 'send' ? { exitCode: 2, stdout: '', stderr: 'unknown peer' } : { exitCode: 0, stdout: '{"messages":[]}', stderr: '' });
-		});
+	it('never sends a registration topic message to a peer any more', async () => {
 		const runner = DaemonRequestLoopFactory.create(makeDeps({ pollSeconds: 5 }));
 		runner.start();
 		await vi.advanceTimersByTimeAsync(5000);
 
-		expect(log).toHaveBeenCalledWith('error', expect.stringMatching(/Cannot send the registration to thinkcentre.*unknown peer.*Fix:/));
-		expect(sendTopics()).toEqual(['worker-registration', 'worker-registration']);
-		expect(inboxReads()).toBe(2);
+		expect(run.mock.calls.filter(([, args]) => args[0] === 'send' || args.includes('worker-registration'))).toEqual([]);
 		await runner.stop();
 	});
 
-	it('keeps reading the inbox when machine list is unreadable: logged with a fix', async () => {
+	it('keeps reading the inbox when machine distribute fails: logged with a fix, proposed again at the next cycle', async () => {
 		run.mockImplementation((_program, args) =>
-			Promise.resolve(args[0] === 'list' ? { exitCode: 0, stdout: 'not json', stderr: '' } : { exitCode: 0, stdout: '{"messages":[]}', stderr: '' })
+			Promise.resolve(args[0] === 'distribute' ? { exitCode: 1, stdout: '', stderr: 'the daemon is not running' } : { exitCode: 0, stdout: '{"messages":[]}', stderr: '' })
 		);
 		const runner = DaemonRequestLoopFactory.create(makeDeps({ pollSeconds: 5 }));
 		runner.start();
-		await vi.advanceTimersByTimeAsync(0);
+		await vi.advanceTimersByTimeAsync(5000);
 
-		expect(log).toHaveBeenCalledWith('error', expect.stringMatching(/Availability publication failed: Cannot read the peers.*Fix:/));
-		expect(inboxReads()).toBe(1);
+		expect(log).toHaveBeenCalledWith('error', expect.stringMatching(/Availability publication failed:.*the daemon is not running.*Fix:/));
+		expect(distributeCalls().filter(args => args.includes('register'))).toHaveLength(2);
+		expect(inboxReads()).toBe(2);
 		await runner.stop();
 	});
 
@@ -108,66 +93,33 @@ describe('DaemonRequestLoopFactory', () => {
 		await vi.advanceTimersByTimeAsync(5000);
 
 		expect(log).toHaveBeenCalledWith('error', expect.stringContaining('spawn machine ENOENT'));
-		expect(inboxReads()).toBe(2);
 		await runner.stop();
 	});
 
-	it('collectWorkers alone reads the registration topic every cycle and sends nothing', async () => {
-		const runner = DaemonRequestLoopFactory.create(makeDeps({ enabled: false, collectWorkers: true, workerName: undefined, pollSeconds: 5 }));
-		runner.start();
-		await vi.advanceTimersByTimeAsync(5000);
-
-		const topics = run.mock.calls.filter(([, args]) => args[0] === 'inbox').map(([, args]) => args[2]);
-		expect(topics).toEqual(['worker-registration', 'worker-registration']);
-		expect(sendTopics()).toEqual([]);
-		await runner.stop();
-		expect(log).not.toHaveBeenCalledWith('error', expect.anything());
-	});
-
-	it('saves the announcements it receives into the directory store', async () => {
-		const directoryStore = new InMemoryWorkerDirectoryStore();
-		const registration = {
-			v: 1,
-			kind: 'worker-registration',
-			machine: 'mac-m2',
-			version: '1.2.3',
-			flows: [{ flow: 'sandbox-probe', project: 'flow-probe' }],
-			registeredAt: '2026-12-25T11:00:00Z',
-		};
-		run.mockImplementation((_program, args) => {
-			if (args[0] === 'inbox' && args[1] === '--topic' && args[2] === 'worker-registration') {
-				const payloadBase64 = Buffer.from(JSON.stringify(registration)).toString('base64');
-				return Promise.resolve({ exitCode: 0, stdout: JSON.stringify({ messages: [{ id: 'm1', peer: 'mac-m2', payloadBase64 }] }), stderr: '' });
-			}
-			return Promise.resolve({ exitCode: 0, stdout: '{"messages":[]}', stderr: '' });
-		});
-		const runner = DaemonRequestLoopFactory.create({
-			...makeDeps({ enabled: false, collectWorkers: true, workerName: undefined }),
-			directoryStore,
-		});
+	it('proposes the unregister of this machine when the loop stops', async () => {
+		const runner = DaemonRequestLoopFactory.create(makeDeps({ pollSeconds: 5 }));
 		runner.start();
 		await vi.advanceTimersByTimeAsync(0);
-
-		expect((await directoryStore.get('mac-m2'))?.registration.flows).toEqual(registration.flows);
-		expect(run).toHaveBeenCalledWith('machine', ['inbox', 'ack', 'm1'], undefined);
 		await runner.stop();
+
+		expect(distributeCalls().at(-1)).toEqual(['distribute', '--', '<@flow>', 'unregister', '--machine', 'mac-m2', '--schema', '1']);
 	});
 
-	it('runs both roles in one runner when enabled and collectWorkers are set', async () => {
-		const runner = DaemonRequestLoopFactory.create(makeDeps({ collectWorkers: true, pollSeconds: 5 }));
+	it('logs a failing unregister at stop and still stops', async () => {
+		const runner = DaemonRequestLoopFactory.create(makeDeps({ pollSeconds: 5 }));
 		runner.start();
 		await vi.advanceTimersByTimeAsync(0);
+		run.mockImplementation(() => Promise.resolve({ exitCode: 1, stdout: '', stderr: 'machine is stopping' }));
 
-		const topics = run.mock.calls.filter(([, args]) => args[0] === 'inbox').map(([, args]) => args[2]);
-		expect(topics).toEqual(['flow-request', 'worker-registration']);
-		await runner.stop();
+		await expect(runner.stop()).resolves.toBeUndefined();
+		expect(log).toHaveBeenCalledWith('error', expect.stringMatching(/Cannot unregister mac-m2 at stop: .*machine is stopping/));
 	});
 
-	it('refuses to build when neither role is on', () => {
-		expect(() => DaemonRequestLoopFactory.create(makeDeps({ enabled: false }))).toThrow('neither requests.enabled (worker) nor requests.collectWorkers');
+	it('refuses to build when the worker role is off', () => {
+		expect(() => DaemonRequestLoopFactory.create(makeDeps({ enabled: false }))).toThrow('without requests.enabled');
 	});
 
-	it('refuses to build the worker loop without a worker name, even with collectWorkers', () => {
-		expect(() => DaemonRequestLoopFactory.create(makeDeps({ collectWorkers: true, workerName: undefined }))).toThrow('Fix: set it in config.yml');
+	it('refuses to build the worker loop without a worker name', () => {
+		expect(() => DaemonRequestLoopFactory.create(makeDeps({ workerName: undefined }))).toThrow('Fix: set it in config.yml');
 	});
 });

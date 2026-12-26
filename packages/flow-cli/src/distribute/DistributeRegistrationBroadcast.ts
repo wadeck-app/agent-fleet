@@ -1,0 +1,67 @@
+import { createHash } from 'node:crypto';
+
+import type { AnnouncementStateStore } from '../requests/AnnouncementStateStore.js';
+import type { MachineCli } from '../requests/MachineCli.js';
+import type { BroadcastOutcome, RegistrationBroadcast } from '../requests/RegistrationBroadcast.js';
+import type { RequestLog } from '../requests/RequestWorkerLoop.js';
+import { type WorkerRegistration, WorkerDocuments } from '../requests/WorkerDocuments.js';
+import { DistributeCommands } from './DistributeCommands.js';
+
+/**
+ * Proposes the registration of this machine to the replicated log: ONE `machine distribute --stdin -- <@flow> register ...` (the body is the
+ * registration, the date and the machine come from the log entry). Every machine applies it with `flow distribute apply`, so the worker
+ * directory is the same everywhere (docs/flow-distribute.md).
+ *
+ * Proposes only when the content changed since the last accepted proposal (kept in the state store), so a restart does not fill the log.
+ * `machine distribute` exit 0 is "done" or "queued" (the entry is accepted either way); 1 is a failure, thrown with its cause and a fix.
+ */
+export class DistributeRegistrationBroadcast implements RegistrationBroadcast {
+	constructor(
+		private readonly machine: MachineCli,
+		private readonly state: AnnouncementStateStore,
+		private readonly log: RequestLog,
+		private readonly now: () => Date
+	) {}
+
+	/** @throws Error when the machine name cannot be replicated, `machine` cannot be run, or it refuses the proposal; the next call retries. */
+	async send(registration: WorkerRegistration): Promise<BroadcastOutcome> {
+		const contentHash = createHash('sha256').update(WorkerDocuments.registrationContent(registration)).digest('hex');
+		if ((await this.state.load())?.contentHash === contentHash) {
+			return { complete: true };
+		}
+		const body = JSON.stringify({ version: registration.version, flows: registration.flows });
+		const args = ['distribute', '--stdin', '--', ...DistributeCommands.registerWords(registration.machine)];
+		const answer = await this.propose(args, body);
+		// Saved only after machine accepted it: a failure is proposed again by the next call.
+		await this.state.save({ contentHash, proposedAt: this.now().toISOString() });
+		this.log('info', `Proposed the registration of ${registration.machine} to the replicated log: ${answer}`);
+		return { complete: true };
+	}
+
+	/** Best effort: the caller logs a rejection. The saved content is forgotten so the next start registers again. */
+	async withdraw(machine: string): Promise<void> {
+		// No body: the unregister entry declares no input, so no --stdin.
+		const answer = await this.propose(['distribute', '--', ...DistributeCommands.unregisterWords(machine)]);
+		await this.state.clear();
+		this.log('info', `Proposed the unregister of ${machine} to the replicated log: ${answer}`);
+	}
+
+	/** @returns what machine printed (`done (entry n)` or `queued as <id>; ...`). */
+	private async propose(args: string[], stdin?: string): Promise<string> {
+		const outcome = await this.machine.run(args, stdin);
+		if (outcome.exitCode === 0) {
+			return outcome.stdout.trim() || '(machine printed nothing)';
+		}
+		const failure = this.machine.failure(args, outcome);
+		// machine's own cause and fix (daemon not running, not allowed on a peer, ...) are kept as they are.
+		if (/Fix:/.test(outcome.stderr)) {
+			throw failure;
+		}
+		const cause = failure.message.replace(/ Fix: run the command by hand to see the cause\.$/, '');
+		const fix =
+			outcome.exitCode === 2
+				? 'the installed machine does not accept these arguments: update it ("machine cli update"), see docs/flow-distribute.md'
+				: 'check that the machine daemon runs ("machine status") and that the alias <@flow> and the allow-set are signed on every machine ("flow distribute check", docs/flow-distribute.md)';
+		throw new Error(`${cause} Fix: ${fix}.`);
+	}
+}

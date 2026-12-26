@@ -35,7 +35,7 @@ describe('WorkerMachineListing', () => {
 	});
 
 	it('fails with an actionable message when nothing was ever received', () => {
-		expect(() => lines([])).toThrow('no worker announced itself yet; check that requests.enabled is true on the workers');
+		expect(() => lines([])).toThrow('no worker is registered yet; check that requests.enabled is true on the workers');
 	});
 
 	it('reads the store and the peers', async () => {
@@ -49,7 +49,7 @@ describe('WorkerMachineListing', () => {
 	it('does not ask the peers when the directory is empty', async () => {
 		const peers = new FakePeerOnlineState();
 		peers.failure = new Error('must not be called');
-		await expect(WorkerMachineListing.read(new InMemoryWorkerDirectoryStore(), peers, NOW)).rejects.toThrow('no worker announced itself yet');
+		await expect(WorkerMachineListing.read(new InMemoryWorkerDirectoryStore(), peers, NOW)).rejects.toThrow('no worker is registered yet');
 	});
 
 	it('lets a failure to read the peers reach the caller', async () => {

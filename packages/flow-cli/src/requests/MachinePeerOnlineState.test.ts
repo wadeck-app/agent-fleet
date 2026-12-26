@@ -40,18 +40,6 @@ describe('MachinePeerOnlineState', () => {
 		expect([...onlineNames(peers)]).toEqual(['a']);
 	});
 
-	it('flags a peer that is not on this network, from the cause or the text', async () => {
-		runner.answer(
-			0,
-			list([
-				{ name: 'a', reachable: { state: 'not-direct', cause: 'not on this network (pinned in: home)' } },
-				{ name: 'b', reachable: { state: 'not-direct', text: 'Not on this network (pinned in: home)' } },
-				{ name: 'c', reachable: { state: 'not-direct', cause: 'timeout' } },
-			])
-		);
-		expect((await make().peers()).map(peer => peer.offNetwork)).toEqual([true, true, false]);
-	});
-
 	it.each([
 		['text that is not JSON', 'not json'],
 		['JSON without peers', '{"self":{}}'],

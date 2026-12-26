@@ -1,66 +1,69 @@
-import type { WorkerFlow, WorkerRegistration } from './WorkerDocuments.js';
+import type { WorkerFlow } from './WorkerDocuments.js';
 
-/** Reads a raw v1 `worker-registration` received through the machine inbox. Every failure is an Error whose message is the reason to log. */
+/** What a replicated `register` carries on stdin (docs/flow-worker-directory.md): the machine and the date come from the command flags. */
+export interface RegistrationBody {
+	version: string;
+	flows: WorkerFlow[];
+}
+
+/** Largest body of a register, in bytes (the typed allow entry declares the same limit). */
+export const REGISTRATION_BODY_MAX_BYTES = 4096;
+const NAME_MAX_CHARS = 128;
+const VERSION_MAX_CHARS = 64;
+// Any control character is refused: these names end up in logs and terminals.
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARACTER = /[\u0000-\u001f\u007f]/;
+
+/** Reads the body of a replicated `register`. Every failure is an Error whose message is the reason to show (refused, the same verdict on every node). */
 export class WorkerDocumentParser {
-	/** @throws Error naming the first thing wrong with the document. */
-	static registration(raw: string): WorkerRegistration {
-		const document = WorkerDocumentParser.object(raw, 'worker-registration');
-		const flows = document.flows;
-		if (!Array.isArray(flows)) {
-			throw new Error('"flows" must be an array');
+	/** @throws Error naming the first thing wrong with the body. */
+	static registrationBody(raw: string): RegistrationBody {
+		const bytes = Buffer.byteLength(raw, 'utf8');
+		if (bytes > REGISTRATION_BODY_MAX_BYTES) {
+			throw new Error(`the body is ${String(bytes)} bytes, over the ${String(REGISTRATION_BODY_MAX_BYTES)} a registration may carry`);
 		}
-		const parsedFlows: WorkerFlow[] = flows.map((item: unknown, index) => {
-			const { flow, project } = (item ?? {}) as Record<string, unknown>;
-			if (typeof flow !== 'string' || flow === '' || typeof project !== 'string' || project === '') {
-				throw new Error(`"flows[${String(index)}]" must have a non-empty string "flow" and "project"`);
-			}
-			return { flow, project };
-		});
-		if (typeof document.version !== 'string' || document.version === '') {
-			throw new Error('"version" must be a non-empty string');
-		}
-		return {
-			v: 1,
-			kind: 'worker-registration',
-			machine: WorkerDocumentParser.machine(document),
-			version: document.version,
-			flows: parsedFlows,
-			registeredAt: WorkerDocumentParser.date(document, 'registeredAt'),
-		};
-	}
-
-	private static object(raw: string, kind: string): Record<string, unknown> {
 		let value: unknown;
 		try {
 			value = JSON.parse(raw);
 		} catch (error) {
-			throw new Error(`not valid JSON (${String(error)})`);
+			throw new Error(`the body is not valid JSON (${String(error)})`);
 		}
+		const document = WorkerDocumentParser.exactObject(value, 'the body', ['version', 'flows']);
+		const version = WorkerDocumentParser.text(document.version, '"version"', VERSION_MAX_CHARS);
+		if (!Array.isArray(document.flows)) {
+			throw new Error('"flows" must be an array');
+		}
+		const seen = new Set<string>();
+		const flows = document.flows.map((item: unknown, index): WorkerFlow => {
+			const where = `"flows[${String(index)}]"`;
+			const fields = WorkerDocumentParser.exactObject(item, where, ['flow', 'project']);
+			const flow = WorkerDocumentParser.text(fields.flow, `${where}.flow`, NAME_MAX_CHARS);
+			const project = WorkerDocumentParser.text(fields.project, `${where}.project`, NAME_MAX_CHARS);
+			const key = JSON.stringify([project, flow]);
+			if (seen.has(key)) {
+				throw new Error(`${where} repeats the flow "${flow}" of the project "${project}"`);
+			}
+			seen.add(key);
+			return { flow, project };
+		});
+		return { version, flows };
+	}
+
+	private static exactObject(value: unknown, where: string, keys: readonly string[]): Record<string, unknown> {
 		if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-			throw new Error('not a JSON object');
+			throw new Error(`${where} must be a JSON object`);
 		}
-		const document = value as Record<string, unknown>;
-		if (document.v !== 1) {
-			throw new Error(`"v" must be 1, got ${JSON.stringify(document.v)} (a newer flow-cli may have sent it)`);
+		const object = value as Record<string, unknown>;
+		const extra = Object.keys(object).filter(key => !keys.includes(key));
+		if (extra.length > 0) {
+			throw new Error(`${where} has an unknown key "${extra[0] ?? ''}" (accepted: ${keys.join(', ')}); a newer flow-cli may have written it, which a new --schema would announce`);
 		}
-		if (document.kind !== kind) {
-			throw new Error(`"kind" must be "${kind}", got ${JSON.stringify(document.kind)}`);
-		}
-		return document;
+		return object;
 	}
 
-	private static machine(document: Record<string, unknown>): string {
-		const { machine } = document;
-		if (typeof machine !== 'string' || machine.trim() === '') {
-			throw new Error('"machine" must be a non-empty string');
-		}
-		return machine;
-	}
-
-	private static date(document: Record<string, unknown>, key: string): string {
-		const value = document[key];
-		if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) {
-			throw new Error(`"${key}" must be an ISO 8601 date, got ${JSON.stringify(value)}`);
+	private static text(value: unknown, where: string, maxChars: number): string {
+		if (typeof value !== 'string' || value === '' || value.length > maxChars || CONTROL_CHARACTER.test(value)) {
+			throw new Error(`${where} must be a non-empty string of at most ${String(maxChars)} characters without control characters`);
 		}
 		return value;
 	}

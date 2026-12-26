@@ -21,6 +21,11 @@ describe('NodeProcessRunner', () => {
 		expect(result.stdout).toBe('hello {"a":1}');
 	});
 
+	// Only the whole word `<@name>` (the alias of a replicated command) is let through, quoted; anything around or inside it is still refused.
+	it.each(['<@flow>&x', '<@flow>>', '<@fl ow>', '<@>', 'x<@flow>', '<@flow>|y'])('still refuses %j on Windows', async argument => {
+		await expect(new NodeProcessRunner('win32').run(process.execPath, [argument])).rejects.toThrow(/cmd\.exe interprets/);
+	});
+
 	it.each(['a"b', 'a%PATH%', 'a&b', 'a|b', 'a^b', 'a<b', 'a>b', 'a(b', 'a!b', 'a\nb'])(
 		'refuses to hand %j to cmd.exe on Windows',
 		async argument => {

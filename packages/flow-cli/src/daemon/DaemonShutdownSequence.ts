@@ -27,8 +27,11 @@ export interface DaemonShutdownSequenceDeps {
 	stopStalledSweep: () => void;
 	/** Releases the sleep inhibitor, if one was enabled. */
 	disposeSleepInhibitor: () => void;
-	/** Stops the request loop's polling, if one was enabled (a cycle in progress ends on its own). */
-	stopRequestLoop?: () => void;
+	/**
+	 * Stops the request loop's polling, if one was enabled, then unregisters this machine from the worker directories (best effort, logged
+	 * by the loop). The returned promise is waited for by stop(): the daemon must not exit before the unregister is proposed.
+	 */
+	stopRequestLoop?: () => Promise<void> | void;
 	/** Ends forked workers that ignored the request to exit, once the grace has passed. */
 	terminateForkedWorkers: (graceMs: number) => void;
 	/** The port the worker listener bound, or undefined if it never did. */
@@ -61,7 +64,10 @@ export class DaemonShutdownSequence {
 		this.deps.disposeIdleShutdown();
 		this.deps.stopStalledSweep();
 		this.deps.disposeSleepInhibitor();
-		this.deps.stopRequestLoop?.();
+		// Runs on beside the workers' shutdown; a failure of the loop's own stop is logged (the unregister failures are logged by the loop).
+		const requestLoopStopped = Promise.resolve(this.deps.stopRequestLoop?.()).catch((err: unknown) => {
+			writeDaemonLog(logsDir, 'error', `Requests: stopping the request loop failed: ${getErrorMessage(err)}`);
+		});
 		const runtime = this.deps.getRuntimeIfStarted();
 		runtime?.commandHandler.stopBackgroundWork();
 		// Every stop path releases the worker listener, not only the idle one. An open listener and
@@ -96,6 +102,6 @@ export class DaemonShutdownSequence {
 			writeDaemonLog(logsDir, 'error', `Queue events: flush at shutdown failed: ${getErrorMessage(err)}`);
 		});
 		// The hook can run twice (idle path, then stop()); the run_end wait is the same one both times.
-		this.pending = awaitShutdownWork(eventsFlushed, workersAnswered);
+		this.pending = awaitShutdownWork(Promise.all([eventsFlushed, requestLoopStopped]).then(() => undefined), workersAnswered);
 	}
 }

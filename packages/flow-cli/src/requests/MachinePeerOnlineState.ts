@@ -2,7 +2,6 @@ import type { MachineCli } from './MachineCli.js';
 import type { PeerOnlineState, PeerState } from './PeerOnlineState.js';
 
 const LIST_ARGS = ['list', '--json'];
-const OFF_NETWORK_TEXT = 'not on this network';
 const EXCERPT_LENGTH = 200;
 
 /**
@@ -43,17 +42,15 @@ export class MachinePeerOnlineState implements PeerOnlineState {
 				throw fail(`"peers[${String(index)}].name" is not a non-empty string`);
 			}
 			if (peer.reachable === undefined) {
-				return { name: peer.name, online: false, offNetwork: false };
+				return { name: peer.name, online: false };
 			}
-			const reachable = peer.reachable as { state?: unknown; cause?: unknown; text?: unknown } | null;
+			const reachable = peer.reachable as { state?: unknown } | null;
 			if (reachable === null || typeof reachable !== 'object' || typeof reachable.state !== 'string') {
 				throw fail(`"peers[${String(index)}].reachable.state" is not a string`);
 			}
-			const reason = [reachable.cause, reachable.text].filter((part): part is string => typeof part === 'string').join(' ');
 			return {
 				name: peer.name,
 				online: reachable.state === 'direct',
-				offNetwork: reachable.state !== 'direct' && reason.toLowerCase().includes(OFF_NETWORK_TEXT),
 			};
 		});
 	}

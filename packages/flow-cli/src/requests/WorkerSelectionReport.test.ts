@@ -53,7 +53,7 @@ describe('WorkerSelectionReport', () => {
 	it('fails with a fix when the directory is empty, without asking the peers', async () => {
 		const peers = new FakePeerOnlineState();
 		peers.failure = new Error('must not be called');
-		await expect(read(new InMemoryWorkerDirectoryStore(), peers)).rejects.toThrow(/no worker announced itself yet.*requests\.collectWorkers/);
+		await expect(read(new InMemoryWorkerDirectoryStore(), peers)).rejects.toThrow(/no worker is registered yet.*flow distribute check/);
 	});
 
 	it('lets a failure to read the peers reach the caller', async () => {

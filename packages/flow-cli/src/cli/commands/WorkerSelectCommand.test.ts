@@ -85,7 +85,7 @@ describe('flow worker select command', () => {
 
 	it('exits 1 with a fix when the directory is empty', async () => {
 		await expect(run('sandbox-probe', 'flow-probe', '--json')).rejects.toThrow('exit 1');
-		expect(errors()).toMatch(/no worker announced itself yet.*requests\.collectWorkers/);
+		expect(errors()).toMatch(/no worker is registered yet.*flow distribute check/);
 		expect(printed()).toEqual([]);
 	});
 

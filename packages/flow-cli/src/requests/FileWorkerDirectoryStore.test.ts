@@ -74,4 +74,28 @@ describe('FileWorkerDirectoryStore', () => {
 		await writeFile(join(directory, 'workers', 'a.json'), '{"machine":"a","presence":{}}', 'utf8');
 		await expect(store.get('a')).rejects.toThrow(/no "registration".*Fix: delete it/);
 	});
+
+	it('remove deletes the entry, keeps a mark, and the mark is not listed as a machine', async () => {
+		await store.put(entry('a'));
+		await store.put(entry('b'));
+		await store.remove({ machine: 'a', at: '2026-12-25T12:00:00Z', entry: 'u1' });
+		expect(await store.get('a')).toBeUndefined();
+		expect(await store.getRemoval('a')).toEqual({ machine: 'a', at: '2026-12-25T12:00:00Z', entry: 'u1' });
+		expect((await store.list()).map(item => item.machine)).toEqual(['b']);
+	});
+
+	it('remove of a machine that was never registered still keeps the mark', async () => {
+		await store.remove({ machine: 'ghost', at: '2026-12-25T12:00:00Z', entry: 'u2' });
+		expect(await store.getRemoval('ghost')).toBeDefined();
+		expect(await store.list()).toEqual([]);
+	});
+
+	it('has no removal mark before any unregister', async () => {
+		expect(await store.getRemoval('a')).toBeUndefined();
+	});
+
+	it('keeps the entry id of the replicated entry', async () => {
+		await store.put({ ...entry('a'), entry: 'p9' });
+		expect((await store.get('a'))?.entry).toBe('p9');
+	});
 });

@@ -11,4 +11,8 @@ export class InMemoryAnnouncementStateStore implements AnnouncementStateStore {
 	async save(state: AnnouncementState): Promise<void> {
 		this.current = structuredClone(state);
 	}
+
+	async clear(): Promise<void> {
+		this.current = undefined;
+	}
 }

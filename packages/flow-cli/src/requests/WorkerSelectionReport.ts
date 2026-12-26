@@ -19,7 +19,7 @@ export class WorkerSelectionReport {
 	static async read(input: WorkerSelectionReportInput): Promise<WorkerSelection> {
 		const directory = await input.store.list();
 		if (directory.length === 0) {
-			throw new Error('no worker announced itself yet; check that requests.enabled is true on the workers, and that requests.collectWorkers is true on this machine (daemon restarted)');
+			throw new Error('no worker is registered yet; check that requests.enabled is true on the workers and that the alias and the allow-set of "flow distribute" are signed on every machine (flow distribute check, docs/flow-distribute.md)');
 		}
 		return WorkerSelector.select({
 			directory,

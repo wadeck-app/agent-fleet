@@ -22,6 +22,7 @@ import {
 import { WorkerOutputShipper } from '../../worker/WorkerOutputShipper';
 import { resolveWorkerProjects } from '../../worker/WorkerProjects';
 import { WorkerConnection } from './WorkerConnection';
+import { registerWorkerApplyCommand } from './WorkerApplyCommand';
 import { registerWorkerListCommand } from './WorkerListCommand';
 import { registerWorkerSelectCommand } from './WorkerSelectCommand';
 import { report, ts } from './WorkerReport';
@@ -59,6 +60,7 @@ interface WorkerOptions {
 export function registerWorkerCommand(worker: Command): void {
 	registerWorkerListCommand(worker);
 	registerWorkerSelectCommand(worker);
+	registerWorkerApplyCommand(worker);
 	registerWorkerUpdateCommand(worker);
 
 	worker

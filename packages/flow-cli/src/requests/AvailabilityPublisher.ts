@@ -14,9 +14,9 @@ export interface AvailabilityPublisherOptions {
 }
 
 /**
- * Tells the peers what this machine can run (`worker-registration`, docs/flow-worker-directory.md). The registration is
- * handed to the broadcast at every call: the broadcast sends only to the peers that lack the current content (so a peer joining later
- * is served by the next cycle); a call that fails is retried by the next one. Calls must not overlap (RequestLoopRunner guarantees it).
+ * Tells the network what this machine can run (docs/flow-worker-directory.md). The registration is handed to the broadcast at every
+ * call; the broadcast proposes it to the replicated log only when its content changed since the last accepted proposal, and a call
+ * that fails is retried by the next one. Calls must not overlap (RequestLoopRunner guarantees it).
  */
 export class AvailabilityPublisher {
 	private sentContent: string | undefined;
@@ -34,8 +34,22 @@ export class AvailabilityPublisher {
 		const content = WorkerDocuments.registrationContent(registration);
 		await this.options.broadcast.send(registration);
 		if (content !== this.sentContent) {
-			this.options.log('info', `Registered ${String(registration.flows.length)} flow(s) of ${this.options.workerName} with the peers.`);
+			this.options.log('info', `Registration of ${this.options.workerName} (${String(registration.flows.length)} flow(s)) is in the replicated log.`);
 		}
 		this.sentContent = content;
+	}
+
+	/** Takes this machine out of the directories: the daemon is stopping. Never throws: a failure is logged with its fix. */
+	async withdraw(): Promise<void> {
+		try {
+			await this.options.broadcast.withdraw(this.options.workerName);
+			this.sentContent = undefined;
+			this.options.log('info', `Unregistered ${this.options.workerName} from the replicated worker directory.`);
+		} catch (error) {
+			this.options.log(
+				'error',
+				`Cannot unregister ${this.options.workerName} at stop: ${error instanceof Error ? error.message : String(error)}. The directories keep listing it until the next registration or an unregister from this machine; it is not a problem for the request loop.`
+			);
+		}
 	}
 }

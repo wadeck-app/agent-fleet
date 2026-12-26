@@ -1,5 +1,3 @@
-export const REGISTRATION_TOPIC = 'worker-registration';
-
 export interface WorkerFlow {
 	flow: string;
 	project: string;
@@ -18,12 +16,11 @@ export interface RegistrationInput {
 	machine: string;
 	version: string;
 	flows: WorkerFlow[];
-	/** ISO 8601 UTC, from the caller's clock. */
+	/** ISO 8601 UTC: the date of the replicated entry (`--at`), never a clock read by the applier. */
 	registeredAt: string;
 }
 
-/** Builds the v1 worker registration (docs/flow-worker-directory.md). Flows are sorted so equal content gives equal documents. */
-export class WorkerDocuments {
+/** Builds the v1 worker registration (docs/flow-worker-directory.md). Flows are sorted so equal content gives equal documents. */export class WorkerDocuments {
 	/** @throws Error when the machine name cannot make a valid document. */
 	static registration(input: RegistrationInput): WorkerRegistration {
 		if (input.machine.trim() === '') {

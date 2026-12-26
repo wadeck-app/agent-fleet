@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 import type { AnnouncementState, AnnouncementStateStore } from './AnnouncementStateStore.js';
@@ -29,20 +29,17 @@ export class FileAnnouncementStateStore implements AnnouncementStateStore {
 		try {
 			value = JSON.parse(text);
 		} catch (error) {
-			throw new Error(`Announcement state ${this.file} is not valid JSON (${String(error)}). Fix: delete it; the registration is sent again to every peer.`);
+			throw new Error(`Announcement state ${this.file} is not valid JSON (${String(error)}). Fix: delete it; the registration is proposed again.`);
 		}
 		const state = value as Partial<AnnouncementState> | null;
-		if (
-			state === null ||
-			typeof state !== 'object' ||
-			typeof state.contentHash !== 'string' ||
-			typeof state.registeredAt !== 'string' ||
-			!Array.isArray(state.announcedTo) ||
-			state.announcedTo.some(name => typeof name !== 'string')
-		) {
-			throw new Error(`Announcement state ${this.file} has an unknown shape. Fix: delete it (the registration is sent again to every peer), or update flow-cli if a newer version wrote it.`);
+		if (state === null || typeof state !== 'object' || typeof state.contentHash !== 'string' || typeof state.proposedAt !== 'string') {
+			throw new Error(`Announcement state ${this.file} has an unknown shape (a flow-cli before the replicated worker directory wrote another one). Fix: delete it, the registration is proposed again.`);
 		}
-		return state as AnnouncementState;
+		return { contentHash: state.contentHash, proposedAt: state.proposedAt };
+	}
+
+	async clear(): Promise<void> {
+		await rm(this.file, { force: true });
 	}
 
 	async save(state: AnnouncementState): Promise<void> {

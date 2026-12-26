@@ -28,9 +28,17 @@ describe('FileAnnouncementStateStore', () => {
 
 	it('saves (creating the directory) then loads the same state', async () => {
 		const store = new FileAnnouncementStateStore(file);
-		const state = { contentHash: 'abc', registeredAt: '2026-12-25T11:00:00Z', announcedTo: ['a', 'b'] };
+		const state = { contentHash: 'abc', proposedAt: '2026-12-25T11:00:00Z' };
 		await store.save(state);
 		expect(await store.load()).toEqual(state);
+	});
+
+	it('clear forgets the state, and is fine when there is none', async () => {
+		const store = new FileAnnouncementStateStore(file);
+		await store.clear();
+		await store.save({ contentHash: 'abc', proposedAt: '2026-12-25T11:00:00Z' });
+		await store.clear();
+		expect(await store.load()).toBeUndefined();
 	});
 
 	it.each([

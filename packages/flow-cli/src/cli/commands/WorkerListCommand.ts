@@ -136,7 +136,7 @@ export function registerWorkerListCommand(worker: Command): void {
 		)
 		.option(
 			'--machines',
-			'List the machines that registered their flows with this machine (online/offline, from "machine list") from the worker registrations it collected (requests.collectWorkers), instead of the daemon connections'
+			'List the machines that registered their flows (online/offline, from "machine list") from the worker directory of this machine (filled by the replicated registrations, docs/flow-distribute.md), instead of the daemon connections'
 		)
 		.action(async (options: { json?: boolean; follow?: boolean; machines?: boolean }) => {
 			if (options.machines === true) {

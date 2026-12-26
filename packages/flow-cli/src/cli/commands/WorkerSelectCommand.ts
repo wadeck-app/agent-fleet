@@ -24,7 +24,7 @@ function usageError(message: string): never {
 
 /**
  * `flow worker select <flow> <project>` -- the interface a dispatcher calls to choose the machine for a request: the
- * selection rule of docs/flow-worker-directory.md applied to the directory the daemon fills (`requests.collectWorkers`)
+ * selection rule of docs/flow-worker-directory.md applied to the directory filled by the replicated registrations (`flow worker apply`, docs/flow-distribute.md)
  * and to the online peers reported by `machine list --json`.
  *
  * @exits 0 for a worker and for "pending" (a pending request is an answer, not a failure); 2 on a usage error; 1 when the
@@ -37,7 +37,7 @@ export function registerWorkerSelectCommand(
 ): void {
 	worker
 		.command('select')
-		.description('Choose the machine that should run a flow request, from the worker directory (see requests.collectWorkers)')
+		.description('Choose the machine that should run a flow request, from the worker directory (see docs/flow-distribute.md)')
 		.argument('[flow]', 'flow name')
 		.argument('[project]', 'project name')
 		.option('--exclude <worker>', 'Skip this machine (it did not answer); repeatable', (value: string, previous: string[] = []) => [...previous, value])

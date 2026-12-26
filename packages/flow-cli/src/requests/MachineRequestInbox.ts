@@ -6,7 +6,7 @@ const REQUEST_TOPIC = 'flow-request';
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 
 /**
- * Documents of one topic carried by `machine` (flow requests by default; the coordinator also reads the worker topics):
+ * Documents of one topic carried by `machine` (flow requests by default):
  * one inbox message per document, its id is the ack handle, its peer the sender.
  */
 export class MachineRequestInbox implements RequestInbox {

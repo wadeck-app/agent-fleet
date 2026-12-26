@@ -186,12 +186,6 @@ export interface FlowConfigData {
 	requests: {
 		/** Starts the request loop in the daemon. Default: false. Nothing runs, nothing is read, when false. */
 		enabled: boolean;
-		/**
-		 * Coordinator role, independent of the worker role (any machine can coordinate): the daemon reads the
-		 * worker-registration documents from the machine inbox into the worker directory (docs/flow-worker-directory.md).
-		 * Default: false. Needs no workerName; shares pollSeconds with the worker loop.
-		 */
-		collectWorkers: boolean;
 		/** The name of this machine as known by `machine` (reported as `by`). Required when enabled; no hostname fallback. */
 		workerName: string | undefined;
 		/** Seconds between two reads of the inbox. Default: 30. Whole number, at least 5. */
@@ -245,7 +239,7 @@ const MAX_NOT_READY_MAX_WAIT_SECONDS = 7200;
 const MIN_REQUEST_POLL_SECONDS = 5;
 
 /** Keys accepted under `requests`. */
-const REQUESTS_KEYS: readonly string[] = ['enabled', 'collectWorkers', 'workerName', 'pollSeconds', 'storeDir'];
+const REQUESTS_KEYS: readonly string[] = ['enabled', 'workerName', 'pollSeconds', 'storeDir'];
 
 /** Keys accepted under `dispatch`; each is a whole number of seconds, at least 1. */
 const DISPATCH_KEYS: readonly string[] = ['answerTimeoutSeconds', 'retrySeconds'];
@@ -279,7 +273,7 @@ export class FlowConfigLoader {
 		workspace: { retainDays: 30, maxWorkspaces: 50 },
 		opencode: { configAnthropic: undefined, configOpenai: undefined },
 		validation: { hostToolsUnderConfinedProfile: undefined },
-		requests: { enabled: false, collectWorkers: false, workerName: undefined, pollSeconds: 30, storeDir: undefined },
+		requests: { enabled: false, workerName: undefined, pollSeconds: 30, storeDir: undefined },
 		dispatch: { answerTimeoutSeconds: 600, retrySeconds: 30 },
 	};
 
@@ -425,20 +419,19 @@ export class FlowConfigLoader {
 		}
 		for (const key of Object.keys(section)) {
 			if (!REQUESTS_KEYS.includes(key)) {
+				const removed =
+					key === 'collectWorkers'
+						? ' requests.collectWorkers was removed: every machine now gets the worker directory from the replicated log (docs/flow-distribute.md).'
+						: '';
 				throw new Error(
-					`requests.${key} in "${configFile}" is not a known setting (accepted keys: ${REQUESTS_KEYS.join(', ')}). Fix or remove the key.`
+					`requests.${key} in "${configFile}" is not a known setting (accepted keys: ${REQUESTS_KEYS.join(', ')}).${removed} Fix or remove the key.`
 				);
 			}
 		}
-		const { enabled, collectWorkers, workerName, pollSeconds, storeDir } = config.requests;
+		const { enabled, workerName, pollSeconds, storeDir } = config.requests;
 		if (typeof enabled !== 'boolean') {
 			throw new Error(
 				`requests.enabled in "${configFile}" must be true or false, got ${JSON.stringify(enabled)}. Fix or remove the key (default: false).`
-			);
-		}
-		if (typeof collectWorkers !== 'boolean') {
-			throw new Error(
-				`requests.collectWorkers in "${configFile}" must be true or false, got ${JSON.stringify(collectWorkers)}. Fix or remove the key (default: false).`
 			);
 		}
 		if (workerName !== undefined && (typeof workerName !== 'string' || workerName.trim() === '')) {

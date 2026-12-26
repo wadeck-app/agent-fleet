@@ -2,21 +2,22 @@ import type { RequestLog, RequestWorkerLoop } from './RequestWorkerLoop.js';
 
 export interface RequestLoopRunnerOptions {
 	/** Worker role: receives and runs flow requests. */
-	loop?: Pick<RequestWorkerLoop, 'recover' | 'process'>;
-	/** Coordinator role (`requests.collectWorkers`): read once per cycle, failures are logged and survived. */
-	directory?: { ingest(): Promise<number> };
+	loop: Pick<RequestWorkerLoop, 'recover' | 'process'>;
 	/** Pause between the end of a cycle and the start of the next one. */
 	pollMs: number;
-	/** Called after each `process()` (the held requests are then up to date); failures are logged and survived. */
-	availability?: { publish(): Promise<void> };
+	/**
+	 * Called after each `process()` (the held requests are then up to date); failures are logged and survived.
+	 * `withdraw` runs once at `stop()`, after the last cycle; it never throws.
+	 */
+	availability?: { publish(): Promise<void>; withdraw(): Promise<void> };
 	log: RequestLog;
 }
 
 /**
- * Drives the request roles of the daemon, whichever are configured: a {@link RequestWorkerLoop} (`recover()` once, then
- * `process()`), the availability publication and the worker directory ingestion, in that order, right away and after every
- * `pollMs`. The pause starts when a cycle ends, so cycles never overlap. A failing cycle is logged and the next one runs:
- * a broken `machine` must not stop the daemon. Quiet when there is nothing to do: the loop logs requests and results.
+ * Drives the request role of the daemon: a {@link RequestWorkerLoop} (`recover()` once, then `process()`) and the availability
+ * publication, in that order, right away and after every `pollMs`. The pause starts when a cycle ends, so cycles never overlap. A failing
+ * cycle is logged and the next one runs: a broken `machine` must not stop the daemon. Quiet when there is nothing to do: the loop logs
+ * requests and results. At `stop()` the machine is unregistered from the worker directories (best effort).
  */
 export class RequestLoopRunner {
 	private timer: ReturnType<typeof setTimeout> | undefined;
@@ -27,9 +28,6 @@ export class RequestLoopRunner {
 	constructor(private readonly options: RequestLoopRunnerOptions) {
 		if (!Number.isFinite(options.pollMs) || options.pollMs < 1) {
 			throw new Error(`RequestLoopRunner pollMs must be at least 1, got ${String(options.pollMs)}.`);
-		}
-		if (options.loop === undefined && options.directory === undefined) {
-			throw new Error('RequestLoopRunner needs a worker loop, a worker directory or both; got neither. Fix: set requests.enabled and/or requests.collectWorkers in config.yml.');
 		}
 	}
 
@@ -42,40 +40,38 @@ export class RequestLoopRunner {
 		this.current = this.cycle(true);
 	}
 
-	/** Ends the polling; resolves when the cycle in progress (if any) is over. A run being waited on is not cancelled. */
+	/**
+	 * Ends the polling; resolves when the cycle in progress (if any) is over and, when it was started, the machine is unregistered.
+	 * A run being waited on is not cancelled.
+	 */
 	async stop(): Promise<void> {
+		const alreadyStopped = this.stopped;
 		this.stopped = true;
 		if (this.timer !== undefined) {
 			clearTimeout(this.timer);
 			this.timer = undefined;
 		}
 		await this.current;
+		if (this.started && !alreadyStopped) {
+			await this.options.availability?.withdraw();
+		}
 	}
 
 	private async cycle(first: boolean): Promise<void> {
-		const { loop, directory } = this.options;
-		if (loop !== undefined) {
-			if (first) {
-				await this.attempt('Cannot recover the pending requests', () => loop.recover());
-			}
-			if (this.stopped) {
-				return;
-			}
-			await this.attempt('Request cycle failed', () => loop.process());
+		const { loop } = this.options;
+		if (first) {
+			await this.attempt('Cannot recover the pending requests', () => loop.recover());
 		}
+		if (this.stopped) {
+			return;
+		}
+		await this.attempt('Request cycle failed', () => loop.process());
 		const availability = this.options.availability;
 		if (availability !== undefined && !this.stopped) {
 			await this.attempt(
 				'Availability publication failed',
 				() => availability.publish(),
-				'check that "machine list --json" works and that every flows.yml of a registered project is readable'
-			);
-		}
-		if (directory !== undefined && !this.stopped) {
-			await this.attempt(
-				'Worker directory ingestion failed',
-				() => directory.ingest().then(() => undefined),
-				'check that the "machine" CLI works ("machine --version" and "machine inbox --topic worker-registration --json") and the worker directory store is writable'
+				'check that the "machine" CLI and its daemon run ("machine distribute status") and that the alias <@flow> and the allow-set are signed on every machine (flow distribute check, docs/flow-distribute.md)'
 			);
 		}
 		if (this.stopped) {

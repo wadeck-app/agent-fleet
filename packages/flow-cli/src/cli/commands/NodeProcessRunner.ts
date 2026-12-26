@@ -27,6 +27,8 @@ export class ProgramNotFoundError extends Error {
 
 // Characters that cmd.exe would interpret: refused rather than escaped, the arguments of `machine run` never need them.
 const WINDOWS_SHELL_METACHARACTERS = /["%^&|<>()!\r\n]/;
+// The alias word of a replicated command (`<@flow>`): `<` and `>` are literal inside the double quotes the runner puts around it, and nothing else is accepted.
+const ALIAS_WORD = /^<@[A-Za-z0-9._-]{1,64}>$/;
 
 /**
  * Real runner. On Windows, npm installs `machine` as a `.cmd` shim that cannot be spawned without a shell, so the arguments are
@@ -39,7 +41,7 @@ export class NodeProcessRunner implements ProcessRunner {
 		const useShell = this.platform === 'win32';
 		if (useShell) {
 			for (const argument of [program, ...args]) {
-				if (WINDOWS_SHELL_METACHARACTERS.test(argument)) {
+				if (!ALIAS_WORD.test(argument) && WINDOWS_SHELL_METACHARACTERS.test(argument)) {
 					return Promise.reject(
 						new Error(
 							`Argument ${JSON.stringify(argument)} holds a character cmd.exe interprets; it is not passed to ${program}.`
@@ -48,7 +50,7 @@ export class NodeProcessRunner implements ProcessRunner {
 				}
 			}
 		}
-		const finalArgs = useShell ? args.map(argument => (/\s/.test(argument) ? `"${argument}"` : argument)) : args;
+		const finalArgs = useShell ? args.map(argument => (/\s/.test(argument) || ALIAS_WORD.test(argument) ? `"${argument}"` : argument)) : args;
 		return new Promise((resolve, reject) => {
 			const stdinMode: 'pipe' | 'ignore' = runOptions.stdin === undefined ? 'ignore' : 'pipe';
 			const options: { windowsHide: true; stdio: ['pipe' | 'ignore', 'pipe', 'pipe'] } = {

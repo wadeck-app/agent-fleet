@@ -18,6 +18,7 @@ import { resolveDaemonPort } from '../daemon/resolveDaemonPort.js';
 import { resolveIdleCheckInterval } from '../daemon/resolveIdleCheckInterval.js';
 import { resolveIdleStopDisabled } from '../daemon/resolveIdleStopDisabled.js';
 import { resolveSleepInhibit } from '../daemon/resolveSleepInhibit.js';
+import { registerDistributeCommand } from '../distribute/DistributeCommand.js';
 import { createFlowEventPublisher } from '../events/createFlowEventPublisher.js';
 import { describeCommandLine } from './CommandLineLog';
 import { consumeDaemonModeFlag } from './DaemonModeFlag';
@@ -224,6 +225,7 @@ async function main(): Promise<void> {
 	registerVersionsCommand(program);
 	registerRemoteCommand(program);
 	registerWorkerCommand(registerWorkerSourceCommand(program));
+	registerDistributeCommand(program);
 	registerPluginsCommand(program);
 	registerDaemonAgentCommand(program);
 	program.addCommand(buildCliCommand());

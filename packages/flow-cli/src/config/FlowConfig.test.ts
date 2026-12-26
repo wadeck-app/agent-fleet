@@ -452,7 +452,6 @@ describe('FlowConfigLoader.load - requests', () => {
 	it('is off by default, with a 30 s poll and no worker name', () => {
 		expect(FlowConfigLoader.DEFAULT.requests).toEqual({
 			enabled: false,
-			collectWorkers: false,
 			workerName: undefined,
 			pollSeconds: 30,
 			storeDir: undefined,
@@ -461,21 +460,11 @@ describe('FlowConfigLoader.load - requests', () => {
 
 	it('reads every key', () => {
 		const config = load(`${enabled}  pollSeconds: 5\n  storeDir: ${JSON.stringify(path.join(tmpDir, 'store'))}\n`);
-		expect(config.requests).toEqual({ enabled: true, collectWorkers: false, workerName: 'mac-m2', pollSeconds: 5, storeDir: path.join(tmpDir, 'store') });
+		expect(config.requests).toEqual({ enabled: true, workerName: 'mac-m2', pollSeconds: 5, storeDir: path.join(tmpDir, 'store') });
 	});
 
 	it('expands a leading ~ in storeDir', () => {
 		expect(load(`${enabled}  storeDir: ~/requests\n`).requests.storeDir).toBe(path.join(os.homedir(), 'requests'));
-	});
-
-	it('collectWorkers alone is valid: a machine that coordinates needs no workerName', () => {
-		const { requests } = load('requests:\n  collectWorkers: true\n');
-		expect(requests).toMatchObject({ enabled: false, collectWorkers: true, workerName: undefined });
-	});
-
-	it('collectWorkers does not relax the worker role: enabled still requires workerName', () => {
-		expect(() => load('requests:\n  enabled: true\n  collectWorkers: true\n')).toThrow('requests.workerName is not set');
-		expect(load(`${enabled}  collectWorkers: true\n`).requests).toMatchObject({ enabled: true, collectWorkers: true });
 	});
 
 	it('accepts a disabled section without a worker name', () => {
@@ -486,7 +475,7 @@ describe('FlowConfigLoader.load - requests', () => {
 		['a scalar section', 'requests: true\n', 'requests in'],
 		['an unknown key', 'requests:\n  poll: 5\n', 'requests.poll in'],
 		['a non-boolean enabled', 'requests:\n  enabled: "yes"\n', 'requests.enabled in'],
-		['a non-boolean collectWorkers', 'requests:\n  collectWorkers: "yes"\n', 'requests.collectWorkers in'],
+		['the removed collectWorkers key', 'requests:\n  collectWorkers: true\n', 'requests.collectWorkers was removed'],
 		['enabled without workerName', 'requests:\n  enabled: true\n', 'requests.workerName is not set'],
 		['the removed coordinator key', `${enabled}  coordinator: thinkcentre\n`, 'requests.coordinator in'],
 		['a blank workerName','requests:\n  workerName: " "\n', 'requests.workerName in'],

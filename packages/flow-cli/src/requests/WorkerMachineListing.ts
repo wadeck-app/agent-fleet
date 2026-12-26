@@ -9,7 +9,7 @@ export class WorkerMachineListing {
 	 */
 	static lines(directory: WorkerEntry[], online: ReadonlySet<string>, now: Date): string[] {
 		if (directory.length === 0) {
-			throw new Error('no worker announced itself yet; check that requests.enabled is true on the workers and requests.collectWorkers is true on this machine (daemon restarted)');
+			throw new Error('no worker is registered yet; check that requests.enabled is true on the workers and that the alias and the allow-set of "flow distribute" are signed on every machine (flow distribute check, docs/flow-distribute.md)');
 		}
 		const sorted = [...directory].sort((a, b) => a.machine.localeCompare(b.machine));
 		const width = Math.max(...sorted.map(entry => entry.machine.length));
