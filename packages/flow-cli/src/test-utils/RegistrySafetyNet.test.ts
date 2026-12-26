@@ -5,7 +5,12 @@ import * as path from 'node:path';
 
 function insideTemp(dir: string): boolean {
 	const temp = fs.realpathSync.native(os.tmpdir()).toLowerCase();
-	const real = (fs.existsSync(dir) ? fs.realpathSync.native(dir) : dir).toLowerCase();
+	// The directory may not exist yet: resolve its nearest existing ancestor (macOS: /var is a link to /private/var).
+	let existing = path.resolve(dir);
+	while (!fs.existsSync(existing)) {
+		existing = path.dirname(existing);
+	}
+	const real = path.join(fs.realpathSync.native(existing), path.relative(existing, path.resolve(dir))).toLowerCase();
 	return path.resolve(real).startsWith(path.resolve(temp));
 }
 
