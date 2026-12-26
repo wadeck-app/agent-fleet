@@ -71,7 +71,7 @@ export class RequestLoopRunner {
 			await this.attempt(
 				'Availability publication failed',
 				() => availability.publish(),
-				'check that the "machine" CLI and its daemon run ("machine distribute status") and that the alias <@flow> and the allow-set are signed on every machine (flow distribute check, docs/flow-distribute.md)'
+				'check that the "machine" CLI and its daemon run ("machine distribute status") and that the alias <@flow-apply> and the allow-set are signed on every machine (flow distribute check, docs/flow-distribute.md)'
 			);
 		}
 		if (this.stopped) {

@@ -17,8 +17,8 @@ describe('DistributeAllowSet', () => {
 
 	it('has one entry per replicated operation, with the exact templates', () => {
 		expect(manifest.entries.map(entry => entry.text)).toEqual([DistributeCommands.registerTemplate(), DistributeCommands.unregisterTemplate()]);
-		expect(manifest.entries[0]?.text).toBe('<@flow> register --machine <m:name(dot)> --schema 1 --stdin');
-		expect(manifest.entries[1]?.text).toBe('<@flow> unregister --machine <m:name(dot)> --schema 1');
+		expect(manifest.entries[0]?.text).toBe('<@flow-apply> register --machine <m:name(dot)> --schema 1 --stdin');
+		expect(manifest.entries[1]?.text).toBe('<@flow-apply> unregister --machine <m:name(dot)> --schema 1');
 	});
 
 	it('declares stdin only for register', () => {
@@ -29,8 +29,8 @@ describe('DistributeAllowSet', () => {
 
 describe('DistributeCommands', () => {
 	it('words match the templates', () => {
-		expect(DistributeCommands.registerWords('mac').join(' ')).toBe('<@flow> register --machine mac --schema 1 --stdin');
-		expect(DistributeCommands.unregisterWords('mac').join(' ')).toBe('<@flow> unregister --machine mac --schema 1');
+		expect(DistributeCommands.registerWords('mac').join(' ')).toBe('<@flow-apply> register --machine mac --schema 1 --stdin');
+		expect(DistributeCommands.unregisterWords('mac').join(' ')).toBe('<@flow-apply> unregister --machine mac --schema 1');
 	});
 
 	it('refuses a machine name that cannot be replicated, with a fix', () => {

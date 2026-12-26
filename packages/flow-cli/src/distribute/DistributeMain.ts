@@ -20,7 +20,7 @@ Usage:
   flow distribute check [--signed <alias text>] [--json] [--node <path>] [--bin <path>]
   flow distribute apply register|unregister --machine <name> --schema <n> [--stdin]   (run by 'machine distribute' on every machine, not by hand)
 
-  aliases    The text of the alias <@flow> for THIS machine (node + the global flow-cli install + "distribute apply"), to sign with 'machine admin alias'.
+  aliases    The text of the alias <@flow-apply> for THIS machine (node + the global flow-cli install + "distribute apply"), to sign with 'machine admin alias'.
              --node / --bin name another node and bin/flow.js (a stable link that survives an upgrade) instead of the running ones.
   allow-set  The batch-allow manifest v1 (one typed template per operation): flow distribute allow-set | machine batch-allow <peer> --manifest -
   check      This machine: alias usable (the global install exists); --signed = the text signed now, a difference means sign again. Exit 1 when any problem.

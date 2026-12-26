@@ -28,7 +28,7 @@ describe('DistributeRegistrationBroadcast', () => {
 		expect(runner.runs).toEqual([
 			{
 				program: 'machine',
-				args: ['distribute', '--stdin', '--', '<@flow>', 'register', '--machine', 'mac', '--schema', '1', '--stdin'],
+				args: ['distribute', '--stdin', '--', '<@flow-apply>', 'register', '--machine', 'mac', '--schema', '1', '--stdin'],
 				stdin: JSON.stringify({ version: '1.0', flows: [{ flow: 'build', project: 'app' }] }),
 			},
 		]);
@@ -70,7 +70,7 @@ describe('DistributeRegistrationBroadcast', () => {
 		runner.answer(0, 'done').answer(0, 'done');
 		await broadcast.send(registration());
 		await broadcast.withdraw('mac');
-		expect(runner.runs[1]).toEqual({ program: 'machine', args: ['distribute', '--', '<@flow>', 'unregister', '--machine', 'mac', '--schema', '1'], stdin: undefined });
+		expect(runner.runs[1]).toEqual({ program: 'machine', args: ['distribute', '--', '<@flow-apply>', 'unregister', '--machine', 'mac', '--schema', '1'], stdin: undefined });
 		expect(state.current).toBeUndefined();
 	});
 

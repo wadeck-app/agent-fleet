@@ -1,7 +1,7 @@
 import { WORKER_APPLY_SCHEMAS } from '../requests/WorkerRegistrationApplier.js';
 
-/** The alias name: `<@flow>` in a command text, defined on each machine by `machine admin alias` (docs/flow-distribute.md). */
-export const ALIAS_NAME = 'flow';
+/** The alias name: `<@flow-apply>` in a command text, defined on each machine by `machine admin alias` (docs/flow-distribute.md). */
+export const ALIAS_NAME = 'flow-apply';
 
 /** The apply format this flow-cli proposes. Upgrade rule: update flow on EVERY machine before a higher number is proposed. */
 export const PROPOSED_APPLY_SCHEMA = 1;
@@ -18,7 +18,7 @@ if (!WORKER_APPLY_SCHEMAS.includes(PROPOSED_APPLY_SCHEMA)) {
 
 /**
  * The replicated command texts of the plugin, one per operation (CMD-1). The alias text already ends with `distribute apply`, so the
- * words after `<@flow>` are the operation and its typed flags. The registration travels on stdin, never in the text.
+ * words after `<@flow-apply>` are the operation and its typed flags. The registration travels on stdin, never in the text.
  */
 export class DistributeCommands {
 	/** @throws Error when `machine` is not a name `flow worker apply` accepts. */

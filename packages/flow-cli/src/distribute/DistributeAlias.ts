@@ -40,7 +40,7 @@ function toForward(file: string): string {
 }
 
 /**
- * The alias `<@flow>` of a machine: this Node, the `bin/flow.js` of the GLOBAL flow-cli install, `distribute apply` (D-ALIAS-GLOBAL-INSTALL).
+ * The alias `<@flow-apply>` of a machine: this Node, the `bin/flow.js` of the GLOBAL flow-cli install, `distribute apply` (D-ALIAS-GLOBAL-INSTALL).
  * No generated script: when the install moves, the only consequence is signing the new text again, nothing compensates.
  */
 export class DistributeAlias {

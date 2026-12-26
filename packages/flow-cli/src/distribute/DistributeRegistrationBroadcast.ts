@@ -8,7 +8,7 @@ import { type WorkerRegistration, WorkerDocuments } from '../requests/WorkerDocu
 import { DistributeCommands } from './DistributeCommands.js';
 
 /**
- * Proposes the registration of this machine to the replicated log: ONE `machine distribute --stdin -- <@flow> register ...` (the body is the
+ * Proposes the registration of this machine to the replicated log: ONE `machine distribute --stdin -- <@flow-apply> register ...` (the body is the
  * registration, the date and the machine come from the log entry). Every machine applies it with `flow distribute apply`, so the worker
  * directory is the same everywhere (docs/flow-distribute.md).
  *
@@ -61,7 +61,7 @@ export class DistributeRegistrationBroadcast implements RegistrationBroadcast {
 		const fix =
 			outcome.exitCode === 2
 				? 'the installed machine does not accept these arguments: update it ("machine cli update"), see docs/flow-distribute.md'
-				: 'check that the machine daemon runs ("machine status") and that the alias <@flow> and the allow-set are signed on every machine ("flow distribute check", docs/flow-distribute.md)';
+				: 'check that the machine daemon runs ("machine status") and that the alias <@flow-apply> and the allow-set are signed on every machine ("flow distribute check", docs/flow-distribute.md)';
 		throw new Error(`${cause} Fix: ${fix}.`);
 	}
 }

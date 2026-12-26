@@ -1,6 +1,6 @@
 # flow distribute (replicated commands)
 
-Worker registration is a command of `machine distribute`: one ordered log, applied on every machine by the alias `<@flow>`. Flow keeps no transport; only `src/distribute/` reads `MACHINE_LOG_*` (guard test `NoMachineLogOutsideDistribute.test.ts`).
+Worker registration is a command of `machine distribute`: one ordered log, applied on every machine by the alias `<@flow-apply>`. Flow keeps no transport; only `src/distribute/` reads `MACHINE_LOG_*` (guard test `NoMachineLogOutsideDistribute.test.ts`).
 
 ## Commands
 
@@ -14,8 +14,8 @@ Worker registration is a command of `machine distribute`: one ordered log, appli
 
 Replicated command texts (the alias already ends with `distribute apply`):
 
-- `<@flow> register --machine <name> --schema 1 --stdin` (body on stdin: `{"version": "...", "flows": [{"flow": "...", "project": "..."}]}`, 4 KiB at most)
-- `<@flow> unregister --machine <name> --schema 1`
+- `<@flow-apply> register --machine <name> --schema 1 --stdin` (body on stdin: `{"version": "...", "flows": [{"flow": "...", "project": "..."}]}`, 4 KiB at most)
+- `<@flow-apply> unregister --machine <name> --schema 1`
 
 Exit codes of `apply`: 0 done (also "nothing to do"), 10 refused (same verdict everywhere), 75 unsupported schema, other failed. The generic applier uses 3 refused, 4 unsupported.
 
@@ -32,7 +32,7 @@ Exit codes of `apply`: 0 done (also "nothing to do"), 10 refused (same verdict e
 ## Admin steps (each machine that runs a worker or reads the directory)
 
 1. `flow distribute check` (exit 0).
-2. Sign the alias: `flow distribute aliases`, then `machine admin alias ...` with name `flow` and that text (same procedure as the queue alias).
+2. Sign the alias: `flow distribute aliases`, then `machine admin alias ...` with name `flow-apply` (the name `flow` is already signed on some machines for other entries) and that text (same procedure as the queue alias).
 3. Allow the commands on each peer: `flow distribute allow-set | machine batch-allow <peer> --manifest -`, then the `machine admin ...` approval as in the queue doc.
 4. Worker: `requests.enabled: true` and `requests.workerName: <machine name>`.
 
@@ -40,7 +40,7 @@ After an upgrade that moves the bin path, run `flow distribute check --signed "<
 
 ## Proposal side
 
-- `DistributeRegistrationBroadcast` runs `machine distribute --stdin -- <@flow> register ...` only when the content changed since the last accepted proposal (`<requests dir>/worker-announcement.state`).
+- `DistributeRegistrationBroadcast` runs `machine distribute --stdin -- <@flow-apply> register ...` only when the content changed since the last accepted proposal (`<requests dir>/worker-announcement.state`).
 - `machine` exit 0 (done or queued) is accepted; exit 1 is logged with cause and fix and retried at the next poll.
 - A graceful daemon stop proposes the unregister (best effort, logged); the saved state is cleared so the next start registers again.
 

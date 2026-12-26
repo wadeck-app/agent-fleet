@@ -16,7 +16,7 @@ export interface MachineLogContext {
 	self: string | undefined;
 }
 
-const WHERE = 'This command is meant to be run by `machine distribute` (the alias <@flow> of the replicated log), which sets MACHINE_LOG_*; it cannot be run by hand.';
+const WHERE = 'This command is meant to be run by `machine distribute` (the alias <@flow-apply> of the replicated log), which sets MACHINE_LOG_*; it cannot be run by hand.';
 
 function required(env: NodeJS.ProcessEnv, name: string): string {
 	const value = env[name];

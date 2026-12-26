@@ -27,7 +27,7 @@ interface ParsedWords {
 }
 
 /**
- * `flow distribute apply <operation> --machine <name> --schema <n> [--stdin]`: the command `<@flow>` expands to on every machine. The ONLY place
+ * `flow distribute apply <operation> --machine <name> --schema <n> [--stdin]`: the command `<@flow-apply>` expands to on every machine. The ONLY place
  * that maps the context of `machine distribute` (MACHINE_LOG_*) onto the plain flags of the generic `flow worker apply`
  * (id -> --entry, date -> --at); it decides nothing about the directory itself (LAYER-2, LAYER-3).
  */

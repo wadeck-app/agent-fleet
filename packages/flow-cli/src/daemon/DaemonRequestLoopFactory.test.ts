@@ -58,7 +58,7 @@ describe('DaemonRequestLoopFactory', () => {
 		runner.start();
 		await vi.advanceTimersByTimeAsync(5000);
 
-		expect(distributeCalls()).toEqual([['distribute', '--stdin', '--', '<@flow>', 'register', '--machine', 'mac-m2', '--schema', '1', '--stdin']]);
+		expect(distributeCalls()).toEqual([['distribute', '--stdin', '--', '<@flow-apply>', 'register', '--machine', 'mac-m2', '--schema', '1', '--stdin']]);
 		expect(run).toHaveBeenCalledWith('machine', expect.arrayContaining(['register']), { stdin: JSON.stringify({ version: '1.2.3', flows: [{ flow: 'sandbox-probe', project: 'flow-probe' }] }) });
 		await runner.stop();
 	});
@@ -102,7 +102,7 @@ describe('DaemonRequestLoopFactory', () => {
 		await vi.advanceTimersByTimeAsync(0);
 		await runner.stop();
 
-		expect(distributeCalls().at(-1)).toEqual(['distribute', '--', '<@flow>', 'unregister', '--machine', 'mac-m2', '--schema', '1']);
+		expect(distributeCalls().at(-1)).toEqual(['distribute', '--', '<@flow-apply>', 'unregister', '--machine', 'mac-m2', '--schema', '1']);
 	});
 
 	it('logs a failing unregister at stop and still stops', async () => {
