@@ -13,12 +13,13 @@ import { startDaemonCommand } from './StartCommand';
 
 const harness = vi.hoisted(() => ({ spawn: vi.fn(), tmpdirOverride: null as string | null }));
 vi.mock('node:child_process', () => ({ spawn: harness.spawn }));
-// These tests are about the direct spawn: on a macOS machine the real orch job (orch, launchctl) must not be reached.
-vi.mock('../../daemon/MacOrchDaemonJob', async importOriginal => ({
-	...(await importOriginal<typeof import('../../daemon/MacOrchDaemonJob')>()),
-	createRealMacOrchDaemonJob: () => ({
+// These tests are about the direct spawn: on a macOS machine the real launchd agent (launchctl) must not be reached.
+vi.mock('../../daemon/MacLaunchAgent', async importOriginal => ({
+	...(await importOriginal<typeof import('../../daemon/MacLaunchAgent')>()),
+	createRealMacLaunchAgent: () => ({
 		sessionName: () => Promise.resolve('Aqua'),
-		trigger: () => Promise.reject(new Error('the orch job must not be triggered by this test')),
+		install: () => Promise.reject(new Error('the launchd agent must not be installed by this test')),
+		start: () => Promise.reject(new Error('the launchd agent must not be started by this test')),
 	}),
 }));
 // The spawner writes its launcher script to os.tmpdir(); the mocked wscript never runs it, so it would never delete itself.

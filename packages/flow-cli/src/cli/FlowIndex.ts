@@ -28,6 +28,7 @@ import { buildCliCommand } from './commands/CliCommand.js';
 import { formatCliError } from './commands/CliErrorOutput';
 import { describeCliFailure } from './commands/CliFailureText';
 import { registerCostCommand } from './commands/CostCommand';
+import { registerDaemonAgentCommand } from './commands/DaemonAgentCommand';
 import { printDaemonPid, runStatusCommand, runStopCommand } from './commands/DaemonLifecycleCommands';
 import { registerDocsCommand } from './commands/DocsCommand';
 import { registerHistoryCommand } from './commands/HistoryCommand';
@@ -74,7 +75,7 @@ Environment variables:
   FLOW_DAEMON_INHIBIT_SLEEP  Linux and macOS - the daemon keeps the machine awake while a run is active (systemd-inhibit / caffeinate); set to "0" to turn it off (default: on)
 
 Daemon-required commands: run, start, stop, status
-Standalone commands:      show, validate, history, cost, prune, versions, docs, logs, cli`;
+Standalone commands:      show, validate, history, cost, prune, versions, docs, logs, cli, daemon uninstall-agent`;
 
 const DAEMON_DIR = flowConfigDir();
 
@@ -224,6 +225,7 @@ async function main(): Promise<void> {
 	registerRemoteCommand(program);
 	registerWorkerCommand(registerWorkerSourceCommand(program));
 	registerPluginsCommand(program);
+	registerDaemonAgentCommand(program);
 	program.addCommand(buildCliCommand());
 	await registerDaemonCommands(program);
 

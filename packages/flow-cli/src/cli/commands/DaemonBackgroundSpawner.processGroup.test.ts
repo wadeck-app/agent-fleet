@@ -12,14 +12,15 @@ const harness = vi.hoisted(() => ({ fakeDaemonScript: '', spawned: [] as unknown
 
 // The real spawn() is used (that is what is under test), but the process it starts is a harmless node script, never the
 // flow bundle: only the command line is replaced, the options (detached, stdio, env) are passed on untouched.
-// These tests are about the direct spawn: on a macOS machine the real orch job (launchctl) must not be reached. The orch path has its own tests.
-vi.mock('../../daemon/MacOrchDaemonJob', async importOriginal => {
-	const actual = await importOriginal<typeof import('../../daemon/MacOrchDaemonJob')>();
+// These tests are about the direct spawn: on a macOS machine the real launchd agent (launchctl) must not be reached. The agent path has its own tests.
+vi.mock('../../daemon/MacLaunchAgent', async importOriginal => {
+	const actual = await importOriginal<typeof import('../../daemon/MacLaunchAgent')>();
 	return {
 		...actual,
-		createRealMacOrchDaemonJob: () => ({
+		createRealMacLaunchAgent: () => ({
 			sessionName: () => Promise.resolve('Aqua'),
-			trigger: () => Promise.reject(new Error('the orch job must not be triggered by this test')),
+			install: () => Promise.reject(new Error('the launchd agent must not be installed by this test')),
+			start: () => Promise.reject(new Error('the launchd agent must not be started by this test')),
 		}),
 	};
 });

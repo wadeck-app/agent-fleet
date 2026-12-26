@@ -10,10 +10,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { printDaemonPid, runStatusCommand, runStopCommand } from './DaemonLifecycleCommands';
 
 const daemon = vi.hoisted(() => ({ isRunning: vi.fn(), version: vi.fn() }));
-const orch = vi.hoisted(() => ({ detect: vi.fn() }));
-// The real detection runs `orch show flow-daemon`: a test must never depend on the orchestrator of the machine it runs on.
-vi.mock('../../daemon/OrchSupervision.js', () => ({ detectOrchSupervision: orch.detect }));
-const SUPERVISED = { jobId: 'flow-daemon', keepDownCommand: 'orch kill flow-daemon (...)' };
+const agent = vi.hoisted(() => ({ isSupervising: vi.fn(), stopSupervision: vi.fn() }));
+// A test must never reach the launchd of the machine it runs on: the supervisor is the fake, on every platform.
+vi.mock('../../daemon/MacLaunchAgent.js', async importOriginal => ({
+	...(await importOriginal<typeof import('../../daemon/MacLaunchAgent.js')>()),
+	createRealMacLaunchAgentForCurrentScript: () => agent,
+}));
 vi.mock('flow-core', async importOriginal => ({
 	...(await importOriginal<typeof import('flow-core')>()),
 	createRemoteDaemonClient: () => ({ isRunning: daemon.isRunning, version: daemon.version }),
@@ -28,8 +30,8 @@ beforeEach(() => {
 	dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-lifecycle-'));
 	out = [];
 	err = [];
-	orch.detect.mockReset();
-	orch.detect.mockResolvedValue(null);
+	agent.isSupervising.mockReset().mockResolvedValue(false);
+	agent.stopSupervision.mockReset().mockResolvedValue(false);
 	vi.spyOn(process.stdout, 'write').mockImplementation(text => {
 		out.push(String(text));
 		return true;
@@ -67,43 +69,56 @@ async function publishDaemon(handler: http.RequestListener): Promise<void> {
 
 describe('flow stop', () => {
 	it('says the daemon is not running, exit 2, when there is no port file', async () => {
-		await expect(runStopCommand(dir)).rejects.toThrow('exit 2');
+		await expect(runStopCommand(dir, null)).rejects.toThrow('exit 2');
 		expect(out.join('')).toContain('daemon not running');
 	});
 
 	it('stops a running daemon', async () => {
 		await publishDaemon((_req, res) => res.end('ok'));
-		await runStopCommand(dir);
+		await runStopCommand(dir, null);
 		expect(out.join('')).toContain('[ok] daemon stopped');
 	});
 
-	it('says one line when an orch job restarts the daemon, with the command that keeps it down', async () => {
-		orch.detect.mockResolvedValue(SUPERVISED);
+	it('unloads the launchd agent after the quit, with one line naming how to remove it', async () => {
+		agent.stopSupervision.mockResolvedValue(true);
 		await publishDaemon((_req, res) => res.end('ok'));
-		await runStopCommand(dir);
-		expect(out.join('')).toContain(
-			'[note] supervised by orch job flow-daemon: it restarts at once; to keep it down: orch kill flow-daemon'
-		);
+		await runStopCommand(dir, agent);
+		expect(out.join('')).toContain('[ok] daemon stopped');
+		expect(out.join('')).toContain('[note] unloaded launchd agent com.wadeck-app.flow-daemon');
+		expect(out.join('')).toContain('flow daemon uninstall-agent');
 	});
 
-	it('warns, and still reports the stop, when the supervision cannot be determined', async () => {
-		orch.detect.mockRejectedValue(new Error('orch exploded'));
+	it('prints no agent note when no agent supervises the daemon', async () => {
 		await publishDaemon((_req, res) => res.end('ok'));
-		await runStopCommand(dir);
-		expect(out.join('')).toContain('[ok] daemon stopped');
-		expect(err.join('')).toContain('cannot tell whether orch supervises the daemon: orch exploded');
+		await runStopCommand(dir, agent);
+		expect(out.join('')).not.toContain('launchd');
+	});
+
+	it('also unloads the agent when the daemon was already gone (launchd would restart it), still exit 2', async () => {
+		agent.stopSupervision.mockResolvedValue(true);
+		await expect(runStopCommand(dir, agent)).rejects.toThrow('exit 2');
+		expect(agent.stopSupervision).toHaveBeenCalledTimes(1);
+		expect(out.join('')).toContain('[note] unloaded launchd agent');
+	});
+
+	it('fails with the cause, exit 1, when the agent cannot be unloaded', async () => {
+		agent.stopSupervision.mockRejectedValue(new Error("'launchctl bootout gui/501/com.wadeck-app.flow-daemon' failed"));
+		await publishDaemon((_req, res) => res.end('ok'));
+		await expect(runStopCommand(dir, agent)).rejects.toThrow('exit 1');
+		expect(err.join('')).toContain('Could not unload the launchd agent com.wadeck-app.flow-daemon');
+		expect(err.join('')).toContain('launchctl bootout');
 	});
 
 	it('treats a daemon that hangs up on the quit request as not running, exit 2', async () => {
 		await publishDaemon(req => req.socket.destroy());
-		await expect(runStopCommand(dir)).rejects.toThrow('exit 2');
+		await expect(runStopCommand(dir, null)).rejects.toThrow('exit 2');
 		expect(out.join('') + err.join('')).toContain('daemon not running');
 	});
 
 	it('treats a refused connection (stale port file) as not running, exit 2', async () => {
 		await publishDaemon((_req, res) => res.end('ok'));
 		await closeServers();
-		await expect(runStopCommand(dir)).rejects.toThrow('exit 2');
+		await expect(runStopCommand(dir, null)).rejects.toThrow('exit 2');
 		expect(out.join('') + err.join('')).toContain('daemon not running');
 	});
 });
@@ -130,20 +145,29 @@ describe('flow status', () => {
 		expect(err.join('')).toContain('version exploded');
 	});
 
-	it('shows "supervised by orch" in the text and the JSON when an orch job keeps the daemon up', async () => {
-		orch.detect.mockResolvedValue(SUPERVISED);
+	it('shows "supervised by launchd agent" in the text and the JSON when the agent keeps the daemon up', async () => {
+		agent.isSupervising.mockResolvedValue(true);
 		daemon.isRunning.mockResolvedValue(true);
 		daemon.version.mockResolvedValue({ version: '1.2.3', pid: 42 });
-		await runStatusCommand(dir, false);
-		expect(out.join('')).toBe('[flow] running  pid=42  version=1.2.3  supervised by orch job flow-daemon\n');
+		await runStatusCommand(dir, false, '1.2.3', agent);
+		expect(out.join('')).toBe('[flow] running  pid=42  version=1.2.3  supervised by launchd agent com.wadeck-app.flow-daemon\n');
 		out.length = 0;
-		await runStatusCommand(dir, true);
+		await runStatusCommand(dir, true, '1.2.3', agent);
 		expect(JSON.parse(out.join(''))).toEqual({
 			running: true,
 			version: '1.2.3',
 			pid: 42,
-			supervisedBy: 'orch job flow-daemon',
+			supervisedBy: 'launchd agent com.wadeck-app.flow-daemon',
 		});
+	});
+
+	it('warns, and still reports running, when the supervision cannot be determined', async () => {
+		agent.isSupervising.mockRejectedValue(new Error('launchctl exploded'));
+		daemon.isRunning.mockResolvedValue(true);
+		daemon.version.mockResolvedValue({ version: '1.2.3', pid: 42 });
+		await runStatusCommand(dir, false, '1.2.3', agent);
+		expect(out.join('')).toBe('[flow] running  pid=42  version=1.2.3\n');
+		expect(err.join('')).toContain('cannot tell whether the launchd agent supervises the daemon: launchctl exploded');
 	});
 
 	it('prints the running state as JSON', async () => {

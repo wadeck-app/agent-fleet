@@ -6,12 +6,23 @@ import * as http from 'node:http';
 import * as path from 'node:path';
 
 // violations-suppress-start: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
-import { detectOrchSupervision } from '../../daemon/OrchSupervision.js';
+import { LAUNCH_AGENT_LABEL, type MacLaunchAgent, UNINSTALL_AGENT_COMMAND, createRealMacLaunchAgentForCurrentScript } from '../../daemon/MacLaunchAgent.js';
 import { VERSION } from '../version.js';
 import { describeCliFailure } from './CliFailureText';
 import { daemonLogHint, isDaemonUnavailable } from './DaemonContactFailure';
 
 // violations-suppress-end: ts/no-deep-relative
+
+/** The launchd agent of this Mac, which `flow stop` and `flow status` ask about. */
+export type DaemonSupervisor = Pick<MacLaunchAgent, 'isSupervising' | 'stopSupervision'>;
+
+/** macOS only: the agent that `flow start` installs outside the graphical session. No other platform has a supervisor. */
+function defaultSupervisor(daemonDir: string): DaemonSupervisor | null {
+	if (process.platform !== 'darwin') {
+		return null;
+	}
+	return createRealMacLaunchAgentForCurrentScript(daemonDir, message => process.stderr.write(`[flow] ${message}\n`));
+}
 
 function printNotRunningAndExit(): never {
 	process.stdout.write('[fail] daemon not running\n');
@@ -24,16 +35,38 @@ function failWithCause(what: string, err: unknown): never {
 	process.exit(1);
 }
 
+/** Unloads the agent when it supervises the daemon (said in one line); a launchctl failure is reported and exits 1, never ignored. */
+async function unloadAgent(supervisor: DaemonSupervisor | null): Promise<void> {
+	if (supervisor === null) {
+		return;
+	}
+	try {
+		if (await supervisor.stopSupervision()) {
+			process.stdout.write(
+				`[note] unloaded launchd agent ${LAUNCH_AGENT_LABEL} so it does not restart the daemon; flow start loads it again, and so does your next graphical login; remove it with \`${UNINSTALL_AGENT_COMMAND}\`\n`
+			);
+		}
+	} catch (err) {
+		failWithCause(`Could not unload the launchd agent ${LAUNCH_AGENT_LABEL}`, err);
+	}
+}
+
 /**
  * `flow stop`: asks the running daemon to quit.
  *
  * @exits 2 when no daemon is serving (no port file, or one that refuses, resets or hangs up: it is already going).
  * @exits 1 when the daemon fails in another way; the cause is printed.
+ *
+ * When the launchd agent keeps the daemon alive (macOS), it is unloaded too: otherwise launchd restarts the daemon at once.
  */
-export async function runStopCommand(daemonDir: string): Promise<void> {
+export async function runStopCommand(
+	daemonDir: string,
+	supervisor: DaemonSupervisor | null = defaultSupervisor(daemonDir)
+): Promise<void> {
 	const portData = await readPortFile(daemonDir);
 	const tokenPath = path.join(daemonDir, 'health_token');
 	if (!portData || !fs.existsSync(tokenPath)) {
+		await unloadAgent(supervisor);
 		printNotRunningAndExit();
 	}
 	const token = fs.readFileSync(tokenPath, 'utf8').trim();
@@ -57,20 +90,13 @@ export async function runStopCommand(daemonDir: string): Promise<void> {
 		});
 	} catch (err) {
 		if (isDaemonUnavailable(err)) {
+			await unloadAgent(supervisor);
 			printNotRunningAndExit();
 		}
 		failWithCause('Could not stop the daemon', err);
 	}
 	process.stdout.write('[ok] daemon stopped\n');
-	const supervision = await detectOrchSupervision().catch((err: unknown) => {
-		process.stderr.write(`[warn] cannot tell whether orch supervises the daemon: ${describeCliFailure(err)}\n`);
-		return null;
-	});
-	if (supervision !== null) {
-		process.stdout.write(
-			`[note] supervised by orch job ${supervision.jobId}: it restarts at once; to keep it down: ${supervision.keepDownCommand}\n`
-		);
-	}
+	await unloadAgent(supervisor);
 }
 
 /**
@@ -83,7 +109,8 @@ export async function runStopCommand(daemonDir: string): Promise<void> {
 export async function runStatusCommand(
 	daemonDir: string,
 	useJson: boolean,
-	installedVersion: string = VERSION
+	installedVersion: string = VERSION,
+	supervisor: DaemonSupervisor | null = defaultSupervisor(daemonDir)
 ): Promise<void> {
 	const client = createRemoteDaemonClient(daemonDir);
 
@@ -102,10 +129,12 @@ export async function runStatusCommand(
 		return;
 	}
 
-	const supervision = await detectOrchSupervision().catch((err: unknown) => {
-		process.stderr.write(`[warn] cannot tell whether orch supervises the daemon: ${describeCliFailure(err)}\n`);
-		return null;
-	});
+	let supervisedBy: string | null = null;
+	try {
+		supervisedBy = (await supervisor?.isSupervising()) === true ? `launchd agent ${LAUNCH_AGENT_LABEL}` : null;
+	} catch (err) {
+		process.stderr.write(`[warn] cannot tell whether the launchd agent supervises the daemon: ${describeCliFailure(err)}\n`);
+	}
 	try {
 		const info = await client.version();
 		// Dev builds have no CalVer version: nothing to compare.
@@ -117,10 +146,10 @@ export async function runStatusCommand(
 						running: true,
 						version: info.version,
 						pid: info.pid,
-						...(supervision === null ? {} : { supervisedBy: `orch job ${supervision.jobId}` }),
+						...(supervisedBy === null ? {} : { supervisedBy }),
 						...(stale ? { installedVersion, stale: true } : {}),
 					}) + '\n'
-				: `[flow] running  pid=${info.pid}  version=${info.version}${supervision === null ? '' : `  supervised by orch job ${supervision.jobId}`}\n`
+				: `[flow] running  pid=${info.pid}  version=${info.version}${supervisedBy === null ? '' : `  supervised by ${supervisedBy}`}\n`
 		);
 		if (stale) {
 			process.stderr.write(

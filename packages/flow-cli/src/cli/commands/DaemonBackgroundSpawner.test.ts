@@ -18,14 +18,15 @@ const harness = vi.hoisted(() => ({
 	randomBytes: null as Buffer | null,
 }));
 vi.mock('node:child_process', () => ({ spawn: harness.spawn }));
-// These tests are about the direct spawn: on a macOS machine the real orch job (launchctl) must not be reached. The orch path has its own tests.
-vi.mock('../../daemon/MacOrchDaemonJob', async importOriginal => {
-	const actual = await importOriginal<typeof import('../../daemon/MacOrchDaemonJob')>();
+// These tests are about the direct spawn: on a macOS machine the real launchd agent (launchctl) must not be reached. The agent path has its own tests.
+vi.mock('../../daemon/MacLaunchAgent', async importOriginal => {
+	const actual = await importOriginal<typeof import('../../daemon/MacLaunchAgent')>();
 	return {
 		...actual,
-		createRealMacOrchDaemonJob: () => ({
+		createRealMacLaunchAgent: () => ({
 			sessionName: () => Promise.resolve('Aqua'),
-			trigger: () => Promise.reject(new Error('the orch job must not be triggered by this test')),
+			install: () => Promise.reject(new Error('the launchd agent must not be installed by this test')),
+			start: () => Promise.reject(new Error('the launchd agent must not be started by this test')),
 		}),
 	};
 });
