@@ -7,7 +7,7 @@ import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { PluginBundler } from '../PluginBundler';
+import { PluginBundler } from '../sandbox-image/PluginBundler';
 import { MOCK_SBX_PATH, MockSbxHarness } from '../testing/MockSbxHarness';
 
 // The BUILT artifact (not the source), copied where no node_modules can be reached (the temp directory), loaded by flow's REAL

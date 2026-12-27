@@ -1,4 +1,4 @@
-import { ImageReference } from '../ImageReference';
+import { ImageReference } from '../sandbox-image/ImageReference';
 import { NetworkResourceRule } from '../network/NetworkResourceRule';
 import { SandboxError } from '../SandboxError';
 

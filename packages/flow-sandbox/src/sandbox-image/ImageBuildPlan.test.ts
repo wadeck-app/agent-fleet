@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ImageBuildPlan } from './ImageBuildPlan';
-import { eachRow } from './testing/EachRow';
+import { eachRow } from '../testing/EachRow';
 
 const roots: string[] = [];
 

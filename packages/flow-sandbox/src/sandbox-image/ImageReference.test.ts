@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ImageReference } from './ImageReference';
-import { eachRow } from './testing/EachRow';
+import { eachRow } from '../testing/EachRow';
 
 describe('ImageReference.problem (an image must be a repository:tag reference: the preflight can only match that form)', () => {
 	it('accepts repository:tag, registry and namespace forms, a registry port and a digest', () =>

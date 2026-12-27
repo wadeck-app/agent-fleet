@@ -11,7 +11,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PluginBundler } from '../src/PluginBundler.ts';
+import { PluginBundler } from '../src/sandbox-image/PluginBundler.ts';
 
 const out = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist-plugin');
 const artifact = await new PluginBundler().bundle(out);

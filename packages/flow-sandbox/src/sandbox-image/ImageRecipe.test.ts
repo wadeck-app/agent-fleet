@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 // What the image recipe promises (image/Dockerfile): the model CLIs come from the committed lock, nothing is
 // installed unpinned, and no dependency runs a lifecycle script at build time. The image itself is not built here.
-const imageDirectory = fileURLToPath(new URL('../image/', import.meta.url));
+const imageDirectory = fileURLToPath(new URL('../../image/', import.meta.url));
 
 function read(file: string): string {
 	return fs.readFileSync(path.join(imageDirectory, file), 'utf8');

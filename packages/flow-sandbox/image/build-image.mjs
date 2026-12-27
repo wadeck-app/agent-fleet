@@ -18,8 +18,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DockerImageId } from '../src/DockerImageId.ts';
-import { ImageBuildPlan } from '../src/ImageBuildPlan.ts';
+import { DockerImageId } from '../src/sandbox-image/DockerImageId.ts';
+import { ImageBuildPlan } from '../src/sandbox-image/ImageBuildPlan.ts';
 import { PathTranslator } from '../src/workspace/PathTranslator.ts';
 import { SbxBinaryLocator } from '../src/sbx/SbxBinaryLocator.ts';
 import { SbxCliRuntime } from '../src/sbx/SbxCliRuntime.ts';

@@ -226,7 +226,7 @@ function parseOptions(raw) {
 			throw optionError('image', 'must not start with "-" (it would be read as an option)');
 		}
 		// repository:tag (or repository@digest): the image preflight matches `sbx template ls` rows, which a bare tag such as `m6` can never match. The same
-		// rule as src/ImageReference.ts (a test keeps them equal); refused, not completed: a guessed repository would run another image than the one written here.
+		// rule as src/sandbox-image/ImageReference.ts (a test keeps them equal); refused, not completed: a guessed repository would run another image than the one written here.
 		if (!isTaggedImage(raw.image)) {
 			throw optionError(
 				'image',

@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { HostEnvironment } from '../workspace/HostEnvironment';
-import { ImageReference } from '../ImageReference';
+import { ImageReference } from '../sandbox-image/ImageReference';
 import { MODEL_TOOLS } from '../runtime/ModelTool';
 import { AWS_REGION_PATTERN, requireAwsRegion } from '../aws/AwsRegion';
 import { PROFILE_ALIAS_PATTERN } from '../aws/ProfileAlias';

@@ -39,7 +39,7 @@ import { createIsolatedCliEnv } from '../../../flow-cli/src/test-utils/IsolatedC
 import { hostHomeDirectory } from '../../../shared-common/src/utils/HostHomeDirectory.ts';
 import { HostEnvironment } from '../../src/workspace/HostEnvironment.ts';
 import { NodeCommandRunner } from '../../src/runtime/NodeCommandRunner.ts';
-import { PluginBundler } from '../../src/PluginBundler.ts';
+import { PluginBundler } from '../../src/sandbox-image/PluginBundler.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { requireDefaultSbxPath } from './DefaultSbxPath.mjs';
 import { DaemonIsolationGuard } from '../../src/testing/DaemonIsolationGuard.ts';

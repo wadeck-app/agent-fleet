@@ -3,7 +3,7 @@ import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { requireAwsRegion } from '../aws/AwsRegion';
 import { HostEnvironment } from '../workspace/HostEnvironment';
-import { ImageReference } from '../ImageReference';
+import { ImageReference } from '../sandbox-image/ImageReference';
 import { NetworkResourceRule } from '../network/NetworkResourceRule';
 import { PresenceDirectory } from '../leftover/PresenceDirectory';
 import { ProfileAliases } from '../aws/ProfileAliases';
