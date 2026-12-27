@@ -1,5 +1,5 @@
 import { describeError } from '../ErrorText';
-import type { ProfileAliases } from '../ProfileAliases';
+import type { ProfileAliases } from '../aws/ProfileAliases';
 import type { SandboxLog } from '../SandboxLog';
 import { SandboxOptionsParser } from '../SandboxOptionsParser';
 import type { PrerequisiteReport } from '../SbxPrerequisiteCheck';

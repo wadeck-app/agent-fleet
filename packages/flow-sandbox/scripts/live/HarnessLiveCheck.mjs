@@ -47,7 +47,7 @@ import { fileURLToPath } from 'node:url';
 
 import { createIsolatedCliEnv } from '../../../flow-cli/src/test-utils/IsolatedCliEnv.ts';
 import { hostHomeDirectory } from '../../../shared-common/src/utils/HostHomeDirectory.ts';
-import { AwsCredentialExporter } from '../../src/AwsCredentialExporter.ts';
+import { AwsCredentialExporter } from '../../src/aws/AwsCredentialExporter.ts';
 import { HostEnvironment } from '../../src/HostEnvironment.ts';
 import { DaemonIsolationGuard } from '../../src/testing/DaemonIsolationGuard.ts';
 import { LeftoverSandboxes } from '../../src/LeftoverSandboxes.ts';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { AwsCredentialError, type AwsProcessCredentials, type CredentialSource } from './AwsCredentialExporter';
+import { AwsCredentialError, type AwsProcessCredentials, type CredentialSource } from './aws/AwsCredentialExporter';
 import { RenewingCredentialSource } from './RenewingCredentialSource';
 import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
 import { ScriptedCommandRunner, type ScriptedOutcome } from './testing/ScriptedCommandRunner';

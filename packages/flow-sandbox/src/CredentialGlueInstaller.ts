@@ -1,4 +1,4 @@
-import { AwsConfigFile } from './AwsConfigFile';
+import { AwsConfigFile } from './aws/AwsConfigFile';
 import { CredentialProcessScript } from './CredentialProcessScript';
 import { SandboxError } from './SandboxError';
 import type { SandboxRuntime } from './SandboxRuntime';

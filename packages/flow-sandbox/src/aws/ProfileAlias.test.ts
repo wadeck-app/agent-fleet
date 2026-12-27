@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PROFILE_ALIAS_PATTERN, requireProfileAlias } from './ProfileAlias';
-import { failure } from './testing/ExpectedFailures';
+import { failure } from '../testing/ExpectedFailures';
 
 describe('requireProfileAlias', () => {
 	it('accepts letters, digits, "_" and "-" up to 64 characters and returns the alias unchanged', () => {

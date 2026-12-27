@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { requireAwsRegion } from './AwsRegion';
-import { failure } from './testing/ExpectedFailures';
+import { failure } from '../testing/ExpectedFailures';
 
 describe('requireAwsRegion', () => {
 	it('accepts the usual region forms and returns them unchanged', () => {

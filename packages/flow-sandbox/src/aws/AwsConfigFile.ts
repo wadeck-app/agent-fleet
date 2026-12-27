@@ -1,6 +1,6 @@
 import { requireAwsRegion } from './AwsRegion';
 import { requireProfileAlias } from './ProfileAlias';
-import { SandboxError } from './SandboxError';
+import { SandboxError } from '../SandboxError';
 
 export interface AwsConfigFileRequest {
 	/** Profile aliases to declare; each becomes `[profile <alias>]`. */

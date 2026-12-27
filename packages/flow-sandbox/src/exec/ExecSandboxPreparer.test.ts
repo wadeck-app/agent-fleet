@@ -3,11 +3,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { AwsProcessCredentials } from '../AwsCredentialExporter';
+import type { AwsProcessCredentials } from '../aws/AwsCredentialExporter';
 import { FakeClock } from '../FakeClock';
 import { FakeSandboxRuntime } from '../FakeSandboxRuntime';
 import { HostCredentialEndpoint } from '../HostCredentialEndpoint';
-import { ProfileAliases } from '../ProfileAliases';
+import { ProfileAliases } from '../aws/ProfileAliases';
 import { RunMounts } from '../RunMounts';
 import { SandboxError } from '../SandboxError';
 import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';

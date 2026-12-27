@@ -5,11 +5,11 @@ import {
 	type AwsProcessCredentials,
 	type CredentialExportOptions,
 	type CredentialSource,
-} from '../AwsCredentialExporter';
+} from '../aws/AwsCredentialExporter';
 import type { CommandRunResult } from '../CommandRunner';
 import { FakeClock } from '../FakeClock';
 import { FakeScheduler } from '../FakeScheduler';
-import { ProfileAliases } from '../ProfileAliases';
+import { ProfileAliases } from '../aws/ProfileAliases';
 import { RenewingCredentialSource } from '../RenewingCredentialSource';
 import { SandboxError } from '../SandboxError';
 import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';

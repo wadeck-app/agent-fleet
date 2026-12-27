@@ -3,9 +3,9 @@ import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { AwsCredentialError, type AwsCredentialErrorCode, type CredentialSource } from './AwsCredentialExporter';
+import { AwsCredentialError, type AwsCredentialErrorCode, type CredentialSource } from './aws/AwsCredentialExporter';
 import { CredentialPlaceholder } from './CredentialPlaceholder';
-import { PROFILE_ALIAS_PATTERN } from './ProfileAlias';
+import { PROFILE_ALIAS_PATTERN } from './aws/ProfileAlias';
 import { SandboxError } from './SandboxError';
 import type { SandboxLog } from './SandboxLog';
 import { SandboxRequestValidator } from './SandboxRequestValidator';

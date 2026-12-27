@@ -4,7 +4,7 @@ import { CredentialGlueInstaller } from '../CredentialGlueInstaller';
 import { describeError } from '../ErrorText';
 import type { HostCredentialEndpoint } from '../HostCredentialEndpoint';
 import { PrivateSecretFile } from '../PrivateSecretFile';
-import type { ProfileAliases } from '../ProfileAliases';
+import type { ProfileAliases } from '../aws/ProfileAliases';
 import type { RunMounts } from '../RunMounts';
 import { SandboxCredentialAccess } from '../SandboxCredentialAccess';
 import type { SandboxLog } from '../SandboxLog';

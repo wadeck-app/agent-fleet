@@ -8,7 +8,7 @@ import {
 	AwsCredentialExporter,
 	type AwsProcessCredentials,
 	type CredentialSource,
-} from './AwsCredentialExporter';
+} from './aws/AwsCredentialExporter';
 import { HostCredentialEndpoint, type HostCredentialEndpointOptions } from './HostCredentialEndpoint';
 import { RenewingCredentialSource } from './RenewingCredentialSource';
 import { failure, rejection } from './testing/ExpectedFailures';

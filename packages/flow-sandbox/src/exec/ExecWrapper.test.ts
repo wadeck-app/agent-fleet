@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FakeClock } from '../FakeClock';
 import { FakeSandboxRuntime } from '../FakeSandboxRuntime';
 import { FakeScheduler } from '../FakeScheduler';
-import { ProfileAliases } from '../ProfileAliases';
+import { ProfileAliases } from '../aws/ProfileAliases';
 import { RunMounts } from '../RunMounts';
 import { SandboxCapacity } from '../SandboxCapacity';
 import { SandboxError } from '../SandboxError';

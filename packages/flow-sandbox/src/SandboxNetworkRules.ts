@@ -1,4 +1,4 @@
-import { requireAwsRegion } from './AwsRegion';
+import { requireAwsRegion } from './aws/AwsRegion';
 import { type ModelTool, requireModelTool } from './ModelTool';
 import { NetworkResourceRule } from './NetworkResourceRule';
 import { SandboxError } from './SandboxError';

@@ -1,12 +1,12 @@
 import { parseArgs } from 'node:util';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { requireAwsRegion } from '../AwsRegion';
+import { requireAwsRegion } from '../aws/AwsRegion';
 import { HostEnvironment } from '../HostEnvironment';
 import { ImageReference } from '../ImageReference';
 import { NetworkResourceRule } from '../NetworkResourceRule';
 import { PresenceDirectory } from '../PresenceDirectory';
-import { ProfileAliases } from '../ProfileAliases';
+import { ProfileAliases } from '../aws/ProfileAliases';
 import { RunSandboxName } from '../RunSandboxName';
 import { SandboxError } from '../SandboxError';
 import { MAX_IDLE_STOP_MINUTES, SANDBOX_OPTION_DEFAULTS } from '../SandboxOptionsParser';

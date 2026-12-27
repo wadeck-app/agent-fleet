@@ -1,4 +1,4 @@
-import { SandboxError } from './SandboxError';
+import { SandboxError } from '../SandboxError';
 
 /** An AWS region such as us-east-1 (one digit: us-east-1, eu-central-2, ap-southeast-4, us-gov-west-1). plugin/plugin.config.js keeps a copy that a test holds equal. */
 export const AWS_REGION_PATTERN = /^[a-z]{2}(-[a-z]+)+-\d$/;

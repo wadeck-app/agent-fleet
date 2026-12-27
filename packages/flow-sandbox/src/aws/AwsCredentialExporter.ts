@@ -1,5 +1,5 @@
-import type { CommandRunner } from './CommandRunner';
-import { SandboxError } from './SandboxError';
+import type { CommandRunner } from '../CommandRunner';
+import { SandboxError } from '../SandboxError';
 
 export type AwsCredentialErrorCode =
 	/** The SSO session of the host profile expired: the person must run `aws sso login`. */

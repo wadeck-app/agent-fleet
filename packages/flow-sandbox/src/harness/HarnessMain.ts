@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
-import { AwsCredentialExporter } from '../AwsCredentialExporter';
+import { AwsCredentialExporter } from '../aws/AwsCredentialExporter';
 import { CleanupStack } from '../CleanupStack';
 import { CrashGuard } from '../CrashGuard';
 import { HostCredentialEndpoint } from '../HostCredentialEndpoint';

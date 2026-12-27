@@ -1,4 +1,4 @@
-import { PROFILE_ALIAS_PATTERN } from './ProfileAlias';
+import { PROFILE_ALIAS_PATTERN } from './aws/ProfileAlias';
 import { SandboxError } from './SandboxError';
 
 /** Environment variable that carries the placeholder of the endpoint secret inside the sandbox. */

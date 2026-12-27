@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ProfileAliases } from '../ProfileAliases';
+import { ProfileAliases } from '../aws/ProfileAliases';
 import type { SbxIntrospection } from '../SbxIntrospection';
 import { type PrerequisiteReport, SbxPrerequisiteCheck } from '../SbxPrerequisiteCheck';
 import { eachRow } from '../testing/EachRow';

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { AwsCredentialError, AwsCredentialExporter } from './AwsCredentialExporter';
-import { SandboxError } from './SandboxError';
-import { rejectionOf } from './testing/ExpectedFailures';
-import { ScriptedCommandRunner } from './testing/ScriptedCommandRunner';
+import { SandboxError } from '../SandboxError';
+import { rejectionOf } from '../testing/ExpectedFailures';
+import { ScriptedCommandRunner } from '../testing/ScriptedCommandRunner';
 
 const DOCUMENT = {
 	Version: 1,

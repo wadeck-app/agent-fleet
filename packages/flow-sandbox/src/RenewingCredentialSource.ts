@@ -5,7 +5,7 @@ import {
 	type AwsProcessCredentials,
 	type CredentialExportOptions,
 	type CredentialSource,
-} from './AwsCredentialExporter';
+} from './aws/AwsCredentialExporter';
 import type { CommandRunner } from './CommandRunner';
 import { describeError } from './ErrorText';
 import type { SandboxLog } from './SandboxLog';

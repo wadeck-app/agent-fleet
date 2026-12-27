@@ -7,8 +7,8 @@ import path from 'node:path';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
-import { AwsCliStub } from '../AwsCliStub';
-import { AwsCredentialExporter } from '../AwsCredentialExporter';
+import { AwsCliStub } from '../aws/AwsCliStub';
+import { AwsCredentialExporter } from '../aws/AwsCredentialExporter';
 import { CleanupStack } from '../CleanupStack';
 import { CrashGuard } from '../CrashGuard';
 import { HostCredentialEndpoint } from '../HostCredentialEndpoint';

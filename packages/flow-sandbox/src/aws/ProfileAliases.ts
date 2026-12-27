@@ -1,6 +1,6 @@
-import { MODEL_TOOLS, type ModelTool, requireModelTool } from './ModelTool';
+import { MODEL_TOOLS, type ModelTool, requireModelTool } from '../ModelTool';
 import { requireProfileAlias } from './ProfileAlias';
-import { SandboxError } from './SandboxError';
+import { SandboxError } from '../SandboxError';
 
 const PER_TOOL_HINT = 'profiles=claude=<host profile>,codex=<host profile>[,opencode=<host profile>]';
 

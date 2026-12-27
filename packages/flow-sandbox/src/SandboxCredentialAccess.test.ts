@@ -3,7 +3,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { type AwsProcessCredentials, type CredentialSource } from './AwsCredentialExporter';
+import { type AwsProcessCredentials, type CredentialSource } from './aws/AwsCredentialExporter';
 import { CredentialGlueInstaller } from './CredentialGlueInstaller';
 import { FakeClock } from './FakeClock';
 import { FakeSandboxRuntime } from './FakeSandboxRuntime';

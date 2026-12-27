@@ -17,9 +17,9 @@
  * Env: SBX_LIVE=1 (required), READINESS_PROFILE (default AWS_PROFILE), READINESS_TOOL (claude|codex|opencode, default claude).
  * Exit code: 0 all checks as expected, 1 a check failed, 2 refused to run.
  */
-import { AwsCredentialExporter } from '../../src/AwsCredentialExporter.ts';
+import { AwsCredentialExporter } from '../../src/aws/AwsCredentialExporter.ts';
 import { NodeCommandRunner } from '../../src/NodeCommandRunner.ts';
-import { ProfileAliases } from '../../src/ProfileAliases.ts';
+import { ProfileAliases } from '../../src/aws/ProfileAliases.ts';
 import { SystemClock } from '../../src/SystemClock.ts';
 import { SystemScheduler } from '../../src/SystemScheduler.ts';
 import { ProfileReadinessCheck } from '../../src/exec/ProfileReadinessCheck.ts';

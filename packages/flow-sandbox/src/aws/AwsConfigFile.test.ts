@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { AwsConfigFile } from './AwsConfigFile';
-import { failure } from './testing/ExpectedFailures';
+import { failure } from '../testing/ExpectedFailures';
 
 const base = {
 	aliases: ['claude'],

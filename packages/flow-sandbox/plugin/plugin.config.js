@@ -48,9 +48,9 @@ const EXAMPLES = {
 };
 /** The model CLIs a step can run (src/ModelTool.ts: a test keeps the two lists equal). */
 const MODEL_TOOL_NAMES = ['claude', 'codex', 'opencode'];
-/** A profile alias (src/ProfileAlias.ts PROFILE_ALIAS_PATTERN: a test keeps the two expressions equal). */
+/** A profile alias (src/aws/ProfileAlias.ts PROFILE_ALIAS_PATTERN: a test keeps the two expressions equal). */
 const PROFILE_ALIAS_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
-/** An AWS region (src/AwsRegion.ts AWS_REGION_PATTERN: a test keeps the two expressions equal). */
+/** An AWS region (src/aws/AwsRegion.ts AWS_REGION_PATTERN: a test keeps the two expressions equal). */
 const AWS_REGION_PATTERN = /^[a-z]{2}(-[a-z]+)+-\d$/;
 const REQUIRED = ['projects', 'region', 'profiles'];
 const MAX_VALUE_LENGTH = 512;
@@ -175,7 +175,7 @@ function parseOptions(raw) {
 	// alias=host profile; the entry is split at the FIRST "=", so a host profile may contain "=". A comma separates entries,
 	// so a profile name with a comma cannot be written: it is refused, never cut.
 	// The alias is the TOOL NAME (claude, codex, opencode): each tool uses its own. One lone entry whose alias is not a tool name keeps
-	// the older meaning (it applies to every tool). Same rules as src/ProfileAliases.ts (a test keeps them equal), alias characters included.
+	// the older meaning (it applies to every tool). Same rules as src/aws/ProfileAliases.ts (a test keeps them equal), alias characters included.
 	const entries = list('profiles', raw.profiles);
 	const bad = entries.find(entry => entry.indexOf('=') < 1 || entry.endsWith('='));
 	if (bad !== undefined) {

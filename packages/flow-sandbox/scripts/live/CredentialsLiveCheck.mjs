@@ -34,8 +34,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { AwsCredentialExporter } from '../../src/AwsCredentialExporter.ts';
-import { CodexBedrockSettings } from '../../src/CodexBedrockSettings.ts';
+import { AwsCredentialExporter } from '../../src/aws/AwsCredentialExporter.ts';
+import { CodexBedrockSettings } from '../../src/aws/CodexBedrockSettings.ts';
 import { CredentialGlueInstaller } from '../../src/CredentialGlueInstaller.ts';
 import { HostCredentialEndpoint } from '../../src/HostCredentialEndpoint.ts';
 import { NodeCommandRunner } from '../../src/NodeCommandRunner.ts';
