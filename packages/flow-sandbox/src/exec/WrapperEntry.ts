@@ -1,4 +1,4 @@
-import os from 'node:os';
+import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
 import { hostFactsFor } from '../HostFacts';
 import { runLeftover } from '../LeftoverMain';
@@ -32,7 +32,7 @@ export async function runWrapperEntry(argv: readonly string[], env: NodeJS.Proce
 	const config = new HarnessConfigParser('wrapper.cjs preflight').parse(
 		argv.slice(1),
 		env,
-		PresenceDirectory.defaultPath(os.homedir())
+		PresenceDirectory.defaultPath(hostHomeDirectory())
 	);
 	const runtime = new SbxCliRuntime();
 	const log = new WrapperLog('preflight', undefined);

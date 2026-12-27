@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
 import { AwsCliStub } from '../AwsCliStub';
 import { AwsCredentialExporter } from '../AwsCredentialExporter';
@@ -61,7 +62,7 @@ export async function runExecWrapper(argv: readonly string[], env: NodeJS.Proces
 	const config = new HarnessConfigParser('ExecWrapper.mjs').parse(
 		argv,
 		env,
-		PresenceDirectory.defaultPath(os.homedir())
+		PresenceDirectory.defaultPath(hostHomeDirectory())
 	);
 	// The launch credential was read into the config: no program started from here on inherits it.
 	delete env['FLOW_WORKER_TOKEN'];
@@ -205,7 +206,7 @@ export async function runExecWrapper(argv: readonly string[], env: NodeJS.Proces
 						mounts,
 						platform: process.platform,
 						// On a POSIX host these are the places a host file can be told from a VM path (the mounts are known to RunMounts).
-						hostDirectories: [os.tmpdir(), fs.realpathSync.native(os.tmpdir()), os.homedir()],
+						hostDirectories: [os.tmpdir(), fs.realpathSync.native(os.tmpdir()), hostHomeDirectory()],
 						stager: new VmFileStager({
 							runtime,
 							log,

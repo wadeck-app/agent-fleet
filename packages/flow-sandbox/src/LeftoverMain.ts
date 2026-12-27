@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import os from 'node:os';
+import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
 import { LeftoverCommand } from './LeftoverCommand';
 import { LeftoverSandboxes } from './LeftoverSandboxes';
@@ -16,7 +16,7 @@ import { WrapperPresence } from './WrapperPresence';
  */
 export async function runLeftover(args: readonly string[], env: NodeJS.ProcessEnv): Promise<number> {
 	// The same resolution as the wrappers (--presence-dir, then the variable, then the default): one source of truth.
-	const presenceDirectory = PresenceDirectory.resolve(undefined, env, PresenceDirectory.defaultPath(os.homedir()));
+	const presenceDirectory = PresenceDirectory.resolve(undefined, env, PresenceDirectory.defaultPath(hostHomeDirectory()));
 	const log = {
 		info: (message: string): void => console.error(`info: ${message}`),
 		warn: (message: string): void => console.error(`warn: ${message}`),

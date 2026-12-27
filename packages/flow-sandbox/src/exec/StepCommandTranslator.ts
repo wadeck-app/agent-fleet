@@ -66,7 +66,7 @@ const REFUSED_PROGRAMS = new Map<string, string>([
  *   without the `sandbox` label); a Windows path to any other program is refused;
  * - arguments that are host paths: a generated temp file is copied into the VM (VmFileStager), a path inside the run's two
  *   mounts is translated, anything else is refused (UNC paths, other drives, other host files). What counts as a host path
- *   depends on the host: on Windows any `C:\\x` path (a drive letter cannot be a VM path); on a POSIX host a path looks like a
+ *   depends on the host: on Windows any `<drive>:\\x` path (a drive letter cannot be a VM path); on a POSIX host a path looks like a
  *   VM path, so only an absolute path under the mounts or under a known host directory (the temp directory, the home
  *   directory: `hostDirectories`) is a host path, and any other absolute path is assumed to be a VM path and passed through;
  * - the codex setting `-c hooks.PreToolUse=...` names the hook script INSIDE its value: the script is copied into the VM and only the

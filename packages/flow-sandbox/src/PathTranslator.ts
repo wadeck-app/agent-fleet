@@ -13,7 +13,7 @@ export interface PathTranslatorOptions {
 	workspaceDir: string;
 	/** Host directory mounted as the run's `.meta` (outputs, sessions). */
 	workspaceMetaDir: string;
-	/** `win32`: host paths are `C:\x` and appear as `/c/x` in the sandbox. Anything else: same path on both sides. */
+	/** `win32`: host paths are `<drive>:\x` and appear as `/c/x` in the sandbox. Anything else: same path on both sides. */
 	platform: NodeJS.Platform;
 	/**
 	 * Other spellings of the two mounted directories that the engine may use (the path before links and junctions were resolved):
@@ -65,7 +65,7 @@ const UNC_PATH_IN_TEXT = /(?<![\\\w])\\\\[\w.$-]+\\[\w.$-]+[^\s"'<>|]*/g;
  * A symlink or junction that already exists inside a mount is therefore not detected; the mounts are
  * created by flow for one run, which is the assumption this relies on.
  *
- * Windows rules: only `C:\x` or `C:/x` forms are accepted (UNC, `\\?\`, drive-relative, other-drive and
+ * Windows rules: only `<drive>:\x` or `<drive>:/x` forms are accepted (UNC, `\\?\`, drive-relative, other-drive and
  * relative paths are rejected), comparison ignores case, and the sandbox path is rebuilt from the mount's
  * own spelling so a differently cased input still names the file the sandbox sees.
  */

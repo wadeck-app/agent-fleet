@@ -77,7 +77,7 @@ const HEADER_CLOUD_ONLY = /--header is only supported with --cloud/;
  *
  * Rules enforced here for every call:
  * - `shell: false` and argument arrays (SbxProcess), hidden window, `MSYS_NO_PATHCONV=1` in the child
- *   environment (Git Bash would otherwise rewrite `-w /c/dir` into `C:/dir`).
+ *   environment (Git Bash would otherwise rewrite `-w /c/dir` into `<drive>:/dir`).
  * - `--cpus` and `-m` are always passed to `create` (sbx defaults to 20 CPUs and half of the RAM).
  * - Policy rules and secrets always carry `--sandbox`; no method can add a machine-wide rule.
  * - Environment values go through a private `--env-file`, secrets are read by sbx from a command: neither

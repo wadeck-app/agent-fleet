@@ -1,6 +1,8 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
+import { GIT_BASH_WINDOWS_LOCATIONS } from './WindowsInstallPaths';
+
 /**
  * Finds bash.exe on Windows without relying on the system PATH.
  *
@@ -20,12 +22,7 @@ export function resolveBashOnWindows(env: Record<string, string>): string {
 	// search below: System32 (which carries the WSL bash.exe stub) is on nearly every Windows
 	// PATH, so searching PATH first would find WSL before ever reaching Git -- the exact bug
 	// this function exists to avoid.
-	const knownLocations = [
-		'C:\\Program Files\\Git\\usr\\bin\\bash.exe',
-		'C:\\Program Files (x86)\\Git\\usr\\bin\\bash.exe',
-		'C:\\Program Files\\Git\\bin\\bash.exe',
-	];
-	for (const loc of knownLocations) {
+	for (const loc of GIT_BASH_WINDOWS_LOCATIONS) {
 		if (fs.existsSync(loc)) {
 			return loc;
 		}

@@ -24,6 +24,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
+import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 import { isRecord } from 'shared-common/utils/isRecord';
 
 import { DefaultProcessLauncher } from './DefaultProcessLauncher';
@@ -93,13 +94,13 @@ export function splitConfigPaths(value: string): string[] {
 
 /**
  * Conventional path for the per-model-family OpenCode config that autoSelectOpenCodeConfig falls
- * back to when no explicit env var is set. Uses os.homedir() rather than a hardcoded path so this
+ * back to when no explicit env var is set. Uses the host home directory helper rather than a hardcoded path so this
  * works the same on Windows and POSIX -- same convention documented in this file's header
  * (OPENCODE_CONFIG example).
  */
 export function defaultOpenCodeConfigPath(kind: 'anthropic' | 'openai'): string {
 	return path.join(
-		os.homedir(),
+		hostHomeDirectory(),
 		'.config',
 		'opencode',
 		kind === 'anthropic' ? 'config_claude.json' : 'config_codex.json'

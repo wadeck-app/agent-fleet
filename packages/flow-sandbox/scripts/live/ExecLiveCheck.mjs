@@ -48,6 +48,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createIsolatedCliEnv } from '../../../flow-cli/src/test-utils/IsolatedCliEnv.ts';
+import { hostHomeDirectory } from '../../../shared-common/src/utils/HostHomeDirectory.ts';
 import { McpServer } from '../../../flow-cli/src/worker/McpServer.ts';
 import { AwsCredentialExporter } from '../../src/AwsCredentialExporter.ts';
 import { HostEnvironment } from '../../src/HostEnvironment.ts';
@@ -136,7 +137,7 @@ const daemonLog = path.join(root, 'daemon.log');
 const presenceDirectory = path.join(root, 'presence');
 const wrapperId = `ex${randomBytes(2).toString('hex')}`;
 
-if (path.resolve(configDirectory).toLowerCase() === path.resolve(os.homedir(), '.config', 'flow').toLowerCase()) {
+if (path.resolve(configDirectory).toLowerCase() === path.resolve(hostHomeDirectory(), '.config', 'flow').toLowerCase()) {
 	refuse(`the isolated config dir ${configDirectory} equals the real flow config dir.`);
 }
 

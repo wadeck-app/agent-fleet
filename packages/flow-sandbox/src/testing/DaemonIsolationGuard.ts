@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
+import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
 /** The standard port range a user's own flow daemon uses (`flow --help`: FLOW_DAEMON_PORT). */
 const STANDARD_DAEMON_PORTS = { from: 47_823, to: 47_833 };
@@ -12,7 +12,7 @@ export interface DaemonIsolationCheck {
 	env: NodeJS.ProcessEnv;
 	/** The throw-away tree everything of the daemon must live under. */
 	isolatedRoot: string;
-	/** The real user home. Default: `os.homedir()`. */
+	/** The real user home. Default: `hostHomeDirectory()`. */
 	realHome?: string;
 }
 
@@ -29,7 +29,7 @@ export class DaemonIsolationGuard {
 	/** What is wrong with the environment; empty when the daemon may start. */
 	static problems(check: DaemonIsolationCheck): string[] {
 		const { env, isolatedRoot } = check;
-		const realHome = check.realHome ?? os.homedir();
+		const realHome = check.realHome ?? hostHomeDirectory();
 		const problems: string[] = [];
 
 		for (const name of ['HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'FLOW_CONFIG_DIR', 'XDG_CONFIG_HOME']) {

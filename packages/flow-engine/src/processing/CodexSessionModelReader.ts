@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
 /** The model codex recorded for a thread, or why it cannot be known. Never a guess. */
 export type CodexSessionModel = { model: string } | { unknownReason: string };
@@ -31,7 +31,7 @@ export class CodexSessionModelReader {
 			codexHome ??
 			(fromEnvironment !== undefined && fromEnvironment !== ''
 				? fromEnvironment
-				: path.join(os.homedir(), '.codex'));
+				: path.join(hostHomeDirectory(), '.codex'));
 	}
 
 	read(threadId: string): CodexSessionModel {

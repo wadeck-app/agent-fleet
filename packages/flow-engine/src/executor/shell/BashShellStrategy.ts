@@ -5,6 +5,7 @@ import { DefaultProcessLauncher } from '../../processing/DefaultProcessLauncher'
 import type { ProcessLauncher } from '../../processing/ProcessLauncher';
 import { LauncherShellLookup } from './LauncherShellLookup';
 import type { ShellStrategy } from './ShellStrategy';
+import { GIT_BASH_WINDOWS_LOCATIONS } from './WindowsInstallPaths';
 
 /**
  * Resolves the bash binary for `shell: bash` steps.
@@ -20,11 +21,7 @@ import type { ShellStrategy } from './ShellStrategy';
  * falling back to a bare 'bash' lookup that could silently resolve to WSL.
  */
 export class BashShellStrategy implements ShellStrategy {
-	private static readonly KNOWN_WINDOWS_LOCATIONS = [
-		'C:\\Program Files\\Git\\usr\\bin\\bash.exe',
-		'C:\\Program Files (x86)\\Git\\usr\\bin\\bash.exe',
-		'C:\\Program Files\\Git\\bin\\bash.exe',
-	];
+	private static readonly KNOWN_WINDOWS_LOCATIONS = GIT_BASH_WINDOWS_LOCATIONS;
 
 	private readonly lookup: LauncherShellLookup;
 

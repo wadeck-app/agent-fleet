@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createIsolatedCliEnv } from '../../../flow-cli/src/test-utils/IsolatedCliEnv.ts';
+import { hostHomeDirectory } from '../../../shared-common/src/utils/HostHomeDirectory.ts';
 import { HostEnvironment } from '../../src/HostEnvironment.ts';
 import { NodeCommandRunner } from '../../src/NodeCommandRunner.ts';
 import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
@@ -321,7 +322,7 @@ export class BenchEnv {
 			this.environment.CLAUDE_CONFIG_DIR = path.join(this.root, 'claude-config');
 			fs.mkdirSync(this.environment.CLAUDE_CONFIG_DIR, { recursive: true });
 		}
-		if (path.resolve(this.configDirectory).toLowerCase() === path.resolve(os.homedir(), '.config', 'flow').toLowerCase())
+		if (path.resolve(this.configDirectory).toLowerCase() === path.resolve(hostHomeDirectory(), '.config', 'flow').toLowerCase())
 			throw new Error(`the isolated config dir ${this.configDirectory} equals the real flow config dir.`);
 		fs.mkdirSync(this.projectDirectory, { recursive: true });
 		poolDirectoryOfFlows = path.join(this.root, 'pool');

@@ -1,11 +1,11 @@
 import path from 'node:path';
 
-/** Windows-style absolute path (`C:\x`, `C:/x`). */
+/** Windows-style absolute path (`<drive>:\x`, `<drive>:/x`). */
 export const WINDOWS_ABSOLUTE = /^[A-Za-z]:[\\/]/;
 /** UNC path (`\\server\share`). */
 export const UNC = /^\\\\/;
 
-/** The path syntax of a host: Windows (`C:\x`) or POSIX (`/x`). Every host-path decision takes it as a parameter so both can be tested on any host. */
+/** The path syntax of a host: Windows (`<drive>:\x`) or POSIX (`/x`). Every host-path decision takes it as a parameter so both can be tested on any host. */
 export type PathFlavor = 'win32' | 'posix';
 
 export function flavorOf(platform: NodeJS.Platform): PathFlavor {
@@ -21,7 +21,7 @@ export function isWindowsSyntax(value: string): boolean {
 	return WINDOWS_ABSOLUTE.test(value) || UNC.test(value) || value.includes('\\');
 }
 
-/** Last segment of a path, split by the syntax of the STRING (a `C:\x\y.cjs` read on a POSIX host is still `y.cjs`). */
+/** Last segment of a path, split by the syntax of the STRING (a `<drive>:\x\y.cjs` read on a POSIX host is still `y.cjs`). */
 export function basenameBySyntax(value: string): string {
 	return (isWindowsSyntax(value) ? path.win32 : path.posix).basename(value);
 }

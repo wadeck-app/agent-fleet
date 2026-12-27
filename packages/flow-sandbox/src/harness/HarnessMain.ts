@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
 import { AwsCredentialExporter } from '../AwsCredentialExporter';
 import { CleanupStack } from '../CleanupStack';
@@ -42,7 +43,7 @@ const HARNESS_VERSION = 'sandbox-harness-m4';
  * prerequisite rejects with a message that says what to do.
  */
 export async function runHarness(argv: readonly string[], env: NodeJS.ProcessEnv): Promise<void> {
-	const config = new HarnessConfigParser().parse(argv, env, PresenceDirectory.defaultPath(os.homedir()));
+	const config = new HarnessConfigParser().parse(argv, env, PresenceDirectory.defaultPath(hostHomeDirectory()));
 	// The launch credential was read into the config: no program started from here on inherits it.
 	delete env['FLOW_WORKER_TOKEN'];
 	const log = new WrapperLog('harness', config.logFile);

@@ -11,7 +11,7 @@ export function getBareErrorMessage(err: unknown): string {
 		return err;
 	}
 	if (typeof err === 'object' && err !== null && 'message' in err) {
-		const message = err.message;
+		const message: unknown = Reflect.get(err, 'message');
 		if (typeof message === 'string') {
 			return message;
 		}

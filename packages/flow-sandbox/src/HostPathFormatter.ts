@@ -1,8 +1,8 @@
 import { SandboxError } from './SandboxError';
 
 /**
- * Puts a host path in the form `sbx.exe` can open. On Windows sbx wants `C:\dir` (a Git Bash style
- * `/c/dir` makes `--env-file` and mounts fail), so `/c/dir` and `C:/dir` are converted. Anything that
+ * Puts a host path in the form `sbx.exe` can open. On Windows sbx wants `<drive>:\dir` (a Git Bash style
+ * `/c/dir` makes `--env-file` and mounts fail), so `/c/dir` and `<drive>:/dir` are converted. Anything that
  * is not a plain drive-letter path (relative, UNC, device path) is refused: those cannot be mounted
  * as the same path in the VM.
  */

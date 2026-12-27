@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
 import { type CommandResult, runCommand } from './CommandRunner';
 import { buildLaunchAgentPlist } from './MacLaunchAgentPlist';
@@ -30,7 +31,7 @@ export interface MacLaunchAgentDeps {
 	fileSystem: LaunchAgentFileSystem;
 	/** Numeric user id: the agent lives in the `gui/<uid>` domain. */
 	uid: number;
-	/** Home of the process (`os.homedir()`, honours HOME): the plist goes under it. */
+	/** Home of the process (the home directory, honours HOME): the plist goes under it. */
 	homeDirectory: string;
 	/** Home of the account in the user database: a launchd agent belongs to the account, never to an overridden HOME (a test home must not load anything into the real launchd). */
 	accountHomeDirectory: string;
@@ -227,7 +228,7 @@ export function createRealMacLaunchAgent(
 			},
 		},
 		uid: process.getuid?.() ?? failNoUid(),
-		homeDirectory: os.homedir(),
+		homeDirectory: hostHomeDirectory(),
 		accountHomeDirectory: os.userInfo().homedir,
 		nodePath: process.execPath,
 		bundlePath,

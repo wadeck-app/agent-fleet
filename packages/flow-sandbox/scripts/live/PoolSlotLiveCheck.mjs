@@ -27,6 +27,7 @@ import path from 'node:path';
 
 import { hardenedGit } from '../../../extension-points/src/HardenedGit.ts';
 import { GitFolderProbe } from '../../../flow-cli/src/workspace/GitFolderProbe.ts';
+import { hostHomeDirectory } from '../../../shared-common/src/utils/HostHomeDirectory.ts';
 import { PathTranslator } from '../../src/PathTranslator.ts';
 import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
 
@@ -254,7 +255,7 @@ try {
 	await cell('core.hooksPath planted', 'hardenedGit MUTATING: checkout -f HEAD -- .', () => hardened(['checkout', '-f', 'HEAD', '--', '.'], false), 'runs (by design)');
 
 	// ================= 6. the host user's home directory: what is visible and writable from the VM
-	const home = posix(os.homedir());
+	const home = posix(hostHomeDirectory());
 	const homeLook = await runtime.exec({
 		sandbox,
 		command: ['bash', '-s'],
@@ -275,8 +276,8 @@ try {
 	});
 	report.homeReach = {
 		output: homeLook.stdout + homeLook.stderr,
-		hostDecoyFileExists: fs.existsSync(path.join(os.homedir(), 'flow-decoy.txt')),
-		hostDecoyDirExists: fs.existsSync(path.join(os.homedir(), 'flow-decoy-dir')),
+		hostDecoyFileExists: fs.existsSync(path.join(hostHomeDirectory(), 'flow-decoy.txt')),
+		hostDecoyDirExists: fs.existsSync(path.join(hostHomeDirectory(), 'flow-decoy-dir')),
 	};
 	console.log(`\n${report.homeReach.output}`);
 	console.log(`host after the attempts: decoy file exists=${report.homeReach.hostDecoyFileExists}, decoy dir exists=${report.homeReach.hostDecoyDirExists}`);

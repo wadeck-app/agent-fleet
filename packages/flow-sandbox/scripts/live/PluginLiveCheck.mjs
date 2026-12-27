@@ -36,6 +36,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { createIsolatedCliEnv } from '../../../flow-cli/src/test-utils/IsolatedCliEnv.ts';
+import { hostHomeDirectory } from '../../../shared-common/src/utils/HostHomeDirectory.ts';
 import { HostEnvironment } from '../../src/HostEnvironment.ts';
 import { NodeCommandRunner } from '../../src/NodeCommandRunner.ts';
 import { PluginBundler } from '../../src/PluginBundler.ts';
@@ -111,7 +112,7 @@ if (process.env.PLUGIN_HIDE_GIT_BASH === '1') {
 	console.log(`Git bash hidden from the daemon PATH: ${hiddenFromPath.join('; ')}`);
 }
 DaemonIsolationGuard.assert({ env: environment, isolatedRoot: root });
-if (path.resolve(isolation.configDir).toLowerCase() === path.resolve(os.homedir(), '.config', 'flow').toLowerCase()) {
+if (path.resolve(isolation.configDir).toLowerCase() === path.resolve(hostHomeDirectory(), '.config', 'flow').toLowerCase()) {
 	refuse('the flow config dir resolves to the real one.');
 }
 

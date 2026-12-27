@@ -1,4 +1,4 @@
-import * as os from 'node:os';
+import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
 /**
  * The real user directories a wrapper's own `sbx` and `aws` children need (the sbx login state and the AWS SSO session live
@@ -21,9 +21,9 @@ export class HostEnvironment {
 
 	/**
 	 * For the launching side: the carrier variables holding the REAL directories of the current process. HOME and USERPROFILE
-	 * fall back to `os.homedir()`; APPDATA and LOCALAPPDATA are omitted when unset (they only exist on Windows).
+	 * fall back to `hostHomeDirectory()`; APPDATA and LOCALAPPDATA are omitted when unset (they only exist on Windows).
 	 */
-	static capture(source: NodeJS.ProcessEnv = process.env, home: string = os.homedir()): Record<string, string> {
+	static capture(source: NodeJS.ProcessEnv = process.env, home: string = hostHomeDirectory()): Record<string, string> {
 		const captured: Record<string, string> = {
 			[HostEnvironment.CARRIERS.HOME]: home,
 			[HostEnvironment.CARRIERS.USERPROFILE]: source['USERPROFILE'] ?? home,
@@ -45,7 +45,7 @@ export class HostEnvironment {
 	static isolate(
 		env: NodeJS.ProcessEnv,
 		source: NodeJS.ProcessEnv = process.env,
-		home: string = os.homedir()
+		home: string = hostHomeDirectory()
 	): NodeJS.ProcessEnv {
 		const carriers = new Set<string>(Object.values(HostEnvironment.CARRIERS).map(name => name.toLowerCase()));
 		const kept: NodeJS.ProcessEnv = {};

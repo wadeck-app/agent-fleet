@@ -116,7 +116,7 @@ export class WorkspacePathValidator {
 	 *
 	 * Decision: compare on path-segment boundaries (equal to the system directory, or starting with
 	 * it followed by a separator) instead of a raw `startsWith`, which refused near-miss names such
-	 * as `/etcetera`, `/usr2` or `C:\WindowsFoo`. The path is normalized first (so `/etc/../etcetera`
+	 * as `/etcetera`, `/usr2` or `<drive>:\WindowsFoo`. The path is normalized first (so `/etc/../etcetera`
 	 * is judged as `/etcetera`) and trailing separators are dropped. Case folding follows the injected
 	 * flavour: insensitive on win32, sensitive on posix. Each flavour is checked against its own list.
 	 */

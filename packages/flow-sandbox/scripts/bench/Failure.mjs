@@ -10,6 +10,7 @@
  */
 import fs from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 
 import { BenchEnv, findProcesses, flowHeader, modelStep, saveJson, sbx, sbxLsText, scriptStep, sleep } from './BenchLib.mjs';
 
@@ -43,7 +44,7 @@ const stepView = step =>
 async function runCase(variant, caseName) {
 	const options = { variant, idleMinutes: 5 };
 	if (caseName === 'imageMissing') options.image = 'flow-sandbox:does-not-exist';
-	if (caseName === 'sbxMissing') options.env = { SBX_PATH: 'C:/bench-nonexistent/sbx.exe' };
+	if (caseName === 'sbxMissing') options.env = { SBX_PATH: path.join(os.tmpdir(), 'bench-nonexistent', 'sbx.exe') };
 	if (caseName === 'invalidProfile') {
 		options.profile = BAD_PROFILE;
 		// the host worker picks the profile from the environment of the daemon
