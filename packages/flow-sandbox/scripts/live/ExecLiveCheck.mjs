@@ -55,7 +55,7 @@ import { HostEnvironment } from '../../src/HostEnvironment.ts';
 import { DaemonIsolationGuard } from '../../src/testing/DaemonIsolationGuard.ts';
 import { LeftoverSandboxes } from '../../src/LeftoverSandboxes.ts';
 import { NodeCommandRunner } from '../../src/NodeCommandRunner.ts';
-import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
+import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { defaultSbxPath } from './DefaultSbxPath.mjs';
 import { SystemClock } from '../../src/SystemClock.ts';
 import { WrapperPresence } from '../../src/WrapperPresence.ts';

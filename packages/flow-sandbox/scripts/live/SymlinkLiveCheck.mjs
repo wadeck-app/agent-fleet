@@ -21,7 +21,7 @@ import path from 'node:path';
 
 import { PathTranslator } from '../../src/PathTranslator.ts';
 import { RunMounts } from '../../src/RunMounts.ts';
-import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
+import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 
 if (process.env.SBX_LIVE !== '1') {
 	console.error('SymlinkLiveCheck refused to run: set SBX_LIVE=1 to confirm that you want to create and remove a real sandbox.');

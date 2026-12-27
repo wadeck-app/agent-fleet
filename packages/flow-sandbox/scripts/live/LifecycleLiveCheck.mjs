@@ -31,7 +31,7 @@ import { LeftoverSandboxes } from '../../src/LeftoverSandboxes.ts';
 import { RunMounts } from '../../src/RunMounts.ts';
 import { SandboxCapacity } from '../../src/SandboxCapacity.ts';
 import { SandboxLifecycle } from '../../src/SandboxLifecycle.ts';
-import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
+import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { SystemClock } from '../../src/SystemClock.ts';
 import { SystemScheduler } from '../../src/SystemScheduler.ts';
 import { WrapperPresence } from '../../src/WrapperPresence.ts';

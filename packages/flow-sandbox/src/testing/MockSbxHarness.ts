@@ -3,7 +3,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SbxCliRuntime, type SbxCliRuntimeOptions } from '../SbxCliRuntime';
+import { SbxCliRuntime, type SbxCliRuntimeOptions } from '../sbx/SbxCliRuntime';
 
 /** One recorded invocation of the mock (a line of calls.jsonl). */
 export interface MockSbxCall {

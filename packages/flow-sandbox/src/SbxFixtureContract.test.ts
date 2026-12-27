@@ -2,11 +2,11 @@ import * as fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { SUPPORTED_SBX_VERSIONS } from './PinnedSbxVersion';
+import { SUPPORTED_SBX_VERSIONS } from './sbx/PinnedSbxVersion';
 import { SandboxError } from './SandboxError';
-import { SbxCliRuntime } from './SbxCliRuntime';
-import { SbxOutputParser } from './SbxOutputParser';
-import { SbxStartNoticeFilter } from './SbxStartNoticeFilter';
+import { SbxCliRuntime } from './sbx/SbxCliRuntime';
+import { SbxOutputParser } from './sbx/SbxOutputParser';
+import { SbxStartNoticeFilter } from './sbx/SbxStartNoticeFilter';
 import { SbxFixtures } from './testing/SbxFixtures';
 
 // Every sbx output the package interprets, checked on the captured fixtures of EVERY validated version, so that adding a version

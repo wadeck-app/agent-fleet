@@ -1,5 +1,5 @@
 // The sbx executable the dev and live scripts use when nothing is configured. Plain JavaScript (no TypeScript import) so
-// scripts/CaptureSbxFixtures.mjs can run it with bare node. The product itself uses src/SbxBinaryLocator.ts.
+// scripts/CaptureSbxFixtures.mjs can run it with bare node. The product itself uses src/sbx/SbxBinaryLocator.ts.
 import fs from 'node:fs';
 import path from 'node:path';
 

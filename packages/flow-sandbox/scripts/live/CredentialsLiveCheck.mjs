@@ -43,8 +43,8 @@ import { PathTranslator } from '../../src/PathTranslator.ts';
 import { ProviderSecrets } from '../../src/credentials/ProviderSecrets.ts';
 import { SandboxCredentialAccess } from '../../src/credentials/SandboxCredentialAccess.ts';
 import { SandboxNetworkRules } from '../../src/SandboxNetworkRules.ts';
-import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
-import { SbxPrerequisiteCheck } from '../../src/SbxPrerequisiteCheck.ts';
+import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
+import { SbxPrerequisiteCheck } from '../../src/sbx/SbxPrerequisiteCheck.ts';
 import { ToolStoreRedirect } from '../../src/ToolStoreRedirect.ts';
 
 function refuse(message) {

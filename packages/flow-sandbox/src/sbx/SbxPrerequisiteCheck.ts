@@ -1,13 +1,13 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import type { HostFacts } from './HostFacts';
+import type { HostFacts } from '../HostFacts';
 import {
 	describeSupportedSbxVersions,
 	isSbxVersionAtLeast,
 	isSupportedSbxVersion,
 	supportedSbxReleaseUrls,
 } from './PinnedSbxVersion';
-import { SandboxError } from './SandboxError';
+import { SandboxError } from '../SandboxError';
 import type { SbxDiagnoseCheck, SbxIntrospection, SettingValue } from './SbxIntrospection';
 
 export type PrerequisiteSeverity = 'ok' | 'info' | 'warning' | 'error';

@@ -40,7 +40,7 @@ import { hostHomeDirectory } from '../../../shared-common/src/utils/HostHomeDire
 import { HostEnvironment } from '../../src/HostEnvironment.ts';
 import { NodeCommandRunner } from '../../src/NodeCommandRunner.ts';
 import { PluginBundler } from '../../src/PluginBundler.ts';
-import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
+import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { requireDefaultSbxPath } from './DefaultSbxPath.mjs';
 import { DaemonIsolationGuard } from '../../src/testing/DaemonIsolationGuard.ts';
 

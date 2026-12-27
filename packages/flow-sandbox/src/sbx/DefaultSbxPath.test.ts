@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { defaultSbxPath, requireDefaultSbxPath } from '../scripts/live/DefaultSbxPath.mjs';
+import { defaultSbxPath, requireDefaultSbxPath } from '../../scripts/live/DefaultSbxPath.mjs';
 
 const LOCAL_APP_DATA = path.win32.join('C:', 'Users', 'me', 'AppData', 'Local');
 const WINDOWS_DEFAULT = path.win32.join(LOCAL_APP_DATA, 'DockerSandboxes', 'bin', 'sbx.exe');

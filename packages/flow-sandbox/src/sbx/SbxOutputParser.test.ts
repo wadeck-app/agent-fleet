@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { SbxOutputParser } from './SbxOutputParser';
-import { failure } from './testing/ExpectedFailures';
-import { SbxFixtures } from './testing/SbxFixtures';
+import { failure } from '../testing/ExpectedFailures';
+import { SbxFixtures } from '../testing/SbxFixtures';
 
 const parser = new SbxOutputParser();
 const fixtures = new SbxFixtures();

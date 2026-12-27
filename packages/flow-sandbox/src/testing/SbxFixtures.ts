@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PINNED_SBX_VERSION } from '../PinnedSbxVersion';
+import { PINNED_SBX_VERSION } from '../sbx/PinnedSbxVersion';
 
 export interface FixtureCommand {
 	id: string;

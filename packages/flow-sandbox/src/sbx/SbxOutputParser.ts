@@ -1,7 +1,7 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { SandboxError } from './SandboxError';
-import type { SandboxInfo } from './SandboxRuntime';
+import { SandboxError } from '../SandboxError';
+import type { SandboxInfo } from '../SandboxRuntime';
 import type { NetworkMode, NetworkPolicySummary, SbxDiagnoseReport, SettingValue } from './SbxIntrospection';
 
 /** Rule resources that allow every host. */

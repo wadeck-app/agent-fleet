@@ -21,9 +21,9 @@ import { fileURLToPath } from 'node:url';
 import { DockerImageId } from '../src/DockerImageId.ts';
 import { ImageBuildPlan } from '../src/ImageBuildPlan.ts';
 import { PathTranslator } from '../src/PathTranslator.ts';
-import { SbxBinaryLocator } from '../src/SbxBinaryLocator.ts';
-import { SbxCliRuntime } from '../src/SbxCliRuntime.ts';
-import { SbxProcess } from '../src/SbxProcess.ts';
+import { SbxBinaryLocator } from '../src/sbx/SbxBinaryLocator.ts';
+import { SbxCliRuntime } from '../src/sbx/SbxCliRuntime.ts';
+import { SbxProcess } from '../src/sbx/SbxProcess.ts';
 
 const imageDirectory = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);

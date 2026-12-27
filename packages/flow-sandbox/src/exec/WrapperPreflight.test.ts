@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { ProfileAliases } from '../aws/ProfileAliases';
-import type { SbxIntrospection } from '../SbxIntrospection';
-import { type PrerequisiteReport, SbxPrerequisiteCheck } from '../SbxPrerequisiteCheck';
+import type { SbxIntrospection } from '../sbx/SbxIntrospection';
+import { type PrerequisiteReport, SbxPrerequisiteCheck } from '../sbx/SbxPrerequisiteCheck';
 import { eachRow } from '../testing/EachRow';
 import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 import { SbxTemplateListing, WrapperPreflight } from './WrapperPreflight';

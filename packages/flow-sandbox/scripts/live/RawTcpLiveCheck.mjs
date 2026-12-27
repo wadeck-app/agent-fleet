@@ -19,7 +19,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 
-import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
+import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 
 if (process.env.SBX_LIVE !== '1') {
 	console.error('RawTcpLiveCheck refused to run: set SBX_LIVE=1 to confirm that you want to create and remove a real sandbox.');

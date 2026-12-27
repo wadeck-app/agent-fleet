@@ -2,8 +2,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import type { DeviceAccess, HostFacts } from './HostFacts';
-import { SandboxError } from './SandboxError';
+import type { DeviceAccess, HostFacts } from '../HostFacts';
+import { SandboxError } from '../SandboxError';
 import type {
 	NetworkPolicySummary,
 	SbxDiagnoseCheck,
@@ -14,8 +14,8 @@ import type {
 } from './SbxIntrospection';
 import { SbxOutputParser } from './SbxOutputParser';
 import { type PrerequisiteFinding, type PrerequisiteReport, SbxPrerequisiteCheck } from './SbxPrerequisiteCheck';
-import { MOCK_SBX_PATH, MockSbxHarness } from './testing/MockSbxHarness';
-import { SbxFixtures } from './testing/SbxFixtures';
+import { MOCK_SBX_PATH, MockSbxHarness } from '../testing/MockSbxHarness';
+import { SbxFixtures } from '../testing/SbxFixtures';
 
 // Two kinds of test. The ones that read the real texts a failing sbx prints (garbage output, missing executable,
 // wrong version, daemon down) go through the sbx mock, where every call is a child process. The ones that check what

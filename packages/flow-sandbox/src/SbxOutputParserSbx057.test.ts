@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SandboxError } from './SandboxError';
-import { SbxOutputParser } from './SbxOutputParser';
+import { SbxOutputParser } from './sbx/SbxOutputParser';
 import { SbxFixtures } from './testing/SbxFixtures';
 
 // sbx 0.57.0 captured on the Linux box (Ubuntu 26.04, 2026-12-22): the same parser must read it, since 0.57.0 is in SUPPORTED_SBX_VERSIONS.

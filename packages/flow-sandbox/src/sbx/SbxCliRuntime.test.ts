@@ -2,12 +2,12 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { SandboxError } from './SandboxError';
-import type { CreateSandboxRequest } from './SandboxRuntime';
+import { SandboxError } from '../SandboxError';
+import type { CreateSandboxRequest } from '../SandboxRuntime';
 import type { SbxCliRuntime, SbxCliRuntimeOptions } from './SbxCliRuntime';
-import { rejection } from './testing/ExpectedFailures';
-import { MOCK_SBX_PATH, MockSbxHarness } from './testing/MockSbxHarness';
-import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
+import { rejection } from '../testing/ExpectedFailures';
+import { MOCK_SBX_PATH, MockSbxHarness } from '../testing/MockSbxHarness';
+import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 
 // Every call of the mock is a real child process (about 50 ms each): a test spends them on one sandbox that goes
 // through a whole sequence, and the invalid-argument cases (refused before any process starts) share one runtime.

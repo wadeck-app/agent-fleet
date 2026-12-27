@@ -36,7 +36,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PathTranslator } from '../../src/PathTranslator.ts';
-import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
+import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { defaultSbxPath } from './DefaultSbxPath.mjs';
 
 function refuse(message) {

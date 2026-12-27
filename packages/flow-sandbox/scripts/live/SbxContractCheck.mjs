@@ -5,7 +5,7 @@
  * mounts, sandbox-scoped rule, exec, `secret set-custom` registration as the wrapper does it, `secret ls`) and, last, an
  * INDEPENDENT oracle: an echo HTTP server in this process logs the Authorization header that a curl run in the VM delivers over
  * plain HTTP; it must see the real secret, not the placeholder. Run it for a new sbx version BEFORE adding that version to
- * SUPPORTED_SBX_VERSIONS (src/PinnedSbxVersion.ts). Never part of `npm test`, `npm run check` or CI.
+ * SUPPORTED_SBX_VERSIONS (src/sbx/PinnedSbxVersion.ts). Never part of `npm test`, `npm run check` or CI.
  *
  * It creates ONE sandbox (`flow-sbx-contract-<hex>`, a fresh name: `sbx rm` keeps the secrets of a removed sandbox), a sandbox-scoped
  * rule and secret, and removes all of it in a `finally`. It never changes a setting or a machine-wide policy. It needs a running
@@ -28,7 +28,7 @@ import path from 'node:path';
 
 import { EchoOracle } from '../../src/EchoOracle.ts';
 import { PrivateSecretFile } from '../../src/PrivateSecretFile.ts';
-import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
+import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { SbxContractCheck } from '../../src/SbxContractCheck.ts';
 import { requireDefaultSbxPath } from './DefaultSbxPath.mjs';
 

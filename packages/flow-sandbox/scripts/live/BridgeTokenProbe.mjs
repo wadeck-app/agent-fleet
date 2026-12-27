@@ -24,7 +24,7 @@ import path from 'node:path';
 import { WebSocketServer } from 'ws';
 
 import { PrivateSecretFile } from '../../src/PrivateSecretFile.ts';
-import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
+import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 
 if (process.env.SBX_LIVE !== '1') {
 	console.error('BridgeTokenProbe refused to run: set SBX_LIVE=1 to confirm that you want to create a real sandbox.');

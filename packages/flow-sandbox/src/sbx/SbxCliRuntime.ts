@@ -1,13 +1,13 @@
 import * as os from 'node:os';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { HostEnvironment } from './HostEnvironment';
-import { HostPathFormatter } from './HostPathFormatter';
+import { HostEnvironment } from '../HostEnvironment';
+import { HostPathFormatter } from '../HostPathFormatter';
 import { describeSupportedSbxVersions, isSupportedSbxVersion, supportedSbxReleaseUrls } from './PinnedSbxVersion';
-import { PrivateEnvFile } from './PrivateEnvFile';
-import { SandboxError } from './SandboxError';
-import type { SandboxLog } from './SandboxLog';
-import { SandboxRequestValidator } from './SandboxRequestValidator';
+import { PrivateEnvFile } from '../PrivateEnvFile';
+import { SandboxError } from '../SandboxError';
+import type { SandboxLog } from '../SandboxLog';
+import { SandboxRequestValidator } from '../SandboxRequestValidator';
 import type {
 	CopyInRequest,
 	CopyOutRequest,
@@ -20,7 +20,7 @@ import type {
 	SecretRemoveRequest,
 	SecretRequest,
 	ServiceSecretRequest,
-} from './SandboxRuntime';
+} from '../SandboxRuntime';
 import { type SbxBinary, SbxBinaryLocator } from './SbxBinaryLocator';
 import type {
 	NetworkPolicySummary,
@@ -32,7 +32,7 @@ import type {
 import { SbxOutputParser } from './SbxOutputParser';
 import { SbxProcess, type SbxProcessResult } from './SbxProcess';
 import { SbxStartNoticeFilter } from './SbxStartNoticeFilter';
-import { WorkerCredentialFilter } from './credentials/WorkerCredentialFilter';
+import { WorkerCredentialFilter } from '../credentials/WorkerCredentialFilter';
 
 export interface SbxCliRuntimeOptions {
 	/** Executable path. Default: SBX_MOCK_PATH, SBX_PATH, the Windows install directory, then PATH. */
@@ -515,7 +515,7 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 				`sbx ${found.version} found at ${found.binaryPath}, but flow-sandbox is validated against sbx ${describeSupportedSbxVersions()} only. ` +
 					`Install one of them (${supportedSbxReleaseUrls()}) or point SBX_PATH / the "binaryPath" option to it. ` +
 					'To adopt the newer sbx instead, refresh the fixtures (scripts/CaptureSbxFixtures.mjs), run the live check ' +
-					'(scripts/live/SbxLiveCheck.mjs) and add the version to SUPPORTED_SBX_VERSIONS in src/PinnedSbxVersion.ts.'
+					'(scripts/live/SbxLiveCheck.mjs) and add the version to SUPPORTED_SBX_VERSIONS in src/sbx/PinnedSbxVersion.ts.'
 			);
 		}
 	}

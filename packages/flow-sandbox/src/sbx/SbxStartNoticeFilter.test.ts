@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SbxStartNoticeFilter } from './SbxStartNoticeFilter';
-import { eachRow } from './testing/EachRow';
+import { eachRow } from '../testing/EachRow';
 
 const NOTICE = '  ✓ sandbox box-1 — started\n';
 const OTHER = NOTICE.replace('box-1', 'box-2');

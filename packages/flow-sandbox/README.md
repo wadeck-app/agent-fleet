@@ -13,7 +13,7 @@ Shared sandbox layer over Docker Sandboxes (`sbx`). Private, not published, no d
 | `PathTranslator`                  | `C:\x` <-> `/c/x`, everything must stay inside the two mounts; warns on Windows paths in env or script text               |
 | `SandboxOptionsParser`            | strict options (unknown key = error)                                                                                      |
 
-Rules enforced by `SbxCliRuntime`: `shell:false`, hidden window, `MSYS_NO_PATHCONV=1`, explicit `--cpus`/`-m`, `--sandbox` on every rule and secret (no API for a global one), env through a private `--env-file`, secrets read by sbx from a command, version must equal `PINNED_SBX_VERSION` (`src/PinnedSbxVersion.ts`).
+Rules enforced by `SbxCliRuntime`: `shell:false`, hidden window, `MSYS_NO_PATHCONV=1`, explicit `--cpus`/`-m`, `--sandbox` on every rule and secret (no API for a global one), env through a private `--env-file`, secrets read by sbx from a command, version must equal `PINNED_SBX_VERSION` (`src/sbx/PinnedSbxVersion.ts`).
 
 sbx location: `binaryPath` option, `SBX_MOCK_PATH`, `SBX_PATH`, `%LOCALAPPDATA%\DockerSandboxes\bin\sbx.exe`, then PATH. A configured but missing path is an error.
 

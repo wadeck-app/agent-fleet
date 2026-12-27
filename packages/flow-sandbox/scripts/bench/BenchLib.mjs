@@ -16,7 +16,7 @@ import { createIsolatedCliEnv } from '../../../flow-cli/src/test-utils/IsolatedC
 import { hostHomeDirectory } from '../../../shared-common/src/utils/HostHomeDirectory.ts';
 import { HostEnvironment } from '../../src/HostEnvironment.ts';
 import { NodeCommandRunner } from '../../src/NodeCommandRunner.ts';
-import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
+import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { defaultSbxPath } from '../live/DefaultSbxPath.mjs';
 import { DaemonIsolationGuard } from '../../src/testing/DaemonIsolationGuard.ts';
 

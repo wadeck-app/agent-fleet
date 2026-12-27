@@ -27,8 +27,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { PathTranslator } from '../../src/PathTranslator.ts';
-import { SbxCliRuntime } from '../../src/SbxCliRuntime.ts';
-import { SbxPrerequisiteCheck } from '../../src/SbxPrerequisiteCheck.ts';
+import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
+import { SbxPrerequisiteCheck } from '../../src/sbx/SbxPrerequisiteCheck.ts';
 
 function refuse(message) {
 	console.error(`SbxLiveCheck refused to run: ${message}`);

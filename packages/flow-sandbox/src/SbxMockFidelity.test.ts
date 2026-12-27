@@ -1,9 +1,9 @@
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { PINNED_SBX_VERSION } from './PinnedSbxVersion';
-import { SbxBinaryLocator } from './SbxBinaryLocator';
-import { SbxProcess, type SbxProcessResult } from './SbxProcess';
+import { PINNED_SBX_VERSION } from './sbx/PinnedSbxVersion';
+import { SbxBinaryLocator } from './sbx/SbxBinaryLocator';
+import { SbxProcess, type SbxProcessResult } from './sbx/SbxProcess';
 import { MOCK_SBX_PATH, MockSbxHarness } from './testing/MockSbxHarness';
 import { SbxFixtures } from './testing/SbxFixtures';
 
