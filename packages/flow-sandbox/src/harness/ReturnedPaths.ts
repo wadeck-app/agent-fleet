@@ -32,8 +32,9 @@ export class ReturnedPaths {
 				);
 			}
 			// '' is the engine's "no session file" (codex and opencode keep a session id, not a file): nothing to translate.
-			if (sessionFile !== '')
+			if (sessionFile !== '') {
 				translated['session_file'] = this.mounts.toHostPath(sessionFile, 'meta.session_file');
+			}
 		}
 
 		const filesWritten = meta['files_written'];
@@ -49,7 +50,9 @@ export class ReturnedPaths {
 				try {
 					kept.push(this.mounts.toHostPath(entry, 'meta.files_written'));
 				} catch (error) {
-					if (!(error instanceof SandboxError) || error.kind !== 'path-outside-mounts') throw error;
+					if (!(error instanceof SandboxError) || error.kind !== 'path-outside-mounts') {
+						throw error;
+					}
 					removed.push(entry);
 				}
 			}

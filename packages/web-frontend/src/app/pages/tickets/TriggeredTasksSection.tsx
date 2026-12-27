@@ -53,7 +53,9 @@ export function TriggeredTasksSection({
 
 	// Sort tasks based on sortOrder
 	const sortedTasks = useMemo(() => {
-		if (!tasks) return [];
+		if (!tasks) {
+			return [];
+		}
 		const sorted = [...tasks];
 		sorted.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 		return sortOrder === 'desc' ? sorted.reverse() : sorted;
@@ -77,9 +79,13 @@ export function TriggeredTasksSection({
 
 	// Scroll to selected task after tasks load
 	useEffect(() => {
-		if (!selectedTaskId) return;
+		if (!selectedTaskId) {
+			return;
+		}
 		const el = document.getElementById(`task-${selectedTaskId}`);
-		if (!el) return;
+		if (!el) {
+			return;
+		}
 		el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 	}, [tasks, selectedTaskId]);
 

@@ -23,7 +23,9 @@ export function findRepoRoot(startDir: string): string {
 	let dir = startDir;
 	while (!existsSync(join(dir, '.git'))) {
 		const parent = dirname(dir);
-		if (parent === dir) throw new Error(`findRepoRoot: no .git found above ${startDir}`);
+		if (parent === dir) {
+			throw new Error(`findRepoRoot: no .git found above ${startDir}`);
+		}
 		dir = parent;
 	}
 	return dir;
@@ -68,9 +70,15 @@ export class VersionBaseline {
 	 * and either forced through the env var or the installed version is not the recorded one.
 	 */
 	public shouldRun(currentVersion: string | null): boolean {
-		if (process.env['CI']) return false;
-		if (currentVersion === null) return false;
-		if (process.env[this.forceEnvVar]) return true;
+		if (process.env['CI']) {
+			return false;
+		}
+		if (currentVersion === null) {
+			return false;
+		}
+		if (process.env[this.forceEnvVar]) {
+			return true;
+		}
 		return currentVersion !== this.lastTestedVersion();
 	}
 }

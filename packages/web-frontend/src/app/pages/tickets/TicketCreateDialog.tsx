@@ -47,7 +47,9 @@ export function TicketCreateDialog({ open, onOpenChange, onSuccess }: TicketCrea
 
 	// Load projects when dialog opens
 	useEffect(() => {
-		if (!open) return;
+		if (!open) {
+			return;
+		}
 
 		const loadProjects = async () => {
 			try {

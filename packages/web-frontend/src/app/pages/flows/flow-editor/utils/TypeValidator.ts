@@ -7,20 +7,32 @@ import type { VariableType } from '../types/flow-engine.types';
  */
 export function areTypesCompatible(sourceType: VariableType, targetType: VariableType): boolean {
 	// Exact match always works
-	if (sourceType === targetType) return true;
+	if (sourceType === targetType) {
+		return true;
+	}
 
 	// Compatible conversions
-	if (targetType === 'string') return true; // Everything can convert to string
-	if (targetType === 'object') return true; // Everything can be wrapped in object
+	if (targetType === 'string') {
+		return true;
+	} // Everything can convert to string
+	if (targetType === 'object') {
+		return true;
+	} // Everything can be wrapped in object
 
 	// number -> boolean (truthy/falsy)
-	if (sourceType === 'number' && targetType === 'boolean') return true;
+	if (sourceType === 'number' && targetType === 'boolean') {
+		return true;
+	}
 
 	// string -> number (if parseable)
-	if (sourceType === 'string' && targetType === 'number') return true;
+	if (sourceType === 'string' && targetType === 'number') {
+		return true;
+	}
 
 	// string -> boolean (if 'true'/'false')
-	if (sourceType === 'string' && targetType === 'boolean') return true;
+	if (sourceType === 'string' && targetType === 'boolean') {
+		return true;
+	}
 
 	// No other conversions allowed
 	return false;
@@ -39,13 +51,17 @@ export function getHandleType(handleId: string, node: FlowNode): VariableType | 
 	// Check input ports
 	if ('inputPorts' in node.data && Array.isArray(node.data.inputPorts)) {
 		const port = node.data.inputPorts.find(p => p.id === handleId);
-		if (port) return port.type;
+		if (port) {
+			return port.type;
+		}
 	}
 
 	// Check output ports
 	if ('outputPorts' in node.data && Array.isArray(node.data.outputPorts)) {
 		const port = node.data.outputPorts.find(p => p.id === handleId);
-		if (port) return port.type;
+		if (port) {
+			return port.type;
+		}
 	}
 
 	return null;

@@ -197,7 +197,9 @@ export function IngredientsPage() {
 	};
 
 	const handleBulkDelete = async () => {
-		if (selectedIds.size === 0) return;
+		if (selectedIds.size === 0) {
+			return;
+		}
 		bulkDelete.actions.openDialog();
 	};
 

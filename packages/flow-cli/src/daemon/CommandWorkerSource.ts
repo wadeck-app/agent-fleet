@@ -56,7 +56,9 @@ export class CommandWorkerSource implements WorkerSourceProvider {
 
 		const token = this.issueLaunchToken?.(request.sourceId);
 		const giveBack = (): void => {
-			if (token !== undefined) this.revokeLaunchToken?.(request.sourceId, token);
+			if (token !== undefined) {
+				this.revokeLaunchToken?.(request.sourceId, token);
+			}
 		};
 		let child: ReturnType<typeof spawn>;
 		try {

@@ -43,7 +43,9 @@ export class NtStatusDescriber {
 
 	/** Actionable hint for statuses with a known operational cause, null otherwise. */
 	static hint(exitCode: number): string | null {
-		if (exitCode !== STATUS_DLL_INIT_FAILED) return null;
+		if (exitCode !== STATUS_DLL_INIT_FAILED) {
+			return null;
+		}
 		return (
 			'the process failed to initialise (usually the machine is out of console/desktop-heap resources, ' +
 			'or the worker lost its console). Check for leaked bash.exe/conhost.exe/node.exe processes ' +

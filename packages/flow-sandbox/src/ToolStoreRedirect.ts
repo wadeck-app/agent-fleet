@@ -75,7 +75,9 @@ export class ToolStoreRedirect {
 
 	private codexOptions(): string[] {
 		const options = ['-c', 'sandbox_mode="danger-full-access"', '-c', 'approval_policy="never"'];
-		if (this.options.codexDisablePlugins) options.push('--disable', 'plugins');
+		if (this.options.codexDisablePlugins) {
+			options.push('--disable', 'plugins');
+		}
 		return options;
 	}
 }

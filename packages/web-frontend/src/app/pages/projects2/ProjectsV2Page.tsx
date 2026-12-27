@@ -126,7 +126,9 @@ export function ProjectsV2Page() {
 			setSearchParams(
 				prev => {
 					const currentProjectId = prev.get('projectId');
-					if (!currentProjectId) return prev;
+					if (!currentProjectId) {
+						return prev;
+					}
 					return { projectId: currentProjectId, workspaceId: projectWorkspaces[0].id };
 				},
 				{ replace: true }
@@ -161,7 +163,9 @@ export function ProjectsV2Page() {
 	// Handlers - explicit URL updates (User Action -> URL)
 	const handleProjectSelect = async (newProjectId: string) => {
 		const project = projects.find(p => p.id === newProjectId);
-		if (!project) return;
+		if (!project) {
+			return;
+		}
 
 		if (!project.pinned) {
 			await pinProject(newProjectId, project.version);
@@ -173,7 +177,9 @@ export function ProjectsV2Page() {
 
 	const handleProjectRemove = async (removedProjectId: string) => {
 		const project = projects.find(p => p.id === removedProjectId);
-		if (!project) return;
+		if (!project) {
+			return;
+		}
 
 		await unpinProject(removedProjectId, project.version);
 
@@ -193,19 +199,25 @@ export function ProjectsV2Page() {
 	};
 
 	const handleWorkspaceAssociate = async (workspaceId: string) => {
-		if (!activeProject) return;
+		if (!activeProject) {
+			return;
+		}
 		await associateWorkspace(workspaceId, activeProject.id);
 	};
 
 	const handleWorkspaceDissociate = async (dissociatedWorkspaceId: string) => {
-		if (!activeProject) return;
+		if (!activeProject) {
+			return;
+		}
 		await dissociateWorkspace(dissociatedWorkspaceId, activeProject.id);
 		// If the dissociated workspace was the currently selected one, select the next available
 		if (dissociatedWorkspaceId === workspaceId) {
 			const remaining = projectWorkspaces.filter(w => w.id !== dissociatedWorkspaceId);
 			setSearchParams(prev => {
 				const currentProjectId = prev.get('projectId');
-				if (!currentProjectId) return prev;
+				if (!currentProjectId) {
+					return prev;
+				}
 				const params: Record<string, string> = { projectId: currentProjectId };
 				if (remaining.length > 0) {
 					params.workspaceId = remaining[0].id;
@@ -216,7 +228,9 @@ export function ProjectsV2Page() {
 	};
 
 	const handleWorkspaceReorder = async (activeId: string, overId: string) => {
-		if (!activeProject) return;
+		if (!activeProject) {
+			return;
+		}
 		await reorderWorkspaces(activeProject.id, activeId, overId, activeProject.version);
 	};
 
@@ -231,10 +245,14 @@ export function ProjectsV2Page() {
 		// Use functional form to avoid stale closure issues
 		setSearchParams(prev => {
 			const currentProjectId = prev.get('projectId');
-			if (!currentProjectId) return prev;
+			if (!currentProjectId) {
+				return prev;
+			}
 			const currentView = prev.get('view');
 			const params: Record<string, string> = { projectId: currentProjectId, workspaceId: newWorkspaceId };
-			if (currentView) params.view = currentView;
+			if (currentView) {
+				params.view = currentView;
+			}
 			return params;
 		});
 	};
@@ -246,14 +264,24 @@ export function ProjectsV2Page() {
 			const currentWorkspaceId = prev.get('workspaceId');
 			const currentFile = prev.get('file');
 			const currentLine = prev.get('line');
-			if (!currentProjectId) return prev;
+			if (!currentProjectId) {
+				return prev;
+			}
 
 			const params: Record<string, string> = { projectId: currentProjectId };
-			if (currentWorkspaceId) params.workspaceId = currentWorkspaceId;
-			if (newView !== 'tasks') params.view = newView; // Only add if not default
+			if (currentWorkspaceId) {
+				params.workspaceId = currentWorkspaceId;
+			}
+			if (newView !== 'tasks') {
+				params.view = newView;
+			} // Only add if not default
 			// Preserve file and line params when switching to/within files view
-			if (newView === 'files' && currentFile) params.file = currentFile;
-			if (newView === 'files' && currentLine) params.line = currentLine;
+			if (newView === 'files' && currentFile) {
+				params.file = currentFile;
+			}
+			if (newView === 'files' && currentLine) {
+				params.line = currentLine;
+			}
 			return params;
 		});
 	};
@@ -370,7 +398,9 @@ export function ProjectsV2Page() {
 				open={editDialog.isOpen}
 				onOpenChange={open => {
 					editDialog.onOpenChange(open);
-					if (!open) setEditProject(null);
+					if (!open) {
+						setEditProject(null);
+					}
 				}}
 				onSuccess={handleProjectUpdated}
 			/>

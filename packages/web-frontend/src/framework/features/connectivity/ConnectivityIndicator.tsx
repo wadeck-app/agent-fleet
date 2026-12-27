@@ -31,9 +31,13 @@ export function ConnectivityIndicator({ showWhenConnected = false, className }: 
 
 	// Format retry time
 	const formatRetryTime = (ms: number): string => {
-		if (ms < 1000) return '<1s';
+		if (ms < 1000) {
+			return '<1s';
+		}
 		const seconds = Math.ceil(ms / 1000);
-		if (seconds < 60) return `${seconds}s`;
+		if (seconds < 60) {
+			return `${seconds}s`;
+		}
 		const minutes = Math.floor(seconds / 60);
 		return `${minutes}m`;
 	};

@@ -37,13 +37,17 @@ export class McpCallbackRules {
 		this.log.info(`MCP callback rule added: sandbox=${sandbox} resource=${resource}`);
 		let closed = false;
 		return async () => {
-			if (closed) return;
+			if (closed) {
+				return;
+			}
 			closed = true;
 			try {
 				await this.runtime.removeNetwork({ sandbox, resources: [resource] });
 				this.log.info(`MCP callback rule removed: sandbox=${sandbox} resource=${resource}`);
 			} catch (error) {
-				if (error instanceof SandboxError && error.kind === 'not-found') return;
+				if (error instanceof SandboxError && error.kind === 'not-found') {
+					return;
+				}
 				this.log.warn(
 					`Could not remove the MCP callback rule ${resource} of sandbox "${sandbox}": ${getBareErrorMessage(error)}. It is scoped to this sandbox and disappears when the sandbox is removed; to remove it now: sbx policy rm network --sandbox ${sandbox} --resource ${resource}`
 				);

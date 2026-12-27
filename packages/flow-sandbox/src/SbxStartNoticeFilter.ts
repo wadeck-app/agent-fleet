@@ -39,11 +39,15 @@ export class SbxStartNoticeFilter {
 			const rest = this.held.slice(this.notice.length);
 			this.decided = true;
 			this.held = '';
-			if (rest !== '') this.emit(rest);
+			if (rest !== '') {
+				this.emit(rest);
+			}
 			return;
 		}
 		// Still a possible beginning of the notice: wait for more.
-		if (this.notice.startsWith(this.held)) return;
+		if (this.notice.startsWith(this.held)) {
+			return;
+		}
 		this.decided = true;
 		const text = this.held;
 		this.held = '';
@@ -52,7 +56,9 @@ export class SbxStartNoticeFilter {
 
 	/** The command ended: whatever was held back is not the notice. */
 	finish(): void {
-		if (!this.decided && this.held !== '') this.emit(this.held);
+		if (!this.decided && this.held !== '') {
+			this.emit(this.held);
+		}
 		this.decided = true;
 		this.held = '';
 	}

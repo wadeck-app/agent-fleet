@@ -16,7 +16,9 @@
  *         it rather than reporting that the form is unsupported (D#7, P-4).
  */
 export function workerSatisfiesLabels(required: string[] | undefined, workerLabels: string[]): boolean {
-	if (required === undefined) return true;
+	if (required === undefined) {
+		return true;
+	}
 	assertStepLabels(required);
 
 	const available = new Set(workerLabels);
@@ -32,7 +34,9 @@ export function workerSatisfiesLabels(required: string[] | undefined, workerLabe
  * @throws when `labels` is present but is not a list of non-empty strings.
  */
 export function assertStepLabels(labels: unknown, stepId?: string): asserts labels is string[] | undefined {
-	if (labels === undefined) return;
+	if (labels === undefined) {
+		return;
+	}
 	const where = stepId === undefined ? '' : ` on step "${stepId}"`;
 
 	if (!Array.isArray(labels)) {

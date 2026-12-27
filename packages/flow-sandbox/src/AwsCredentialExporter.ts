@@ -176,8 +176,12 @@ export class AwsCredentialExporter implements CredentialSource {
 			AccessKeyId: candidate.AccessKeyId,
 			SecretAccessKey: candidate.SecretAccessKey,
 		};
-		if (typeof candidate.SessionToken === 'string') credentials.SessionToken = candidate.SessionToken;
-		if (typeof candidate.Expiration === 'string') credentials.Expiration = candidate.Expiration;
+		if (typeof candidate.SessionToken === 'string') {
+			credentials.SessionToken = candidate.SessionToken;
+		}
+		if (typeof candidate.Expiration === 'string') {
+			credentials.Expiration = candidate.Expiration;
+		}
 		return credentials;
 	}
 }

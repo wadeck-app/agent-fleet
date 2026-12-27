@@ -54,7 +54,9 @@ export function declareSelf(
 	return {
 		sourceId,
 		release: () => {
-			if (released) return;
+			if (released) {
+				return;
+			}
 			released = true;
 			try {
 				registry.remove(sourceId);
@@ -102,7 +104,9 @@ export class SelfDeclarationManager {
 
 	/** Stops retrying and removes the registry entry, if one was ever recorded. */
 	release(): void {
-		if (this.released) return;
+		if (this.released) {
+			return;
+		}
 		this.released = true;
 		if (this.retryTimer !== undefined) {
 			clearInterval(this.retryTimer);

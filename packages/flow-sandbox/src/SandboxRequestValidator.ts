@@ -77,7 +77,9 @@ export class SandboxRequestValidator {
 					'Translate host paths with PathTranslator first.'
 			);
 		}
-		if (request.env !== undefined) this.env(request.env);
+		if (request.env !== undefined) {
+			this.env(request.env);
+		}
 	}
 
 	env(env: Readonly<Record<string, string>>): void {

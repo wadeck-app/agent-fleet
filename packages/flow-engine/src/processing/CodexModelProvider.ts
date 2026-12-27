@@ -272,7 +272,9 @@ export class CodexModelProvider implements ModelProvider {
 		const infraEnv: Record<string, string> = {};
 		for (const key of ['PATH', 'HOME', 'USERPROFILE', 'SystemRoot', 'PATHEXT']) {
 			const value = process.env[key];
-			if (value) infraEnv[key] = value;
+			if (value) {
+				infraEnv[key] = value;
+			}
 		}
 
 		return {
@@ -307,7 +309,9 @@ export class CodexModelProvider implements ModelProvider {
 	}
 
 	private readHookLog(logFile: string | undefined): string {
-		if (!logFile) return '';
+		if (!logFile) {
+			return '';
+		}
 		try {
 			return fs.readFileSync(logFile, 'utf8').trimEnd();
 		} catch {
@@ -365,7 +369,9 @@ export class CodexModelProvider implements ModelProvider {
 	}
 
 	private cleanupHookDir(dirPath: string | undefined): void {
-		if (!dirPath) return;
+		if (!dirPath) {
+			return;
+		}
 		try {
 			fs.rmSync(dirPath, { recursive: true, force: true });
 		} catch {

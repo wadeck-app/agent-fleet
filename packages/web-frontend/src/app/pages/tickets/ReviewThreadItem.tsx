@@ -50,7 +50,9 @@ export function ReviewThreadItem({
 	const [localCommentContent, setLocalCommentContent] = useState<Record<string, string>>({});
 
 	const handleReply = async () => {
-		if (!replyText.trim()) return;
+		if (!replyText.trim()) {
+			return;
+		}
 		setIsReplying(true);
 		try {
 			await flowProposalsApi.addReviewComment(ticketId, proposalId, thread.id, { content: replyText.trim() });
@@ -152,7 +154,9 @@ export function ReviewThreadItem({
 	};
 
 	const handleSaveComment = async () => {
-		if (!editingCommentId || !editCommentContent.trim()) return;
+		if (!editingCommentId || !editCommentContent.trim()) {
+			return;
+		}
 		const commentId = editingCommentId;
 		const newContent = editCommentContent.trim();
 		const prevContent =

@@ -8,7 +8,11 @@ export const UPDATE_RETRY_MS = 2 * 60_000;
  * judged, so the update waits instead of guessing.
  */
 export function decideUpdate(health: Record<string, unknown> | null): 'apply-now' | { defer: true; retryIn: number } {
-	if (health === null) return 'apply-now';
-	if (health['work_in_flight'] === false) return 'apply-now';
+	if (health === null) {
+		return 'apply-now';
+	}
+	if (health['work_in_flight'] === false) {
+		return 'apply-now';
+	}
 	return { defer: true, retryIn: UPDATE_RETRY_MS };
 }

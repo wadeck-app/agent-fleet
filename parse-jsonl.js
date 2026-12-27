@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 const path = process.argv[2];
 const lines = readFileSync(path, 'utf8').split('\n');
 for (const line of lines) {
-	if (!line.trim()) continue;
+	if (!line.trim()) {
+		continue;
+	}
 	try {
 		const obj = JSON.parse(line);
 		if (obj.role === 'assistant') {

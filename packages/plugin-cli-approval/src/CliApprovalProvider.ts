@@ -60,8 +60,12 @@ export function createCliApprovalProvider(options: CliApprovalOptions = {}): App
 			while (true) {
 				const answer = await readLine(`${header} [y/n]: `);
 				const lower = answer.trim().toLowerCase();
-				if (lower === 'y') return true;
-				if (lower === 'n') return false;
+				if (lower === 'y') {
+					return true;
+				}
+				if (lower === 'n') {
+					return false;
+				}
 				process.stderr.write(`Invalid input "${answer.trim()}". Enter "y" or "n".\n`);
 			}
 		},

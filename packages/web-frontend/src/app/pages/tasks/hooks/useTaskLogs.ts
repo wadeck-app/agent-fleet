@@ -105,7 +105,9 @@ export function useTaskLogs({ taskId, level, search, limit = 100 }: UseTaskLogsO
 
 	// Load more logs (for infinite scroll)
 	const loadMore = useCallback(async () => {
-		if (!nextCursor || isLoadingMore) return;
+		if (!nextCursor || isLoadingMore) {
+			return;
+		}
 
 		try {
 			setIsLoadingMore(true);

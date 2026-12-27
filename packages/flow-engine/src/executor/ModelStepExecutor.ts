@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
 
+import { CodexSessionModelReader } from '../processing/CodexSessionModelReader';
 import {
 	DEFAULT_COMPACT_HOOK_TIMEOUT_SECONDS,
 	extractCompactEvent,
@@ -10,9 +11,8 @@ import {
 	validateOnCompact,
 } from '../processing/CompactHook';
 import { buildContextLimitEnv, haikuContextLimitWarning, validateContextLimit } from '../processing/ContextLimit';
-import type { McpServer, ModelProvider } from '../processing/ModelProvider';
-import { CodexSessionModelReader } from '../processing/CodexSessionModelReader';
 import { ModelPriceTable, PRICES_AS_OF } from '../processing/ModelPriceTable';
+import type { McpServer, ModelProvider } from '../processing/ModelProvider';
 import type { OutputExtractor } from '../processing/OutputExtractor';
 import type { ProcessLauncher } from '../processing/ProcessLauncher';
 import { StepMetricsCollector } from '../processing/StepMetricsCollector';
@@ -95,7 +95,8 @@ function estimateCodexCost(
 ): Pick<ModelStepMeta['cost'], 'usd' | 'estimated' | 'pricesAsOf' | 'unknownReason'> {
 	const unknown = (unknownReason: string): { usd: number; unknownReason: string } => ({
 		usd: 0,
-		unknownReason: modelDiscoveryFailure === undefined ? unknownReason : `${unknownReason}; ${modelDiscoveryFailure}`,
+		unknownReason:
+			modelDiscoveryFailure === undefined ? unknownReason : `${unknownReason}; ${modelDiscoveryFailure}`,
 	});
 	if (model === undefined || model === '') {
 		return unknown(
@@ -174,7 +175,9 @@ function withModelTimeout<T>(
 	effectiveModel: string | undefined
 ): Promise<T> {
 	const timeoutMinutes = step.timeout;
-	if (!timeoutMinutes) return promise;
+	if (!timeoutMinutes) {
+		return promise;
+	}
 
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const timeoutPromise = new Promise<never>((_resolve, reject) => {
@@ -500,12 +503,18 @@ export async function executeModelStep(
 								}
 							}
 						}
-						if (logMode === 'none') return;
+						if (logMode === 'none') {
+							return;
+						}
 						const entries = streamEventMapper?.map(event) ?? [];
 						for (const entry of entries) {
 							liveLogEntries.push(entry);
-							if (logMode === 'streaming' && onLogEntry) onLogEntry(entry);
-							if (logMode === 'polling') pollingBuffer.push(entry);
+							if (logMode === 'streaming' && onLogEntry) {
+								onLogEntry(entry);
+							}
+							if (logMode === 'polling') {
+								pollingBuffer.push(entry);
+							}
 						}
 					}
 				: undefined,
@@ -515,7 +524,9 @@ export async function executeModelStep(
 		const observed = metrics?.snapshot();
 		// A codex step naming no model runs the default of its own config: ask its session file which one it was
 		const discovered =
-			actualProvider === 'codex' && (effectiveModel === undefined || effectiveModel === '') && capturedSessionId !== ''
+			actualProvider === 'codex' &&
+			(effectiveModel === undefined || effectiveModel === '') &&
+			capturedSessionId !== ''
 				? (config.codexSessionModelReader ?? new CodexSessionModelReader()).read(capturedSessionId)
 				: undefined;
 		const modelForCost = discovered !== undefined && 'model' in discovered ? discovered.model : effectiveModel;
@@ -601,7 +612,9 @@ export async function executeModelStep(
 			if (pollingInterval) {
 				clearInterval(pollingInterval);
 				const remaining = pollingBuffer.splice(0);
-				if (onLogEntry) for (const e of remaining) onLogEntry(e);
+				if (onLogEntry) {
+					for (const e of remaining) onLogEntry(e);
+				}
 			}
 
 			if (result.endedAfterResult !== undefined) {
@@ -617,7 +630,9 @@ export async function executeModelStep(
 					};
 					liveLogEntries.push(entry);
 					// The polling buffer was already flushed and its timer stopped above
-					if (logMode !== 'end' && onLogEntry) onLogEntry(entry);
+					if (logMode !== 'end' && onLogEntry) {
+						onLogEntry(entry);
+					}
 				}
 			}
 
@@ -690,7 +705,9 @@ export async function executeModelStep(
 			return stepTrace;
 		}
 	} catch (error) {
-		if (pollingInterval) clearInterval(pollingInterval);
+		if (pollingInterval) {
+			clearInterval(pollingInterval);
+		}
 		stepTrace.endTime = Date.now();
 		stepTrace.durationMs = stepTrace.endTime - stepTrace.startTime;
 		stepTrace.error = normalizeError(error).message;

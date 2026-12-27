@@ -29,9 +29,7 @@ export class DockerImageId {
 		try {
 			entries = JSON.parse(manifestJson);
 		} catch (error) {
-			throw new Error(
-				`The manifest.json of the saved image is not JSON: ${getBareErrorMessage(error)}`
-			);
+			throw new Error(`The manifest.json of the saved image is not JSON: ${getBareErrorMessage(error)}`);
 		}
 		const indexHasId = DockerImageId.indexListsDigest(indexJson, id);
 		const found =
@@ -51,7 +49,9 @@ export class DockerImageId {
 	}
 
 	private static indexListsDigest(indexJson: string | undefined, id: string): boolean {
-		if (indexJson === undefined) return false;
+		if (indexJson === undefined) {
+			return false;
+		}
 		try {
 			const index = JSON.parse(indexJson) as { manifests?: { digest?: unknown }[] };
 			return Array.isArray(index.manifests) && index.manifests.some(manifest => manifest.digest === id);

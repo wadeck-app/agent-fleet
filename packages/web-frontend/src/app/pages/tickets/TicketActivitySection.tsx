@@ -96,10 +96,14 @@ export function TicketActivitySection({ ticketId, sortOrder }: TicketActivitySec
 	// Scroll to and highlight comment from URL hash
 	useEffect(() => {
 		const hash = window.location.hash;
-		if (!hash.startsWith('#comment-')) return;
+		if (!hash.startsWith('#comment-')) {
+			return;
+		}
 		const targetId = hash.slice('#comment-'.length);
 		const el = document.getElementById(`comment-${targetId}`);
-		if (!el) return;
+		if (!el) {
+			return;
+		}
 		el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 		el.classList.add('ring-2', 'ring-primary', 'ring-offset-2');
 		setTimeout(() => el.classList.remove('ring-2', 'ring-primary', 'ring-offset-2'), 3000);

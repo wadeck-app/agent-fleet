@@ -191,7 +191,9 @@ export class DAGBuilder {
 
 		const visit = (currentId: string): void => {
 			const currentNode = dag.nodes.get(currentId);
-			if (!currentNode) return;
+			if (!currentNode) {
+				return;
+			}
 
 			for (const depId of currentNode.dependencies) {
 				if (!ancestors.has(depId)) {
@@ -222,7 +224,9 @@ export class DAGBuilder {
 
 		const visit = (currentId: string): void => {
 			const currentNode = dag.nodes.get(currentId);
-			if (!currentNode) return;
+			if (!currentNode) {
+				return;
+			}
 
 			for (const depId of currentNode.dependents) {
 				if (!descendants.has(depId)) {

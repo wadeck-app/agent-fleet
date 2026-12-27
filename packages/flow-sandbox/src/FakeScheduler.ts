@@ -22,7 +22,9 @@ export class FakeScheduler implements Scheduler {
 		this.pending.push(entry);
 		return () => {
 			const index = this.pending.indexOf(entry);
-			if (index >= 0) this.pending.splice(index, 1);
+			if (index >= 0) {
+				this.pending.splice(index, 1);
+			}
 		};
 	}
 
@@ -41,13 +43,19 @@ export class FakeScheduler implements Scheduler {
 			const next = this.pending
 				.filter(entry => entry.dueAt <= target)
 				.sort((a, b) => a.dueAt - b.dueAt || a.id - b.id)[0];
-			if (next === undefined) break;
+			if (next === undefined) {
+				break;
+			}
 			this.pending.splice(this.pending.indexOf(next), 1);
 			const behind = next.dueAt - this.clock.now();
-			if (behind > 0) this.clock.advance(behind);
+			if (behind > 0) {
+				this.clock.advance(behind);
+			}
 			next.callback();
 		}
 		const rest = target - this.clock.now();
-		if (rest > 0) this.clock.advance(rest);
+		if (rest > 0) {
+			this.clock.advance(rest);
+		}
 	}
 }

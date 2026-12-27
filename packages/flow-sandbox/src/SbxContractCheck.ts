@@ -1,5 +1,4 @@
 import { randomBytes } from 'node:crypto';
-
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { CredentialPlaceholder } from './CredentialPlaceholder';
@@ -75,8 +74,12 @@ export class SbxContractCheck {
 	/** Does a secret registered like the wrapper does reach an HTTP server as the real value on this sbx? */
 	static plaintextSubstitutionExpected(version: string, setting: string): boolean {
 		// 0.51.0 substitutes over plain HTTP; 0.55.x only over HTTPS (documented and measured, FLOW-66); 0.56.0+ with the setting.
-		if (!isSbxVersionAtLeast(version, '0.55.0')) return true;
-		if (!isSbxVersionAtLeast(version, '0.56.0')) return false;
+		if (!isSbxVersionAtLeast(version, '0.55.0')) {
+			return true;
+		}
+		if (!isSbxVersionAtLeast(version, '0.56.0')) {
+			return false;
+		}
 		return setting === 'localhost' || setting === 'all';
 	}
 
@@ -109,13 +112,17 @@ export class SbxContractCheck {
 	async run(): Promise<ContractCheckResult[]> {
 		const { sbx } = this.options;
 		const version = await this.checkVersion();
-		if (version === undefined) return this.results;
+		if (version === undefined) {
+			return this.results;
+		}
 		const setting = await this.checkSetting(version);
 		const sandbox = `flow-sbx-contract-${randomBytes(4).toString('hex')}`;
 		const placeholder = CredentialPlaceholder.generate();
 		let secretRegistered = false;
 		try {
-			if (!(await this.step(SbxContractCheck.CREATE_CHECK, () => this.create(sandbox)))) return this.results;
+			if (!(await this.step(SbxContractCheck.CREATE_CHECK, () => this.create(sandbox)))) {
+				return this.results;
+			}
 			const port = this.options.oracle.port;
 			await this.step(SbxContractCheck.RULE_CHECK, async () => {
 				await sbx.allowNetwork({ sandbox, resources: [`localhost:${port}`] });
@@ -124,8 +131,9 @@ export class SbxContractCheck {
 			if (
 				!(await this.step(SbxContractCheck.START_CHECK, async () => {
 					const started = await sbx.exec({ sandbox, command: ['bash', '-c', 'true'] });
-					if (started.exitCode !== 0)
+					if (started.exitCode !== 0) {
 						throw new Error(`exit code ${started.exitCode}: ${started.stderr.trim()}`);
+					}
 					return 'started';
 				}))
 			) {
@@ -223,10 +231,11 @@ export class SbxContractCheck {
 		const line = text
 			.split(/\r?\n/)
 			.find(candidate => candidate.includes(sandbox) && candidate.includes(placeholder));
-		if (line === undefined)
+		if (line === undefined) {
 			throw new Error(
 				`no line of \`sbx secret ls\` holds both ${sandbox} and its placeholder:\n${text.slice(0, 400)}`
 			);
+		}
 		if (!this.options.headerWasRetried() && !line.includes('Authorization')) {
 			throw new Error(
 				`the secret was registered with --header Authorization but its \`sbx secret ls\` line does not show it: ${line.slice(0, 200)}`
@@ -300,7 +309,9 @@ export class SbxContractCheck {
 			await sbx.remove(sandbox);
 		} catch (error) {
 			// Nothing was created when create failed: not a problem of this run.
-			if (!(error instanceof SandboxError && error.kind === 'not-found')) problems.push(`rm: ${describe(error)}`);
+			if (!(error instanceof SandboxError && error.kind === 'not-found')) {
+				problems.push(`rm: ${describe(error)}`);
+			}
 		}
 		let listed = '';
 		try {
@@ -308,10 +319,11 @@ export class SbxContractCheck {
 		} catch (error) {
 			problems.push(`secret ls: ${describe(error)}`);
 		}
-		if (listed.includes(sandbox))
+		if (listed.includes(sandbox)) {
 			problems.push(
 				`the secrets of ${sandbox} remain; remove them with: sbx secret rm --sandbox ${sandbox} --placeholder ${placeholder} --force`
 			);
+		}
 		this.record({
 			name: SbxContractCheck.ORPHAN_CHECK,
 			ok: problems.length === 0,

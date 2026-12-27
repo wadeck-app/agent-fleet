@@ -46,7 +46,9 @@ export function realSweepDeps(directory: string): StaleLauncherScriptSweepDeps {
 export function sweepStaleLauncherScripts(deps: StaleLauncherScriptSweepDeps): void {
 	const report = (action: string, target: string, error: unknown): void => {
 		const code = (error as NodeJS.ErrnoException).code;
-		if (code !== undefined && SILENT_CODES.has(code)) return;
+		if (code !== undefined && SILENT_CODES.has(code)) {
+			return;
+		}
 		deps.warn(
 			`[flow] could not ${action} "${target}" (${code ?? (error as Error).message}); stale launcher scripts are not cleaned up. ` +
 				'Remove the flow-daemon-run-*.vbs files from the temp directory by hand if they pile up.'
@@ -61,10 +63,14 @@ export function sweepStaleLauncherScripts(deps: StaleLauncherScriptSweepDeps): v
 	}
 	const threshold = deps.now() - MAX_AGE_MS;
 	for (const name of names) {
-		if (!name.startsWith(LAUNCHER_SCRIPT_PREFIX) || !name.endsWith(LAUNCHER_SCRIPT_EXTENSION)) continue;
+		if (!name.startsWith(LAUNCHER_SCRIPT_PREFIX) || !name.endsWith(LAUNCHER_SCRIPT_EXTENSION)) {
+			continue;
+		}
 		const file = path.join(deps.directory, name);
 		try {
-			if (deps.modifiedAtMs(file) < threshold) deps.unlink(file);
+			if (deps.modifiedAtMs(file) < threshold) {
+				deps.unlink(file);
+			}
 		} catch (error) {
 			report('remove', file, error);
 		}

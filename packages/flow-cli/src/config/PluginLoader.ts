@@ -243,7 +243,9 @@ export class PluginLoader {
 		// node_modules, and a plugin's entry point imports TypeScript that plain node cannot read.
 		if (pluginsDir === undefined && this.pluginPackagesDir === undefined) {
 			const builtin = BUILTIN_PLUGIN_MANIFESTS[pluginId];
-			if (builtin !== undefined) return builtin;
+			if (builtin !== undefined) {
+				return builtin;
+			}
 		}
 
 		const pluginDir = await this.resolvePluginDir(pluginId, pluginsDir);

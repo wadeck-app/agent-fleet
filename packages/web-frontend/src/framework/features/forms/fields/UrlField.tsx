@@ -44,7 +44,9 @@ export function UrlField({
 
 	// Simple URL validation
 	const isValidUrl = (url: string): boolean => {
-		if (!url.trim()) return true;
+		if (!url.trim()) {
+			return true;
+		}
 		try {
 			new URL(url);
 			return true;

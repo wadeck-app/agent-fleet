@@ -179,8 +179,11 @@ export function RowClickViewDataTable<T extends Product = Product>({
 							visibleColumns={visibleColumns}
 							onToggle={id => {
 								const newSet = new Set(visibleColumns);
-								if (newSet.has(id)) newSet.delete(id);
-								else newSet.add(id);
+								if (newSet.has(id)) {
+									newSet.delete(id);
+								} else {
+									newSet.add(id);
+								}
 								setVisibleColumns(newSet);
 							}}
 							onReset={() => setVisibleColumns(new Set(columns.map(c => c.key as string)))}

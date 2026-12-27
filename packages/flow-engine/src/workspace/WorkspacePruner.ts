@@ -34,7 +34,9 @@ export async function pruneWorkspaces(
 	config: { retainDays: number; maxWorkspaces: number },
 	activeWorkspaces: Map<string, Workspace>
 ): Promise<void> {
-	if (!fs.existsSync(basePath)) return;
+	if (!fs.existsSync(basePath)) {
+		return;
+	}
 
 	const activePaths = new Set<string>();
 	for (const ws of activeWorkspaces.values()) {
@@ -74,7 +76,9 @@ export async function pruneWorkspaces(
  * Static startup pruning (no in-memory state yet -- safe to prune anything).
  */
 export function pruneWorkspaceDirAtStartup(basePath: string, retainDays: number, maxWorkspaces: number): void {
-	if (!fs.existsSync(basePath)) return;
+	if (!fs.existsSync(basePath)) {
+		return;
+	}
 
 	let rawEntries: string[];
 	try {
@@ -86,11 +90,15 @@ export function pruneWorkspaceDirAtStartup(basePath: string, retainDays: number,
 
 	const dirs: Array<{ fullPath: string; mtimeMs: number }> = [];
 	for (const name of rawEntries) {
-		if (name.endsWith('.meta')) continue;
+		if (name.endsWith('.meta')) {
+			continue;
+		}
 		const fullPath = path.join(basePath, name);
 		try {
 			const stat = fs.statSync(fullPath);
-			if (!stat.isDirectory()) continue;
+			if (!stat.isDirectory()) {
+				continue;
+			}
 			dirs.push({ fullPath, mtimeMs: stat.mtimeMs });
 		} catch {
 			// skip unreadable entries

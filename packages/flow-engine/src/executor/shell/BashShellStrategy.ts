@@ -33,16 +33,22 @@ export class BashShellStrategy implements ShellStrategy {
 	}
 
 	public resolve(env: NodeJS.ProcessEnv): string {
-		if (this.lookup.runsElsewhere) return this.lookup.whichOrThrow('bash');
+		if (this.lookup.runsElsewhere) {
+			return this.lookup.whichOrThrow('bash');
+		}
 		return process.platform === 'win32' ? this.resolveWindows(env) : this.resolveUnix();
 	}
 
 	private resolveWindows(env: NodeJS.ProcessEnv): string {
 		const pinned = env['FLOW_BASH_PATH'];
-		if (pinned && fs.existsSync(pinned)) return pinned;
+		if (pinned && fs.existsSync(pinned)) {
+			return pinned;
+		}
 
 		for (const loc of BashShellStrategy.KNOWN_WINDOWS_LOCATIONS) {
-			if (fs.existsSync(loc)) return loc;
+			if (fs.existsSync(loc)) {
+				return loc;
+			}
 		}
 
 		// Windows path semantics (';' delimiter, backslash join) whatever the host node:path flavour is
@@ -50,7 +56,9 @@ export class BashShellStrategy implements ShellStrategy {
 		const pathEnv = env['PATH'] ?? '';
 		for (const dir of pathEnv.split(path.win32.delimiter)) {
 			const candidate = path.win32.join(dir, 'bash.exe');
-			if (fs.existsSync(candidate)) return candidate;
+			if (fs.existsSync(candidate)) {
+				return candidate;
+			}
 		}
 
 		throw new Error(
@@ -62,7 +70,9 @@ export class BashShellStrategy implements ShellStrategy {
 
 	private resolveUnix(): string {
 		const result = this.lookup.lookup('which bash');
-		if ('found' in result) return result.found;
+		if ('found' in result) {
+			return result.found;
+		}
 		throw new Error("bash not found: checked PATH via 'which bash'. Install bash or add it to PATH.");
 	}
 }

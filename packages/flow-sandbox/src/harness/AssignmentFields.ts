@@ -52,7 +52,9 @@ export class AssignmentFields {
 
 	static requireStepType(stepConfig: JsonObject, stepId: string): SandboxStepType {
 		const type = stepConfig['type'];
-		if (type === 'model' || type === 'script') return type;
+		if (type === 'model' || type === 'script') {
+			return type;
+		}
 		throw new SandboxError(
 			'invalid-argument',
 			`Step "${stepId}" has type ${JSON.stringify(type)}, which a sandbox worker cannot run: only "model" and "script" steps are supported (a user_intervention step needs a person; route it to a worker without the "sandbox" label).`
@@ -64,7 +66,9 @@ export class AssignmentFields {
 			mounts.translator.toSandbox(hostPath, 'cwd');
 			return true;
 		} catch (error) {
-			if (error instanceof SandboxError && error.kind === 'path-outside-mounts') return false;
+			if (error instanceof SandboxError && error.kind === 'path-outside-mounts') {
+				return false;
+			}
 			throw error;
 		}
 	}
@@ -83,7 +87,9 @@ export class AssignmentFields {
 		}
 		const merged: Record<string, string> = {};
 		for (const [name, value] of Object.entries(own)) {
-			if (typeof value === 'string') merged[name] = value;
+			if (typeof value === 'string') {
+				merged[name] = value;
+			}
 		}
 		return { ...merged, ...injected };
 	}

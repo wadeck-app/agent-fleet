@@ -21,27 +21,35 @@ export function getApiBaseUrl(): string {
 	// Priority 0: Storybook mode - use relative URL for MSW interception
 	// MSW can only intercept relative URLs, not absolute URLs
 	if (import.meta.env.STORYBOOK) {
-		if (debug) console.info('API Base URL: Using relative URL for Storybook/MSW => /api');
+		if (debug) {
+			console.info('API Base URL: Using relative URL for Storybook/MSW => /api');
+		}
 		return '/api';
 	}
 
 	// Priority 1: Production mode - use relative URL
 	// In production, frontend and API are served from the same server
 	if (import.meta.env.PROD) {
-		if (debug) console.info('API Base URL: Using relative URL for production =>', `${window.location.origin}/api`);
+		if (debug) {
+			console.info('API Base URL: Using relative URL for production =>', `${window.location.origin}/api`);
+		}
 		return `${window.location.origin}/api`;
 	}
 
 	// Priority 2: Manual override
 	const manualUrl = import.meta.env.VITE_API_BASE_URL;
 	if (manualUrl) {
-		if (debug) console.info('API Base URL: Using manual override =>', manualUrl);
+		if (debug) {
+			console.info('API Base URL: Using manual override =>', manualUrl);
+		}
 		return manualUrl;
 	}
 
 	// Priority 3: Unit test mode - force to mock the server
 	if (import.meta.env.VITE_UNIT_TEST) {
-		if (debug) console.info('API Base URL: Unit test mode detected, no api url');
+		if (debug) {
+			console.info('API Base URL: Unit test mode detected, no api url');
+		}
 		return `http://MOCK_ME_FOR_UNIT_TEST/api`;
 	}
 

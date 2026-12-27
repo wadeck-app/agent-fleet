@@ -38,9 +38,15 @@ export class HostScriptLauncher implements ProcessLauncher {
 		options?: SpawnOptions
 	): ChildProcess {
 		if (options === undefined) {
-			return this.options.inner.spawn(command, { ...this.restricted(argsOrOptions as SpawnOptions), windowsHide: true });
+			return this.options.inner.spawn(command, {
+				...this.restricted(argsOrOptions as SpawnOptions),
+				windowsHide: true,
+			});
 		}
-		return this.options.inner.spawn(command, argsOrOptions as string[], { ...this.restricted(options), windowsHide: true });
+		return this.options.inner.spawn(command, argsOrOptions as string[], {
+			...this.restricted(options),
+			windowsHide: true,
+		});
 	}
 
 	public killTree(pid: number, signal: ProcessSignal): void {
@@ -68,7 +74,9 @@ export class HostScriptLauncher implements ProcessLauncher {
 		const { environment, declaredEnvironmentNames, log } = this.options;
 		const filtered = environment.filter(options.env ?? process.env, declaredEnvironmentNames);
 		const line = environment.describe(filtered);
-		if (line !== undefined) log.info(`host script: ${line}`);
+		if (line !== undefined) {
+			log.info(`host script: ${line}`);
+		}
 		return { ...options, env: filtered.env };
 	}
 }

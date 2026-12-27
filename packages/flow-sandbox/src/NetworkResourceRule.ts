@@ -18,7 +18,9 @@ export class NetworkResourceRule {
 		}
 		const separator = resource.lastIndexOf(':');
 		const port = Number(resource.slice(separator + 1));
-		if (port < 1 || port > MAX_PORT) return `port ${port} is not valid (use 1 to ${MAX_PORT})`;
+		if (port < 1 || port > MAX_PORT) {
+			return `port ${port} is not valid (use 1 to ${MAX_PORT})`;
+		}
 		return NetworkResourceRule.hostProblem(resource.slice(0, separator));
 	}
 
@@ -27,7 +29,9 @@ export class NetworkResourceRule {
 		if (CATCH_ALL_HOSTS.has(host)) {
 			return 'catch-all patterns are refused: a rule must name the hosts it opens';
 		}
-		if (!host.includes('*')) return undefined;
+		if (!host.includes('*')) {
+			return undefined;
+		}
 		if (!host.startsWith('*.') || host.slice(2).includes('*')) {
 			return `the wildcard in "${host}" is refused: a wildcard is accepted only as the whole first label of a domain, once ("*.example.org")`;
 		}

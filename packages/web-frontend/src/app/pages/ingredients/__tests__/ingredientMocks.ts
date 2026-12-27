@@ -80,7 +80,9 @@ const mockGetIngredient = vi.fn((id: string) => {
 const mockCreateIngredient = vi.fn(data => Promise.resolve(withMetadata({ id: `new-${Date.now()}`, ...data })));
 const mockUpdateIngredient = vi.fn((id: string, data) => {
 	const existing = mockIngredientList.find(i => i.id === id);
-	if (!existing) return Promise.reject(new Error(`Ingredient ${id} not found`));
+	if (!existing) {
+		return Promise.reject(new Error(`Ingredient ${id} not found`));
+	}
 	return Promise.resolve(withMetadata({ ...existing, ...data, id }));
 });
 const mockDeleteIngredient = vi.fn().mockResolvedValue(undefined);

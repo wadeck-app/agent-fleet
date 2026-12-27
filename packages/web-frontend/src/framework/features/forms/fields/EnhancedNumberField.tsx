@@ -57,7 +57,9 @@ export function EnhancedNumberField({
 
 	// Determine suffix based on type
 	const getSuffix = (): string => {
-		if (type === 'percentage') return '%';
+		if (type === 'percentage') {
+			return '%';
+		}
 		if (type === 'duration') {
 			const unit = options?.unit || 'seconds';
 			const unitMap: Record<string, string> = {
@@ -79,10 +81,14 @@ export function EnhancedNumberField({
 
 	// Handle validation
 	const validateValue = (val: string): string | undefined => {
-		if (!val.trim()) return error;
+		if (!val.trim()) {
+			return error;
+		}
 
 		const numValue = parseFloat(val);
-		if (isNaN(numValue)) return 'Invalid number';
+		if (isNaN(numValue)) {
+			return 'Invalid number';
+		}
 
 		if (options?.min !== undefined && numValue < options.min) {
 			return `Minimum value is ${options.min}`;

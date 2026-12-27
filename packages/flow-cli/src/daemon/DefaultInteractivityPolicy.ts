@@ -32,9 +32,13 @@ export class DefaultInteractivityPolicy implements InteractivityPolicyProvider {
 	decide({ stepId, interactiveWorkers, waitingMs }: InteractivityRequest): InteractivityDecision {
 		// Routing only asks when it found no *idle* interactive worker. One that exists but is
 		// busy will free up, so failing here would kill a step that was about to run.
-		if (interactiveWorkers > 0) return { action: 'wait' };
+		if (interactiveWorkers > 0) {
+			return { action: 'wait' };
+		}
 
-		if (waitingMs < this.waitMs) return { action: 'wait' };
+		if (waitingMs < this.waitMs) {
+			return { action: 'wait' };
+		}
 
 		const waitedSeconds = Math.round(waitingMs / 1000);
 		return {

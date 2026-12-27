@@ -52,7 +52,9 @@ export function TicketDetailPage() {
 	);
 
 	const renderLayout = () => {
-		if (!ticket || !id) return null;
+		if (!ticket || !id) {
+			return null;
+		}
 
 		switch (layout) {
 			case 'a':

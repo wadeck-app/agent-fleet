@@ -45,7 +45,9 @@ export class SandboxInnerWorkerLauncher implements InnerWorkerLauncher {
 		const prefix = `[inner ${request.sandbox}]`;
 		const writeLines = (level: 'info' | 'warn') => (chunk: string) => {
 			for (const line of chunk.split(/\r?\n/)) {
-				if (line.trim() !== '') this.log[level](`${prefix} ${line}`);
+				if (line.trim() !== '') {
+					this.log[level](`${prefix} ${line}`);
+				}
 			}
 		};
 		const exited = this.runtime

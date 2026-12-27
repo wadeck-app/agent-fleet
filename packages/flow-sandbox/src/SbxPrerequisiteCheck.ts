@@ -88,19 +88,25 @@ export class SbxPrerequisiteCheck {
 		this.checkKvm(findings);
 
 		const version = await this.checkVersion(findings);
-		if (version === undefined) return this.report(findings);
+		if (version === undefined) {
+			return this.report(findings);
+		}
 		await this.checkDiagnose(findings);
 		if (!findings.some(finding => finding.id === 'policy-not-initialized' || finding.id === 'daemon-unreachable')) {
 			await this.reportNetworkMode(findings);
 		}
 		await this.reportSshAgentForwarding(findings);
-		if (isSbxVersionAtLeast(version, PLAINTEXT_HTTP_SETTING_SINCE)) await this.checkPlaintextHttpSecrets(findings);
+		if (isSbxVersionAtLeast(version, PLAINTEXT_HTTP_SETTING_SINCE)) {
+			await this.checkPlaintextHttpSecrets(findings);
+		}
 		return this.report(findings);
 	}
 
 	/** Local sandboxes on Linux run in a KVM virtual machine: the device must exist and this user must be able to open it. */
 	private checkKvm(findings: PrerequisiteFinding[]): void {
-		if (this.host === undefined || this.host.platform !== 'linux') return;
+		if (this.host === undefined || this.host.platform !== 'linux') {
+			return;
+		}
 		const access = this.host.deviceAccess(KVM_DEVICE);
 		if (access === 'missing') {
 			findings.push({
@@ -154,7 +160,9 @@ export class SbxPrerequisiteCheck {
 			findings.push({ id: 'version', severity: 'ok', message: `sbx ${info.version} at ${info.binaryPath}.` });
 			return info.version;
 		} catch (error) {
-			if (!(error instanceof SandboxError)) throw error;
+			if (!(error instanceof SandboxError)) {
+				throw error;
+			}
 			if (error.kind === 'binary-missing') {
 				findings.push({ id: 'binary-missing', severity: 'error', message: getBareErrorMessage(error) });
 			} else {
@@ -173,7 +181,9 @@ export class SbxPrerequisiteCheck {
 		try {
 			checks = (await this.sbx.readDiagnose()).checks;
 		} catch (error) {
-			if (!(error instanceof SandboxError)) throw error;
+			if (!(error instanceof SandboxError)) {
+				throw error;
+			}
 			if (error.kind === 'command-failed') {
 				findings.push({
 					id: 'daemon-unreachable',
@@ -229,7 +239,9 @@ export class SbxPrerequisiteCheck {
 	private explainBackgroundSession(findings: PrerequisiteFinding[]): void {
 		const finding = findings.find(candidate => candidate.id === 'not-signed-in');
 		const session = this.host?.platform === 'darwin' ? this.host.loginSession?.() : undefined;
-		if (finding === undefined || session === undefined || session === 'Aqua') return;
+		if (finding === undefined || session === undefined || session === 'Aqua') {
+			return;
+		}
 		finding.message =
 			`sbx cannot read the Docker credentials: this process runs in the macOS "${session}" launchd session (started over ssh?), where the login keychain is locked to it, not in the graphical "Aqua" session. ` +
 			'Start the process that runs the sandboxes (the flow daemon) from the graphical session of the logged-in user (a launchd LaunchAgent, or the orchestrator on that Mac); "sbx login" does not fix this. ' +
@@ -291,7 +303,9 @@ export class SbxPrerequisiteCheck {
 					'Tightening it is your decision and affects every sandbox on the machine (see "sbx policy --help": init, reset, rm); flow-sandbox does not change it.',
 			});
 		} catch (error) {
-			if (!(error instanceof SandboxError)) throw error;
+			if (!(error instanceof SandboxError)) {
+				throw error;
+			}
 			findings.push({
 				id: 'network-policy-unreadable',
 				severity: 'error',
@@ -305,7 +319,9 @@ export class SbxPrerequisiteCheck {
 		try {
 			value = await this.sbx.readSetting(SSH_SETTING);
 		} catch (error) {
-			if (!(error instanceof SandboxError)) throw error;
+			if (!(error instanceof SandboxError)) {
+				throw error;
+			}
 			findings.push({
 				id: 'ssh-setting-unreadable',
 				severity: 'error',
@@ -373,7 +389,9 @@ export class SbxPrerequisiteCheck {
 		try {
 			value = await this.sbx.readSettingText(PLAINTEXT_HTTP_SETTING);
 		} catch (error) {
-			if (!(error instanceof SandboxError)) throw error;
+			if (!(error instanceof SandboxError)) {
+				throw error;
+			}
 			findings.push({
 				id: 'plaintext-http-secret-unreadable',
 				severity: 'error',

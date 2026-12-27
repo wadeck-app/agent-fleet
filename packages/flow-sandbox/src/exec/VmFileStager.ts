@@ -110,11 +110,15 @@ export class VmFileStager {
 	private classify(hostPath: string): StagedFileKind | undefined {
 		const flavor = this.options.platform === 'win32' ? path.win32 : path.posix;
 		const name = flavor.basename(hostPath);
-		if (name === CODEX_HOOK_FILE) return this.classifyCodexHook(hostPath, flavor);
+		if (name === CODEX_HOOK_FILE) {
+			return this.classifyCodexHook(hostPath, flavor);
+		}
 		const known = KNOWN_PREFIXES.find(
 			candidate => name.startsWith(candidate.prefix) && candidate.extensions.includes(flavor.extname(name))
 		);
-		if (known === undefined) return undefined;
+		if (known === undefined) {
+			return undefined;
+		}
 		const parent = this.canonical(flavor.dirname(hostPath));
 		const expected = this.canonical(this.options.hostTempDirectory);
 		return parent !== undefined && parent === expected ? known.kind : undefined;
@@ -122,9 +126,13 @@ export class VmFileStager {
 
 	private classifyCodexHook(hostPath: string, flavor: path.PlatformPath): StagedFileKind | undefined {
 		const directory = flavor.dirname(hostPath);
-		if (!CODEX_RUN_DIRECTORY.test(flavor.basename(directory))) return undefined;
+		if (!CODEX_RUN_DIRECTORY.test(flavor.basename(directory))) {
+			return undefined;
+		}
 		const parent = this.canonical(flavor.dirname(directory));
-		if (parent === undefined || parent !== this.canonical(this.options.hostTempDirectory)) return undefined;
+		if (parent === undefined || parent !== this.canonical(this.options.hostTempDirectory)) {
+			return undefined;
+		}
 		try {
 			// lstat: a link in place of the directory is refused, not followed.
 			return fs.lstatSync(directory).isDirectory() ? 'codex-hook' : undefined;

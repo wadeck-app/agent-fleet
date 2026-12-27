@@ -112,7 +112,9 @@ export class LogBuffer {
 	 * Get the latest (max) timestamp in buffer
 	 */
 	getLatestTimestamp(): number | null {
-		if (this.logs.length === 0) return null;
+		if (this.logs.length === 0) {
+			return null;
+		}
 		return this.logs[this.logs.length - 1].timestamp;
 	}
 }

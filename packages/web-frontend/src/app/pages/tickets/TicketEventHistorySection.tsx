@@ -75,7 +75,9 @@ export function TicketEventHistorySection({
 
 	// Sort entries based on sortOrder
 	const sortedEntries = useMemo(() => {
-		if (!entries) return [];
+		if (!entries) {
+			return [];
+		}
 		const sorted = [...entries];
 		sorted.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
 		return sortOrder === 'desc' ? sorted.reverse() : sorted;

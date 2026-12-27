@@ -120,7 +120,9 @@ const announced = new Set<string>();
 
 /** Logs once per CLI that its flags were not verified. */
 export function announceSkippedOnce(cli: string): void {
-	if (announced.has(cli)) return;
+	if (announced.has(cli)) {
+		return;
+	}
 	announced.add(cli);
 	console.warn(`[flag contract] ${cli} NOT VERIFIED: skipped because ${ALLOW_MISSING_VARIABLE} lists it`);
 }

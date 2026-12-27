@@ -5,7 +5,9 @@ import { AlertCircle, AlertTriangle, Info } from 'lucide-react';
  * Component to display field-specific validation messages inline
  */
 export function FieldValidationMessage({ issues }: { issues: ValidationIssue[] }) {
-	if (issues.length === 0) return null;
+	if (issues.length === 0) {
+		return null;
+	}
 
 	return (
 		<div className="mt-2 space-y-2">

@@ -312,12 +312,20 @@ export class FlowRecommendationEngine {
 		const words = description.split(/\s+/).length;
 
 		// Word count heuristic
-		if (words < 20) return 'simple';
-		if (words > 50) return 'complex';
+		if (words < 20) {
+			return 'simple';
+		}
+		if (words > 50) {
+			return 'complex';
+		}
 
 		// Pattern complexity
-		if (patterns.length > 2) return 'complex';
-		if (patterns.length > 1) return 'medium';
+		if (patterns.length > 2) {
+			return 'complex';
+		}
+		if (patterns.length > 1) {
+			return 'medium';
+		}
 
 		return 'simple';
 	}

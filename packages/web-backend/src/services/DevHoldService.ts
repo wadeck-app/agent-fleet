@@ -72,7 +72,9 @@ export class DevHoldService {
 	 */
 	release(id: string): boolean {
 		const hold = this.holds.get(id);
-		if (!hold) return false;
+		if (!hold) {
+			return false;
+		}
 		clearTimeout(hold.timer);
 		hold.resolve();
 		this.holds.delete(id);

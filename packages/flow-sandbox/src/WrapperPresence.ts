@@ -66,7 +66,9 @@ export class WrapperPresence implements PresencePublisher, LiveRunCheck {
 
 	/** True when at least one presence file belongs to a live process. */
 	hasLiveWrapper(): boolean {
-		if (!fs.existsSync(this.directory)) return false;
+		if (!fs.existsSync(this.directory)) {
+			return false;
+		}
 		return fs
 			.readdirSync(this.directory)
 			.filter(file => WRAPPER_FILE.test(file))
@@ -77,7 +79,9 @@ export class WrapperPresence implements PresencePublisher, LiveRunCheck {
 	}
 
 	isRunAlive(executionId: string): boolean {
-		if (!fs.existsSync(this.directory)) return false;
+		if (!fs.existsSync(this.directory)) {
+			return false;
+		}
 		return fs
 			.readdirSync(this.directory)
 			.filter(file => WRAPPER_FILE.test(file))
@@ -102,7 +106,9 @@ export class WrapperPresence implements PresencePublisher, LiveRunCheck {
 		try {
 			text = fs.readFileSync(file, 'utf8');
 		} catch (error) {
-			if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+			if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+				return undefined;
+			}
 			throw error;
 		}
 		let parsed: unknown;

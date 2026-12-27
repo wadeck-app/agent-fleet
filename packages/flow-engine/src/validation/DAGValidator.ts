@@ -202,7 +202,9 @@ export class DAGValidator {
 		// Steps reachable from roots
 		const reachableFromRoots = new Set<string>();
 		const visitForward = (stepId: string): void => {
-			if (reachableFromRoots.has(stepId)) return;
+			if (reachableFromRoots.has(stepId)) {
+				return;
+			}
 			reachableFromRoots.add(stepId);
 			const node = dag.nodes.get(stepId);
 			if (node) {
@@ -219,7 +221,9 @@ export class DAGValidator {
 		// Steps that can reach leaves
 		const canReachLeaves = new Set<string>();
 		const visitBackward = (stepId: string): void => {
-			if (canReachLeaves.has(stepId)) return;
+			if (canReachLeaves.has(stepId)) {
+				return;
+			}
 			canReachLeaves.add(stepId);
 			const node = dag.nodes.get(stepId);
 			if (node) {

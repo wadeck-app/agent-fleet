@@ -1,7 +1,6 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
-
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { AwsCredentialError, type AwsCredentialErrorCode, type CredentialSource } from './AwsCredentialExporter';
@@ -171,7 +170,9 @@ export class HostCredentialEndpoint {
 		this.server = undefined;
 		this.listeningPort = undefined;
 		this.grants.clear();
-		if (server === undefined) return;
+		if (server === undefined) {
+			return;
+		}
 		await new Promise<void>(resolve => {
 			server.close(() => resolve());
 			server.closeAllConnections();
@@ -267,7 +268,9 @@ export class HostCredentialEndpoint {
 	}
 
 	private async process(request: http.IncomingMessage): Promise<{ status: number; body: unknown }> {
-		if (this.isPing(request)) return this.ping(request);
+		if (this.isPing(request)) {
+			return this.ping(request);
+		}
 		const authorization = this.authorize(request);
 		if (!authorization.granted) {
 			const { refusal } = authorization;
@@ -338,7 +341,9 @@ export class HostCredentialEndpoint {
 		});
 		const url = new URL(request.url ?? '/', 'http://127.0.0.1');
 		const authentication = this.authenticate(request);
-		if (!authentication.granted) return authentication;
+		if (!authentication.granted) {
+			return authentication;
+		}
 		const { grant } = authentication;
 		const alias = url.searchParams.get('profile') ?? '';
 		if (!ALIAS.test(alias)) {
@@ -400,7 +405,9 @@ export class HostCredentialEndpoint {
 
 	private grantOf(authorization: string | undefined): SandboxGrant | undefined {
 		const match = authorization === undefined ? null : BEARER.exec(authorization);
-		if (match?.[1] === undefined) return undefined;
+		if (match?.[1] === undefined) {
+			return undefined;
+		}
 		const presented = Buffer.from(match[1], 'utf8');
 		let found: SandboxGrant | undefined;
 		// Every grant is compared (constant time per comparison) so the loop does not reveal which one matched.

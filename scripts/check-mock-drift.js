@@ -79,10 +79,14 @@ export function probeInstalled(cliName) {
 /** Cached version: `{ version }` (null when no file), or `{ error }` when the file exists but is unusable. */
 export function readCache(cacheDir, cliName) {
 	const file = join(cacheDir, `${cliName}-version-tested.json`);
-	if (!existsSync(file)) return { version: null, file };
+	if (!existsSync(file)) {
+		return { version: null, file };
+	}
 	try {
 		const parsed = JSON.parse(readFileSync(file, 'utf8'));
-		if (typeof parsed.testedVersion !== 'string') return { error: 'no string "testedVersion" field', file };
+		if (typeof parsed.testedVersion !== 'string') {
+			return { error: 'no string "testedVersion" field', file };
+		}
 		return { version: parsed.testedVersion, testedAt: parsed.testedAt, file };
 	} catch (err) {
 		return { error: err instanceof Error ? err.message : String(err), file };
@@ -207,7 +211,9 @@ function runDriftedSuites(results) {
 			stdio: 'inherit',
 			env: { ...process.env, [cli.forceEnvVar]: '1' },
 		});
-		if (run.status !== 0) console.log(`>>> ${r.name}: suite FAILED (exit ${run.status}); version not recorded`);
+		if (run.status !== 0) {
+			console.log(`>>> ${r.name}: suite FAILED (exit ${run.status}); version not recorded`);
+		}
 	}
 }
 
@@ -246,7 +252,9 @@ export function main(argv, env) {
 		results = checkAll(cacheDir, { allowMissing });
 	}
 	console.log(formatReport(results));
-	if (argv.includes('--status')) return 0;
+	if (argv.includes('--status')) {
+		return 0;
+	}
 	const failed = results.filter(r => !r.ok);
 	if (failed.length > 0) {
 		console.error(

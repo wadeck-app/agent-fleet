@@ -180,8 +180,12 @@ export function DualListView<T>({
 	const handleDragEnd = (event: DragEndEvent) => {
 		const { active, over } = event;
 
-		if (!over || !onReorder) return;
-		if (active.id === over.id) return;
+		if (!over || !onReorder) {
+			return;
+		}
+		if (active.id === over.id) {
+			return;
+		}
 
 		// Forward to parent callback (no logic here)
 		onReorder(String(active.id), String(over.id));

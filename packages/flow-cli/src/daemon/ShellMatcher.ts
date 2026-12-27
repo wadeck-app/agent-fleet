@@ -14,6 +14,8 @@
  * @param workerCapabilities - shells the worker declared at registration.
  */
 export function workerSatisfiesShell(stepShellKind: string | undefined, workerCapabilities: string[]): boolean {
-	if (stepShellKind === undefined) return true;
+	if (stepShellKind === undefined) {
+		return true;
+	}
 	return workerCapabilities.includes(stepShellKind);
 }

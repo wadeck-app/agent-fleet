@@ -133,7 +133,9 @@ export class ExecSandboxPreparer {
 		};
 
 		const ensureTool = async (tool: ModelTool): Promise<void> => {
-			if (environments.has(tool)) return;
+			if (environments.has(tool)) {
+				return;
+			}
 			// Before anything is attached or opened: a tool without an alias must leave the sandbox as it was.
 			options.profiles.aliasFor(tool);
 			if (access === undefined || stores === undefined) {
@@ -178,12 +180,16 @@ export class ExecSandboxPreparer {
 			environments.set(tool, prepareTool(access, stores, tool));
 		};
 
-		if (requestedTool !== undefined) await ensureTool(requestedTool);
+		if (requestedTool !== undefined) {
+			await ensureTool(requestedTool);
+		}
 
 		return {
 			ensureTool,
 			envFor: (stepType, tool) => {
-				if (stepType !== 'model') return {};
+				if (stepType !== 'model') {
+					return {};
+				}
 				const resolved = tool ?? 'claude';
 				const environment = environments.get(resolved);
 				if (environment === undefined) {
@@ -194,7 +200,9 @@ export class ExecSandboxPreparer {
 				return environment;
 			},
 			detach: async () => {
-				if (access === undefined) return;
+				if (access === undefined) {
+					return;
+				}
 				const attached = access;
 				access = undefined;
 				stores = undefined;

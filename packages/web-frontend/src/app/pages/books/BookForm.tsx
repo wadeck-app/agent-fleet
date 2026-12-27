@@ -129,10 +129,14 @@ export function BookForm({
 
 	// Handle PATCH ISBN in edit mode
 	const handlePatchISBN = async () => {
-		if (!editMode) return;
+		if (!editMode) {
+			return;
+		}
 
 		const isbn = formData.isbn?.trim();
-		if (!isbn) return;
+		if (!isbn) {
+			return;
+		}
 
 		setIsbnCheckError(null);
 		setIsPatchingISBN(true);
@@ -172,7 +176,9 @@ export function BookForm({
 	// Handle ISBN check
 	const handleCheckISBN = async () => {
 		const isbn = formData.isbn?.trim();
-		if (!isbn || !onCheckISBN) return;
+		if (!isbn || !onCheckISBN) {
+			return;
+		}
 
 		setIsbnValidationState('checking');
 		setIsbnCheckError(null);

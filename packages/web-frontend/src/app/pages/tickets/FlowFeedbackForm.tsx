@@ -31,7 +31,9 @@ export function FlowFeedbackForm({ initialValues, onSubmit, onCancel }: FlowFeed
 	const canSubmit = rating >= 1 && !isSubmitting;
 
 	const handleSubmit = async () => {
-		if (!canSubmit) return;
+		if (!canSubmit) {
+			return;
+		}
 		setIsSubmitting(true);
 		try {
 			await onSubmit({ rating, wentWell, wentWrong, suggestions });

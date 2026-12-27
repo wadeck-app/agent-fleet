@@ -42,7 +42,9 @@ export function ProjectBoardPage() {
 	const [error, setError] = useState<string | null>(null);
 
 	const fetchBoardData = useCallback(async () => {
-		if (!projectId) return;
+		if (!projectId) {
+			return;
+		}
 
 		try {
 			setError(null);
@@ -68,7 +70,9 @@ export function ProjectBoardPage() {
 	});
 
 	const handleTaskStatusChange = async (taskId: string, newStatus: TaskStatus) => {
-		if (!boardData) return;
+		if (!boardData) {
+			return;
+		}
 
 		// Optimistic update: immediately update local state
 		const previousBoardData = { ...boardData };

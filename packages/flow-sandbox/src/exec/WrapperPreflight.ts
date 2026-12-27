@@ -70,9 +70,11 @@ export class WrapperPreflight {
 
 		const report = await prerequisites();
 		for (const finding of report.findings) {
-			if (finding.severity === 'warning' || finding.severity === 'error')
+			if (finding.severity === 'warning' || finding.severity === 'error') {
 				log.warn(`${finding.id}: ${finding.message}`);
-			else log.info(`${finding.id}: ${finding.message}`);
+			} else {
+				log.info(`${finding.id}: ${finding.message}`);
+			}
 		}
 		if (!report.ok) {
 			throw new Error(
@@ -83,7 +85,9 @@ export class WrapperPreflight {
 			);
 		}
 
-		if (config.image === undefined) return;
+		if (config.image === undefined) {
+			return;
+		}
 		let listing: string;
 		try {
 			listing = await templateListing();

@@ -47,7 +47,9 @@ export class ExecAssignment {
 
 	/** The model CLI a step runs: its `provider` (claude when absent) for a model step, undefined for any other step. */
 	static toolOf(stepConfig: JsonObject): ModelTool | undefined {
-		if (stepConfig['type'] !== 'model') return undefined;
+		if (stepConfig['type'] !== 'model') {
+			return undefined;
+		}
 		const provider = stepConfig['provider'];
 		return requireModelTool(provider === undefined ? 'claude' : String(provider));
 	}
@@ -101,7 +103,9 @@ export class ExecAssignment {
 			...stepConfig,
 			env: AssignmentFields.mergeEnv(stepConfig, this.options.injectedEnv(stepType, tool), log),
 		};
-		if (typeof stepConfig['workingDir'] === 'string') this.requireMounted(stepConfig['workingDir'], 'workingDir');
+		if (typeof stepConfig['workingDir'] === 'string') {
+			this.requireMounted(stepConfig['workingDir'], 'workingDir');
+		}
 		AssignmentFields.warnAboutWindowsPaths(mounts, stepConfig, stepId, log);
 		return {
 			assignmentId,
@@ -128,7 +132,9 @@ export class ExecAssignment {
 		stepId: string,
 		tool: ModelTool | undefined
 	): void {
-		if (tool === undefined || tool === 'claude') return;
+		if (tool === undefined || tool === 'claude') {
+			return;
+		}
 		const servers = stepConfig['mcpServers'];
 		if (Array.isArray(servers) && servers.length > 0) {
 			throw new SandboxError(
@@ -137,7 +143,9 @@ export class ExecAssignment {
 			);
 		}
 		const hooks = stepConfig['toolHooks'];
-		if (!Array.isArray(hooks) || hooks.length === 0) return;
+		if (!Array.isArray(hooks) || hooks.length === 0) {
+			return;
+		}
 		if (tool !== 'codex') {
 			throw new SandboxError(
 				'invalid-argument',
@@ -154,7 +162,9 @@ export class ExecAssignment {
 
 	/** The one hook shape the engine turns into a self-contained codex script: `{ timing: 'before', action: { type: 'deny', reason } }` (ToolHook in flow-engine). */
 	private static isDenyBeforeHook(hook: unknown): boolean {
-		if (!isJsonObject(hook) || hook['timing'] !== 'before') return false;
+		if (!isJsonObject(hook) || hook['timing'] !== 'before') {
+			return false;
+		}
 		const action = hook['action'];
 		return isJsonObject(action) && action['type'] === 'deny' && typeof action['reason'] === 'string';
 	}
@@ -162,7 +172,10 @@ export class ExecAssignment {
 	private declaredNames(step: JsonObject): ReadonlySet<string> {
 		const names = new Set(isJsonObject(step['env']) ? Object.keys(step['env']) : []);
 		if (Array.isArray(step['secrets'])) {
-			for (const secret of step['secrets']) if (typeof secret === 'string') names.add(secret);
+			for (const secret of step['secrets'])
+				if (typeof secret === 'string') {
+					names.add(secret);
+				}
 		}
 		return names;
 	}

@@ -107,7 +107,9 @@ export function TicketCommentsSection({ ticketId, sortOrder = 'asc', showLabel =
 
 	// Sort comments based on sortOrder
 	const sortedComments = useMemo(() => {
-		if (!comments) return [];
+		if (!comments) {
+			return [];
+		}
 		const sorted = [...comments];
 		sorted.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 		return sortOrder === 'desc' ? sorted.reverse() : sorted;
@@ -130,7 +132,9 @@ export function TicketCommentsSection({ ticketId, sortOrder = 'asc', showLabel =
 
 	// Handle adding a new comment
 	const handleAddComment = async () => {
-		if (!newComment.trim() || submitting) return;
+		if (!newComment.trim() || submitting) {
+			return;
+		}
 		setSubmitting(true);
 		try {
 			await ticketsApi.addComment(ticketId, { content: newComment.trim() });
@@ -173,9 +177,13 @@ export function TicketCommentsSection({ ticketId, sortOrder = 'asc', showLabel =
 
 	// Scroll to selected comment after comments load
 	useEffect(() => {
-		if (!selectedCommentId) return;
+		if (!selectedCommentId) {
+			return;
+		}
 		const el = document.getElementById(`comment-${selectedCommentId}`);
-		if (!el) return;
+		if (!el) {
+			return;
+		}
 		el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 	}, [comments, selectedCommentId]);
 

@@ -124,7 +124,9 @@ export function useSorting2(options: UseSorting2Options = {}): SortingContract {
 
 	// Persist sortConfigs to storage whenever it changes
 	useEffect(() => {
-		if (!storageId) return;
+		if (!storageId) {
+			return;
+		}
 
 		const storageKey = `${storageId}-sorting`;
 		storage.set(storageKey, sortConfigs);
@@ -180,7 +182,9 @@ export function useSorting2(options: UseSorting2Options = {}): SortingContract {
 						// Regular click: replace all sorts
 						if (existingIndex >= 0) {
 							const current = prev[existingIndex];
-							if (!current) return prev;
+							if (!current) {
+								return prev;
+							}
 							// Cycle: asc -> desc -> none
 							if (current.direction === 'asc') {
 								return [{ key, direction: 'desc' as SortDirection }];
@@ -192,7 +196,9 @@ export function useSorting2(options: UseSorting2Options = {}): SortingContract {
 						// Shift+click: multi-sort
 						if (existingIndex >= 0) {
 							const current = prev[existingIndex];
-							if (!current) return prev;
+							if (!current) {
+								return prev;
+							}
 							// Cycle: asc -> desc -> remove
 							if (current.direction === 'asc') {
 								const newConfigs = [...prev];

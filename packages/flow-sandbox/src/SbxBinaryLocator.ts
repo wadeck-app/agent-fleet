@@ -50,11 +50,15 @@ export class SbxBinaryLocator {
 		const tried: string[] = [];
 		const windowsDefault = this.windowsDefaultPath();
 		if (windowsDefault !== undefined) {
-			if (this.isFile(windowsDefault)) return this.toBinary(windowsDefault);
+			if (this.isFile(windowsDefault)) {
+				return this.toBinary(windowsDefault);
+			}
 			tried.push(windowsDefault);
 		}
 		const onPath = this.searchPath(tried);
-		if (onPath !== undefined) return this.toBinary(onPath);
+		if (onPath !== undefined) {
+			return this.toBinary(onPath);
+		}
 
 		throw new SandboxError(
 			'binary-missing',
@@ -66,19 +70,28 @@ export class SbxBinaryLocator {
 
 	private configuredCandidate(): { source: string; path: string } | undefined {
 		const { binaryPath, env } = this.options;
-		if (binaryPath !== undefined && binaryPath !== '')
+		if (binaryPath !== undefined && binaryPath !== '') {
 			return { source: 'the "binaryPath" option', path: binaryPath };
+		}
 		const mock = env['SBX_MOCK_PATH'];
-		if (mock !== undefined && mock !== '') return { source: 'SBX_MOCK_PATH', path: mock };
+		if (mock !== undefined && mock !== '') {
+			return { source: 'SBX_MOCK_PATH', path: mock };
+		}
 		const explicit = env['SBX_PATH'];
-		if (explicit !== undefined && explicit !== '') return { source: 'SBX_PATH', path: explicit };
+		if (explicit !== undefined && explicit !== '') {
+			return { source: 'SBX_PATH', path: explicit };
+		}
 		return undefined;
 	}
 
 	private windowsDefaultPath(): string | undefined {
-		if (this.options.platform !== 'win32') return undefined;
+		if (this.options.platform !== 'win32') {
+			return undefined;
+		}
 		const localAppData = this.options.env['LOCALAPPDATA'];
-		if (localAppData === undefined || localAppData === '') return undefined;
+		if (localAppData === undefined || localAppData === '') {
+			return undefined;
+		}
 		return path.win32.join(localAppData, 'DockerSandboxes', 'bin', 'sbx.exe');
 	}
 
@@ -90,7 +103,9 @@ export class SbxBinaryLocator {
 		for (const directory of pathValue.split(pathApi.delimiter).filter(entry => entry !== '')) {
 			for (const name of names) {
 				const candidate = pathApi.join(directory, name);
-				if (this.isFile(candidate)) return candidate;
+				if (this.isFile(candidate)) {
+					return candidate;
+				}
 			}
 		}
 		tried.push('PATH');
@@ -105,7 +120,9 @@ export class SbxBinaryLocator {
 	}
 
 	private isFile(candidate: string): boolean {
-		if (this.options.fileExists !== undefined) return this.options.fileExists(candidate);
+		if (this.options.fileExists !== undefined) {
+			return this.options.fileExists(candidate);
+		}
 		try {
 			return fs.statSync(candidate).isFile();
 		} catch {

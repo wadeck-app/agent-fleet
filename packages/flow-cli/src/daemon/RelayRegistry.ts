@@ -76,7 +76,9 @@ export class RelayRegistry {
 
 	isRelay(ws: WebSocket): boolean {
 		for (const relay of this.relays.values()) {
-			if (relay.ws === ws) return true;
+			if (relay.ws === ws) {
+				return true;
+			}
 		}
 		return false;
 	}
@@ -84,7 +86,9 @@ export class RelayRegistry {
 	/** Drops a relay by connection. Unknown connections are ignored: most are workers. */
 	remove(ws: WebSocket): void {
 		for (const [sourceId, relay] of this.relays) {
-			if (relay.ws === ws) this.relays.delete(sourceId);
+			if (relay.ws === ws) {
+				this.relays.delete(sourceId);
+			}
 		}
 	}
 }

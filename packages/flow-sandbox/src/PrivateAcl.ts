@@ -33,7 +33,9 @@ const defaultRun: AclCommandRunner = (command, args) => {
  */
 export class PrivateAcl {
 	static restrictToCurrentUser(target: string, kind: 'file' | 'directory', options: PrivateAclOptions = {}): void {
-		if ((options.platform ?? process.platform) !== 'win32') return;
+		if ((options.platform ?? process.platform) !== 'win32') {
+			return;
+		}
 		const run = options.run ?? defaultRun;
 		// The Windows programs by absolute path: in Git Bash the name `whoami` finds the GNU one, which does not understand /user.
 		const system32 = path.win32.join(options.systemRoot ?? process.env['SystemRoot'] ?? 'C:\\Windows', 'System32');

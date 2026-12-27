@@ -127,13 +127,17 @@ export class HarnessWrapper {
 
 	/** Stops everything the wrapper holds. The sandbox is stopped, never removed. Idempotent. */
 	async shutdown(reason: string): Promise<void> {
-		if (this.finished) return;
+		if (this.finished) {
+			return;
+		}
 		this.finished = true;
 		const { log, lifecycle } = this.dependencies;
 		log.info(`harness shutting down: ${reason}`);
 		const held = lifecycle.current();
 		try {
-			if (held !== undefined) await lifecycle.endRun(held.executionId, 'daemon_stopping');
+			if (held !== undefined) {
+				await lifecycle.endRun(held.executionId, 'daemon_stopping');
+			}
 			await lifecycle.shutdown();
 		} catch (error) {
 			log.warn(`could not stop the sandbox cleanly: ${describeError(error)}`);
@@ -169,7 +173,9 @@ export class HarnessWrapper {
 	}
 
 	private async handleDaemonClosed(code: number, reason: string): Promise<void> {
-		if (this.finished) return;
+		if (this.finished) {
+			return;
+		}
 		this.dependencies.log.warn(
 			`the connection to the flow daemon closed (code ${code}${reason === '' ? '' : `, ${reason}`}). The run, if any, is interrupted; its sandbox is stopped and kept (leftover list).`
 		);
@@ -243,12 +249,16 @@ export class HarnessWrapper {
 		if (!isNonEmptyString(raw['assignmentId']) || !isNonEmptyString(raw['stepId']) || !isJsonObject(context)) {
 			return undefined;
 		}
-		if (!isNonEmptyString(context['executionId'])) return undefined;
+		if (!isNonEmptyString(context['executionId'])) {
+			return undefined;
+		}
 		return { assignmentId: raw['assignmentId'], stepId: raw['stepId'], executionId: context['executionId'] };
 	}
 
 	private mountsFor(raw: JsonObject, executionId: string): RunMounts {
-		if (this.mounts !== undefined && this.mounts.executionId === executionId) return this.mounts.mounts;
+		if (this.mounts !== undefined && this.mounts.executionId === executionId) {
+			return this.mounts.mounts;
+		}
 		const context = raw['executionContext'] as JsonObject;
 		const workspaceDir = context['workspaceDir'];
 		if (!isNonEmptyString(workspaceDir)) {
@@ -269,14 +279,18 @@ export class HarnessWrapper {
 	}
 
 	private async ensurePrepared(sandbox: string, mounts: RunMounts): Promise<PreparedSandbox> {
-		if (this.prepared?.sandbox === sandbox) return this.prepared.value;
+		if (this.prepared?.sandbox === sandbox) {
+			return this.prepared.value;
+		}
 		const value = await this.dependencies.preparer.prepare(sandbox, mounts, this.bridge.port);
 		this.prepared = { sandbox, value };
 		return value;
 	}
 
 	private async ensureInner(sandbox: string, prepared: PreparedSandbox): Promise<void> {
-		if (this.inner !== undefined && this.bridge.hasInner) return;
+		if (this.inner !== undefined && this.bridge.hasInner) {
+			return;
+		}
 		const { log } = this.dependencies;
 		this.inner?.stop();
 		const handle = this.dependencies.launcher.launch({ sandbox, env: prepared.innerEnv });
@@ -285,7 +299,9 @@ export class HarnessWrapper {
 			log.info(
 				`inner worker process in "${sandbox}" ended (exit ${String(exit.exitCode)}${exit.error === undefined ? '' : `, ${exit.error}`}).`
 			);
-			if (this.inner === handle) this.inner = undefined;
+			if (this.inner === handle) {
+				this.inner = undefined;
+			}
 		});
 		let resolveRegistered: () => void = () => undefined;
 		const registered = new Promise<void>(resolve => (resolveRegistered = resolve));
@@ -309,7 +325,9 @@ export class HarnessWrapper {
 			]);
 		} catch (error) {
 			handle.stop();
-			if (this.inner === handle) this.inner = undefined;
+			if (this.inner === handle) {
+				this.inner = undefined;
+			}
 			throw error;
 		} finally {
 			abort.abort();

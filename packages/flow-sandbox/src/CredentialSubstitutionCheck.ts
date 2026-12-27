@@ -68,7 +68,9 @@ export class CredentialSubstitutionCheck {
 				);
 				return;
 			}
-			if (elapsedMs >= this.timeoutMs) throw this.failure(request, outcome, attempts, elapsedMs);
+			if (elapsedMs >= this.timeoutMs) {
+				throw this.failure(request, outcome, attempts, elapsedMs);
+			}
 			await this.sleep(this.intervalMs);
 		}
 	}
@@ -87,7 +89,9 @@ export class CredentialSubstitutionCheck {
 			],
 			env: { [CREDENTIAL_TOKEN_VARIABLE]: request.placeholder },
 		});
-		if (result.exitCode !== 0) return { kind: 'unreachable', exitCode: result.exitCode, stderr: result.stderr };
+		if (result.exitCode !== 0) {
+			return { kind: 'unreachable', exitCode: result.exitCode, stderr: result.stderr };
+		}
 		const status = result.stdout.trim();
 		return ACCEPTED_STATUSES.has(status) ? { kind: 'substituted' } : { kind: 'refused', status };
 	}

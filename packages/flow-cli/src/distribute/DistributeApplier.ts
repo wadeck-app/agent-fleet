@@ -43,7 +43,9 @@ export class DistributeApplier {
 			const parsed = DistributeApplier.parse(words);
 			const context = MachineLogContextReader.read(this.deps.env);
 			if (context.proposer === undefined) {
-				throw new DistributeRefusal('MACHINE_LOG_PROPOSER is not set: the proposer of the entry (the owner of the name) is unknown. This command is meant to be run by `machine distribute`; it cannot be run by hand.');
+				throw new DistributeRefusal(
+					'MACHINE_LOG_PROPOSER is not set: the proposer of the entry (the owner of the name) is unknown. This command is meant to be run by `machine distribute`; it cannot be run by hand.'
+				);
 			}
 			// Which proposer may change which name is decided by the generic layer from the log alone: the first register binds name -> proposer.
 			const result = await this.deps.apply({
@@ -96,13 +98,17 @@ export class DistributeApplier {
 	private static parse(words: readonly string[]): ParsedWords {
 		const [operation, ...flags] = words;
 		if (operation !== 'register' && operation !== 'unregister') {
-			throw new DistributeRefusal(`apply needs "register" or "unregister" (the replicated operations), got ${JSON.stringify(operation === undefined ? '' : operation.slice(0, 40))}.`);
+			throw new DistributeRefusal(
+				`apply needs "register" or "unregister" (the replicated operations), got ${JSON.stringify(operation === undefined ? '' : operation.slice(0, 40))}.`
+			);
 		}
 		const parsed: ParsedWords = { operation, machine: undefined, schema: undefined, stdin: false };
 		for (let index = 0; index < flags.length; index += 1) {
 			const flag = flags[index] ?? '';
 			if (flag === '--stdin') {
-				if (parsed.stdin) throw new DistributeRefusal('--stdin is given twice in a replicated command.');
+				if (parsed.stdin) {
+					throw new DistributeRefusal('--stdin is given twice in a replicated command.');
+				}
 				parsed.stdin = true;
 			} else if (flag === '--machine' || flag === '--schema') {
 				const value = flags[index + 1];
@@ -116,7 +122,9 @@ export class DistributeApplier {
 				parsed[key] = value;
 				index += 1;
 			} else {
-				throw new DistributeRefusal(`unexpected argument ${JSON.stringify(flag.slice(0, 40))} in a replicated command (accepted: --machine, --schema, --stdin).`);
+				throw new DistributeRefusal(
+					`unexpected argument ${JSON.stringify(flag.slice(0, 40))} in a replicated command (accepted: --machine, --schema, --stdin).`
+				);
 			}
 		}
 		if (parsed.machine === undefined) {

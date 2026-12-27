@@ -62,9 +62,15 @@ export class SbxOutputParser {
 				throw this.unparsable(command, output, `entry ${index} ("${name}") has no "workspaces" string array`);
 			}
 			const info: SandboxInfo = { name, status, agent, workspaces };
-			if (typeof entry['cpus'] === 'number') info.cpus = entry['cpus'];
-			if (typeof entry['memory_mib'] === 'number') info.memoryMib = entry['memory_mib'];
-			if (typeof entry['created_at'] === 'string') info.createdAt = entry['created_at'];
+			if (typeof entry['cpus'] === 'number') {
+				info.cpus = entry['cpus'];
+			}
+			if (typeof entry['memory_mib'] === 'number') {
+				info.memoryMib = entry['memory_mib'];
+			}
+			if (typeof entry['created_at'] === 'string') {
+				info.createdAt = entry['created_at'];
+			}
 			return info;
 		});
 	}
@@ -104,14 +110,18 @@ export class SbxOutputParser {
 				throw this.unparsable(command, output, `rule ${index} is not an object`);
 			}
 			// Only machine-wide network rules describe the baseline: filesystem rules and per-sandbox rules are separate.
-			if (rule['resource_type'] !== 'network' || rule['scope'] !== 'global') return;
+			if (rule['resource_type'] !== 'network' || rule['scope'] !== 'global') {
+				return;
+			}
 			const resources = rule['resources'];
 			if (!Array.isArray(resources) || !resources.every((r): r is string => typeof r === 'string')) {
 				throw this.unparsable(command, output, `rule ${index} has no "resources" string array`);
 			}
 			if (rule['decision'] === 'allow') {
 				allowed += resources.length;
-				if (resources.some(resource => CATCH_ALL_RESOURCES.has(resource))) allowsEverything = true;
+				if (resources.some(resource => CATCH_ALL_RESOURCES.has(resource))) {
+					allowsEverything = true;
+				}
 			} else if (rule['decision'] === 'deny') {
 				denied += resources.length;
 			} else {
@@ -123,8 +133,11 @@ export class SbxOutputParser {
 			}
 		});
 		let mode: NetworkMode = 'restricted';
-		if (allowsEverything) mode = 'allow-all';
-		else if (allowed === 0) mode = 'deny-all';
+		if (allowsEverything) {
+			mode = 'allow-all';
+		} else if (allowed === 0) {
+			mode = 'deny-all';
+		}
 		return { mode, allowedResourceCount: allowed, deniedResourceCount: denied };
 	}
 

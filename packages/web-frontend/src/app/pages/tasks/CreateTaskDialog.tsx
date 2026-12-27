@@ -185,7 +185,9 @@ export function CreateTaskDialog({
 
 	const handleMouseMove = useCallback(
 		(e: MouseEvent) => {
-			if (!isDragging || !containerRef.current) return;
+			if (!isDragging || !containerRef.current) {
+				return;
+			}
 
 			const container = containerRef.current;
 			const containerRect = container.getBoundingClientRect();
@@ -282,7 +284,9 @@ export function CreateTaskDialog({
 	// Load projects when dialog opens
 	useEffect(() => {
 		const loadProjects = async () => {
-			if (!open) return;
+			if (!open) {
+				return;
+			}
 
 			try {
 				setProjectsLoading(true);

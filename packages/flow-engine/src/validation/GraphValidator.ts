@@ -166,7 +166,9 @@ export class GraphValidator {
 		for (const depId of dependencies) {
 			if (!visited.has(depId)) {
 				const cycle = this.detectCycleDFS(depId, graph, visited, recursionStack, path);
-				if (cycle) return cycle;
+				if (cycle) {
+					return cycle;
+				}
 			} else if (recursionStack.has(depId)) {
 				// Found cycle
 				const cycleStart = path.indexOf(depId);
@@ -186,7 +188,9 @@ export class GraphValidator {
 	 * Root nodes are steps with no dependencies.
 	 */
 	private checkReachability(steps: FlowStep[]): void {
-		if (steps.length === 0) return;
+		if (steps.length === 0) {
+			return;
+		}
 
 		// Find root nodes (steps with no dependencies)
 		const roots: string[] = [];
@@ -248,7 +252,9 @@ export class GraphValidator {
 	 * Mark all reachable steps from a root node (following dependents)
 	 */
 	private markReachableFromRoot(stepId: string, dependents: Map<string, Set<string>>, reachable: Set<string>): void {
-		if (reachable.has(stepId)) return;
+		if (reachable.has(stepId)) {
+			return;
+		}
 
 		reachable.add(stepId);
 

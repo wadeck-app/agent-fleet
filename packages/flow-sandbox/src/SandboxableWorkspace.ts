@@ -105,7 +105,9 @@ export class SandboxableWorkspace {
 		let existing = path.resolve(target);
 		while (!fs.existsSync(existing)) {
 			const parent = path.dirname(existing);
-			if (parent === existing) break;
+			if (parent === existing) {
+				break;
+			}
 			missing.unshift(path.basename(existing));
 			existing = parent;
 		}
@@ -126,7 +128,9 @@ export class SandboxableWorkspace {
 		try {
 			return fs.lstatSync(file).isFile();
 		} catch (error) {
-			if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
+			if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+				return false;
+			}
 			throw error;
 		}
 	}

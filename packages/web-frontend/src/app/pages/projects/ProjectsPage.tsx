@@ -174,7 +174,9 @@ export function ProjectsPage() {
 	};
 
 	const handleBulkDelete = async () => {
-		if (selection.fstate.isEmpty) return;
+		if (selection.fstate.isEmpty) {
+			return;
+		}
 		bulkDelete.actions.openDialog();
 	};
 
@@ -283,7 +285,9 @@ export function ProjectsPage() {
 				open={editDialog.isOpen}
 				onOpenChange={open => {
 					editDialog.onOpenChange(open);
-					if (!open) setEditProject(null);
+					if (!open) {
+						setEditProject(null);
+					}
 				}}
 				onSuccess={handleProjectUpdated}
 			/>

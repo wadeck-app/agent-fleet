@@ -16,7 +16,9 @@ export function sendNudge(nudgeUrl: string, wsUrl: string): Promise<void> {
 	return new Promise((resolve, reject) => {
 		let settled = false;
 		const settle = (fn: () => void): void => {
-			if (settled) return;
+			if (settled) {
+				return;
+			}
 			settled = true;
 			fn();
 		};

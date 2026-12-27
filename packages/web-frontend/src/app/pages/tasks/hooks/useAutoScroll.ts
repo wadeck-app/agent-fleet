@@ -25,7 +25,9 @@ export function useAutoScroll<T extends BaseLogEntry>(
 	// Detect if user scrolled up manually
 	const handleScroll = useCallback(() => {
 		const container = containerRef.current;
-		if (!container) return;
+		if (!container) {
+			return;
+		}
 
 		const { scrollTop, scrollHeight, clientHeight } = container;
 		const isAtBottom = scrollHeight - scrollTop - clientHeight < 50;

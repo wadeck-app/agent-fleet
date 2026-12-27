@@ -88,7 +88,9 @@ export class RelayWorkerSource implements WorkerSourceProvider {
 					// Not an answer to anything; a malformed frame is the listener's business.
 					return;
 				}
-				if (message.type !== 'provide_worker_ack' || message.requestId !== requestId) return;
+				if (message.type !== 'provide_worker_ack' || message.requestId !== requestId) {
+					return;
+				}
 				settle(() => {
 					resolve({
 						accepted: message.accepted,

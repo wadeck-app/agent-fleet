@@ -52,7 +52,9 @@ export function useMutation<T>(
 	// Update existing item in cache (for PATCH/PUT)
 	const updateItem = useCallback(
 		(updatedItem: T) => {
-			if (!mutation) return;
+			if (!mutation) {
+				return;
+			}
 
 			setData(prev =>
 				prev.map(item =>
@@ -69,7 +71,9 @@ export function useMutation<T>(
 	// Add item triggers refresh (for POST - changes total/pagination)
 	const addItem = useCallback(
 		(_newItem: T) => {
-			if (!mutation) return;
+			if (!mutation) {
+				return;
+			}
 
 			// Don't mutate cache directly - refresh to get correct total/pagination
 			console.log('[useMutation] addItem called - triggering refresh to update total/pagination');
@@ -84,7 +88,9 @@ export function useMutation<T>(
 	// Remove item triggers refresh (for DELETE - changes total/pagination)
 	const removeItem = useCallback(
 		(itemId: string | number) => {
-			if (!mutation) return;
+			if (!mutation) {
+				return;
+			}
 
 			// Don't mutate cache directly - refresh to get correct total/pagination
 			console.log('[useMutation] removeItem called - triggering refresh to update total/pagination');
@@ -97,7 +103,9 @@ export function useMutation<T>(
 	);
 
 	// Return mutation methods if contract provided
-	if (!mutation) return undefined;
+	if (!mutation) {
+		return undefined;
+	}
 
 	return {
 		updateItem,

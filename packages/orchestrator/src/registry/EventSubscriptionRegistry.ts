@@ -105,8 +105,12 @@ export class EventSubscriptionRegistry {
 
 		for (const subscriptionList of this.subscriptions.values()) {
 			for (const sub of subscriptionList) {
-				if (sub.event !== criteria.event) continue;
-				if (criteria.projectId !== undefined && sub.projectId !== criteria.projectId) continue;
+				if (sub.event !== criteria.event) {
+					continue;
+				}
+				if (criteria.projectId !== undefined && sub.projectId !== criteria.projectId) {
+					continue;
+				}
 
 				if (this.matchesFilter(sub.filter, criteria.payload)) {
 					matches.push(sub);
@@ -133,11 +137,17 @@ export class EventSubscriptionRegistry {
 		filter: Record<string, string | undefined> | undefined,
 		payload: Record<string, string | undefined>
 	): boolean {
-		if (!filter) return true;
+		if (!filter) {
+			return true;
+		}
 
 		for (const [key, value] of Object.entries(filter)) {
-			if (value === undefined) continue;
-			if (payload[key] !== value) return false;
+			if (value === undefined) {
+				continue;
+			}
+			if (payload[key] !== value) {
+				return false;
+			}
 		}
 
 		return true;

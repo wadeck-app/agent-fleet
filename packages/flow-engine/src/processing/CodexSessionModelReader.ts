@@ -1,7 +1,6 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 /** The model codex recorded for a thread, or why it cannot be known. Never a guess. */
@@ -30,7 +29,9 @@ export class CodexSessionModelReader {
 		const fromEnvironment = process.env['CODEX_HOME'];
 		this.codexHome =
 			codexHome ??
-			(fromEnvironment !== undefined && fromEnvironment !== '' ? fromEnvironment : path.join(os.homedir(), '.codex'));
+			(fromEnvironment !== undefined && fromEnvironment !== ''
+				? fromEnvironment
+				: path.join(os.homedir(), '.codex'));
 	}
 
 	read(threadId: string): CodexSessionModel {
@@ -71,14 +72,20 @@ export class CodexSessionModelReader {
 
 	/** Walks exactly the three date levels, newest day first. */
 	private findSessionFile(sessionsRoot: string, threadId: string): string | undefined {
-		if (!fs.existsSync(sessionsRoot)) return undefined;
+		if (!fs.existsSync(sessionsRoot)) {
+			return undefined;
+		}
 		const suffix = `-${threadId}.jsonl`;
 		for (const year of this.sortedDirectories(sessionsRoot)) {
 			for (const month of this.sortedDirectories(path.join(sessionsRoot, year))) {
 				for (const day of this.sortedDirectories(path.join(sessionsRoot, year, month))) {
 					const dayPath = path.join(sessionsRoot, year, month, day);
-					const match = fs.readdirSync(dayPath).find(name => name.startsWith('rollout-') && name.endsWith(suffix));
-					if (match !== undefined) return path.join(dayPath, match);
+					const match = fs
+						.readdirSync(dayPath)
+						.find(name => name.startsWith('rollout-') && name.endsWith(suffix));
+					if (match !== undefined) {
+						return path.join(dayPath, match);
+					}
 				}
 			}
 		}
@@ -100,7 +107,9 @@ export class CodexSessionModelReader {
 		let sawTurnContext = false;
 		let skippedLines = 0;
 		for (const line of content.split('\n')) {
-			if (line.trim() === '') continue;
+			if (line.trim() === '') {
+				continue;
+			}
 			let parsed: unknown;
 			try {
 				parsed = JSON.parse(line);
@@ -108,7 +117,11 @@ export class CodexSessionModelReader {
 				skippedLines++;
 				continue;
 			}
-			if (typeof parsed === 'object' && parsed !== null && (parsed as { type?: unknown }).type === 'turn_context') {
+			if (
+				typeof parsed === 'object' &&
+				parsed !== null &&
+				(parsed as { type?: unknown }).type === 'turn_context'
+			) {
 				sawTurnContext = true;
 				lastTurnContext = (parsed as { payload?: unknown }).payload;
 			}

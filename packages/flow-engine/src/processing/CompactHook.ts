@@ -64,24 +64,44 @@ export function extractCompactEvent(event: StreamJsonEvent): CompactEvent | unde
 export function buildCompactHookEnv(event: CompactEvent): Record<string, string> {
 	const env: Record<string, string> = { FLOW_COMPACT_EVENT: event.event };
 	if (event.event === 'success') {
-		if (event.trigger !== undefined) env['FLOW_COMPACT_TRIGGER'] = event.trigger;
-		if (event.preTokens !== undefined) env['FLOW_COMPACT_PRE_TOKENS'] = String(event.preTokens);
-		if (event.postTokens !== undefined) env['FLOW_COMPACT_POST_TOKENS'] = String(event.postTokens);
+		if (event.trigger !== undefined) {
+			env['FLOW_COMPACT_TRIGGER'] = event.trigger;
+		}
+		if (event.preTokens !== undefined) {
+			env['FLOW_COMPACT_PRE_TOKENS'] = String(event.preTokens);
+		}
+		if (event.postTokens !== undefined) {
+			env['FLOW_COMPACT_POST_TOKENS'] = String(event.postTokens);
+		}
 	}
-	if (event.event === 'failed' && event.error !== undefined) env['FLOW_COMPACT_ERROR'] = event.error;
+	if (event.event === 'failed' && event.error !== undefined) {
+		env['FLOW_COMPACT_ERROR'] = event.error;
+	}
 	return env;
 }
 
 function buildStdinPayload(event: CompactEvent, context: { stepId: string; taskId?: string }): string {
 	const payload: Record<string, unknown> = { event: event.event, stepId: context.stepId };
-	if (context.taskId !== undefined) payload['taskId'] = context.taskId;
-	if (event.event === 'success') {
-		if (event.trigger !== undefined) payload['trigger'] = event.trigger;
-		if (event.preTokens !== undefined) payload['pre_tokens'] = event.preTokens;
-		if (event.postTokens !== undefined) payload['post_tokens'] = event.postTokens;
-		if (event.durationMs !== undefined) payload['duration_ms'] = event.durationMs;
+	if (context.taskId !== undefined) {
+		payload['taskId'] = context.taskId;
 	}
-	if (event.event === 'failed' && event.error !== undefined) payload['error'] = event.error;
+	if (event.event === 'success') {
+		if (event.trigger !== undefined) {
+			payload['trigger'] = event.trigger;
+		}
+		if (event.preTokens !== undefined) {
+			payload['pre_tokens'] = event.preTokens;
+		}
+		if (event.postTokens !== undefined) {
+			payload['post_tokens'] = event.postTokens;
+		}
+		if (event.durationMs !== undefined) {
+			payload['duration_ms'] = event.durationMs;
+		}
+	}
+	if (event.event === 'failed' && event.error !== undefined) {
+		payload['error'] = event.error;
+	}
 	return JSON.stringify(payload);
 }
 
@@ -108,7 +128,9 @@ export function runCompactHook(params: {
 	return new Promise(resolve => {
 		let settled = false;
 		const finish = (): void => {
-			if (settled) return;
+			if (settled) {
+				return;
+			}
 			settled = true;
 			clearTimeout(timer);
 			resolve();
@@ -144,7 +166,9 @@ export function runCompactHook(params: {
 			finish();
 		});
 		child.on('close', code => {
-			if (settled || timedOut) return;
+			if (settled || timedOut) {
+				return;
+			}
 			if (code !== 0) {
 				const detail = stderr.trim() === '' ? '' : `: ${stderr.trim()}`;
 				onWarning(`${label} exited with code ${String(code)}${detail}`);

@@ -1,8 +1,8 @@
 import type { ProcessSignal } from 'flow-engine';
-import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import type { ChildProcess } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { PassThrough, Writable } from 'node:stream';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 /** Smallest synthetic pid: above any real pid of Windows, Linux (pid_max 4194304) and macOS, so it never names a host process. */
 export const FIRST_SYNTHETIC_PID = 2_000_000_000;
@@ -66,7 +66,9 @@ export class SandboxChildProcess extends EventEmitter {
 	 * reach the process (`sbx exec` takes the whole input at start): such a write fails with an actionable error.
 	 */
 	async takeInput(waitMs: number): Promise<Buffer | undefined> {
-		if (this.stdin === null) return undefined;
+		if (this.stdin === null) {
+			return undefined;
+		}
 		if (!this.inputEnded) {
 			await new Promise<void>(resolve => {
 				const timer = setTimeout(resolve, waitMs);
@@ -100,7 +102,9 @@ export class SandboxChildProcess extends EventEmitter {
 
 	/** The process is over: sets the exit state, then emits `exit` and, once the output was drained, `close`. */
 	async finish(exit: { code: number | null; signal: NodeJS.Signals | null }): Promise<void> {
-		if (this.finished) return;
+		if (this.finished) {
+			return;
+		}
 		this.finished = true;
 		this.exitCode = exit.code;
 		this.signalCode = exit.signal;
@@ -111,7 +115,9 @@ export class SandboxChildProcess extends EventEmitter {
 
 	/** The process could not be started (staging, rule, sbx failure): `error`, then a closed process like a failed spawn. */
 	async fail(error: Error): Promise<void> {
-		if (this.finished) return;
+		if (this.finished) {
+			return;
+		}
 		this.finished = true;
 		if (this.listenerCount('error') > 0) {
 			this.emit('error', error);
@@ -131,7 +137,9 @@ export class SandboxChildProcess extends EventEmitter {
 	}
 
 	kill(signal: NodeJS.Signals | number = 'SIGTERM'): boolean {
-		if (this.finished) return false;
+		if (this.finished) {
+			return false;
+		}
 		this.killed = true;
 		this.options.onKill(signal === 'SIGKILL' || signal === 9 ? 'SIGKILL' : 'SIGTERM');
 		return true;
@@ -167,12 +175,16 @@ export class SandboxChildProcess extends EventEmitter {
 	}
 
 	private drain(stream: PassThrough | null): Promise<void> {
-		if (stream === null || stream.destroyed) return Promise.resolve();
+		if (stream === null || stream.destroyed) {
+			return Promise.resolve();
+		}
 		return new Promise<void>(resolve => {
 			stream.once('close', () => resolve());
 			stream.once('end', () => resolve());
 			// A stream nobody reads would never end.
-			if (stream.listenerCount('data') === 0 && stream.listenerCount('readable') === 0) stream.resume();
+			if (stream.listenerCount('data') === 0 && stream.listenerCount('readable') === 0) {
+				stream.resume();
+			}
 			stream.end();
 		});
 	}

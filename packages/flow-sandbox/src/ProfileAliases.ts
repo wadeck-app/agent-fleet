@@ -87,7 +87,9 @@ export class ProfileAliases {
 	/** The alias of a tool; throws with the fix when the source declares none for it. */
 	aliasFor(tool: ModelTool): string {
 		const known = requireModelTool(tool);
-		if (this.shared !== undefined) return this.shared;
+		if (this.shared !== undefined) {
+			return this.shared;
+		}
 		const alias = this.profiles.has(known) ? known : undefined;
 		if (alias === undefined) {
 			throw new SandboxError(
@@ -100,7 +102,9 @@ export class ProfileAliases {
 
 	/** Throws with the fix when the tool of a model step has no alias; a script step (undefined) needs none: no credential is prepared for it. */
 	requireFor(tool: ModelTool | undefined): void {
-		if (tool !== undefined) this.aliasFor(tool);
+		if (tool !== undefined) {
+			this.aliasFor(tool);
+		}
 	}
 
 	/** One line for the log: aliases only, never a host profile name. */

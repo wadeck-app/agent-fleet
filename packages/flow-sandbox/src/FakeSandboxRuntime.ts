@@ -184,7 +184,9 @@ export class FakeSandboxRuntime implements SandboxRuntime {
 		this.begin('exec', request);
 		this.validator.exec(request);
 		const state = this.existing(request.sandbox);
-		if (request.signal?.aborted === true) throw this.aborted();
+		if (request.signal?.aborted === true) {
+			throw this.aborted();
+		}
 		// sbx starts a stopped sandbox for an exec.
 		state.status = 'running';
 		state.lastActivityAt = this.clock.now();
@@ -329,7 +331,9 @@ export class FakeSandboxRuntime implements SandboxRuntime {
 		);
 		if (failure !== undefined) {
 			failure.remaining -= 1;
-			if (failure.createsAnyway) this.register(request as CreateSandboxRequest);
+			if (failure.createsAnyway) {
+				this.register(request as CreateSandboxRequest);
+			}
 			throw failure.error;
 		}
 	}
@@ -355,7 +359,9 @@ export class FakeSandboxRuntime implements SandboxRuntime {
 	}
 
 	private raceAbort(work: Promise<ExecResult>, signal: AbortSignal | undefined): Promise<ExecResult> {
-		if (signal === undefined) return work;
+		if (signal === undefined) {
+			return work;
+		}
 		return new Promise<ExecResult>((resolve, reject) => {
 			const onAbort = (): void => reject(this.aborted());
 			signal.addEventListener('abort', onAbort, { once: true });

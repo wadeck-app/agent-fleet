@@ -212,7 +212,9 @@ export function TicketDetailLayoutD({ ticket, ticketId, onRefresh }: TicketDetai
 			allDirtyFields.fields = fieldsObject;
 		}
 
-		if (Object.keys(allDirtyFields).length === 0 || saving) return;
+		if (Object.keys(allDirtyFields).length === 0 || saving) {
+			return;
+		}
 
 		setSaving(true);
 		try {

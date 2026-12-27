@@ -41,15 +41,21 @@ export class ScriptFailureMessageBuilder {
 	 * Unknown script text keeps the hint.
 	 */
 	private strictMayHaveCausedFailure(info: ScriptFailureInfo): boolean {
-		if (info.script === undefined) return true;
-		if (/unbound variable/i.test(info.stderr ?? '')) return true;
+		if (info.script === undefined) {
+			return true;
+		}
+		if (/unbound variable/i.test(info.stderr ?? '')) {
+			return true;
+		}
 		const deliberateExit = new RegExp(`(^|[;&|(\\s])exit\\s+${info.exitCode}(\\s|;|$)`, 'm');
 		return !deliberateExit.test(info.script);
 	}
 
 	private async buildBase(info: ScriptFailureInfo): Promise<string> {
 		const base = `Script exited with code ${info.exitCode}`;
-		if (this.platform !== 'win32' || !NtStatusDescriber.isNtStatus(info.exitCode)) return base;
+		if (this.platform !== 'win32' || !NtStatusDescriber.isNtStatus(info.exitCode)) {
+			return base;
+		}
 
 		const lines = [
 			`${base} (${NtStatusDescriber.format(info.exitCode)})`,

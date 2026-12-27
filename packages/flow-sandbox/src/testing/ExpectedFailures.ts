@@ -12,7 +12,9 @@ export function failure(action: () => unknown, label?: string): SandboxError {
 	try {
 		action();
 	} catch (error) {
-		if (error instanceof SandboxError) return error;
+		if (error instanceof SandboxError) {
+			return error;
+		}
 		throw new Error(`Expected a SandboxError, got ${String(error)}${describeCase(label)}`);
 	}
 	throw new Error(`Expected the call to throw, but it returned${describeCase(label)}`);
@@ -27,7 +29,9 @@ export async function rejectionOf<T extends Error>(
 	try {
 		await promise;
 	} catch (error) {
-		if (error instanceof errorType) return error;
+		if (error instanceof errorType) {
+			return error;
+		}
 		throw new Error(`Expected a ${errorType.name}, got ${String(error)}${describeCase(label)}`);
 	}
 	throw new Error(`Expected the promise to reject, but it resolved${describeCase(label)}`);

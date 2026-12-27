@@ -19,7 +19,9 @@ export class InboundWorkerSource implements WorkerSourceProvider {
 	constructor(private readonly nudgeUrl?: string) {}
 
 	async obtainWorker(request: WorkerRequest): Promise<void> {
-		if (this.nudgeUrl === undefined) return;
+		if (this.nudgeUrl === undefined) {
+			return;
+		}
 		try {
 			await sendNudge(this.nudgeUrl, request.daemonEndpoint);
 		} catch (err) {

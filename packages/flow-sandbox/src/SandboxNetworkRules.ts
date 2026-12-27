@@ -35,7 +35,9 @@ export class SandboxNetworkRules {
 	/** The `host:port` entries for the request, without duplicates. Pure: touches nothing. */
 	resourcesFor(request: SandboxNetworkRulesRequest): string[] {
 		this.requirePort('endpointPort', request.endpointPort);
-		if (request.bridgePort !== undefined) this.requirePort('bridgePort', request.bridgePort);
+		if (request.bridgePort !== undefined) {
+			this.requirePort('bridgePort', request.bridgePort);
+		}
 		requireAwsRegion(request.region);
 		if (request.tools.length === 0) {
 			throw new SandboxError(
@@ -46,7 +48,9 @@ export class SandboxNetworkRules {
 		const tools = request.tools.map(tool => requireModelTool(tool));
 
 		const resources = [`localhost:${request.endpointPort}`];
-		if (request.bridgePort !== undefined) resources.push(`localhost:${request.bridgePort}`);
+		if (request.bridgePort !== undefined) {
+			resources.push(`localhost:${request.bridgePort}`);
+		}
 		for (const tool of tools) resources.push(...this.modelHosts(tool, request));
 		resources.push(...(request.extraAllowedHosts ?? []));
 

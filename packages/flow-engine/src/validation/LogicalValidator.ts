@@ -100,11 +100,15 @@ export class LogicalValidator {
 	 * Validate output configuration for logical consistency
 	 */
 	private validateOutputConfiguration(step: FlowStep, flowId: string): void {
-		if (!step.output) return;
+		if (!step.output) {
+			return;
+		}
 
 		for (const [varName, config] of Object.entries(step.output)) {
 			// Skip string templates (SubFlowStep output mapping)
-			if (typeof config === 'string') continue;
+			if (typeof config === 'string') {
+				continue;
+			}
 
 			const outputConfig = config as OutputVariableConfig;
 

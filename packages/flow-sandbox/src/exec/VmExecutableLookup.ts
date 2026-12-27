@@ -21,7 +21,9 @@ export class VmExecutableLookup {
 	constructor(private readonly runtime: SandboxRuntime) {}
 
 	async prime(sandbox: string, programs: readonly string[] = DEFAULT_LOOKED_UP_PROGRAMS): Promise<void> {
-		if (this.tables.has(sandbox)) return;
+		if (this.tables.has(sandbox)) {
+			return;
+		}
 		for (const program of programs) {
 			if (!/^[A-Za-z0-9._-]+$/.test(program)) {
 				throw new SandboxError(
@@ -51,7 +53,9 @@ export class VmExecutableLookup {
 		const table = new Map<string, string>();
 		for (const line of result.stdout.split(/\r?\n/)) {
 			const separator = line.indexOf('=');
-			if (separator > 0) table.set(line.slice(0, separator), line.slice(separator + 1));
+			if (separator > 0) {
+				table.set(line.slice(0, separator), line.slice(separator + 1));
+			}
 		}
 		this.tables.set(sandbox, table);
 	}

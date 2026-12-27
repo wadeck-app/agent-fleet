@@ -118,7 +118,9 @@ export function useSorting(options: UseSortingOptions = {}): UseSortingResult {
 					// Regular click: replace all sorts
 					if (existingIndex >= 0) {
 						const current = prev[existingIndex];
-						if (!current) return prev;
+						if (!current) {
+							return prev;
+						}
 						// Cycle: asc -> desc -> none
 						if (current.direction === 'asc') {
 							return [{ key, direction: 'desc' }];
@@ -130,7 +132,9 @@ export function useSorting(options: UseSortingOptions = {}): UseSortingResult {
 					// Shift+click: multi-sort
 					if (existingIndex >= 0) {
 						const current = prev[existingIndex];
-						if (!current) return prev;
+						if (!current) {
+							return prev;
+						}
 						// Cycle: asc -> desc -> remove
 						if (current.direction === 'asc') {
 							const newConfigs = [...prev];

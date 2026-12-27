@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
-
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 /** The system answered with an error that is neither "does not exist" nor "not allowed" (ENOTDIR, EIO, ELOOP, EMFILE...). */
@@ -35,9 +34,15 @@ export class NodeHostFacts implements HostFacts {
 	constructor(private readonly access: (path: string, mode: number) => void = fs.accessSync) {}
 
 	loginSession(): string | undefined {
-		if (this.platform !== 'darwin') return undefined;
+		if (this.platform !== 'darwin') {
+			return undefined;
+		}
 		try {
-			return execFileSync('launchctl', ['managername'], { encoding: 'utf8', timeout: 5000, windowsHide: true }).trim();
+			return execFileSync('launchctl', ['managername'], {
+				encoding: 'utf8',
+				timeout: 5000,
+				windowsHide: true,
+			}).trim();
 		} catch {
 			return undefined;
 		}
@@ -49,8 +54,12 @@ export class NodeHostFacts implements HostFacts {
 			return 'ok';
 		} catch (error) {
 			const code = (error as NodeJS.ErrnoException | undefined)?.code;
-			if (code === 'ENOENT') return 'missing';
-			if (code === 'EACCES' || code === 'EPERM') return 'no-access';
+			if (code === 'ENOENT') {
+				return 'missing';
+			}
+			if (code === 'EACCES' || code === 'EPERM') {
+				return 'no-access';
+			}
 			return {
 				state: 'unreadable',
 				code: typeof code === 'string' ? code : 'unknown',

@@ -256,7 +256,9 @@ export function Ingredients3GridPage() {
 	};
 
 	const handleBulkDelete = async () => {
-		if (selection.fstate.isEmpty) return;
+		if (selection.fstate.isEmpty) {
+			return;
+		}
 		bulkDelete.actions.openDialog();
 	};
 

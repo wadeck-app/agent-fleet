@@ -50,7 +50,9 @@ export class HarnessBridge {
 	}
 
 	async start(): Promise<number> {
-		if (this.server !== undefined) throw new SandboxError('invalid-argument', 'HarnessBridge is already started.');
+		if (this.server !== undefined) {
+			throw new SandboxError('invalid-argument', 'HarnessBridge is already started.');
+		}
 		const server = new WebSocketServer({
 			host: '127.0.0.1',
 			port: this.options.port ?? 0,
@@ -73,13 +75,17 @@ export class HarnessBridge {
 		this.inner?.terminate();
 		this.inner = undefined;
 		this.rejectWaiters(new SandboxError('aborted', 'The bridge was stopped.'));
-		if (server === undefined) return;
+		if (server === undefined) {
+			return;
+		}
 		await new Promise<void>(resolve => server.close(() => resolve()));
 	}
 
 	/** Resolves when the inner worker is connected; rejects after `timeoutMs` or when `signal` aborts. */
 	waitForInner(timeoutMs: number, signal?: AbortSignal): Promise<void> {
-		if (this.hasInner) return Promise.resolve();
+		if (this.hasInner) {
+			return Promise.resolve();
+		}
 		return new Promise<void>((resolve, reject) => {
 			const waiter = {
 				resolve: () => {
@@ -158,7 +164,9 @@ export class HarnessBridge {
 			this.options.log.warn(`bridge: inner connection error: ${getBareErrorMessage(error)}.`);
 		});
 		socket.on('close', (code: number) => {
-			if (this.inner === socket) this.inner = undefined;
+			if (this.inner === socket) {
+				this.inner = undefined;
+			}
 			this.options.log.info(`bridge: inner worker disconnected (code ${code}).`);
 			this.options.onInnerClosed();
 		});
@@ -171,8 +179,14 @@ export class HarnessBridge {
 }
 
 function rawToText(data: RawData): string {
-	if (typeof data === 'string') return data;
-	if (Buffer.isBuffer(data)) return data.toString('utf8');
-	if (Array.isArray(data)) return Buffer.concat(data).toString('utf8');
+	if (typeof data === 'string') {
+		return data;
+	}
+	if (Buffer.isBuffer(data)) {
+		return data.toString('utf8');
+	}
+	if (Array.isArray(data)) {
+		return Buffer.concat(data).toString('utf8');
+	}
 	return Buffer.from(data).toString('utf8');
 }

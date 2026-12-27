@@ -34,7 +34,9 @@ export class DaemonIsolationGuard {
 
 		for (const name of ['HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'FLOW_CONFIG_DIR', 'XDG_CONFIG_HOME']) {
 			const problem = DaemonIsolationGuard.underRoot(name, env[name], isolatedRoot);
-			if (problem !== undefined) problems.push(problem);
+			if (problem !== undefined) {
+				problems.push(problem);
+			}
 		}
 
 		const appCoreDirectory = env['APP_CORE_CONFIG_DIR'];
@@ -61,7 +63,9 @@ export class DaemonIsolationGuard {
 	/** @throws an Error naming every problem and the fix, when the daemon must not start. */
 	static assert(check: DaemonIsolationCheck): void {
 		const problems = DaemonIsolationGuard.problems(check);
-		if (problems.length === 0) return;
+		if (problems.length === 0) {
+			return;
+		}
 		throw new Error(
 			`Refusing to start a flow daemon: its environment can reach the real user state.\n- ${problems.join('\n- ')}\n` +
 				'Build the environment with createIsolatedCliEnv() (flow-cli test-utils) and do not override HOME, USERPROFILE, APPDATA, ' +
@@ -77,14 +81,18 @@ export class DaemonIsolationGuard {
 			];
 		}
 		const port = Number(raw);
-		if (!/^\d{1,5}$/.test(raw) || port < 1 || port > 65_535) return [`APP_CORE_PORT "${raw}" is not a port.`];
-		if (port === DEFAULT_APP_CORE_PORT)
+		if (!/^\d{1,5}$/.test(raw) || port < 1 || port > 65_535) {
+			return [`APP_CORE_PORT "${raw}" is not a port.`];
+		}
+		if (port === DEFAULT_APP_CORE_PORT) {
 			return [`APP_CORE_PORT is ${DEFAULT_APP_CORE_PORT}, the port of the real app-core.`];
+		}
 		const realPortFile = path.join(realHome, '.config', 'app-core', 'server.port.json');
 		try {
 			const real = (JSON.parse(fs.readFileSync(realPortFile, 'utf8')) as { port?: unknown }).port;
-			if (real === port)
+			if (real === port) {
 				return [`APP_CORE_PORT is ${port}, the port the real app-core recorded in ${realPortFile}.`];
+			}
 		} catch {
 			// No readable port file: the real app-core is not recorded there, nothing to compare with.
 		}
@@ -98,7 +106,9 @@ export class DaemonIsolationGuard {
 			];
 		}
 		const port = Number(raw);
-		if (!/^\d{1,5}$/.test(raw) || port > 65_535) return [`FLOW_DAEMON_PORT "${raw}" is not a port.`];
+		if (!/^\d{1,5}$/.test(raw) || port > 65_535) {
+			return [`FLOW_DAEMON_PORT "${raw}" is not a port.`];
+		}
 		if (port >= STANDARD_DAEMON_PORTS.from && port <= STANDARD_DAEMON_PORTS.to) {
 			return [`FLOW_DAEMON_PORT ${port} is in the standard range of the user's own daemon. Set it to 0.`];
 		}

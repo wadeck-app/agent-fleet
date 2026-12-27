@@ -38,7 +38,9 @@ export class LauncherShellLookup {
 	public whichOrThrow(shell: 'bash' | 'pwsh'): string {
 		const command = `which ${shell}`;
 		const result = this.lookup(command);
-		if ('found' in result) return result.found;
+		if ('found' in result) {
+			return result.found;
+		}
 		throw new Error(
 			`${shell} not found in the ${this.kind} (lookup '${command}' failed: ${result.reason}). ` +
 				`Install ${shell} in the sandbox image or pick a shell that exists there.`

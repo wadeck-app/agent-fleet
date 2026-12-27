@@ -17,7 +17,9 @@ export const ModelStepNode = memo(({ data, selected }: ModelStepNodeProps) => {
 	const hasErrors = validationIssues.some(i => i.severity === 'error');
 	const hasWarnings = validationIssues.some(i => i.severity === 'warning');
 
-	if (step.type !== 'model') return null;
+	if (step.type !== 'model') {
+		return null;
+	}
 
 	// Calculate dynamic node height based on port count
 	const maxPorts = Math.max(inputPorts.length, outputPorts.length);

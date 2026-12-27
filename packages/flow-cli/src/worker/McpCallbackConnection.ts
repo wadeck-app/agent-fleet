@@ -1,6 +1,5 @@
 import * as crypto from 'node:crypto';
 import type * as net from 'node:net';
-
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import type { InjectedStep } from '../ipc/Protocol';
@@ -36,7 +35,9 @@ export interface McpCallbackConnectionConfig {
 function safeEqual(received: string, expected: string): boolean {
 	const receivedBytes = Buffer.from(received, 'utf8');
 	const expectedBytes = Buffer.from(expected, 'utf8');
-	if (receivedBytes.length !== expectedBytes.length) return false;
+	if (receivedBytes.length !== expectedBytes.length) {
+		return false;
+	}
 	return crypto.timingSafeEqual(receivedBytes, expectedBytes);
 }
 
@@ -106,7 +107,9 @@ export class McpCallbackConnection {
 		});
 		if (config.stopSignal?.aborted === true) {
 			this.onStop();
-		} else config.stopSignal?.addEventListener('abort', this.onStop, { once: true });
+		} else {
+			config.stopSignal?.addEventListener('abort', this.onStop, { once: true });
+		}
 	}
 
 	/** The server stopped: the call in flight (if any) is aborted FIRST, so its process tree is ended before the socket goes. */
@@ -146,7 +149,9 @@ export class McpCallbackConnection {
 	}
 
 	private handleData(chunk: Buffer): void {
-		if (this.closed) return;
+		if (this.closed) {
+			return;
+		}
 		try {
 			this.buffer += chunk.toString('utf8');
 			let newline: number;
@@ -157,7 +162,9 @@ export class McpCallbackConnection {
 					this.reject('line too long');
 					return;
 				}
-				if (!line.trim()) continue;
+				if (!line.trim()) {
+					continue;
+				}
 				this.handleLine(line);
 			}
 			if (!this.closed && this.buffer.length > MAX_CALLBACK_LINE_BYTES) {
@@ -388,7 +395,9 @@ export class McpCallbackConnection {
 	}
 
 	private reject(reason: string): void {
-		if (this.closed) return;
+		if (this.closed) {
+			return;
+		}
 		this.closed = true;
 		this.config.log(`TCP: connection rejected -- ${reason}`);
 		this.socket.destroy();

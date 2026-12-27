@@ -68,13 +68,17 @@ export function ArrayField({
 	};
 
 	const handleAddItem = () => {
-		if (options?.maxItems && items.length >= options.maxItems) return;
+		if (options?.maxItems && items.length >= options.maxItems) {
+			return;
+		}
 		const newItems = [...items, ''];
 		onChange(JSON.stringify(newItems));
 	};
 
 	const handleRemoveItem = (index: number) => {
-		if (options?.minItems && items.length <= options.minItems) return;
+		if (options?.minItems && items.length <= options.minItems) {
+			return;
+		}
 		const newItems = items.filter((_, i) => i !== index);
 		onChange(JSON.stringify(newItems));
 	};

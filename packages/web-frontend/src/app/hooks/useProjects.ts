@@ -66,9 +66,15 @@ export function useProjects(): UseProjectsResult {
 	 */
 	const sortProjects = useCallback((projectsList: Project[]): Project[] => {
 		return [...projectsList].sort((a, b) => {
-			if (a.pinned && !b.pinned) return -1;
-			if (!a.pinned && b.pinned) return 1;
-			if (a.pinned && b.pinned) return (a.order || 0) - (b.order || 0);
+			if (a.pinned && !b.pinned) {
+				return -1;
+			}
+			if (!a.pinned && b.pinned) {
+				return 1;
+			}
+			if (a.pinned && b.pinned) {
+				return (a.order || 0) - (b.order || 0);
+			}
 			return 0;
 		});
 	}, []);
@@ -106,7 +112,9 @@ export function useProjects(): UseProjectsResult {
 	const pinProject = useCallback(
 		async (projectId: string, currentVersion: number) => {
 			const project = projects.find(p => p.id === projectId);
-			if (!project) return;
+			if (!project) {
+				return;
+			}
 
 			if (project.pinned) {
 				// Already pinned, nothing to do

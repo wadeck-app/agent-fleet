@@ -1,7 +1,6 @@
 import { type ChildProcessByStdio, spawn } from 'node:child_process';
 import type { Readable } from 'node:stream';
 import { StringDecoder } from 'node:string_decoder';
-
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import type { CommandRunRequest, CommandRunResult, CommandRunner } from './CommandRunner';
@@ -37,7 +36,9 @@ export class NodeCommandRunner implements CommandRunner {
 			let settled = false;
 
 			const finish = (action: () => void): void => {
-				if (settled) return;
+				if (settled) {
+					return;
+				}
 				settled = true;
 				clearTimeout(timer);
 				action();

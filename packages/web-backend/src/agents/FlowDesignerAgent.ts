@@ -574,7 +574,9 @@ Score 0 = completely fails on this axis, 100 = perfectly satisfies this axis.`;
 
 		for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
 			const validationResult = this.registry.validateFlow(result.proposedFlow as unknown as FlowDefinition);
-			if (validationResult.valid) break;
+			if (validationResult.valid) {
+				break;
+			}
 
 			const errorMessages = validationResult.issues
 				.filter(i => i.severity === 'error')

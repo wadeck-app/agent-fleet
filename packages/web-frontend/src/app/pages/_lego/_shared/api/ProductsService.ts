@@ -72,11 +72,21 @@ export class ProductsService {
 	 */
 	async getProducts(params?: GetProductsParams): Promise<ProductListResponse> {
 		const query: Partial<ProductsListQuery> = {};
-		if (params?.page) query.page = params.page;
-		if (params?.pageSize) query.pageSize = params.pageSize;
-		if (params?.sortBy) query.sortBy = params.sortBy;
-		if (params?.sortOrder) query.sortOrder = params.sortOrder;
-		if (params?.search) query.search = params.search;
+		if (params?.page) {
+			query.page = params.page;
+		}
+		if (params?.pageSize) {
+			query.pageSize = params.pageSize;
+		}
+		if (params?.sortBy) {
+			query.sortBy = params.sortBy;
+		}
+		if (params?.sortOrder) {
+			query.sortOrder = params.sortOrder;
+		}
+		if (params?.search) {
+			query.search = params.search;
+		}
 
 		return await productsApi.getAll(query as ProductsListQuery);
 	}

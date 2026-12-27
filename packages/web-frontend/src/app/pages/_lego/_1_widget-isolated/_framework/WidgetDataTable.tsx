@@ -130,7 +130,9 @@ export function WidgetDataTable<T extends { id: string }>({
 				sortBy?: string;
 				sortOrder?: string;
 			} = {};
-			if (q.search) params.search = q.search;
+			if (q.search) {
+				params.search = q.search;
+			}
 			if (paginationConfig) {
 				params.page = q.page;
 				params.pageSize = q.pageSize;

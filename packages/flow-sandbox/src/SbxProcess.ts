@@ -1,6 +1,5 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { StringDecoder } from 'node:string_decoder';
-
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { BoundedText } from './BoundedText';
@@ -63,7 +62,9 @@ export class SbxProcess {
 			let failure: SandboxError | undefined;
 
 			const settleWith = (action: () => void): void => {
-				if (settled) return;
+				if (settled) {
+					return;
+				}
 				settled = true;
 				clearTimeout(timer);
 				signal?.removeEventListener('abort', onAbort);
@@ -90,12 +91,16 @@ export class SbxProcess {
 			child.stdout?.on('data', (data: Buffer) => {
 				const text = stdoutDecoder.write(data);
 				stdout.append(text);
-				if (text !== '') request.onStdout?.(text);
+				if (text !== '') {
+					request.onStdout?.(text);
+				}
 			});
 			child.stderr?.on('data', (data: Buffer) => {
 				const text = stderrDecoder.write(data);
 				stderr.append(text);
-				if (text !== '') request.onStderr?.(text);
+				if (text !== '') {
+					request.onStderr?.(text);
+				}
 			});
 
 			child.on('error', (error: Error) => {
@@ -132,9 +137,13 @@ export class SbxProcess {
 					// The child may exit before reading its input (EPIPE on POSIX, EOF on Windows): the exit code carries the real outcome.
 					if (!CLOSED_STDIN_CODES.has(error.code ?? '')) {
 						stop(
-							new SandboxError('command-failed', `Cannot write to sbx standard input: ${getBareErrorMessage(error)}`, {
-								cause: error,
-							})
+							new SandboxError(
+								'command-failed',
+								`Cannot write to sbx standard input: ${getBareErrorMessage(error)}`,
+								{
+									cause: error,
+								}
+							)
 						);
 					}
 				});

@@ -17,7 +17,9 @@ function loadEnvFiles(basePath: string, mode: string): Record<string, string> {
 		for (const line of lines) {
 			const trimmed = line.trim();
 			// Skip comments and empty lines
-			if (!trimmed || trimmed.startsWith('#')) continue;
+			if (!trimmed || trimmed.startsWith('#')) {
+				continue;
+			}
 
 			const match = trimmed.match(/^([^=]+)=(.*)$/);
 			if (match) {
@@ -99,7 +101,9 @@ export default defineConfig(({ mode }) => {
 
 					for (const name of Object.keys(interfaces)) {
 						const nets = interfaces[name];
-						if (!nets) continue;
+						if (!nets) {
+							continue;
+						}
 
 						for (const net of nets) {
 							if (net.family === 'IPv4' && !net.internal) {

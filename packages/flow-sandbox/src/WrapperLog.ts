@@ -23,6 +23,8 @@ export class WrapperLog implements SandboxLog {
 	private write(level: string, message: string): void {
 		const line = `${new Date().toISOString()} [${this.tag}] ${level}: ${message}\n`;
 		process.stderr.write(line);
-		if (this.logFile !== undefined) fs.appendFileSync(this.logFile, line);
+		if (this.logFile !== undefined) {
+			fs.appendFileSync(this.logFile, line);
+		}
 	}
 }

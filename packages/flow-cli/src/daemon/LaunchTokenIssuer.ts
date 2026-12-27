@@ -73,7 +73,9 @@ export class LaunchTokenIssuer {
 		const index = this.outstanding.findIndex(
 			candidate => candidate.sourceId === sourceId && sameSecret(candidate.token, token)
 		);
-		if (index !== -1) this.outstanding.splice(index, 1);
+		if (index !== -1) {
+			this.outstanding.splice(index, 1);
+		}
 	}
 
 	/**
@@ -84,12 +86,16 @@ export class LaunchTokenIssuer {
 	 */
 	consume(sourceId: string, token: string): boolean {
 		this.prune();
-		if (token === '') return false;
+		if (token === '') {
+			return false;
+		}
 
 		const index = this.outstanding.findIndex(
 			candidate => candidate.sourceId === sourceId && sameSecret(candidate.token, token)
 		);
-		if (index === -1) return false;
+		if (index === -1) {
+			return false;
+		}
 
 		this.outstanding.splice(index, 1);
 		return true;
@@ -98,7 +104,9 @@ export class LaunchTokenIssuer {
 	private prune(): void {
 		const now = this.now();
 		for (let index = this.outstanding.length - 1; index >= 0; index--) {
-			if (this.outstanding[index]!.expiresAt <= now) this.outstanding.splice(index, 1);
+			if (this.outstanding[index]!.expiresAt <= now) {
+				this.outstanding.splice(index, 1);
+			}
 		}
 	}
 }
@@ -107,6 +115,8 @@ export class LaunchTokenIssuer {
 function sameSecret(expected: string, presented: string): boolean {
 	const a = Buffer.from(expected, 'utf8');
 	const b = Buffer.from(presented, 'utf8');
-	if (a.length !== b.length) return false;
+	if (a.length !== b.length) {
+		return false;
+	}
 	return timingSafeEqual(a, b);
 }

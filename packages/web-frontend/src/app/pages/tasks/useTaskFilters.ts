@@ -234,15 +234,23 @@ export function useTaskFilters(options?: UseTaskFiltersOptions): TaskFiltersCont
 	// Fill query function for Data2 integration
 	const fillQuery = useCallback<QueryFiller>(
 		query => {
-			if (status) query.status = status;
-			if (priority) query.priority = priority;
+			if (status) {
+				query.status = status;
+			}
+			if (priority) {
+				query.priority = priority;
+			}
 
 			// Only send trimmed values to backend
 			const trimmedWorkerId = localWorkerId.trim();
 			const trimmedFlowId = localFlowId.trim();
 
-			if (trimmedWorkerId) query.workerId = trimmedWorkerId;
-			if (trimmedFlowId) query.flowId = trimmedFlowId;
+			if (trimmedWorkerId) {
+				query.workerId = trimmedWorkerId;
+			}
+			if (trimmedFlowId) {
+				query.flowId = trimmedFlowId;
+			}
 		},
 		[status, priority, localWorkerId, localFlowId]
 	);

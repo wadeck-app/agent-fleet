@@ -480,7 +480,9 @@ export function useCrudPage<TItem extends { id: string; version: number }, TForm
 	};
 
 	const handleBulkDelete = () => {
-		if (selectedIds.size === 0) return;
+		if (selectedIds.size === 0) {
+			return;
+		}
 		setShowBulkDeleteDialog(true);
 	};
 

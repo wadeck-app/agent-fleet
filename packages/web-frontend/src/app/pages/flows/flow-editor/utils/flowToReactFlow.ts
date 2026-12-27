@@ -27,7 +27,9 @@ export function flowDefinitionToReactFlow(flow: FlowDefinition): {
 	const edges: FlowEdge[] = [];
 
 	flow.steps.forEach(step => {
-		if (!step.depends || step.depends.length === 0) return;
+		if (!step.depends || step.depends.length === 0) {
+			return;
+		}
 
 		// If step has a 'when' condition, create conditional edges
 		if (step.when) {

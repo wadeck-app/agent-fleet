@@ -31,7 +31,9 @@ export function useTableSorting<T>({ data, initialSort = [] }: UseTableSortingPr
 				// Regular click: replace all sorts with this one
 				if (existingIndex >= 0) {
 					const current = prev[existingIndex];
-					if (!current) return prev; // Should never happen, but satisfy TypeScript
+					if (!current) {
+						return prev;
+					} // Should never happen, but satisfy TypeScript
 					// Cycle: asc -> desc -> null (remove)
 					if (current.direction === 'asc') {
 						return [{ key, direction: 'desc' }];
@@ -45,7 +47,9 @@ export function useTableSorting<T>({ data, initialSort = [] }: UseTableSortingPr
 				// Shift+click: add/modify in multi-sort
 				if (existingIndex >= 0) {
 					const current = prev[existingIndex];
-					if (!current) return prev; // Should never happen, but satisfy TypeScript
+					if (!current) {
+						return prev;
+					} // Should never happen, but satisfy TypeScript
 					// Cycle through directions
 					if (current.direction === 'asc') {
 						// asc -> desc
@@ -82,9 +86,15 @@ export function useTableSorting<T>({ data, initialSort = [] }: UseTableSortingPr
 
 	const compareValues = useCallback((aValue: unknown, bValue: unknown, direction: SortDirection): number => {
 		// Handle null/undefined
-		if (aValue == null && bValue == null) return 0;
-		if (aValue == null) return 1;
-		if (bValue == null) return -1;
+		if (aValue == null && bValue == null) {
+			return 0;
+		}
+		if (aValue == null) {
+			return 1;
+		}
+		if (bValue == null) {
+			return -1;
+		}
 
 		let comparison = 0;
 

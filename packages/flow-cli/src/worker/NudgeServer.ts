@@ -1,6 +1,5 @@
 import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
-
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { checkNudgeTarget, hostPortOf } from './NudgeTargetCheck.js';
@@ -222,7 +221,9 @@ function readBody(req: IncomingMessage): Promise<string> {
 		let settled = false;
 
 		const settle = (fn: () => void): void => {
-			if (settled) return;
+			if (settled) {
+				return;
+			}
 			settled = true;
 			clearTimeout(timer);
 			fn();
@@ -233,7 +234,9 @@ function readBody(req: IncomingMessage): Promise<string> {
 		}, BODY_TIMEOUT_MS);
 
 		req.on('data', (chunk: Buffer) => {
-			if (settled) return;
+			if (settled) {
+				return;
+			}
 			body += chunk.toString('utf8');
 			if (body.length > MAX_BODY_BYTES) {
 				settle(() => reject(new BodyTooLargeError('body exceeds maximum size')));

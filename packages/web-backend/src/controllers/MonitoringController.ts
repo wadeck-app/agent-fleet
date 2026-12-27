@@ -137,7 +137,9 @@ export default class MonitoringController implements LazyController<typeof MONIT
 			const sessions = connectedClients
 				.map(clientId => {
 					const session = this.sessionManager.getSession(clientId);
-					if (!session) return null;
+					if (!session) {
+						return null;
+					}
 
 					return {
 						clientId: session.connId,

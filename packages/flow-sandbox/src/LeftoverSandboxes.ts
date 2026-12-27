@@ -48,7 +48,9 @@ export class LeftoverSandboxes {
 		const result: LeftoverSandbox[] = [];
 		for (const info of await this.runtime.list()) {
 			const identity = RunSandboxName.parse(info.name);
-			if (identity === undefined) continue;
+			if (identity === undefined) {
+				continue;
+			}
 			const created = info.createdAt === undefined ? Number.NaN : Date.parse(info.createdAt);
 			result.push({
 				name: info.name,
@@ -151,10 +153,16 @@ export class LeftoverSandboxes {
 }
 
 export function formatAge(ageMs: number | undefined): string {
-	if (ageMs === undefined) return 'unknown';
+	if (ageMs === undefined) {
+		return 'unknown';
+	}
 	const minutes = Math.floor(ageMs / 60_000);
-	if (minutes < 1) return `${Math.floor(ageMs / 1000)}s`;
-	if (minutes < 120) return `${minutes}min`;
+	if (minutes < 1) {
+		return `${Math.floor(ageMs / 1000)}s`;
+	}
+	if (minutes < 120) {
+		return `${minutes}min`;
+	}
 	const hours = Math.floor(minutes / 60);
 	return hours < 48 ? `${hours}h` : `${Math.floor(hours / 24)}d`;
 }

@@ -108,7 +108,9 @@ export function usePanelLayout({ workspaceId: _workspaceId }: UsePanelLayoutOpti
 	const removePanel = useCallback(
 		(panelId: string) => {
 			const index = panelIds.indexOf(panelId);
-			if (index === -1) return;
+			if (index === -1) {
+				return;
+			}
 
 			setPanelIds(prev => {
 				const newIds = prev.filter(id => id !== panelId);
@@ -123,7 +125,9 @@ export function usePanelLayout({ workspaceId: _workspaceId }: UsePanelLayoutOpti
 	const setScriptForPanel = useCallback(
 		(panelId: string, scriptName: string | null) => {
 			const index = panelIds.indexOf(panelId);
-			if (index === -1) return;
+			if (index === -1) {
+				return;
+			}
 
 			setPanelScriptNames(prev => {
 				const newScriptNames = [...prev];

@@ -52,7 +52,9 @@ export function useWorkspaceScripts({
 
 	// Fetch scripts from API
 	const fetchScripts = useCallback(async () => {
-		if (!enabled) return;
+		if (!enabled) {
+			return;
+		}
 
 		try {
 			// Only show loading on FIRST fetch, not on subsequent refetches (WebSocket updates)

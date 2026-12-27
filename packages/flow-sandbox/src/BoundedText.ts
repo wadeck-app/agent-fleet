@@ -17,7 +17,9 @@ export class BoundedText {
 			this.head += rest.slice(0, room);
 			rest = rest.slice(room);
 		}
-		if (rest === '') return;
+		if (rest === '') {
+			return;
+		}
 		this.tail += rest;
 		if (this.tail.length > 2 * this.keep) {
 			const cut = this.tail.length - this.keep;
@@ -29,7 +31,9 @@ export class BoundedText {
 	toString(): string {
 		const excess = Math.max(0, this.tail.length - this.keep);
 		const omitted = this.omittedBeforeTail + excess;
-		if (omitted === 0) return this.head + this.tail;
+		if (omitted === 0) {
+			return this.head + this.tail;
+		}
 		return `${this.head}\n[truncated: ${omitted} characters omitted, only the first and the last ${this.keep} are kept here; the whole stream went to the caller as it arrived]\n${this.tail.slice(excess)}`;
 	}
 }

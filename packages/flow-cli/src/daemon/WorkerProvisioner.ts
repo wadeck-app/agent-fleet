@@ -248,14 +248,20 @@ export class WorkerProvisioner {
 	 */
 	private withSourceLabels(registration: Omit<WorkerReady, 'type'>): Omit<WorkerReady, 'type'> {
 		const { sourceId } = registration;
-		if (sourceId === undefined || sourceId === '') return registration;
+		if (sourceId === undefined || sourceId === '') {
+			return registration;
+		}
 
 		const inherited = this.sources.find(sourceId)?.labels ?? [];
-		if (inherited.length === 0) return registration;
+		if (inherited.length === 0) {
+			return registration;
+		}
 
 		const labels = [...(registration.labels ?? [])];
 		for (const label of inherited) {
-			if (!labels.includes(label)) labels.push(label);
+			if (!labels.includes(label)) {
+				labels.push(label);
+			}
 		}
 		return { ...registration, labels };
 	}
@@ -280,6 +286,8 @@ const LOOPBACK_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 function isLoopbackPeer(ws: WebSocket): boolean {
 	// violations-suppress: ts/no-unsafe-type-cast ws exposes no public accessor for the underlying socket, and the remote address is the only way to tell a loopback peer from a remote one
 	const address = (ws as unknown as { _socket?: { remoteAddress?: string } })._socket?.remoteAddress;
-	if (address === undefined) return false;
+	if (address === undefined) {
+		return false;
+	}
 	return LOOPBACK_ADDRESSES.has(address);
 }

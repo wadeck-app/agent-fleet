@@ -31,9 +31,13 @@ export class VmProxyEnvironment {
 		const found: Record<string, string> = {};
 		for (const line of envOutput.split(/\r?\n/)) {
 			const separator = line.indexOf('=');
-			if (separator < 1) continue;
+			if (separator < 1) {
+				continue;
+			}
 			const name = line.slice(0, separator);
-			if (wanted.has(name)) found[name] = line.slice(separator + 1);
+			if (wanted.has(name)) {
+				found[name] = line.slice(separator + 1);
+			}
 		}
 		if (found['HTTPS_PROXY'] === undefined && found['https_proxy'] === undefined) {
 			throw new SandboxError(

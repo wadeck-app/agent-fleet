@@ -12,7 +12,9 @@ export class ImageReference {
 
 	/** Why the reference is not usable, or undefined when it is. */
 	static problem(image: string): string | undefined {
-		if (ImageReference.isTagged(image)) return undefined;
+		if (ImageReference.isTagged(image)) {
+			return undefined;
+		}
 		return `the image ${JSON.stringify(image)} must be a repository:tag reference such as ${ImageReference.EXAMPLE} (the tag you gave to build-image.mjs --tag; \`sbx template ls\` lists them): without the repository and the ":" the sandbox image can never be found`;
 	}
 

@@ -22,7 +22,9 @@ export class AwsCliStub {
 		warn: (message: string) => void
 	): AwsStubCommand | undefined {
 		const script = env[AWS_STUB_VARIABLE];
-		if (script === undefined || script === '') return undefined;
+		if (script === undefined || script === '') {
+			return undefined;
+		}
 		if (!path.isAbsolute(script) || !fs.existsSync(script)) {
 			throw new Error(
 				`${AWS_STUB_VARIABLE} is set to "${script}", which is not the absolute path of an existing script. This variable is for tests only: unset it in production, or give the absolute path of the stub script.`

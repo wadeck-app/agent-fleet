@@ -85,7 +85,9 @@ export class VmEnvironmentFilter {
 			windowsPathNames: [],
 		};
 		for (const [name, value] of Object.entries(environment ?? {})) {
-			if (value === undefined) continue;
+			if (value === undefined) {
+				continue;
+			}
 			const key = name.toUpperCase();
 			if (HOST_ONLY_NAMES.has(key)) {
 				result.droppedHostOnly.push(name);
@@ -99,7 +101,9 @@ export class VmEnvironmentFilter {
 				result.droppedAmbient.push(name);
 				continue;
 			}
-			if (WINDOWS_PATH.test(value)) result.windowsPathNames.push(name);
+			if (WINDOWS_PATH.test(value)) {
+				result.windowsPathNames.push(name);
+			}
 			result.env[name] = value;
 		}
 		return result;
@@ -127,8 +131,13 @@ export class VmEnvironmentFilter {
 
 	report(filtered: FilteredEnvironment, log: SandboxLog, context: string): void {
 		const line = this.describe(filtered);
-		if (line === undefined) return;
-		if (filtered.windowsPathNames.length > 0) log.warn(`${context}: ${line}`);
-		else log.info(`${context}: ${line}`);
+		if (line === undefined) {
+			return;
+		}
+		if (filtered.windowsPathNames.length > 0) {
+			log.warn(`${context}: ${line}`);
+		} else {
+			log.info(`${context}: ${line}`);
+		}
 	}
 }

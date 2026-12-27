@@ -232,13 +232,17 @@ export function useConfigureScriptsState({
 
 	// Handle drag end for reordering
 	const handleDragEnd = async (activeId: string, overId: string) => {
-		if (activeId === overId) return;
+		if (activeId === overId) {
+			return;
+		}
 
 		// Calculate new order
 		const oldIndex = configuredScripts.findIndex(s => s.id === activeId);
 		const newIndex = configuredScripts.findIndex(s => s.id === overId);
 
-		if (oldIndex === -1 || newIndex === -1) return;
+		if (oldIndex === -1 || newIndex === -1) {
+			return;
+		}
 
 		// Reorder locally
 		const reordered = [...configuredScripts];
@@ -355,7 +359,9 @@ export function useConfigureScriptsState({
 	// Handle remove script with optimistic UI
 	const handleRemoveScript = async (scriptId: string) => {
 		const scriptWithProcess = scripts.find(s => s.script.id === scriptId);
-		if (!scriptWithProcess) return;
+		if (!scriptWithProcess) {
+			return;
+		}
 		const script = scriptWithProcess.script;
 
 		// 1. Set loading state for BOTH IDs (configured item + available item)
@@ -413,11 +419,17 @@ export function useConfigureScriptsState({
 	// Helper to get script status
 	const getScriptStatus = (scriptId: string): 'running' | 'stopped' | 'error' => {
 		const scriptWithProcess = scripts.find(s => s.script.id === scriptId);
-		if (!scriptWithProcess?.process) return 'stopped';
+		if (!scriptWithProcess?.process) {
+			return 'stopped';
+		}
 
 		const status = scriptWithProcess.process.status;
-		if (status === 'running' || status === 'starting') return 'running';
-		if (status === 'error' || status === 'crashed') return 'error';
+		if (status === 'running' || status === 'starting') {
+			return 'running';
+		}
+		if (status === 'error' || status === 'crashed') {
+			return 'error';
+		}
 		return 'stopped';
 	};
 

@@ -109,7 +109,9 @@ export class SandboxCredentialAccess {
 			return {
 				env: { ...installed.env, [CREDENTIAL_TOKEN_VARIABLE]: placeholder },
 				detach: async () => {
-					if (detached) return;
+					if (detached) {
+						return;
+					}
 					detached = true;
 					await this.detach(request.sandbox, undo);
 				},
@@ -138,7 +140,9 @@ export class SandboxCredentialAccess {
 		try {
 			this.options.translator.toSandbox(this.options.tempDirectory, 'tempDirectory');
 		} catch (error) {
-			if (!(error instanceof SandboxError) || error.kind !== 'path-outside-mounts') throw error;
+			if (!(error instanceof SandboxError) || error.kind !== 'path-outside-mounts') {
+				throw error;
+			}
 			insideMount = false;
 		}
 		if (insideMount) {
@@ -171,7 +175,9 @@ export class SandboxCredentialAccess {
 				await step?.();
 			} catch (error) {
 				// The sandbox may already be gone: its rules and secrets went with it.
-				if (error instanceof SandboxError && error.kind === 'not-found') continue;
+				if (error instanceof SandboxError && error.kind === 'not-found') {
+					continue;
+				}
 				failures.push(getBareErrorMessage(error));
 			}
 		}

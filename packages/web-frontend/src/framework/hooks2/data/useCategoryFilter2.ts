@@ -98,7 +98,9 @@ export function useCategoryFilter2(options: UseCategoryFilter2Options): FilterCo
 
 	// Load initial value from storage
 	const loadFromStorage = useCallback((): string | null => {
-		if (!storageKey) return defaultCategory;
+		if (!storageKey) {
+			return defaultCategory;
+		}
 
 		const stored = storage.get<string>(storageKey);
 
@@ -115,7 +117,9 @@ export function useCategoryFilter2(options: UseCategoryFilter2Options): FilterCo
 
 	// Persist value to storage whenever it changes
 	useEffect(() => {
-		if (!storageKey) return;
+		if (!storageKey) {
+			return;
+		}
 
 		if (value) {
 			storage.set(storageKey, value);

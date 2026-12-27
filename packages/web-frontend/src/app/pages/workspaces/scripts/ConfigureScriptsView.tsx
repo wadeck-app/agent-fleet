@@ -118,7 +118,9 @@ export function ConfigureScriptsView({
 	// Handle drag end
 	const handleDragEnd = (event: DragEndEvent) => {
 		const { active, over } = event;
-		if (!over || active.id === over.id) return;
+		if (!over || active.id === over.id) {
+			return;
+		}
 		onDragEnd(String(active.id), String(over.id));
 	};
 

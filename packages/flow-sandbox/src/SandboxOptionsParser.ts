@@ -57,7 +57,9 @@ function describeFound(value: unknown): string {
  */
 export class SandboxOptionsParser {
 	parse(raw: unknown): SandboxOptions {
-		if (raw === undefined || raw === null) return this.resolve({});
+		if (raw === undefined || raw === null) {
+			return this.resolve({});
+		}
 		if (typeof raw !== 'object' || Array.isArray(raw)) {
 			throw this.error(`options must be an object, found ${describeFound(raw)}`);
 		}
@@ -100,7 +102,9 @@ export class SandboxOptionsParser {
 
 	private integer(values: Record<string, unknown>, key: string, fallback: number): number {
 		const value = values[key];
-		if (value === undefined) return fallback;
+		if (value === undefined) {
+			return fallback;
+		}
 		if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
 			throw this.error(`Option "${key}" must be a whole number of at least 1, found ${describeFound(value)}`);
 		}
@@ -110,7 +114,9 @@ export class SandboxOptionsParser {
 	/** Positive, and short enough to be a timer delay (a longer one would fire at once, silently). */
 	private idleStopMinutes(values: Record<string, unknown>): number {
 		const value = values['idleStopMinutes'];
-		if (value === undefined) return SANDBOX_OPTION_DEFAULTS.idleStopMinutes;
+		if (value === undefined) {
+			return SANDBOX_OPTION_DEFAULTS.idleStopMinutes;
+		}
 		if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
 			throw this.error(`Option "idleStopMinutes" must be a positive number, found ${describeFound(value)}`);
 		}
@@ -124,7 +130,9 @@ export class SandboxOptionsParser {
 
 	private boolean(values: Record<string, unknown>, key: string, fallback: boolean): boolean {
 		const value = values[key];
-		if (value === undefined) return fallback;
+		if (value === undefined) {
+			return fallback;
+		}
 		if (typeof value !== 'boolean') {
 			throw this.error(`Option "${key}" must be true or false, found ${describeFound(value)}`);
 		}
@@ -132,7 +140,9 @@ export class SandboxOptionsParser {
 	}
 
 	private memory(value: unknown): string {
-		if (value === undefined) return SANDBOX_OPTION_DEFAULTS.memory;
+		if (value === undefined) {
+			return SANDBOX_OPTION_DEFAULTS.memory;
+		}
 		const match = typeof value === 'string' ? MEMORY.exec(value) : null;
 		if (match?.[1] === undefined || match[2] === undefined) {
 			throw this.error(
@@ -147,7 +157,9 @@ export class SandboxOptionsParser {
 	}
 
 	private profiles(value: unknown): Readonly<Record<string, string>> {
-		if (value === undefined) return {};
+		if (value === undefined) {
+			return {};
+		}
 		if (typeof value !== 'object' || value === null || Array.isArray(value)) {
 			throw this.error(
 				`Option "profiles" must be an object of alias -> host profile name, found ${describeFound(value)}`
@@ -171,7 +183,9 @@ export class SandboxOptionsParser {
 	}
 
 	private hosts(value: unknown): readonly string[] {
-		if (value === undefined) return [];
+		if (value === undefined) {
+			return [];
+		}
 		if (!Array.isArray(value)) {
 			throw this.error(
 				`Option "extraAllowedHosts" must be an array of "host:port" strings, found ${describeFound(value)}`
@@ -187,14 +201,18 @@ export class SandboxOptionsParser {
 	}
 
 	private image(value: unknown): string | undefined {
-		if (value === undefined) return undefined;
+		if (value === undefined) {
+			return undefined;
+		}
 		if (typeof value !== 'string' || !/^\S+$/.test(value)) {
 			throw this.error(
 				`Option "image" must be an image reference without whitespace, found ${describeFound(value)}`
 			);
 		}
 		const problem = ImageReference.problem(value);
-		if (problem !== undefined) throw this.error(`Option "image": ${problem}`);
+		if (problem !== undefined) {
+			throw this.error(`Option "image": ${problem}`);
+		}
 		return value;
 	}
 

@@ -141,8 +141,9 @@ export class StepCommandTranslator {
 		}
 		const name = this.programName(command);
 		const refusal = REFUSED_PROGRAMS.get(name);
-		if (refusal !== undefined)
+		if (refusal !== undefined) {
 			throw this.refused(command, `${refusal}; run this step on a worker without the "sandbox" label`);
+		}
 		// The host node is recognised first, wherever it lives (/usr/local/bin/node is no host directory, but it is not in the VM either).
 		if (sameHostPath(command, this.options.hostNodePath, this.flavor)) {
 			return { command: 'node', args, display: 'node' };
@@ -176,10 +177,14 @@ export class StepCommandTranslator {
 				`The argument "${argument}" is a UNC path; the sandbox mounts only the run's workspace and .meta. If it is a file, copy it under the workspace and pass that path; a network path is never mounted.`
 			);
 		}
-		if (!this.isHostPath(argument)) return argument;
+		if (!this.isHostPath(argument)) {
+			return argument;
+		}
 		if (this.options.stager.isStageable(argument)) {
 			const copy = await this.options.stager.stage(sandbox, argument);
-			if (copy.mcpCallbackPort !== undefined) mcpCallbackPorts.push(copy.mcpCallbackPort);
+			if (copy.mcpCallbackPort !== undefined) {
+				mcpCallbackPorts.push(copy.mcpCallbackPort);
+			}
 			staged.push(copy.vmPath);
 			return copy.vmPath;
 		}
@@ -247,14 +252,20 @@ export class StepCommandTranslator {
 	 * program's. If the VM is stopped to end the process the files stay (a stop runs nothing).
 	 */
 	private withCleanup(command: string[], staged: readonly string[]): string[] {
-		if (staged.length === 0) return command;
+		if (staged.length === 0) {
+			return command;
+		}
 		return ['bash', '-c', CLEANUP_SCRIPT, 'flow-run', String(staged.length), ...staged, ...command];
 	}
 
 	/** See the class comment: certain on Windows, by location on a POSIX host. */
 	private isHostPath(value: string): boolean {
-		if (this.flavor === 'win32') return WINDOWS_ABSOLUTE.test(value) || UNC.test(value);
-		if (!pathModuleOf('posix').isAbsolute(value)) return false;
+		if (this.flavor === 'win32') {
+			return WINDOWS_ABSOLUTE.test(value) || UNC.test(value);
+		}
+		if (!pathModuleOf('posix').isAbsolute(value)) {
+			return false;
+		}
 		return (
 			this.options.mounts.contains(value) ||
 			(this.options.hostDirectories ?? []).some(directory => this.isUnderPosix(directory, value))

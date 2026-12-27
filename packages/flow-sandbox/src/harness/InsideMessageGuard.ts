@@ -91,7 +91,9 @@ export class InsideMessageGuard {
 			return this.drop('the frame is not a JSON object with a string "type"', undefined);
 		}
 		const type = parsed['type'];
-		if (type === 'ready') return this.handleReady();
+		if (type === 'ready') {
+			return this.handleReady();
+		}
 		if (!SCOPED.has(type)) {
 			return this.drop(
 				`the message type is not in the allow-list (${ASSIGNMENT_SCOPED_TYPES.join(', ')}, ready)`,
@@ -99,13 +101,17 @@ export class InsideMessageGuard {
 			);
 		}
 		const refusal = this.scopeProblem(parsed);
-		if (refusal !== undefined) return this.drop(refusal, type);
+		if (refusal !== undefined) {
+			return this.drop(refusal, type);
+		}
 		return this.handleScoped(type as AssignmentScopedType, parsed, this.requireAssignment());
 	}
 
 	private handleReady(): InsideDecision {
 		const assignment = this.assignment;
-		if (assignment === undefined) return { action: 'absorb', reason: 'registration of the inner worker' };
+		if (assignment === undefined) {
+			return { action: 'absorb', reason: 'registration of the inner worker' };
+		}
 		if (assignment.finished) {
 			this.assignment = undefined;
 			return { action: 'free' };
@@ -115,18 +121,28 @@ export class InsideMessageGuard {
 
 	private scopeProblem(message: JsonObject): string | undefined {
 		const assignment = this.assignment;
-		if (assignment === undefined) return 'no assignment is active';
-		if (message['assignmentId'] !== assignment.assignmentId) return 'the assignmentId is not the active one';
-		if (message['executionId'] !== assignment.executionId) return 'the executionId is not the active one';
+		if (assignment === undefined) {
+			return 'no assignment is active';
+		}
+		if (message['assignmentId'] !== assignment.assignmentId) {
+			return 'the assignmentId is not the active one';
+		}
+		if (message['executionId'] !== assignment.executionId) {
+			return 'the executionId is not the active one';
+		}
 		if (message['stepId'] !== undefined && message['stepId'] !== assignment.stepId) {
 			return 'the stepId is not the active one';
 		}
-		if (assignment.finished) return 'the step already reported its outcome';
+		if (assignment.finished) {
+			return 'the step already reported its outcome';
+		}
 		return undefined;
 	}
 
 	private requireAssignment(): AssignmentState {
-		if (this.assignment === undefined) throw new Error('InsideMessageGuard: no active assignment');
+		if (this.assignment === undefined) {
+			throw new Error('InsideMessageGuard: no active assignment');
+		}
 		return this.assignment;
 	}
 
@@ -139,11 +155,15 @@ export class InsideMessageGuard {
 		};
 		switch (type) {
 			case 'log': {
-				if (!isJsonObject(message['entry'])) return this.drop('"log" without an entry object', type);
+				if (!isJsonObject(message['entry'])) {
+					return this.drop('"log" without an entry object', type);
+				}
 				return { action: 'forward', message: { ...header, entry: message['entry'] }, terminal: false };
 			}
 			case 'step_started': {
-				if (assignment.started) return this.drop('"step_started" sent twice', type);
+				if (assignment.started) {
+					return this.drop('"step_started" sent twice', type);
+				}
 				assignment.started = true;
 				return { action: 'forward', message: header, terminal: false };
 			}
@@ -157,7 +177,9 @@ export class InsideMessageGuard {
 			case 'step_completed':
 				return this.handleOutcome(header, message, assignment, ['output', 'meta', 'io', 'truncated']);
 			case 'step_failed': {
-				if (!isNonEmptyString(message['error'])) return this.drop('"step_failed" without an error text', type);
+				if (!isNonEmptyString(message['error'])) {
+					return this.drop('"step_failed" without an error text', type);
+				}
 				return this.handleOutcome(header, message, assignment, [
 					'error',
 					'output',
@@ -182,7 +204,9 @@ export class InsideMessageGuard {
 		if (assignment.stepType !== 'model') {
 			return this.drop('"inject_steps" from a step that is not a model step', 'inject_steps');
 		}
-		if (!assignment.started) return this.drop('"inject_steps" before "step_started"', 'inject_steps');
+		if (!assignment.started) {
+			return this.drop('"inject_steps" before "step_started"', 'inject_steps');
+		}
 		const steps = message['steps'];
 		if (!Array.isArray(steps) || steps.length === 0 || !steps.every(isJsonObject)) {
 			return this.drop('"inject_steps" without a non-empty list of step objects', 'inject_steps');
@@ -213,27 +237,39 @@ export class InsideMessageGuard {
 	): InsideDecision {
 		const type = String(header['type']);
 		const picked = this.pick(message, fields);
-		if (type === 'step_completed' && picked['output'] === undefined) picked['output'] = {};
+		if (type === 'step_completed' && picked['output'] === undefined) {
+			picked['output'] = {};
+		}
 		if (picked['output'] !== undefined && !isJsonObject(picked['output'])) {
 			return this.drop(`"${type}" with an output that is not an object`, type);
 		}
 		if (picked['meta'] !== undefined) {
 			const translated = this.translateMeta(picked['meta']);
-			if (typeof translated === 'string') return this.refuseResult(header, assignment, translated);
+			if (typeof translated === 'string') {
+				return this.refuseResult(header, assignment, translated);
+			}
 			picked['meta'] = translated;
 		}
 		// `truncated` (what the worker cut to fit the frame) and `origin: 'engine'` (do not retry) are the worker's own
 		// fields; nothing else is accepted in their place.
-		if (picked['truncated'] !== undefined && !Array.isArray(picked['truncated'])) delete picked['truncated'];
-		if (picked['origin'] !== undefined && picked['origin'] !== 'engine') delete picked['origin'];
+		if (picked['truncated'] !== undefined && !Array.isArray(picked['truncated'])) {
+			delete picked['truncated'];
+		}
+		if (picked['origin'] !== undefined && picked['origin'] !== 'engine') {
+			delete picked['origin'];
+		}
 		assignment.finished = true;
 		return { action: 'forward', message: { ...header, ...picked }, terminal: true };
 	}
 
 	private translateMeta(meta: unknown): JsonObject | string {
-		if (!isJsonObject(meta)) return 'The sandbox reported a meta that is not an object.';
+		if (!isJsonObject(meta)) {
+			return 'The sandbox reported a meta that is not an object.';
+		}
 		const returnedPaths = this.options.returnedPaths();
-		if (returnedPaths === undefined) return 'The sandbox returned a result before its mounts were known.';
+		if (returnedPaths === undefined) {
+			return 'The sandbox returned a result before its mounts were known.';
+		}
 		try {
 			const result = returnedPaths.translate(meta);
 			for (const removed of result.removed) {
@@ -243,7 +279,9 @@ export class InsideMessageGuard {
 			}
 			return result.meta;
 		} catch (error) {
-			if (error instanceof SandboxError && error.kind === 'path-outside-mounts') return getBareErrorMessage(error);
+			if (error instanceof SandboxError && error.kind === 'path-outside-mounts') {
+				return getBareErrorMessage(error);
+			}
 			throw error;
 		}
 	}
@@ -271,7 +309,9 @@ export class InsideMessageGuard {
 	private pick(message: JsonObject, fields: string[]): JsonObject {
 		const picked: JsonObject = {};
 		for (const field of fields) {
-			if (message[field] !== undefined) picked[field] = message[field];
+			if (message[field] !== undefined) {
+				picked[field] = message[field];
+			}
 		}
 		return picked;
 	}

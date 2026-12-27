@@ -77,7 +77,9 @@ const DEFAULT_MAX_INLINE_CONFIG_BYTES = 1024 * 1024; // 1MB
  * could not open -- and the only sign was a console warning nobody reads.
  */
 export function toNodeReadablePath(candidate: string): string {
-	if (process.platform !== 'win32') return candidate;
+	if (process.platform !== 'win32') {
+		return candidate;
+	}
 	const msys = /^\/([A-Za-z])\/(.*)$/.exec(candidate);
 	return msys ? `${msys[1]!.toUpperCase()}:/${msys[2]!}` : candidate;
 }
@@ -124,21 +126,31 @@ export function autoSelectOpenCodeConfig(
 	existingConfigEnv: string | undefined,
 	env: NodeJS.ProcessEnv = process.env
 ): string | undefined {
-	if (existingConfigEnv || !model) return undefined;
+	if (existingConfigEnv || !model) {
+		return undefined;
+	}
 
 	if (isOpenAiModel(model)) {
-		if (env['OPENCODE_CONFIG_OPENAI']) return env['OPENCODE_CONFIG_OPENAI'];
+		if (env['OPENCODE_CONFIG_OPENAI']) {
+			return env['OPENCODE_CONFIG_OPENAI'];
+		}
 		const defaultPath = defaultOpenCodeConfigPath('openai');
-		if (fs.existsSync(defaultPath)) return defaultPath;
+		if (fs.existsSync(defaultPath)) {
+			return defaultPath;
+		}
 		console.log(
 			`[OpenCodeModelProvider] no OPENCODE_CONFIG_OPENAI set and default path '${defaultPath}' not found -- opencode will use its own default catalogue`
 		);
 		return undefined;
 	}
 	if (isAnthropicModel(model)) {
-		if (env['OPENCODE_CONFIG_ANTHROPIC']) return env['OPENCODE_CONFIG_ANTHROPIC'];
+		if (env['OPENCODE_CONFIG_ANTHROPIC']) {
+			return env['OPENCODE_CONFIG_ANTHROPIC'];
+		}
 		const defaultPath = defaultOpenCodeConfigPath('anthropic');
-		if (fs.existsSync(defaultPath)) return defaultPath;
+		if (fs.existsSync(defaultPath)) {
+			return defaultPath;
+		}
 		console.log(
 			`[OpenCodeModelProvider] no OPENCODE_CONFIG_ANTHROPIC set and default path '${defaultPath}' not found -- opencode will use its own default catalogue`
 		);
@@ -274,14 +286,24 @@ function buildSpawnParams(
 	// plus explicit options.env. Credentials (AWS_*, ANTHROPIC_*) are intentionally NOT
 	// forwarded here -- OpenCode reads them from its own config file (~/.config/opencode/).
 	const infraEnv: Record<string, string> = {};
-	if (process.env['PATH']) infraEnv['PATH'] = process.env['PATH']!;
-	if (process.env['HOME']) infraEnv['HOME'] = process.env['HOME']!;
-	if (process.env['USERPROFILE']) infraEnv['USERPROFILE'] = process.env['USERPROFILE']!;
-	if (process.env['SystemRoot']) infraEnv['SystemRoot'] = process.env['SystemRoot']!;
+	if (process.env['PATH']) {
+		infraEnv['PATH'] = process.env['PATH']!;
+	}
+	if (process.env['HOME']) {
+		infraEnv['HOME'] = process.env['HOME']!;
+	}
+	if (process.env['USERPROFILE']) {
+		infraEnv['USERPROFILE'] = process.env['USERPROFILE']!;
+	}
+	if (process.env['SystemRoot']) {
+		infraEnv['SystemRoot'] = process.env['SystemRoot']!;
+	}
 	// Without PATHEXT, resolving a bare non-.exe command (npm -> npm.ps1) inside the bash tool
 	// leaves PowerShell's own $LASTEXITCODE uninitialized and pops a new console on Windows --
 	// root-caused live, see .claude/kb/lessons-learned.md.
-	if (process.env['PATHEXT']) infraEnv['PATHEXT'] = process.env['PATHEXT']!;
+	if (process.env['PATHEXT']) {
+		infraEnv['PATHEXT'] = process.env['PATHEXT']!;
+	}
 	const env: Record<string, string> = { ...infraEnv, ...(options.env ?? {}) };
 	// opencode's bash tool defaults to PowerShell 5.1 on Windows (claude's is real bash). SHELL is
 	// the only knob it honours first; the daemon's own SHELL is deliberately never forwarded.
@@ -331,7 +353,9 @@ function probeEnv(): Record<string, string> {
 	const env: Record<string, string> = {};
 	for (const name of ['PATH', 'HOME', 'USERPROFILE', 'SystemRoot', 'PATHEXT']) {
 		const value = process.env[name];
-		if (value) env[name] = value;
+		if (value) {
+			env[name] = value;
+		}
 	}
 	return env;
 }
@@ -373,7 +397,9 @@ export class OpenCodeModelProvider implements ModelProvider {
 	private withAutoConfig(options: LaunchOptions): LaunchOptions {
 		const lookupEnv = { ...process.env, ...(options.env ?? {}) };
 		const picked = autoSelectOpenCodeConfig(options.model, options.env?.['OPENCODE_CONFIG'], lookupEnv);
-		if (!picked) return options;
+		if (!picked) {
+			return options;
+		}
 		console.log(`[OpenCodeModelProvider] auto-selected OPENCODE_CONFIG=${picked} for model '${options.model}'`);
 		return { ...options, env: { ...(options.env ?? {}), OPENCODE_CONFIG: picked } };
 	}
@@ -385,7 +411,9 @@ export class OpenCodeModelProvider implements ModelProvider {
 		const resolved = this.findOpenCodeCommand({ ...process.env, ...(options.env ?? {}) });
 		// No await unless a probe is due: callers (and tests) may emit process events right after the call returns
 		const probe = this.flagsToProbe(resolved, options);
-		if (probe.length > 0) await this.flagProbe.assertSupports(resolved, probe, probeEnv());
+		if (probe.length > 0) {
+			await this.flagProbe.assertSupports(resolved, probe, probeEnv());
+		}
 		const { parts, needsShell } = resolved;
 
 		// Each subprocess gets an isolated XDG_CONFIG_HOME so plugin state never leaks between runs.
@@ -452,7 +480,9 @@ export class OpenCodeModelProvider implements ModelProvider {
 		const resolved = this.findOpenCodeCommand({ ...process.env, ...(options.env ?? {}) });
 		// No await unless a probe is due: callers (and tests) may emit process events right after the call returns
 		const probe = this.flagsToProbe(resolved, options);
-		if (probe.length > 0) await this.flagProbe.assertSupports(resolved, probe, probeEnv());
+		if (probe.length > 0) {
+			await this.flagProbe.assertSupports(resolved, probe, probeEnv());
+		}
 		const { parts, needsShell } = resolved;
 
 		// Each subprocess gets an isolated XDG_CONFIG_HOME so plugin state never leaks between runs.
@@ -698,7 +728,9 @@ export class OpenCodeModelProvider implements ModelProvider {
 	 * flag contract test, and an older CLI missing them is not a supported install.
 	 */
 	private flagsToProbe(resolved: ResolvedOpenCodeCommand, options: LaunchOptions): RequiredFlag[] {
-		if (resolved.isMock) return [];
+		if (resolved.isMock) {
+			return [];
+		}
 		const required: RequiredFlag[] = [];
 		if (options.skipPermissions === true) {
 			required.push({ flag: '--auto', neededFor: 'skipPermissions: true (auto-approval of tool permissions)' });
@@ -707,7 +739,9 @@ export class OpenCodeModelProvider implements ModelProvider {
 	}
 
 	private cleanupTempFile(filePath: string | undefined): void {
-		if (!filePath) return;
+		if (!filePath) {
+			return;
+		}
 		try {
 			fs.unlinkSync(filePath);
 		} catch {
@@ -807,7 +841,9 @@ export class OpenCodeModelProvider implements ModelProvider {
 				...(process.env['APPDATA'] ? [path.join(process.env['APPDATA'], 'opencode', 'config.json')] : []),
 			];
 			const src = candidates.find(p => fs.existsSync(p));
-			if (!src) return;
+			if (!src) {
+				return;
+			}
 			try {
 				const content = fs.readFileSync(src, 'utf8');
 				const parsedConfig: unknown = JSON.parse(content);

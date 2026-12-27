@@ -17,7 +17,9 @@ export const ScriptStepNode = memo(({ data, selected }: ScriptStepNodeProps) => 
 	const hasErrors = validationIssues.some(i => i.severity === 'error');
 	const hasWarnings = validationIssues.some(i => i.severity === 'warning');
 
-	if (step.type !== 'script') return null;
+	if (step.type !== 'script') {
+		return null;
+	}
 
 	// Calculate dynamic node height based on port count
 	const maxPorts = Math.max(inputPorts.length, outputPorts.length);

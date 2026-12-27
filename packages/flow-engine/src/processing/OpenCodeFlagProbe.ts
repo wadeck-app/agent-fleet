@@ -7,7 +7,6 @@
  * A help that cannot be read fails the step too: proceeding blind is how the problem stayed hidden.
  */
 import type { ChildProcess } from 'node:child_process';
-
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import type { ResolvedOpenCodeCommand } from './OpenCodeBinaryResolver';
@@ -43,7 +42,9 @@ export class OpenCodeFlagProbe {
 		required: readonly RequiredFlag[],
 		env: Record<string, string>
 	): Promise<void> {
-		if (resolved.isMock || required.length === 0) return;
+		if (resolved.isMock || required.length === 0) {
+			return;
+		}
 
 		const binary = resolved.parts.join(' ');
 		let help = this.helpByBinary.get(binary);
@@ -94,7 +95,9 @@ export class OpenCodeFlagProbe {
 	/** The `--version` output, or the reason it could not be read (never throws). */
 	private async version(resolved: ResolvedOpenCodeCommand, env: Record<string, string>): Promise<string> {
 		const capture = await this.run(resolved, ['--version'], env);
-		if (capture.startError !== undefined) return `unknown (${capture.startError})`;
+		if (capture.startError !== undefined) {
+			return `unknown (${capture.startError})`;
+		}
 		const text = capture.output.trim();
 		return text === '' ? `unknown (--version exit code ${String(capture.exitCode)}, no output)` : text;
 	}
@@ -108,7 +111,9 @@ export class OpenCodeFlagProbe {
 				.split(/\r?\n/)
 				.map(line => line.trim())
 				.filter(Boolean);
-			if (found.length < 2) return '';
+			if (found.length < 2) {
+				return '';
+			}
 			return ` Several opencode installs are on PATH (${found.join('; ')}): remove or reorder the older one so the updated one wins.`;
 		} catch {
 			return '';
@@ -122,7 +127,9 @@ export class OpenCodeFlagProbe {
 			let settled = false;
 			let child: ChildProcess | undefined;
 			const finish = (capture: Capture): void => {
-				if (settled) return;
+				if (settled) {
+					return;
+				}
 				settled = true;
 				clearTimeout(timer);
 				resolve(capture);

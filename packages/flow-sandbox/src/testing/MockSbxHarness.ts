@@ -36,7 +36,9 @@ export class MockSbxHarness {
 	env(): NodeJS.ProcessEnv {
 		const env: NodeJS.ProcessEnv = { ...process.env, SBX_MOCK_STATE_DIR: this.stateDir };
 		delete env['SBX_MOCK_SCENARIO'];
-		if (this.scenario !== undefined) env['SBX_MOCK_SCENARIO'] = this.scenario;
+		if (this.scenario !== undefined) {
+			env['SBX_MOCK_SCENARIO'] = this.scenario;
+		}
 		return env;
 	}
 
@@ -62,7 +64,9 @@ export class MockSbxHarness {
 	 */
 	calls(): MockSbxCall[] {
 		const file = path.join(this.stateDir, 'calls.jsonl');
-		if (!fs.existsSync(file)) return [];
+		if (!fs.existsSync(file)) {
+			return [];
+		}
 		return fs
 			.readFileSync(file, 'utf8')
 			.split('\n')

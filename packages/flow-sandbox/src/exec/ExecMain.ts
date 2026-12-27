@@ -1,10 +1,10 @@
 import { flowConfigDir } from 'flow-cli/src/config/FlowConfigDir';
 import { WorkerAdapter } from 'flow-cli/src/worker/WorkerAdapter';
 import { DefaultProcessLauncher, StepRunner, type StepRunnerConfig } from 'flow-engine';
-import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { AwsCliStub } from '../AwsCliStub';
 import { AwsCredentialExporter } from '../AwsCredentialExporter';
@@ -313,9 +313,11 @@ async function requirePrerequisites(
 		hostFactsFor(process.env, message => log.warn(message))
 	).run();
 	for (const finding of report.findings) {
-		if (finding.severity === 'warning' || finding.severity === 'error')
+		if (finding.severity === 'warning' || finding.severity === 'error') {
 			log.warn(`${finding.id}: ${finding.message}`);
-		else log.info(`${finding.id}: ${finding.message}`);
+		} else {
+			log.info(`${finding.id}: ${finding.message}`);
+		}
 	}
 	if (!report.ok) {
 		throw new Error('The sandbox prerequisites are not met (see the findings above); nothing was started.');

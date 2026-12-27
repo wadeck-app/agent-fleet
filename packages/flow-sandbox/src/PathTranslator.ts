@@ -158,7 +158,9 @@ export class PathTranslator {
 			outputsDir: this.toSandbox(paths.outputsDir, 'outputsDir'),
 			workspaceMetaDir: this.toSandbox(paths.workspaceMetaDir, 'workspaceMetaDir'),
 		};
-		if (paths.cwd !== undefined) translated.cwd = this.toSandbox(paths.cwd, 'cwd');
+		if (paths.cwd !== undefined) {
+			translated.cwd = this.toSandbox(paths.cwd, 'cwd');
+		}
 		return translated;
 	}
 
@@ -200,8 +202,12 @@ export class PathTranslator {
 		if (typeof hostPath !== 'string' || hostPath === '') {
 			throw this.invalid(label, String(hostPath), 'it is empty');
 		}
-		if (this.windows) return this.canonicalWindows(hostPath, label);
-		if (!hostPath.startsWith('/')) throw this.invalid(label, hostPath, 'it is not an absolute path');
+		if (this.windows) {
+			return this.canonicalWindows(hostPath, label);
+		}
+		if (!hostPath.startsWith('/')) {
+			throw this.invalid(label, hostPath, 'it is not an absolute path');
+		}
 		return { drive: undefined, segments: this.segmentsOf(hostPath, /\//, label, hostPath) };
 	}
 
@@ -249,7 +255,9 @@ export class PathTranslator {
 			);
 		}
 		const segments = this.segmentsOf(sandboxPath, /\//, label, sandboxPath);
-		if (!this.windows) return { drive: undefined, segments };
+		if (!this.windows) {
+			return { drive: undefined, segments };
+		}
 		const [drive, ...rest] = segments;
 		if (drive === undefined || !/^[a-z]$/.test(drive)) {
 			throw this.invalid(
@@ -276,21 +284,27 @@ export class PathTranslator {
 	private segmentsOf(path: string, separator: RegExp, label: string, original: string): string[] {
 		const segments: string[] = [];
 		for (const segment of path.split(separator)) {
-			if (segment === '' || segment === '.') continue;
+			if (segment === '' || segment === '.') {
+				continue;
+			}
 			if (segment === '..') {
 				throw new SandboxError(
 					'path-outside-mounts',
 					`${label} "${original}" contains "..". Parent-directory segments are refused so that a path cannot leave the mounts: pass the resolved path.`
 				);
 			}
-			if (/\0/.test(segment)) throw this.invalid(label, original, 'it contains a NUL character');
+			if (/\0/.test(segment)) {
+				throw this.invalid(label, original, 'it contains a NUL character');
+			}
 			segments.push(segment);
 		}
 		return segments;
 	}
 
 	private lowered(path: CanonicalPath): CanonicalPath {
-		if (!this.windows) return path;
+		if (!this.windows) {
+			return path;
+		}
 		return { drive: path.drive, segments: path.segments.map(segment => segment.toLowerCase()) };
 	}
 
@@ -300,7 +314,9 @@ export class PathTranslator {
 
 	/** True when `inner` is `outer` or below it. Segments are compared as given: lower-case them first for a case-insensitive match. */
 	private isInside(outer: CanonicalPath, inner: CanonicalPath): boolean {
-		if (outer.drive !== inner.drive || inner.segments.length < outer.segments.length) return false;
+		if (outer.drive !== inner.drive || inner.segments.length < outer.segments.length) {
+			return false;
+		}
 		return outer.segments.every((segment, index) => segment === inner.segments[index]);
 	}
 
@@ -310,7 +326,9 @@ export class PathTranslator {
 	}
 
 	private formatHost(path: CanonicalPath): string {
-		if (path.drive === undefined) return `/${path.segments.join('/')}`;
+		if (path.drive === undefined) {
+			return `/${path.segments.join('/')}`;
+		}
 		return `${path.drive.toUpperCase()}:\\${path.segments.join('\\')}`;
 	}
 

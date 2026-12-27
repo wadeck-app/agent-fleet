@@ -18,7 +18,9 @@ export function whichInSandboxOrThrow(launcher: ProcessLauncher, tool: ModelCliN
 	let reason: string;
 	try {
 		const answer = launcher.lookupExecutable(command).trim();
-		if (answer) return answer;
+		if (answer) {
+			return answer;
+		}
 		reason = 'empty answer';
 	} catch (error) {
 		reason = getBareErrorMessage(error);

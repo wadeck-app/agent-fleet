@@ -104,7 +104,9 @@ export function useCarousel(options: UseCarouselOptions): CarouselContract {
 
 	// Update state when Embla API is ready
 	useEffect(() => {
-		if (!emblaApi) return;
+		if (!emblaApi) {
+			return;
+		}
 
 		// Initialize scroll snaps (positions for dot indicators)
 		setScrollSnaps(emblaApi.scrollSnapList());

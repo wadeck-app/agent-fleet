@@ -62,7 +62,9 @@ export class SandboxLifecycle {
 
 	/** Announces this wrapper (presence). Must be called once before the first step. */
 	start(): void {
-		if (this.closed) throw new SandboxError('invalid-argument', this.closedMessage());
+		if (this.closed) {
+			throw new SandboxError('invalid-argument', this.closedMessage());
+		}
 		this.started = true;
 		this.dependencies.presence.publish(this.options.wrapperId, undefined);
 	}
@@ -70,7 +72,9 @@ export class SandboxLifecycle {
 	/** The sandbox currently held by this worker, if any. */
 	current(): HeldSandbox | undefined {
 		const held = this.held;
-		if (held === undefined) return undefined;
+		if (held === undefined) {
+			return undefined;
+		}
 		return { executionId: held.executionId, name: held.name, status: held.status, stepActive: held.stepActive };
 	}
 
@@ -88,7 +92,9 @@ export class SandboxLifecycle {
 		const controller = new AbortController();
 		let cancelTimeout: CancelScheduled | undefined;
 		const timeout = new Promise<{ timedOut: true }>(resolve => {
-			if (request.timeoutMs === undefined) return;
+			if (request.timeoutMs === undefined) {
+				return;
+			}
 			cancelTimeout = this.dependencies.scheduler.schedule(request.timeoutMs, () => {
 				controller.abort();
 				resolve({ timedOut: true });
@@ -110,7 +116,9 @@ export class SandboxLifecycle {
 			await this.endStep(request.executionId);
 			return outcome.value;
 		} catch (error) {
-			if (!controller.signal.aborted) await this.endStep(request.executionId);
+			if (!controller.signal.aborted) {
+				await this.endStep(request.executionId);
+			}
 			throw error;
 		} finally {
 			cancelTimeout?.();
@@ -140,7 +148,9 @@ export class SandboxLifecycle {
 					{ sandbox: held.name }
 				);
 			}
-			if (held === undefined) return this.createFor(executionId, name, mounts);
+			if (held === undefined) {
+				return this.createFor(executionId, name, mounts);
+			}
 			if (held.stepActive) {
 				throw new SandboxError(
 					'worker-busy',
@@ -149,7 +159,9 @@ export class SandboxLifecycle {
 				);
 			}
 			this.clearIdle(held);
-			if (held.status === 'stopped') await this.restart(held);
+			if (held.status === 'stopped') {
+				await this.restart(held);
+			}
 			held.stepActive = true;
 			return held.name;
 		});
@@ -166,7 +178,9 @@ export class SandboxLifecycle {
 				return Promise.resolve();
 			}
 			held.stepActive = false;
-			if (held.status === 'running') this.armIdle(held);
+			if (held.status === 'running') {
+				this.armIdle(held);
+			}
 			return Promise.resolve();
 		});
 	}
@@ -178,7 +192,9 @@ export class SandboxLifecycle {
 	stopAfterStepTimeout(executionId: string): Promise<void> {
 		return this.queue.run(async () => {
 			const held = this.held;
-			if (held === undefined || held.executionId !== executionId) return;
+			if (held === undefined || held.executionId !== executionId) {
+				return;
+			}
 			this.clearIdle(held);
 			held.stepActive = false;
 			try {
@@ -197,7 +213,9 @@ export class SandboxLifecycle {
 	stopForKill(executionId: string): Promise<void> {
 		return this.queue.run(async () => {
 			const held = this.held;
-			if (held === undefined || held.executionId !== executionId || held.status !== 'running') return;
+			if (held === undefined || held.executionId !== executionId || held.status !== 'running') {
+				return;
+			}
 			this.clearIdle(held);
 			await this.stopHeld(held, 'process kill');
 		});
@@ -207,8 +225,14 @@ export class SandboxLifecycle {
 	ensureRunning(executionId: string): Promise<void> {
 		return this.queue.run(async () => {
 			const held = this.held;
-			if (held === undefined || held.executionId !== executionId || !held.stepActive || held.status !== 'stopped')
+			if (
+				held === undefined ||
+				held.executionId !== executionId ||
+				!held.stepActive ||
+				held.status !== 'stopped'
+			) {
 				return;
+			}
 			await this.restart(held);
 		});
 	}
@@ -245,7 +269,9 @@ export class SandboxLifecycle {
 			this.dependencies.capacity.release(held.name);
 			this.held = undefined;
 			this.rememberEnded(executionId);
-			if (!this.closed) this.dependencies.presence.publish(this.options.wrapperId, undefined);
+			if (!this.closed) {
+				this.dependencies.presence.publish(this.options.wrapperId, undefined);
+			}
 			this.dependencies.log.info(`Sandbox "${held.name}" removed: run "${executionId}" ended (${reason}).`);
 		});
 	}
@@ -263,7 +289,9 @@ export class SandboxLifecycle {
 		}
 		this.clearIdle(held);
 		held.stepActive = false;
-		if (held.status === 'running') await this.stopHeld(held, 'daemon_stopping');
+		if (held.status === 'running') {
+			await this.stopHeld(held, 'daemon_stopping');
+		}
 		this.dependencies.log.info(
 			`Run "${executionId}" interrupted by a daemon stop (daemon_stopping): sandbox "${held.name}" is kept stopped, not removed. List it with \`leftover list\`, remove it with \`leftover remove ${held.name}\` once the run will not resume.`
 		);
@@ -278,9 +306,13 @@ export class SandboxLifecycle {
 			this.closed = true;
 			try {
 				const held = this.held;
-				if (held === undefined) return;
+				if (held === undefined) {
+					return;
+				}
 				this.clearIdle(held);
-				if (held.status === 'running') await this.stopHeld(held, 'wrapper shutdown');
+				if (held.status === 'running') {
+					await this.stopHeld(held, 'wrapper shutdown');
+				}
 			} finally {
 				this.dependencies.presence.withdraw(this.options.wrapperId);
 			}
@@ -375,12 +407,16 @@ export class SandboxLifecycle {
 		this.ended.add(executionId);
 		if (this.ended.size > ENDED_RUNS_REMEMBERED) {
 			const oldest = this.ended.values().next();
-			if (oldest.done !== true) this.ended.delete(oldest.value);
+			if (oldest.done !== true) {
+				this.ended.delete(oldest.value);
+			}
 		}
 	}
 
 	private requireUsable(): void {
-		if (this.closed) throw new SandboxError('invalid-argument', this.closedMessage());
+		if (this.closed) {
+			throw new SandboxError('invalid-argument', this.closedMessage());
+		}
 		if (!this.started) {
 			throw new SandboxError(
 				'invalid-argument',

@@ -8,7 +8,9 @@ function resolveJsToTs(): Plugin {
 		name: 'resolve-js-to-ts',
 		enforce: 'pre',
 		resolveId(source, importer) {
-			if (!importer || !source.endsWith('')) return null;
+			if (!importer || !source.endsWith('')) {
+				return null;
+			}
 			if (source.startsWith('.') && importer) {
 				const dir = path.dirname(importer);
 				const tsPath = path.resolve(dir, source.replace(/\.js$/, '.ts'));

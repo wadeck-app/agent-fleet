@@ -144,7 +144,9 @@ export function UserMenu({
 
 	// Transport mode state (only if showTransport is true)
 	const [selectedMode, setSelectedMode] = useState<TransportMode>(() => {
-		if (!showTransport) return 'auto';
+		if (!showTransport) {
+			return 'auto';
+		}
 		const saved = localStorage.getItem('transport_mode') as TransportMode;
 		return saved || 'auto';
 	});

@@ -56,7 +56,9 @@ export function IngredientDialog({
 	// Prepare initial data for the form (only in edit mode)
 	// Memoized to prevent unnecessary form resets
 	const initialData = useMemo(() => {
-		if (!ingredient) return undefined;
+		if (!ingredient) {
+			return undefined;
+		}
 		return {
 			name: ingredient.name,
 			calories: ingredient.calories,

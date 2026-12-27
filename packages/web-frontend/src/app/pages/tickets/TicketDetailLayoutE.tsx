@@ -105,10 +105,14 @@ export function TicketDetailLayoutE({ ticket, ticketId, onUpdate, onRefresh }: T
 	// Scroll to and highlight comment from URL hash
 	useEffect(() => {
 		const hash = window.location.hash;
-		if (!hash.startsWith('#comment-')) return;
+		if (!hash.startsWith('#comment-')) {
+			return;
+		}
 		const targetId = hash.slice('#comment-'.length);
 		const el = document.getElementById(`comment-${targetId}`);
-		if (!el) return;
+		if (!el) {
+			return;
+		}
 		el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 		el.classList.add('ring-2', 'ring-primary', 'ring-offset-2');
 		setTimeout(() => el.classList.remove('ring-2', 'ring-primary', 'ring-offset-2'), 3000);
@@ -146,7 +150,9 @@ export function TicketDetailLayoutE({ ticket, ticketId, onUpdate, onRefresh }: T
 	};
 
 	const handleSaveChanges = async () => {
-		if (Object.keys(dirtyFields).length === 0 || saving) return;
+		if (Object.keys(dirtyFields).length === 0 || saving) {
+			return;
+		}
 
 		setSaving(true);
 		try {

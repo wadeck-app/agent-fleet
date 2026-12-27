@@ -20,7 +20,9 @@ export function ProjectSelector({ projects, selectedProjectIds, onProjectSelect,
 	const [searchQuery, setSearchQuery] = useState('');
 
 	const filteredProjects = useMemo(() => {
-		if (!searchQuery) return projects;
+		if (!searchQuery) {
+			return projects;
+		}
 		const query = searchQuery.toLowerCase();
 		return projects.filter(
 			project =>

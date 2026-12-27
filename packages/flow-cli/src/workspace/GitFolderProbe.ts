@@ -33,8 +33,11 @@ export class GitFolderProbe {
 	private readonly listFilters: FilterListingExec = (args, { cwd, env }) =>
 		new Promise((resolve, reject) => {
 			this.exec('git', args, { cwd, env, windowsHide: true, timeout: 15_000 }, (error, stdout) => {
-				if (error === null || (error as { code?: unknown }).code === 1) resolve(stdout);
-				else reject(error);
+				if (error === null || (error as { code?: unknown }).code === 1) {
+					resolve(stdout);
+				} else {
+					reject(error);
+				}
 			});
 		});
 

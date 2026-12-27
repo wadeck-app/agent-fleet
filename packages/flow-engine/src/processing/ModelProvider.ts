@@ -115,9 +115,13 @@ function hasInvalidChars(s: string): boolean {
 	for (let i = 0; i < s.length; i++) {
 		const code = s.charCodeAt(i);
 		// Null byte
-		if (code === 0) return true;
+		if (code === 0) {
+			return true;
+		}
 		// Control chars except tab (9), LF (10), CR (13)
-		if (code < 0x20 && code !== 9 && code !== 10 && code !== 13) return true;
+		if (code < 0x20 && code !== 9 && code !== 10 && code !== 13) {
+			return true;
+		}
 	}
 	return false;
 }

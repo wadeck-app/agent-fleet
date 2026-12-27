@@ -85,7 +85,9 @@ export function getLastToast(): ToastEvent | undefined {
  */
 export function hasRecentSuccessToast(maxAge: number = 5000): boolean {
 	const last = getLastToast();
-	if (!last || last.type !== 'success') return false;
+	if (!last || last.type !== 'success') {
+		return false;
+	}
 	return Date.now() - last.timestamp < maxAge;
 }
 
@@ -95,6 +97,8 @@ export function hasRecentSuccessToast(maxAge: number = 5000): boolean {
  */
 export function hasRecentErrorToast(maxAge: number = 5000): boolean {
 	const last = getLastToast();
-	if (!last || last.type !== 'error') return false;
+	if (!last || last.type !== 'error') {
+		return false;
+	}
 	return Date.now() - last.timestamp < maxAge;
 }

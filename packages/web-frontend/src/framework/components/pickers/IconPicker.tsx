@@ -122,7 +122,9 @@ export function IconPicker({ value, onChange, iconColor = '#6366F1', disabled, c
 	const [searchQuery, setSearchQuery] = useState('');
 
 	const filteredIcons = useMemo(() => {
-		if (!searchQuery) return AVAILABLE_ICONS;
+		if (!searchQuery) {
+			return AVAILABLE_ICONS;
+		}
 		const query = searchQuery.toLowerCase();
 		return AVAILABLE_ICONS.filter(icon => icon.toLowerCase().includes(query));
 	}, [searchQuery]);

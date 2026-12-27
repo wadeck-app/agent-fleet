@@ -114,8 +114,12 @@ function getAuditEntryData(
 									const fromValue = change.from;
 									// Use JSON.stringify for objects/arrays, String() for primitives
 									const serialize = (v: unknown): string => {
-										if (v == null) return '--';
-										if (typeof v === 'object') return JSON.stringify(v, null, 2);
+										if (v == null) {
+											return '--';
+										}
+										if (typeof v === 'object') {
+											return JSON.stringify(v, null, 2);
+										}
 										return String(v);
 									};
 									const fromStr = serialize(fromValue);
@@ -284,24 +288,36 @@ export function TicketAuditLogSection({
 	// Sort entries based on sortOrder, filtering out ticket.updated when it only covers status
 	// (status change is already represented by ticket.transitioned -- avoid duplicates)
 	const sortedEntries = useMemo(() => {
-		if (!entries) return [];
+		if (!entries) {
+			return [];
+		}
 		const filtered = entries.filter(entry => {
-			if (entry.event !== 'ticket.updated') return true;
+			if (entry.event !== 'ticket.updated') {
+				return true;
+			}
 			// violations-suppress: ts/no-unsafe-type-cast entry.data is Record<string,unknown> per TicketHistoryEntrySchema; cast required at payload boundary
 			const changes = entry.data.changes as Record<string, unknown> | undefined;
 			// violations-suppress: ts/no-unsafe-type-cast entry.data is Record<string,unknown> per TicketHistoryEntrySchema; cast required at payload boundary
 			const fields = entry.data.fields as string[] | undefined;
 			if (changes) {
 				const nonVersionKeys = Object.keys(changes).filter(k => k !== 'version');
-				if (nonVersionKeys.length === 1 && nonVersionKeys[0] === 'status') return false;
-				if (nonVersionKeys.length === 0) return false;
+				if (nonVersionKeys.length === 1 && nonVersionKeys[0] === 'status') {
+					return false;
+				}
+				if (nonVersionKeys.length === 0) {
+					return false;
+				}
 			}
 			if (fields) {
 				const nonVersionFields = fields.filter(f => f !== 'version' && f !== 'status');
-				if (nonVersionFields.length === 0) return false;
+				if (nonVersionFields.length === 0) {
+					return false;
+				}
 			}
 			// No structured changes at all -- skip
-			if (!changes && !fields) return false;
+			if (!changes && !fields) {
+				return false;
+			}
 			return true;
 		});
 		const sorted = [...filtered];
@@ -381,7 +397,9 @@ export function TicketAuditLogSection({
 				<div>
 					{sortedEntries.map(entry => {
 						const { label, content } = getAuditEntryData(entry, expanded, onExpand);
-						if (entry.event === 'ticket.updated' && !content) return null;
+						if (entry.event === 'ticket.updated' && !content) {
+							return null;
+						}
 						return (
 							<div
 								key={entry.id}

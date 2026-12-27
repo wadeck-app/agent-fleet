@@ -63,7 +63,9 @@ export function WidgetItemGrid<T extends { id: string }>({ service, columns, fea
 	const { items, loading, pagination, refresh } = useWidgetDataFetch({
 		fetchFn: async q => {
 			const params: { search?: string; page?: number; pageSize?: number } = {};
-			if (q.search) params.search = q.search;
+			if (q.search) {
+				params.search = q.search;
+			}
 			if (paginationConfig) {
 				params.page = q.page;
 				params.pageSize = q.pageSize;

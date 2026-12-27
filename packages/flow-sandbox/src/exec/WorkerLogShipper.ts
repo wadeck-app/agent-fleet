@@ -67,7 +67,9 @@ export class WorkerLogShipper {
 
 	/** Starts copying what is written to the two streams. Call once; {@link uninstall} undoes it. */
 	install(stdout: WritableLike, stderr: WritableLike): void {
-		if (this.restore.length > 0) throw new Error('WorkerLogShipper is already installed');
+		if (this.restore.length > 0) {
+			throw new Error('WorkerLogShipper is already installed');
+		}
 		for (const [stream, target] of [
 			['stdout', stdout],
 			['stderr', stderr],
@@ -106,7 +108,9 @@ export class WorkerLogShipper {
 	private capture(stream: Stream, chunk: unknown): void {
 		let text =
 			typeof chunk === 'string' ? chunk : chunk instanceof Uint8Array ? Buffer.from(chunk).toString('utf8') : '';
-		if (text === '') return;
+		if (text === '') {
+			return;
+		}
 		// One huge write must not sit in memory whole: only its end can be kept.
 		if (text.length > SHIPPER_BACKLOG_MAX_CHARS) {
 			this.dropped += text.length - SHIPPER_BACKLOG_MAX_CHARS;
@@ -119,11 +123,15 @@ export class WorkerLogShipper {
 			this.backlogChars -= oldest?.text.length ?? 0;
 			this.dropped += oldest?.text.length ?? 0;
 		}
-		if (this.send !== undefined) this.scheduleFlush();
+		if (this.send !== undefined) {
+			this.scheduleFlush();
+		}
 	}
 
 	private scheduleFlush(): void {
-		if (this.cancelTimer !== undefined) return;
+		if (this.cancelTimer !== undefined) {
+			return;
+		}
 		this.cancelTimer = this.options.scheduler.schedule(SHIPPER_FLUSH_INTERVAL_MS, () => {
 			this.cancelTimer = undefined;
 			this.flush();
@@ -132,10 +140,14 @@ export class WorkerLogShipper {
 
 	private flush(): void {
 		const send = this.send;
-		if (send === undefined) return;
+		if (send === undefined) {
+			return;
+		}
 		while (this.backlog.length > 0) {
 			const piece = this.backlog[0];
-			if (piece === undefined) break;
+			if (piece === undefined) {
+				break;
+			}
 			const nowMs = this.options.clock.now();
 			if (nowMs - this.windowStartMs >= 1000) {
 				this.windowStartMs = nowMs;
@@ -172,7 +184,9 @@ export class WorkerLogShipper {
 	}
 
 	private reportFailureOnce(error: unknown): void {
-		if (this.failureReported) return;
+		if (this.failureReported) {
+			return;
+		}
 		this.failureReported = true;
 		this.options.onSendFailure(error);
 	}

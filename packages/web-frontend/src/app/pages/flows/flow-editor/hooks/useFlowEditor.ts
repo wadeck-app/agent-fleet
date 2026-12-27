@@ -154,7 +154,9 @@ export function useFlowEditor(flowId: string | undefined) {
 
 	// Convert flow to React Flow format when flow definition changes
 	useEffect(() => {
-		if (!flowDefinition) return;
+		if (!flowDefinition) {
+			return;
+		}
 
 		const { nodes: newNodes, edges: backendEdges } = flowDefinitionToReactFlow(flowDefinition);
 
@@ -164,7 +166,9 @@ export function useFlowEditor(flowId: string | undefined) {
 		// Inject ports into node data
 		const nodesWithPorts = newNodes.map(node => {
 			const ports = portsMap.get(node.id);
-			if (!ports) return node;
+			if (!ports) {
+				return node;
+			}
 
 			return {
 				...node,
@@ -188,13 +192,17 @@ export function useFlowEditor(flowId: string | undefined) {
 			for (const inputPort of inputPorts) {
 				// Parse input port name: "steps.stepId.outputs.varName"
 				const match = inputPort.name.match(/^steps\.([^.]+)\.outputs\.([^.]+)$/);
-				if (!match) continue; // Not a step output reference
+				if (!match) {
+					continue;
+				} // Not a step output reference
 
 				const [, sourceStepId, outputVarName] = match;
 
 				// Find source node
 				const sourceNode = nodesWithPorts.find(n => n.id === sourceStepId);
-				if (!sourceNode) continue;
+				if (!sourceNode) {
+					continue;
+				}
 
 				// Find matching output port in source node
 				const outputPorts =
@@ -202,7 +210,9 @@ export function useFlowEditor(flowId: string | undefined) {
 						? sourceNode.data.outputPorts
 						: [];
 				const outputPort = outputPorts.find(p => p.name === outputVarName);
-				if (!outputPort) continue;
+				if (!outputPort) {
+					continue;
+				}
 
 				// Create data flow edge
 				const edgeId = `dataflow-${sourceNode.id}-${outputPort.id}-${targetNode.id}-${inputPort.id}`;
@@ -311,7 +321,9 @@ export function useFlowEditor(flowId: string | undefined) {
 			const sourceNode = nodes.find(n => n.id === params.source);
 			const targetNode = nodes.find(n => n.id === params.target);
 
-			if (!sourceNode || !targetNode) return;
+			if (!sourceNode || !targetNode) {
+				return;
+			}
 
 			const sourceType = getHandleType(params.sourceHandle!, sourceNode);
 			const targetType = getHandleType(params.targetHandle!, targetNode);
@@ -469,7 +481,9 @@ export function useFlowEditor(flowId: string | undefined) {
 		(nodeId: string, updates: Partial<FlowStep> | ConstantNodeData) => {
 			setNodes(nds =>
 				nds.map(node => {
-					if (node.id !== nodeId) return node;
+					if (node.id !== nodeId) {
+						return node;
+					}
 
 					// Handle constant nodes (UI-only, different data structure)
 					if (node.type === 'constant') {
@@ -562,7 +576,9 @@ export function useFlowEditor(flowId: string | undefined) {
 
 	// Save flow
 	const saveFlow = useCallback(async () => {
-		if (!flowDefinition) return;
+		if (!flowDefinition) {
+			return;
+		}
 
 		setIsSaving(true);
 		setError(null);
@@ -604,7 +620,9 @@ export function useFlowEditor(flowId: string | undefined) {
 	// Update flow definition (for flow-level properties like workspace config)
 	const updateFlowDefinition = useCallback((updates: Partial<FlowDefinition>) => {
 		setFlowDefinition(prev => {
-			if (!prev) return prev;
+			if (!prev) {
+				return prev;
+			}
 			return {
 				...prev,
 				...updates,
@@ -615,7 +633,9 @@ export function useFlowEditor(flowId: string | undefined) {
 
 	// Save data flow edges to localStorage when they change
 	useEffect(() => {
-		if (!flowDefinition) return;
+		if (!flowDefinition) {
+			return;
+		}
 
 		// Extract only data flow edges
 		const dataFlowEdges = edges.filter(e => e.data?.edgeType === 'dataflow');
@@ -627,7 +647,9 @@ export function useFlowEditor(flowId: string | undefined) {
 
 	// Update validation issues on nodes
 	useEffect(() => {
-		if (!validationResult) return;
+		if (!validationResult) {
+			return;
+		}
 
 		setNodes(nds =>
 			nds.map(node => ({

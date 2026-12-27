@@ -51,7 +51,9 @@ export function SBusContent() {
 	}, [ctx.selectedItemId, setSearchParams]);
 
 	const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-		if (ctx.items.length === 0 || !ctx.selectedItemId) return;
+		if (ctx.items.length === 0 || !ctx.selectedItemId) {
+			return;
+		}
 		const currentIndex = ctx.items.findIndex(item => item.id === ctx.selectedItemId);
 		if (e.key === 'ArrowUp' && currentIndex > 0) {
 			e.preventDefault();
@@ -63,7 +65,9 @@ export function SBusContent() {
 	};
 
 	const renderFieldValue = (col: (typeof detailColumns)[number]) => {
-		if (!ctx.selectedItem) return null;
+		if (!ctx.selectedItem) {
+			return null;
+		}
 		const value = ctx.selectedItem[col.key];
 		if (col.type === 'boolean') {
 			return value ? (

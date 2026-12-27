@@ -21,7 +21,9 @@ import type { JsonObject } from './HarnessMessages';
  */
 export class DaemonFrameFit {
 	static fit(message: JsonObject, declared: ReadonlySet<string>): JsonObject {
-		if (Buffer.byteLength(JSON.stringify(message), 'utf8') <= MAX_WORKER_FRAME_BYTES) return message;
+		if (Buffer.byteLength(JSON.stringify(message), 'utf8') <= MAX_WORKER_FRAME_BYTES) {
+			return message;
+		}
 		if (message['type'] === 'step_completed') {
 			try {
 				return fitStepCompleted(
@@ -30,7 +32,9 @@ export class DaemonFrameFit {
 					declared
 				) as unknown as JsonObject;
 			} catch (error) {
-				if (!(error instanceof StepResultTooLargeError)) throw error;
+				if (!(error instanceof StepResultTooLargeError)) {
+					throw error;
+				}
 				return {
 					type: 'step_failed',
 					assignmentId: message['assignmentId'],

@@ -132,7 +132,9 @@ export class ClaudeModelProvider implements ModelProvider {
 	}
 
 	private async writeMcpConfig(servers: McpServer[] | undefined): Promise<string | undefined> {
-		if (!servers || servers.length === 0) return undefined;
+		if (!servers || servers.length === 0) {
+			return undefined;
+		}
 
 		const config = buildClaudeMcpConfig(servers);
 		const json = JSON.stringify(config, null, 2);
@@ -151,7 +153,9 @@ export class ClaudeModelProvider implements ModelProvider {
 	}
 
 	private cleanupMcpConfig(filePath: string | undefined): void {
-		if (!filePath) return;
+		if (!filePath) {
+			return;
+		}
 		try {
 			fs.unlinkSync(filePath);
 		} catch {
@@ -161,7 +165,9 @@ export class ClaudeModelProvider implements ModelProvider {
 
 	private async writeClaudeSettings(options: LaunchOptions): Promise<string | undefined> {
 		const settings = ClaudeHookTranslator.toSettingsJson(options.toolHooks ?? []);
-		if (!settings) return undefined;
+		if (!settings) {
+			return undefined;
+		}
 
 		const json = JSON.stringify(settings, null, 2);
 		const filePath = path.join(os.tmpdir(), `claude-settings-${crypto.randomUUID()}.json`);
@@ -179,7 +185,9 @@ export class ClaudeModelProvider implements ModelProvider {
 	}
 
 	private cleanupClaudeSettings(filePath: string | undefined): void {
-		if (!filePath) return;
+		if (!filePath) {
+			return;
+		}
 		try {
 			fs.unlinkSync(filePath);
 		} catch {

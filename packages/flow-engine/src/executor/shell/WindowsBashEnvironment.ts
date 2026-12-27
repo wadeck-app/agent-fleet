@@ -12,7 +12,9 @@ import * as path from 'node:path';
 export function resolveBashOnWindows(env: Record<string, string>): string {
 	// Explicit pin from the environment (set by launcher before PATH is lost).
 	const pinned = env['FLOW_BASH_PATH'];
-	if (pinned && fs.existsSync(pinned)) return pinned;
+	if (pinned && fs.existsSync(pinned)) {
+		return pinned;
+	}
 
 	// Known Git for Windows installation paths, in preference order. Checked before the PATH
 	// search below: System32 (which carries the WSL bash.exe stub) is on nearly every Windows
@@ -24,7 +26,9 @@ export function resolveBashOnWindows(env: Record<string, string>): string {
 		'C:\\Program Files\\Git\\bin\\bash.exe',
 	];
 	for (const loc of knownLocations) {
-		if (fs.existsSync(loc)) return loc;
+		if (fs.existsSync(loc)) {
+			return loc;
+		}
 	}
 
 	// Search the worker's own PATH for bash.exe -- only reached when Git isn't in any of the
@@ -32,7 +36,9 @@ export function resolveBashOnWindows(env: Record<string, string>): string {
 	const pathEnv = env['PATH'] ?? '';
 	for (const dir of pathEnv.split(path.delimiter)) {
 		const candidate = path.join(dir, 'bash.exe');
-		if (fs.existsSync(candidate)) return candidate;
+		if (fs.existsSync(candidate)) {
+			return candidate;
+		}
 	}
 
 	// Last resort: let the OS find it. May resolve to WSL bash.
@@ -55,9 +61,13 @@ export function resolveBashOnWindows(env: Record<string, string>): string {
  * If an exact-case `PATH` already exists, it is never overwritten by another casing's value.
  */
 export function normalizePathKey(env: Record<string, string>): Record<string, string> {
-	if (Object.prototype.hasOwnProperty.call(env, 'PATH')) return env;
+	if (Object.prototype.hasOwnProperty.call(env, 'PATH')) {
+		return env;
+	}
 	const existingKey = Object.keys(env).find(key => key.toUpperCase() === 'PATH');
-	if (existingKey === undefined) return env;
+	if (existingKey === undefined) {
+		return env;
+	}
 	return { ...env, PATH: env[existingKey] };
 }
 
@@ -77,7 +87,9 @@ function gitRootFromBash(bashExecutable: string): string | null {
 /** Mutates env['PATH'] in place to prepend Git's coreutils dirs, if found and not already present. */
 export function ensureGitCoreutilsOnPath(env: Record<string, string>, bashExecutable: string): void {
 	const gitRoot = gitRootFromBash(bashExecutable);
-	if (!gitRoot) return;
+	if (!gitRoot) {
+		return;
+	}
 	const existingPath = env['PATH'] ?? '';
 	const existingDirs = new Set(existingPath.split(path.delimiter).map(d => d.toLowerCase()));
 	const toPrepend = [path.join(gitRoot, 'usr', 'bin'), path.join(gitRoot, 'bin')].filter(

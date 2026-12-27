@@ -84,7 +84,9 @@ export function KeyValueField({
 	};
 
 	const handleAddPair = () => {
-		if (options?.maxPairs && pairs.length >= options.maxPairs) return;
+		if (options?.maxPairs && pairs.length >= options.maxPairs) {
+			return;
+		}
 		const newPairs = [...pairs, { key: '', value: '' }];
 		const obj: Record<string, string> = {};
 		newPairs.forEach(pair => {
@@ -96,7 +98,9 @@ export function KeyValueField({
 	};
 
 	const handleRemovePair = (index: number) => {
-		if (options?.minPairs && pairs.length <= options.minPairs) return;
+		if (options?.minPairs && pairs.length <= options.minPairs) {
+			return;
+		}
 		const newPairs = pairs.filter((_, i) => i !== index);
 		const obj: Record<string, string> = {};
 		newPairs.forEach(pair => {

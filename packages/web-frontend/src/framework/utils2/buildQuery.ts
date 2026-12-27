@@ -93,7 +93,9 @@ export function buildQuery(...queryFillers: Array<QueryFiller | undefined | null
 	for (let i = 0; i < queryFillers.length; i++) {
 		const queryFiller = queryFillers[i];
 		// Skip undefined/null features gracefully
-		if (!queryFiller) continue;
+		if (!queryFiller) {
+			continue;
+		}
 
 		// DEV MODE: Capture state before mutation
 		const beforeKeys = process.env.NODE_ENV === 'development' ? new Set(Object.keys(query)) : null;
@@ -214,7 +216,9 @@ export class QueryBuilder {
 	 * @returns this (for method chaining)
 	 */
 	add(feature: FeatureContract<unknown> | undefined | null): this {
-		if (!feature) return this;
+		if (!feature) {
+			return this;
+		}
 
 		feature.fillQuery(this.query);
 		return this;
@@ -228,7 +232,9 @@ export class QueryBuilder {
 	 * @returns this (for method chaining)
 	 */
 	addIf(condition: boolean, feature: FeatureContract<unknown> | undefined | null): this {
-		if (!condition) return this;
+		if (!condition) {
+			return this;
+		}
 		return this.add(feature);
 	}
 

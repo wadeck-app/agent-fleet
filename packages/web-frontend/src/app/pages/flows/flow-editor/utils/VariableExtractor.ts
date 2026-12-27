@@ -1,5 +1,4 @@
 import type { FlowDefinition, FlowStep, VariableType } from '../types/flow-engine.types';
-
 import { resolveOutputConfig } from './OutputConfig';
 
 /**
@@ -41,7 +40,9 @@ interface VariableReference {
  * Extract output ports from step.output configuration
  */
 export function extractOutputPorts(step: FlowStep): VariablePort[] {
-	if (!step.output) return [];
+	if (!step.output) {
+		return [];
+	}
 
 	return Object.entries(step.output).map(([name, rawConfig]) => {
 		const config = resolveOutputConfig(rawConfig);
@@ -121,7 +122,9 @@ export function extractInputPorts(step: FlowStep, flowDefinition: FlowDefinition
 			});
 		} else if (ref.type === 'step') {
 			// Step output reference: ${{ steps.stepId.outputs.varName }}
-			if (ref.path.length < 3) continue; // Invalid format
+			if (ref.path.length < 3) {
+				continue;
+			} // Invalid format
 
 			const [sourceStepId, , outputVar] = ref.path;
 

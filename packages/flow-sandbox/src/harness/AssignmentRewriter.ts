@@ -79,7 +79,9 @@ export class AssignmentRewriter {
 	/** The additive `requires` of the daemon message, forwarded as a copy; anything but a list of strings is refused, never dropped. */
 	private requiresOf(raw: unknown): string[] | undefined {
 		const requires = (raw as JsonObject)['requires'];
-		if (requires === undefined) return undefined;
+		if (requires === undefined) {
+			return undefined;
+		}
 		if (!Array.isArray(requires) || !requires.every(item => typeof item === 'string')) {
 			throw new SandboxError(
 				'invalid-argument',
@@ -91,7 +93,9 @@ export class AssignmentRewriter {
 
 	/** This variant runs every step in the VM through an inner worker; it cannot serve `host: true`, so it says so instead of running the step in the VM. */
 	private refuseHostMarker(raw: unknown, stepConfig: JsonObject, stepId: string): void {
-		if ((raw as JsonObject)['host'] === undefined && stepConfig['host'] !== true) return;
+		if ((raw as JsonObject)['host'] === undefined && stepConfig['host'] !== true) {
+			return;
+		}
 		throw new SandboxError(
 			'invalid-argument',
 			`Step "${stepId}" is marked host: true, which runs a script on the wrapper's machine. The relay harness cannot do that; use the exec wrapper (the sandbox.exec worker type), or remove host: true.`
@@ -128,7 +132,9 @@ export class AssignmentRewriter {
 
 	private translateWorkingDirectory(value: string, label: string): string {
 		const posixAbsolute = flavorOf(this.options.platform ?? process.platform) === 'posix' && value.startsWith('/');
-		if (!posixAbsolute && !WINDOWS_ABSOLUTE.test(value) && !UNC.test(value)) return value;
+		if (!posixAbsolute && !WINDOWS_ABSOLUTE.test(value) && !UNC.test(value)) {
+			return value;
+		}
 		return this.options.mounts.toSandboxPath(value, label);
 	}
 }

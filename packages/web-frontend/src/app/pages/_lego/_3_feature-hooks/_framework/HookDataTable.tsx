@@ -148,7 +148,9 @@ export function HookDataTable<T extends { id: string }>({
 				sortBy?: string;
 				sortOrder?: string;
 			} = {};
-			if (q.search) params.search = q.search;
+			if (q.search) {
+				params.search = q.search;
+			}
 			if (paginationFeature) {
 				params.page = q.page;
 				params.pageSize = q.pageSize;
@@ -265,8 +267,11 @@ export function HookDataTable<T extends { id: string }>({
 							visibleColumns={visibleColumns}
 							onToggle={id => {
 								const newSet = new Set(visibleColumns);
-								if (newSet.has(id)) newSet.delete(id);
-								else newSet.add(id);
+								if (newSet.has(id)) {
+									newSet.delete(id);
+								} else {
+									newSet.add(id);
+								}
 								setVisibleColumns(newSet);
 							}}
 							onReset={() => setVisibleColumns(new Set(columns.map(c => c.key as string)))}

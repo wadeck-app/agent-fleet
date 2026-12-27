@@ -412,11 +412,21 @@ export class FlowAnalyzer {
 		score += stepTypes.size * 0.5; // 0.5 point per unique step type
 
 		// Add points for complexity features
-		if (flow.steps.some(s => s.depends && s.depends.length > 1)) score += 1; // Multiple dependencies
-		if (flow.steps.some(s => s.when)) score += 1; // Conditional execution
-		if (flow.steps.some(s => s.onFailure?.goto)) score += 1; // Retry loops
-		if (flow.steps.some(s => s.type === 'subflow')) score += 1; // Subflows
-		if (flow.steps.some(s => s.type === 'user_intervention')) score += 0.5; // User intervention
+		if (flow.steps.some(s => s.depends && s.depends.length > 1)) {
+			score += 1;
+		} // Multiple dependencies
+		if (flow.steps.some(s => s.when)) {
+			score += 1;
+		} // Conditional execution
+		if (flow.steps.some(s => s.onFailure?.goto)) {
+			score += 1;
+		} // Retry loops
+		if (flow.steps.some(s => s.type === 'subflow')) {
+			score += 1;
+		} // Subflows
+		if (flow.steps.some(s => s.type === 'user_intervention')) {
+			score += 0.5;
+		} // User intervention
 
 		// Normalize to 1-10 scale
 		return Math.min(Math.max(Math.round(score), 1), 10);
@@ -486,9 +496,15 @@ export class FlowAnalyzer {
 		score += Math.max(0, 10 - complexityDiff);
 
 		// Feature matching (5 points max)
-		if (target.isolated === candidate.isolated) score += 2;
-		if (target.usesSubflows === candidate.usesSubflows) score += 2;
-		if (target.requiresApproval === candidate.requiresApproval) score += 1;
+		if (target.isolated === candidate.isolated) {
+			score += 2;
+		}
+		if (target.usesSubflows === candidate.usesSubflows) {
+			score += 2;
+		}
+		if (target.requiresApproval === candidate.requiresApproval) {
+			score += 1;
+		}
 
 		return Math.round(score);
 	}
@@ -511,7 +527,9 @@ export class FlowAnalyzer {
 	 * Calculate input signature match (0-1)
 	 */
 	private calculateInputMatch(target: InputSignature[], candidate: InputSignature[]): number {
-		if (target.length === 0) return 1; // No requirements = perfect match
+		if (target.length === 0) {
+			return 1;
+		} // No requirements = perfect match
 
 		let matches = 0;
 		for (const targetInput of target) {

@@ -226,14 +226,18 @@ export function useDualListState<T>({
 
 	// Handle reorder
 	const handleReorder = async (activeId: string, overId: string) => {
-		if (!onReorder) return;
+		if (!onReorder) {
+			return;
+		}
 
 		// Calculate new order optimistically
 		const currentOrder = leftItems.map(item => itemKey(item));
 		const activeIndex = currentOrder.indexOf(activeId);
 		const overIndex = currentOrder.indexOf(overId);
 
-		if (activeIndex === -1 || overIndex === -1) return;
+		if (activeIndex === -1 || overIndex === -1) {
+			return;
+		}
 
 		// Reorder the array
 		const newOrder = [...currentOrder];

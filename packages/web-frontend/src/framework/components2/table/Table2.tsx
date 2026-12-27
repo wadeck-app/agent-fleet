@@ -136,7 +136,9 @@ export function Table2<T>({
 
 	// Handle select all checkbox
 	const handleToggleSelectAll = () => {
-		if (!hasSelection || !onSelectAll) return;
+		if (!hasSelection || !onSelectAll) {
+			return;
+		}
 
 		const currentPageIds = data.map(getItemId);
 		onSelectAll(currentPageIds);

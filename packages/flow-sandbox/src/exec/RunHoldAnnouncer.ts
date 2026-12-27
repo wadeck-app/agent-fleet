@@ -49,10 +49,14 @@ export class RunHoldAnnouncer {
 
 	/** Sends the hold, or its release, if what the daemon knows differs from what the wrapper holds. */
 	sync(): void {
-		if (!this.enabled) return;
+		if (!this.enabled) {
+			return;
+		}
 		const held = this.options.heldRun() ?? null;
 		// Nothing announced yet counts as "released": a daemon starts a connection with no hold, so "nothing held" needs no message.
-		if (held === (this.announced ?? null)) return;
+		if (held === (this.announced ?? null)) {
+			return;
+		}
 		if (held !== null && this.announced !== undefined && this.announced !== null) {
 			this.send(null);
 		}

@@ -3,9 +3,9 @@ import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { AwsCredentialError, type CredentialSource } from '../AwsCredentialExporter';
 import type { Clock } from '../Clock';
 import { describeError } from '../ErrorText';
-import type { RenewingCredentialSource } from '../RenewingCredentialSource';
 import type { ModelTool } from '../ModelTool';
 import type { ProfileAliases } from '../ProfileAliases';
+import type { RenewingCredentialSource } from '../RenewingCredentialSource';
 import type { Scheduler } from '../Scheduler';
 
 export type ReadinessAnswer =
@@ -75,23 +75,33 @@ export class ProfileReadinessCheck {
 	}
 
 	async check(request: { tool?: ModelTool }): Promise<ReadinessAnswer> {
-		if (request.tool === undefined) return { ready: true };
+		if (request.tool === undefined) {
+			return { ready: true };
+		}
 		const alias = this.options.aliases.aliasFor(request.tool);
 		const hostProfile = this.options.aliases.hostProfiles()[alias] as string;
 
 		const validUntil = this.readyUntil.get(hostProfile);
 		if (validUntil !== undefined) {
-			if (this.options.clock.now() < validUntil) return { ready: true };
+			if (this.options.clock.now() < validUntil) {
+				return { ready: true };
+			}
 			this.readyUntil.delete(hostProfile);
 		}
 		const running = this.inFlight.get(hostProfile);
-		if (running !== undefined) return running;
+		if (running !== undefined) {
+			return running;
+		}
 		// A renewal already running or refused (backoff) is answered at once, without asking the AWS CLI again.
 		const renewalAnswer = this.renewalAnswer(hostProfile);
-		if (renewalAnswer !== undefined) return renewalAnswer;
+		if (renewalAnswer !== undefined) {
+			return renewalAnswer;
+		}
 
 		const started = this.resolve(hostProfile).finally(() => {
-			if (this.inFlight.get(hostProfile) === started) this.inFlight.delete(hostProfile);
+			if (this.inFlight.get(hostProfile) === started) {
+				this.inFlight.delete(hostProfile);
+			}
 		});
 		this.inFlight.set(hostProfile, started);
 		return started;
@@ -101,7 +111,9 @@ export class ProfileReadinessCheck {
 		return new Promise<ReadinessAnswer>((resolve, reject) => {
 			let answered = false;
 			const answer = (value: ReadinessAnswer): void => {
-				if (answered) return;
+				if (answered) {
+					return;
+				}
 				answered = true;
 				cancelTimer();
 				this.options.log(`readiness of profile "${hostProfile}": ${value.ready ? 'ready' : value.reason}`);
@@ -114,7 +126,9 @@ export class ProfileReadinessCheck {
 			this.options.credentialSource.export(hostProfile, { timeoutMs: this.timeoutMs }).then(
 				() => {
 					// The credentials are not even bound to a name: only the fact that they resolved matters.
-					if (answered) return;
+					if (answered) {
+						return;
+					}
 					this.readyUntil.set(hostProfile, this.options.clock.now() + ProfileReadinessCheck.CACHE_MS);
 					answer({ ready: true });
 				},
@@ -139,7 +153,9 @@ export class ProfileReadinessCheck {
 	}
 
 	private notReady(hostProfile: string, error: unknown): ReadinessAnswer {
-		if (!(error instanceof AwsCredentialError)) throw error;
+		if (!(error instanceof AwsCredentialError)) {
+			throw error;
+		}
 		switch (error.code) {
 			case 'sso-expired':
 				return this.expired(hostProfile, getBareErrorMessage(error));
@@ -158,7 +174,9 @@ export class ProfileReadinessCheck {
 	/** The exporter says `sso-expired`: without renewer the answer is that; with one, the renewal starts in the background. */
 	private expired(hostProfile: string, exporterMessage: string): ReadinessAnswer {
 		const renewer = this.options.renewer;
-		if (renewer === undefined) return this.refusal(ProfileReadinessCheck.SSO_EXPIRED, exporterMessage);
+		if (renewer === undefined) {
+			return this.refusal(ProfileReadinessCheck.SSO_EXPIRED, exporterMessage);
+		}
 		const renewedAt = this.renewedAt.get(hostProfile);
 		if (renewedAt !== undefined) {
 			const remainingMs = ProfileReadinessCheck.RENEWED_GRACE_MS - (this.options.clock.now() - renewedAt);
@@ -174,12 +192,15 @@ export class ProfileReadinessCheck {
 		// Not awaited: the check keeps its limit. RenewingCredentialSource is single-flight and backs off after a failure.
 		renewer.renew(hostProfile).then(
 			failure => {
-				if (failure === undefined) this.renewedAt.set(hostProfile, this.options.clock.now());
+				if (failure === undefined) {
+					this.renewedAt.set(hostProfile, this.options.clock.now());
+				}
 				this.options.log(
 					`SSO renewal of profile "${hostProfile}": ${failure === undefined ? 'renewed' : 'failed'}`
 				);
 			},
-			(error: unknown) => this.options.log(`SSO renewal of profile "${hostProfile}" crashed: ${describeError(error)}`)
+			(error: unknown) =>
+				this.options.log(`SSO renewal of profile "${hostProfile}" crashed: ${describeError(error)}`)
 		);
 		return this.renewalAnswer(hostProfile) ?? this.renewing(hostProfile);
 	}
@@ -187,7 +208,9 @@ export class ProfileReadinessCheck {
 	/** The answer of a renewal that runs or is in backoff, undefined when the renewer is absent or free. */
 	private renewalAnswer(hostProfile: string): ReadinessAnswer | undefined {
 		const status = this.options.renewer?.status(hostProfile);
-		if (status === undefined) return undefined;
+		if (status === undefined) {
+			return undefined;
+		}
 		switch (status.state) {
 			case 'idle':
 				return undefined;

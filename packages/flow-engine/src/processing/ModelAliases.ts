@@ -56,10 +56,14 @@ const CLAUDE_DEFAULTS: Record<string, { anthropic: string; bedrock: string }> = 
 function resolveClaudeDefault(model: string, env: NodeJS.ProcessEnv): string {
 	const family = model.trim().toLowerCase();
 	const defaults = CLAUDE_DEFAULTS[family];
-	if (defaults === undefined) return model;
+	if (defaults === undefined) {
+		return model;
+	}
 
 	const override = env[`ANTHROPIC_DEFAULT_${family.toUpperCase()}_MODEL`];
-	if (override !== undefined && override.trim() !== '') return model;
+	if (override !== undefined && override.trim() !== '') {
+		return model;
+	}
 
 	const bedrock = env['CLAUDE_CODE_USE_BEDROCK'];
 	const usesBedrock = bedrock !== undefined && bedrock !== '' && bedrock !== '0' && bedrock.toLowerCase() !== 'false';
@@ -78,12 +82,18 @@ export function resolveModelAlias(
 	model: string | undefined,
 	env: NodeJS.ProcessEnv = process.env
 ): string | undefined {
-	if (model === undefined) return undefined;
+	if (model === undefined) {
+		return undefined;
+	}
 
-	if (provider === 'claude') return resolveClaudeDefault(model, env);
+	if (provider === 'claude') {
+		return resolveClaudeDefault(model, env);
+	}
 
 	const table = MODEL_ALIASES[provider];
-	if (table === undefined) return model;
+	if (table === undefined) {
+		return model;
+	}
 
 	return table[model.trim().toLowerCase()] ?? model;
 }
@@ -113,7 +123,9 @@ export function isOpenAiModel(model: string): boolean {
  * `MODEL_ALIASES` above.
  */
 export function checkProviderModelCompatibility(provider: string, model: string | undefined): string | undefined {
-	if (model === undefined) return undefined;
+	if (model === undefined) {
+		return undefined;
+	}
 
 	if (provider === 'codex' && isAnthropicModel(model)) {
 		return `codex does not support Anthropic/Claude models (got '${model}'). codex only runs OpenAI models (gpt-*, o1-*, o3-*, ...).`;

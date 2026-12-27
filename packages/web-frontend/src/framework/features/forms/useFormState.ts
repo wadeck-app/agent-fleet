@@ -53,7 +53,9 @@ export function useFormState<T>({
 	// Merge initialData with defaultData to handle undefined optional fields
 	const mergeWithDefaults = useCallback(
 		(data: T | undefined): T => {
-			if (!data) return defaultData;
+			if (!data) {
+				return defaultData;
+			}
 			// Merge to ensure undefined fields get default values
 			return { ...defaultData, ...data };
 		},

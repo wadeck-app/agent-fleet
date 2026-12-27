@@ -111,10 +111,14 @@ export function useColumnOrder(options: UseColumnOrderOptions): UseColumnOrderRe
 				const overIndex = prev.indexOf(overId);
 
 				// Invalid indices, no-op
-				if (activeIndex === -1 || overIndex === -1) return prev;
+				if (activeIndex === -1 || overIndex === -1) {
+					return prev;
+				}
 
 				// Same position, no-op
-				if (activeIndex === overIndex) return prev;
+				if (activeIndex === overIndex) {
+					return prev;
+				}
 
 				// Create new array with swapped elements
 				const next = [...prev];
@@ -135,10 +139,14 @@ export function useColumnOrder(options: UseColumnOrderOptions): UseColumnOrderRe
 			const currentIndex = prev.indexOf(columnId);
 
 			// Invalid index, no-op
-			if (currentIndex === -1) return prev;
+			if (currentIndex === -1) {
+				return prev;
+			}
 
 			// Same position, no-op
-			if (currentIndex === newIndex) return prev;
+			if (currentIndex === newIndex) {
+				return prev;
+			}
 
 			// Clamp newIndex to valid range
 			const clampedIndex = Math.max(0, Math.min(newIndex, prev.length - 1));
@@ -176,7 +184,9 @@ export function useColumnOrder(options: UseColumnOrderOptions): UseColumnOrderRe
 	 * Check if current order differs from default
 	 */
 	const isModified = useCallback((): boolean => {
-		if (columnOrder.length !== defaultOrder.length) return true;
+		if (columnOrder.length !== defaultOrder.length) {
+			return true;
+		}
 
 		return columnOrder.some((id, index) => id !== defaultOrder[index]);
 	}, [columnOrder, defaultOrder]);
@@ -190,7 +200,9 @@ export function useColumnOrder(options: UseColumnOrderOptions): UseColumnOrderRe
 			const defaultIndex = defaultOrder.indexOf(columnId);
 
 			// Column not found in either array
-			if (currentIndex === -1 || defaultIndex === -1) return false;
+			if (currentIndex === -1 || defaultIndex === -1) {
+				return false;
+			}
 
 			// Compare positions
 			return currentIndex !== defaultIndex;

@@ -59,7 +59,9 @@ export function MarkdownField({
 	// (already a project dependency -- see TicketCommentsSection.tsx for usage pattern).
 	// No DOMPurify needed: ReactMarkdown renders via React components, never innerHTML.
 	const renderMarkdownPreview = (text: string): string => {
-		if (!text) return '';
+		if (!text) {
+			return '';
+		}
 
 		return text
 			.replace(/^### (.*$)/gim, '<h3 class="text-lg font-semibold mt-4 mb-2">$1</h3>')

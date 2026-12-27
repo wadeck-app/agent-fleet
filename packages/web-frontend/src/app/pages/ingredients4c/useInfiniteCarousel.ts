@@ -181,7 +181,9 @@ export function useInfiniteCarousel<T>({
 				const result = await fetchFn(query);
 
 				// Only update state if still mounted
-				if (!isMounted.current) return;
+				if (!isMounted.current) {
+					return;
+				}
 
 				// Accumulate data
 				if (isInitial) {
@@ -201,7 +203,9 @@ export function useInfiniteCarousel<T>({
 					setTotalItems(0);
 				}
 			} catch (err) {
-				if (!isMounted.current) return;
+				if (!isMounted.current) {
+					return;
+				}
 
 				setError(getErrorMessage(err));
 				// Remove from loaded pages so user can retry
@@ -220,7 +224,9 @@ export function useInfiniteCarousel<T>({
 	 * Load next page
 	 */
 	const loadNextPage = useCallback(async () => {
-		if (!hasMore || isLoadingMore) return;
+		if (!hasMore || isLoadingMore) {
+			return;
+		}
 
 		const nextPage = currentPage + 1;
 		await loadPage(nextPage, false);
@@ -250,7 +256,9 @@ export function useInfiniteCarousel<T>({
 	 * Scroll detection - load next page when approaching end
 	 */
 	useEffect(() => {
-		if (!emblaApi || !hasMore || isLoadingMore) return;
+		if (!emblaApi || !hasMore || isLoadingMore) {
+			return;
+		}
 
 		const onScroll = () => {
 			const scrollProgress = emblaApi.scrollProgress();

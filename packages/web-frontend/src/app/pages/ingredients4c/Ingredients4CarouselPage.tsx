@@ -143,7 +143,9 @@ export function Ingredients4CarouselPage() {
 				clearQuery: () => setSearchQuery(''),
 			},
 			fillQuery: q => {
-				if (trimmedQuery) q.search = trimmedQuery;
+				if (trimmedQuery) {
+					q.search = trimmedQuery;
+				}
 			},
 		};
 	}, [searchQuery, debouncedSearchQuery]);
@@ -280,7 +282,9 @@ export function Ingredients4CarouselPage() {
 	};
 
 	const handleBulkDelete = async () => {
-		if (selection.fstate.isEmpty) return;
+		if (selection.fstate.isEmpty) {
+			return;
+		}
 		bulkDelete.actions.openDialog();
 	};
 

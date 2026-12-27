@@ -30,10 +30,14 @@ export class SandboxCapacity {
 	/** Reserves a slot for `name` (idempotent) or throws `capacity-exceeded`. */
 	acquire(name: string): Promise<void> {
 		return this.queue.run(async () => {
-			if (this.reserved.has(name)) return;
+			if (this.reserved.has(name)) {
+				return;
+			}
 			const running = new Set<string>(this.reserved);
 			for (const info of await this.runtime.list()) {
-				if (RunSandboxName.parse(info.name) !== undefined && info.status !== 'stopped') running.add(info.name);
+				if (RunSandboxName.parse(info.name) !== undefined && info.status !== 'stopped') {
+					running.add(info.name);
+				}
 			}
 			running.delete(name);
 			if (running.size >= this.maxConcurrentSandboxes) {

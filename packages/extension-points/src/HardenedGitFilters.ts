@@ -1,5 +1,4 @@
 import { execFile } from 'node:child_process';
-
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { hardenedGit } from './HardenedGit.js';
@@ -15,7 +14,13 @@ import { hardenedGit } from './HardenedGit.js';
  */
 
 /** Pure configuration read (executes nothing). `-z` output: `scope NUL key [LF value] NUL` per entry. */
-export const FILTER_DRIVER_LISTING_ARGS: readonly string[] = ['config', '--show-scope', '--get-regexp', '-z', '^filter\\.'];
+export const FILTER_DRIVER_LISTING_ARGS: readonly string[] = [
+	'config',
+	'--show-scope',
+	'--get-regexp',
+	'-z',
+	'^filter\\.',
+];
 
 const UNTRUSTED_SCOPES: ReadonlySet<string> = new Set(['local', 'worktree', 'command']);
 
@@ -35,7 +40,9 @@ export function parseUntrustedFilterDriverNames(output: string): string[] {
 	const names = new Set<string>();
 	const tokens = output === '' ? [] : output.split('\0');
 	// Every entry ends with a NUL, so the last token is empty; the others alternate scope, `key[LF value]`.
-	if (tokens.length > 0) tokens.pop();
+	if (tokens.length > 0) {
+		tokens.pop();
+	}
 	if (tokens.length % 2 !== 0) {
 		throw new FilterDriverListingError(
 			'Unexpected output of "git config --show-scope -z" (a scope or a key is missing). Update git (2.26 or later is required) and retry.'
@@ -48,8 +55,12 @@ export function parseUntrustedFilterDriverNames(output: string): string[] {
 		const key = newline === -1 ? entry : entry.slice(0, newline);
 		// A key `filter.<var>` without a name is not a driver: git never reads it.
 		const match = /^filter\.(.+)\.([^.]+)$/s.exec(key);
-		if (match === null) continue;
-		if (!UNTRUSTED_SCOPES.has(scope)) continue;
+		if (match === null) {
+			continue;
+		}
+		if (!UNTRUSTED_SCOPES.has(scope)) {
+			continue;
+		}
 		const name = match[1];
 		if (name.includes('=')) {
 			throw new FilterDriverListingError(
@@ -80,9 +91,13 @@ export type FilterListingExec = (args: string[], options: { cwd: string; env: No
 const defaultExec: FilterListingExec = (args, { cwd, env }) =>
 	new Promise((resolve, reject) => {
 		execFile('git', args, { cwd, env, windowsHide: true, timeout: 15_000 }, (error, stdout) => {
-			if (error === null) resolve(stdout);
-			else if ((error as { code?: unknown }).code === 1) resolve(stdout);
-			else reject(error);
+			if (error === null) {
+				resolve(stdout);
+			} else if ((error as { code?: unknown }).code === 1) {
+				resolve(stdout);
+			} else {
+				reject(error);
+			}
 		});
 	});
 

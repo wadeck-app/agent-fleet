@@ -220,13 +220,21 @@ export function useInterventionFilters(options?: UseInterventionFiltersOptions):
 	// Fill query function for Data2 integration
 	const fillQuery = useCallback<QueryFiller>(
 		query => {
-			if (status) query.status = status;
-			if (type) query.type = type;
-			if (blocking !== undefined) query.blocking = blocking;
+			if (status) {
+				query.status = status;
+			}
+			if (type) {
+				query.type = type;
+			}
+			if (blocking !== undefined) {
+				query.blocking = blocking;
+			}
 
 			// Only send trimmed values to backend
 			const trimmedTaskId = localTaskId.trim();
-			if (trimmedTaskId) query.taskId = trimmedTaskId;
+			if (trimmedTaskId) {
+				query.taskId = trimmedTaskId;
+			}
 		},
 		[status, type, blocking, localTaskId]
 	);

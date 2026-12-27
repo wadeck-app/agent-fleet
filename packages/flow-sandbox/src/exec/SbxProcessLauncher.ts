@@ -1,6 +1,6 @@
 import type { ProcessLauncher, ProcessSignal } from 'flow-engine';
-import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';
@@ -127,7 +127,9 @@ export class SbxProcessLauncher implements ProcessLauncher {
 	}
 
 	signalProcesses(pids: readonly number[], signal: ProcessSignal): void {
-		if (pids.length === 0) return;
+		if (pids.length === 0) {
+			return;
+		}
 		throw new SandboxError(
 			'invalid-argument',
 			`signalProcesses(${pids.join(',')}, ${signal}) is not supported by the sandbox launcher: processes in the VM cannot be signalled by a host pid. Stop the sandbox instead (killTree).`
@@ -140,9 +142,13 @@ export class SbxProcessLauncher implements ProcessLauncher {
 
 	async killTreeAndWait(child: ChildProcess): Promise<void> {
 		const pid = child.pid;
-		if (pid === undefined) return;
+		if (pid === undefined) {
+			return;
+		}
 		const entry = this.active.get(pid);
-		if (entry === undefined) return;
+		if (entry === undefined) {
+			return;
+		}
 		try {
 			await this.terminate(pid, 'SIGKILL');
 		} catch (error) {
@@ -166,7 +172,9 @@ export class SbxProcessLauncher implements ProcessLauncher {
 		options: SpawnOptions
 	): Promise<void> {
 		const entry = this.active.get(pid);
-		if (entry === undefined) throw new Error(`SbxProcessLauncher: pid ${pid} is not registered`);
+		if (entry === undefined) {
+			throw new Error(`SbxProcessLauncher: pid ${pid} is not registered`);
+		}
 		const { sandbox, runtime, log } = this.options;
 		const closers: Array<() => Promise<void>> = [];
 		// Milliseconds spent before the program starts and in it, for the benchmark (logged once per process).
@@ -237,15 +245,22 @@ export class SbxProcessLauncher implements ProcessLauncher {
 				})}`
 			);
 		}
-		if ('failure' in outcome) await child.fail(outcome.failure);
-		else await child.finish(outcome.exit);
+		if ('failure' in outcome) {
+			await child.fail(outcome.failure);
+		} else {
+			await child.finish(outcome.exit);
+		}
 	}
 
 	/** Ends the process by stopping the sandbox, then aborts the host side. Idempotent per process. */
 	private terminate(pid: number, signal: ProcessSignal): Promise<void> {
 		const entry = this.active.get(pid);
-		if (entry === undefined || entry.child.isFinished) return Promise.resolve();
-		if (entry.termination !== undefined) return entry.termination;
+		if (entry === undefined || entry.child.isFinished) {
+			return Promise.resolve();
+		}
+		if (entry.termination !== undefined) {
+			return entry.termination;
+		}
 		entry.requestedSignal = signal;
 		entry.child.killed = true;
 		const { sandbox, log } = this.options;
@@ -268,7 +283,9 @@ export class SbxProcessLauncher implements ProcessLauncher {
 	}
 
 	private requireOwnPid(pid: number, operation: string): number {
-		if (pid >= FIRST_SYNTHETIC_PID) return pid;
+		if (pid >= FIRST_SYNTHETIC_PID) {
+			return pid;
+		}
 		throw new SandboxError(
 			'invalid-argument',
 			`${operation}(${pid}): this pid is not a sandbox process of this launcher (sandbox pids start at ${FIRST_SYNTHETIC_PID}). The sandbox launcher never signals host processes.`
@@ -277,7 +294,9 @@ export class SbxProcessLauncher implements ProcessLauncher {
 
 	private cwdOf(options: SpawnOptions): string | undefined {
 		const { cwd } = options;
-		if (cwd === undefined) return undefined;
+		if (cwd === undefined) {
+			return undefined;
+		}
 		if (typeof cwd !== 'string') {
 			throw new SandboxError(
 				'invalid-argument',
@@ -292,7 +311,9 @@ export class SbxProcessLauncher implements ProcessLauncher {
 		const entries = typeof stdio === 'string' ? [stdio, stdio, stdio] : [...stdio];
 		const mode = (index: number): 'pipe' | 'ignore' => {
 			const entry = entries[index] ?? 'pipe';
-			if (entry === 'pipe' || entry === 'ignore') return entry;
+			if (entry === 'pipe' || entry === 'ignore') {
+				return entry;
+			}
 			throw new SandboxError(
 				'invalid-argument',
 				`Cannot run "${command}" in a sandbox with stdio[${index}] = ${JSON.stringify(String(entry))}: only "pipe" and "ignore" are supported (an interactive terminal cannot reach a VM; route interactive steps to a worker without the "sandbox" label).`

@@ -20,7 +20,9 @@ export function FlowInputDefinitionsField({ inputs, onChange }: FlowInputDefinit
 	const inputEntries = Object.entries(inputs);
 
 	const handleAddInput = () => {
-		if (!newInputName.trim()) return;
+		if (!newInputName.trim()) {
+			return;
+		}
 
 		// Check for duplicate names
 		if (inputs[newInputName]) {

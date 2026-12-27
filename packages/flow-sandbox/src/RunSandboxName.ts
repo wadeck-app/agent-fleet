@@ -49,13 +49,19 @@ export class RunSandboxName {
 
 	/** The wrapper and execution ids of a name this plugin could have created, or undefined for any other name. */
 	static parse(name: string): RunSandboxIdentity | undefined {
-		if (name.length > SANDBOX_NAME_MAX_LENGTH || !name.startsWith(SANDBOX_NAME_PREFIX)) return undefined;
+		if (name.length > SANDBOX_NAME_MAX_LENGTH || !name.startsWith(SANDBOX_NAME_PREFIX)) {
+			return undefined;
+		}
 		const rest = name.slice(SANDBOX_NAME_PREFIX.length);
 		const separator = rest.indexOf('-');
-		if (separator < 1) return undefined;
+		if (separator < 1) {
+			return undefined;
+		}
 		const wrapperId = rest.slice(0, separator);
 		const executionId = rest.slice(separator + 1);
-		if (!WRAPPER_ID.test(wrapperId) || !EXECUTION_ID.test(executionId)) return undefined;
+		if (!WRAPPER_ID.test(wrapperId) || !EXECUTION_ID.test(executionId)) {
+			return undefined;
+		}
 		return { wrapperId, executionId };
 	}
 }

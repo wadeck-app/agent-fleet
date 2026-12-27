@@ -14,7 +14,9 @@ export function useFlowPreview(
 	edges: FlowEdge[]
 ): FlowDefinition | null {
 	return useMemo(() => {
-		if (!baseFlow) return null;
+		if (!baseFlow) {
+			return null;
+		}
 		return reactFlowToFlowDefinition(baseFlow, nodes, edges);
 	}, [baseFlow, nodes, edges]);
 }

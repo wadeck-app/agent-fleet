@@ -80,7 +80,9 @@ export function FlowEditorRightPanel({
 
 	// Handle export
 	const handleExport = (version: 'original' | 'preview') => {
-		if (!flowDefinition) return;
+		if (!flowDefinition) {
+			return;
+		}
 
 		let content: string;
 		let filename: string;

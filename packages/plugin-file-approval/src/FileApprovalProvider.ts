@@ -73,7 +73,9 @@ export function resolveApprovalDir(dir?: string): string {
  * otherwise, which is the hardest kind of configuration bug to see.
  */
 export function parseFileApprovalOptions(raw: unknown): FileApprovalOptions {
-	if (raw === undefined || raw === null) return {};
+	if (raw === undefined || raw === null) {
+		return {};
+	}
 	if (typeof raw !== 'object' || Array.isArray(raw)) {
 		throw new Error(`[file-approval] options must be an object, found ${describeFound(raw)}`);
 	}

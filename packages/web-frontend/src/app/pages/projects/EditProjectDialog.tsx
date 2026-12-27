@@ -108,7 +108,9 @@ export function EditProjectDialog({ project, open, onOpenChange, onSuccess }: Ed
 			'Must be a valid URL': 'gitRepositoryUrl',
 		},
 		onSubmit: async data => {
-			if (!project) return;
+			if (!project) {
+				return;
+			}
 
 			const updateProjectData: UpdateProject = {
 				name: data.name.trim(),

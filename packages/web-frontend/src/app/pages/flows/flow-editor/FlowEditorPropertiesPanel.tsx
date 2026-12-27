@@ -90,11 +90,17 @@ export function FlowEditorPropertiesPanel({
 
 	// Sync env items back to step data (only when items change, not on mount)
 	useEffect(() => {
-		if (!selectedNode || !step) return;
+		if (!selectedNode || !step) {
+			return;
+		}
 		// Only sync for script steps
-		if (step.type !== 'script') return;
+		if (step.type !== 'script') {
+			return;
+		}
 		// Skip syncing in readOnly mode
-		if (readOnly) return;
+		if (readOnly) {
+			return;
+		}
 
 		const envObj = Object.fromEntries(
 			envItems.fstate.items.filter(item => item.key.trim()).map(item => [item.key, item.value])
@@ -112,9 +118,13 @@ export function FlowEditorPropertiesPanel({
 
 	// Sync output items back to step data (only when items change, not on mount)
 	useEffect(() => {
-		if (!selectedNode || !step) return;
+		if (!selectedNode || !step) {
+			return;
+		}
 		// Skip syncing in readOnly mode
-		if (readOnly) return;
+		if (readOnly) {
+			return;
+		}
 
 		const outputObj = Object.fromEntries(
 			outputItems.fstate.items

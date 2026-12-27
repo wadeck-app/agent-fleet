@@ -87,7 +87,9 @@ export function TicketDetailLayoutF({ ticket, ticketId, onUpdate, onRefresh }: T
 	// Auto-scroll to bottom on new messages only if user was at bottom before the new message
 	useEffect(() => {
 		const el = scrollContainerRef.current;
-		if (!el) return;
+		if (!el) {
+			return;
+		}
 		if (wasAtBottomRef.current) {
 			el.scrollTop = el.scrollHeight;
 		}
@@ -96,10 +98,14 @@ export function TicketDetailLayoutF({ ticket, ticketId, onUpdate, onRefresh }: T
 	// Scroll to and highlight comment from URL hash
 	useEffect(() => {
 		const hash = window.location.hash;
-		if (!hash.startsWith('#comment-')) return;
+		if (!hash.startsWith('#comment-')) {
+			return;
+		}
 		const targetId = hash.slice('#comment-'.length);
 		const el = document.getElementById(`comment-${targetId}`);
-		if (!el) return;
+		if (!el) {
+			return;
+		}
 		el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 		el.classList.add('ring-2', 'ring-primary', 'ring-offset-2');
 		setTimeout(() => el.classList.remove('ring-2', 'ring-primary', 'ring-offset-2'), 3000);
@@ -137,7 +143,9 @@ export function TicketDetailLayoutF({ ticket, ticketId, onUpdate, onRefresh }: T
 	};
 
 	const handleSaveChanges = async () => {
-		if (Object.keys(dirtyFields).length === 0 || saving) return;
+		if (Object.keys(dirtyFields).length === 0 || saving) {
+			return;
+		}
 
 		setSaving(true);
 		try {
@@ -159,7 +167,9 @@ export function TicketDetailLayoutF({ ticket, ticketId, onUpdate, onRefresh }: T
 	const hasDirtyFields = Object.keys(dirtyFields).length > 0;
 
 	const handleSendReply = async () => {
-		if (!replyContent.trim() || sending) return;
+		if (!replyContent.trim() || sending) {
+			return;
+		}
 
 		// User sends -> always scroll to bottom when their message appears
 		wasAtBottomRef.current = true;

@@ -77,7 +77,9 @@ export class WorkerRegistry {
 	get idleCount(): number {
 		let count = 0;
 		for (const worker of this.workers.values()) {
-			if (worker.state === 'idle') count++;
+			if (worker.state === 'idle') {
+				count++;
+			}
 		}
 		return count;
 	}
@@ -119,7 +121,9 @@ export class WorkerRegistry {
 	/** Records (or, with null, ends) the hold of a registered worker. @returns false when the worker is not registered. */
 	setHold(ws: WebSocket, executionId: string | null): boolean {
 		const worker = this.workers.get(ws);
-		if (worker === undefined) return false;
+		if (worker === undefined) {
+			return false;
+		}
 		if (executionId === null) {
 			delete worker.heldBy;
 		} else {
@@ -154,7 +158,9 @@ export class WorkerRegistry {
 	countForSource(sourceId: string): number {
 		let count = 0;
 		for (const worker of this.workers.values()) {
-			if (worker.sourceId === sourceId) count++;
+			if (worker.sourceId === sourceId) {
+				count++;
+			}
 		}
 		return count;
 	}
@@ -203,8 +209,12 @@ export class WorkerRegistry {
 		}
 
 		for (const worker of this.workers.values()) {
-			if (worker.workerId !== workerId) continue;
-			if (updates.labels !== undefined) worker.labels = updates.labels;
+			if (worker.workerId !== workerId) {
+				continue;
+			}
+			if (updates.labels !== undefined) {
+				worker.labels = updates.labels;
+			}
 			// violations-suppress: ts/no-unsafe-type-cast validated above against VALID_SHELLS, which lists exactly 'bash' | 'cmd' | 'pwsh'
 			if (updates.shellCapabilities !== undefined) {
 				worker.shellCapabilities = updates.shellCapabilities as ('bash' | 'cmd' | 'pwsh')[];
@@ -242,7 +252,9 @@ export class WorkerRegistry {
 	listIdle(): { ws: WebSocket; worker: RegisteredWorker }[] {
 		const idle: { ws: WebSocket; worker: RegisteredWorker }[] = [];
 		for (const [ws, worker] of this.workers) {
-			if (worker.state === 'idle') idle.push({ ws, worker });
+			if (worker.state === 'idle') {
+				idle.push({ ws, worker });
+			}
 		}
 		return idle;
 	}
@@ -257,13 +269,17 @@ export class WorkerRegistry {
 
 	hasBusyWorkers(): boolean {
 		for (const worker of this.workers.values()) {
-			if (worker.state === 'busy') return true;
+			if (worker.state === 'busy') {
+				return true;
+			}
 		}
 		return false;
 	}
 
 	send(ws: WebSocket, message: DaemonToWorker): boolean {
-		if (ws.readyState !== ws.OPEN) return false;
+		if (ws.readyState !== ws.OPEN) {
+			return false;
+		}
 		ws.send(JSON.stringify(message));
 		return true;
 	}
@@ -280,7 +296,9 @@ export class WorkerRegistry {
 	 */
 	broadcastToEphemeral(message: DaemonToWorker): void {
 		for (const [ws, worker] of this.workers) {
-			if (worker.ephemeral) this.send(ws, message);
+			if (worker.ephemeral) {
+				this.send(ws, message);
+			}
 		}
 	}
 
@@ -319,7 +337,9 @@ export class WorkerRegistry {
 	 */
 	disconnectExternal(): void {
 		for (const [ws, worker] of this.workers) {
-			if (!worker.ephemeral) ws.close();
+			if (!worker.ephemeral) {
+				ws.close();
+			}
 		}
 	}
 
@@ -341,7 +361,9 @@ export class WorkerRegistry {
 	 */
 	private setState(ws: WebSocket, state: WorkerState): void {
 		const worker = this.workers.get(ws);
-		if (worker === undefined) return;
+		if (worker === undefined) {
+			return;
+		}
 		worker.state = state;
 	}
 }

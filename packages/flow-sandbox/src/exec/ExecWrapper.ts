@@ -180,13 +180,17 @@ export class ExecWrapper {
 
 	/** Stops everything the wrapper holds. The sandbox is stopped, never removed. Idempotent. */
 	async shutdown(reason: string): Promise<void> {
-		if (this.finished) return;
+		if (this.finished) {
+			return;
+		}
 		this.finished = true;
 		const { log, lifecycle } = this.dependencies;
 		log.info(`exec wrapper shutting down: ${reason}`);
 		const held = lifecycle.current();
 		try {
-			if (held !== undefined) await lifecycle.endRun(held.executionId, 'daemon_stopping');
+			if (held !== undefined) {
+				await lifecycle.endRun(held.executionId, 'daemon_stopping');
+			}
 			await lifecycle.shutdown();
 		} catch (error) {
 			log.warn(`could not stop the sandbox cleanly: ${describeError(error)}`);
@@ -257,11 +261,15 @@ export class ExecWrapper {
 
 	/** The sandbox of the run is gone: its prepared credentials and mounts are not needed any more. */
 	private async forgetRun(executionId: string, sandbox: string | undefined): Promise<void> {
-		if (this.mounts?.executionId === executionId) this.mounts = undefined;
+		if (this.mounts?.executionId === executionId) {
+			this.mounts = undefined;
+		}
 		// Only called after a successful removal (ExecRunEnd): the release goes out before the run_end_ack.
 		this.runHold.sync();
 		const prepared = this.prepared;
-		if (prepared === undefined || prepared.sandbox !== sandbox) return;
+		if (prepared === undefined || prepared.sandbox !== sandbox) {
+			return;
+		}
 		this.prepared = undefined;
 		await prepared.value.detach();
 	}
@@ -269,7 +277,9 @@ export class ExecWrapper {
 	private async handleDaemonClosed(code: number, reason: string): Promise<void> {
 		this.dependencies.workerLogs.detach();
 		this.runHold.disable();
-		if (this.finished) return;
+		if (this.finished) {
+			return;
+		}
 		this.dependencies.log.warn(
 			`the connection to the flow daemon closed (code ${code}${reason === '' ? '' : `, ${reason}`}). The run, if any, is interrupted; its sandbox is stopped and kept (leftover list).`
 		);
@@ -291,7 +301,9 @@ export class ExecWrapper {
 		try {
 			// Before anything is created: a step routed here without asking for a guarantee of this worker is not run.
 			const refusal = this.dependencies.requireGuarantees ? RequiresGuard.refusal(raw['requires']) : undefined;
-			if (refusal !== undefined) throw new SandboxError('invalid-argument', refusal);
+			if (refusal !== undefined) {
+				throw new SandboxError('invalid-argument', refusal);
+			}
 			const tool = ExecAssignment.checkedToolOf(
 				isJsonObject(raw['stepConfig']) ? raw['stepConfig'] : {},
 				ids.stepId
@@ -319,7 +331,9 @@ export class ExecWrapper {
 			await lifecycle.runStep({ executionId: ids.executionId, mounts }, async ({ sandbox }) => {
 				timings.sandboxReady = now();
 				const preparedSandbox = await this.ensurePrepared(sandbox, mounts, tool);
-				if (tool !== undefined) await preparedSandbox.ensureTool(tool);
+				if (tool !== undefined) {
+					await preparedSandbox.ensureTool(tool);
+				}
 				const assignment = new ExecAssignment({
 					mounts,
 					log,
@@ -436,9 +450,12 @@ export class ExecWrapper {
 			typeof value === 'string' && value.startsWith('\\') && !value.startsWith('\\\\')
 				? value.replaceAll('\\', '/')
 				: value;
-		if (normalised['session_file'] !== undefined) normalised['session_file'] = fix(normalised['session_file']);
-		if (Array.isArray(normalised['files_written']))
+		if (normalised['session_file'] !== undefined) {
+			normalised['session_file'] = fix(normalised['session_file']);
+		}
+		if (Array.isArray(normalised['files_written'])) {
 			normalised['files_written'] = normalised['files_written'].map(fix);
+		}
 		return normalised;
 	}
 
@@ -454,8 +471,12 @@ export class ExecWrapper {
 			return 'dropped';
 		}
 		const decision = this.guard.handle(JSON.stringify(fitted));
-		if (decision.action !== 'forward') return 'dropped';
-		if (!this.reporter.send(decision.message, this.declared)) return 'dropped';
+		if (decision.action !== 'forward') {
+			return 'dropped';
+		}
+		if (!this.reporter.send(decision.message, this.declared)) {
+			return 'dropped';
+		}
 		return decision.terminal ? 'terminal' : 'sent';
 	}
 
@@ -464,7 +485,9 @@ export class ExecWrapper {
 		if (!isNonEmptyString(raw['assignmentId']) || !isNonEmptyString(raw['stepId']) || !isJsonObject(context)) {
 			return undefined;
 		}
-		if (!isNonEmptyString(context['executionId'])) return undefined;
+		if (!isNonEmptyString(context['executionId'])) {
+			return undefined;
+		}
 		return { assignmentId: raw['assignmentId'], stepId: raw['stepId'], executionId: context['executionId'] };
 	}
 
@@ -490,7 +513,9 @@ export class ExecWrapper {
 				`"host" must be true or absent in the step (found ${JSON.stringify(inStep)}); the step is not run.`
 			);
 		}
-		if (top === undefined && inStep !== true) return 'sandbox';
+		if (top === undefined && inStep !== true) {
+			return 'sandbox';
+		}
 		if (top !== inStep) {
 			throw new SandboxError(
 				'invalid-argument',
@@ -547,7 +572,9 @@ export class ExecWrapper {
 
 	/** The mounts of a run are fixed when its sandbox is created: every step of the run must agree on the read-only requirement. */
 	private requireSameMode(mounts: RunMounts, stepId: string, wantsReadOnly: boolean): void {
-		if (mounts.readOnlyWorkspace === wantsReadOnly) return;
+		if (mounts.readOnlyWorkspace === wantsReadOnly) {
+			return;
+		}
 		throw new SandboxError(
 			'invalid-argument',
 			wantsReadOnly
@@ -561,7 +588,9 @@ export class ExecWrapper {
 		mounts: RunMounts,
 		tool: ModelTool | undefined
 	): Promise<ExecPreparedSandbox> {
-		if (this.prepared?.sandbox === sandbox) return this.prepared.value;
+		if (this.prepared?.sandbox === sandbox) {
+			return this.prepared.value;
+		}
 		const value = await this.dependencies.preparer.prepare(sandbox, mounts, tool);
 		this.prepared = { sandbox, value };
 		return value;

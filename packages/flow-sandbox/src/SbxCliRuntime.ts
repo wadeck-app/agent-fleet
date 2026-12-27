@@ -1,5 +1,4 @@
 import * as os from 'node:os';
-
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { HostEnvironment } from './HostEnvironment';
@@ -126,8 +125,12 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 			'-m',
 			request.memory.toLowerCase(),
 		];
-		if (request.image !== undefined) args.push('-t', request.image);
-		if (request.pull !== undefined) args.push('--pull', request.pull);
+		if (request.image !== undefined) {
+			args.push('-t', request.image);
+		}
+		if (request.pull !== undefined) {
+			args.push('--pull', request.pull);
+		}
 		args.push(request.agent);
 		for (const mount of request.mounts) {
 			const native = this.paths.toNative(mount.hostPath, 'Mount path');
@@ -136,7 +139,9 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 		try {
 			await this.runChecked(args, this.createTimeoutMs, request.name);
 		} catch (error) {
-			if (!(error instanceof SandboxError) || !MOUNT_POLICY_DENIED.test(error.stderr ?? '')) throw error;
+			if (!(error instanceof SandboxError) || !MOUNT_POLICY_DENIED.test(error.stderr ?? '')) {
+				throw error;
+			}
 			await this.recoverFromStaleDaemon(args, request.name, error);
 		}
 		await this.absorbFirstBashBanner(request.name);
@@ -149,7 +154,11 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 	 * daemon is restarted ONCE and the create is retried ONCE; a second refusal is reported with what was seen and done.
 	 * A restart stops the running sandboxes: it is refused (and said so) while any other sandbox is running.
 	 */
-	private async recoverFromStaleDaemon(args: readonly string[], sandbox: string, denied: SandboxError): Promise<void> {
+	private async recoverFromStaleDaemon(
+		args: readonly string[],
+		sandbox: string,
+		denied: SandboxError
+	): Promise<void> {
 		const firstLine = (denied.stderr ?? '').split('\n').find(line => line.startsWith('error:')) ?? denied.message;
 		const running = (await this.list()).filter(info => info.status === 'running' && info.name !== sandbox);
 		if (running.length > 0) {
@@ -168,7 +177,9 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 		try {
 			await this.runChecked(args, this.createTimeoutMs, sandbox);
 		} catch (error) {
-			if (!(error instanceof SandboxError) || !MOUNT_POLICY_DENIED.test(error.stderr ?? '')) throw error;
+			if (!(error instanceof SandboxError) || !MOUNT_POLICY_DENIED.test(error.stderr ?? '')) {
+				throw error;
+			}
 			throw new SandboxError(
 				'command-failed',
 				`sbx refused the mounts of "${sandbox}" (${firstLine}); the sbx daemon was restarted ("sbx daemon restart") and the create retried once: sbx refused again (${(error.stderr ?? '').split('\n').find(line => line.startsWith('error:')) ?? getBareErrorMessage(error)}). ` +
@@ -214,9 +225,15 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 				: undefined;
 		try {
 			const args = ['exec'];
-			if (request.stdin !== undefined) args.push('-i');
-			if (envFile !== undefined) args.push('--env-file', this.paths.toNative(envFile.filePath, 'Env file path'));
-			if (request.cwd !== undefined) args.push('-w', request.cwd);
+			if (request.stdin !== undefined) {
+				args.push('-i');
+			}
+			if (envFile !== undefined) {
+				args.push('--env-file', this.paths.toNative(envFile.filePath, 'Env file path'));
+			}
+			if (request.cwd !== undefined) {
+				args.push('-w', request.cwd);
+			}
 			args.push(request.sandbox, '--', ...request.command);
 
 			// `sbx exec` announces on stderr that it started a stopped sandbox (fixture exec-after-stop): not the command's output.
@@ -351,7 +368,9 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 		const build = (header: string | undefined): string[] => {
 			const args = ['secret', 'set-custom', '--sandbox', request.sandbox];
 			for (const host of request.hosts) args.push('--host', host);
-			if (header !== undefined) args.push('--header', header);
+			if (header !== undefined) {
+				args.push('--header', header);
+			}
 			args.push('--env', request.envVar, '--placeholder', request.placeholder, '--command', request.valueCommand);
 			return args;
 		};
@@ -370,8 +389,11 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 			// An older sbx (0.51.0, observed) refuses --header for a local secret and replaces the placeholder everywhere; the second failure, if any, is thrown as usual.
 			const notice =
 				'sbx does not accept --header for a local secret (older sbx): registered without it; the placeholder is replaced wherever the sandbox sends it';
-			if (this.options.log !== undefined) this.options.log.info(notice);
-			else console.error(`info: ${notice}`);
+			if (this.options.log !== undefined) {
+				this.options.log.info(notice);
+			} else {
+				console.error(`info: ${notice}`);
+			}
 			await this.runChecked(build(undefined), this.commandTimeoutMs, request.sandbox, undefined, binary =>
 				this.logSetCustomSpawn(request.sandbox, binary, build(undefined))
 			);
@@ -384,14 +406,19 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 	 */
 	private logSetCustomSpawn(sandbox: string, binary: SbxBinary, args: readonly string[]): void {
 		const log = this.options.log;
-		if (log === undefined) return;
+		if (log === undefined) {
+			return;
+		}
 		const names = Object.keys(this.env).sort();
 		const values: string[] = SPAWN_LOG_VALUE_VARIABLES.map(name => {
 			const value = this.env[name];
 			return `${name}=${value === undefined ? '<unset>' : JSON.stringify(value)}`;
 		});
 		values.push(`PATH_length=${this.env['PATH']?.length ?? this.env['Path']?.length ?? '<unset>'}`);
-		for (const name of names) if (name.startsWith('SBX_')) values.push(`${name}=<set>`);
+		for (const name of names)
+			if (name.startsWith('SBX_')) {
+				values.push(`${name}=<set>`);
+			}
 		// SbxProcess sets no cwd (the child inherits ours) and ignores stdin when the request has none.
 		log.info(
 			`sbx secret set-custom spawn: sandbox=${sandbox} binary=${binary.command} argv=${JSON.stringify([...binary.prefixArgs, ...args])} ` +
@@ -518,7 +545,9 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 	}
 
 	private throwIfFailed(args: readonly string[], result: SbxProcessResult, sandbox?: string): void {
-		if (result.exitCode === 0) return;
+		if (result.exitCode === 0) {
+			return;
+		}
 		const stderr = result.stderr.trim();
 		// These commands are sbx's own, never a program inside the sandbox, so its error text is trustworthy.
 		if (sandbox !== undefined && this.isSandboxNotFound(result, sandbox)) {

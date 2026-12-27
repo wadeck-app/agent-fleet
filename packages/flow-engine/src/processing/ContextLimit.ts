@@ -124,7 +124,9 @@ export function haikuContextLimitWarning(params: {
 	processEnv?: NodeJS.ProcessEnv;
 }): string | undefined {
 	const { provider, model, contextLimit, stepEnv, claudeEnv, processEnv = process.env } = params;
-	if (provider !== 'claude' || model === undefined || contextLimit !== undefined) return undefined;
+	if (provider !== 'claude' || model === undefined || contextLimit !== undefined) {
+		return undefined;
+	}
 
 	const normalized = model.trim().toLowerCase();
 	let resolvesToHaiku55: boolean;
@@ -143,7 +145,9 @@ export function haikuContextLimitWarning(params: {
 	} else {
 		resolvesToHaiku55 = false;
 	}
-	if (!resolvesToHaiku55) return undefined;
+	if (!resolvesToHaiku55) {
+		return undefined;
+	}
 
 	return (
 		`This step runs Haiku 5.5 (${model}) with no contextLimit set. On the Anthropic API pricing, ` +

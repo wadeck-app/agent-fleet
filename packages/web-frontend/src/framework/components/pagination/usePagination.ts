@@ -74,7 +74,9 @@ export function usePagination(options: UsePaginationOptions): UsePaginationResul
 
 	// Load initial state from storage
 	const loadFromStorage = useCallback((): { pageSize: number } | null => {
-		if (!storageKey) return null;
+		if (!storageKey) {
+			return null;
+		}
 		return storage.get<{ pageSize: number }>(storageKey);
 	}, [storageKey, storage]);
 
@@ -85,17 +87,23 @@ export function usePagination(options: UsePaginationOptions): UsePaginationResul
 
 	// Save pageSize to storage whenever it changes
 	useEffect(() => {
-		if (!storageKey) return;
+		if (!storageKey) {
+			return;
+		}
 		storage.set(storageKey, { pageSize });
 	}, [pageSize, storageKey, storage]);
 
 	const setPage = useCallback((page: number) => {
-		if (page < 1) return;
+		if (page < 1) {
+			return;
+		}
 		setCurrentPage(page);
 	}, []);
 
 	const setPageSize = useCallback((newSize: number) => {
-		if (newSize < 1) return;
+		if (newSize < 1) {
+			return;
+		}
 		setPageSizeState(newSize);
 		setCurrentPage(1); // Reset to page 1 when page size changes
 	}, []);
@@ -116,7 +124,9 @@ export function usePagination(options: UsePaginationOptions): UsePaginationResul
 
 	const canGoNext = useCallback(
 		(totalPages?: number) => {
-			if (totalPages === undefined) return true; // Unknown total, allow next
+			if (totalPages === undefined) {
+				return true;
+			} // Unknown total, allow next
 			return currentPage < totalPages;
 		},
 		[currentPage]

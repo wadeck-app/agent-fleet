@@ -120,7 +120,9 @@ function DataTableRoot<T extends { id: string }>({
 				sortBy?: string;
 				sortOrder?: string;
 			} = {};
-			if (q.search) params.search = q.search;
+			if (q.search) {
+				params.search = q.search;
+			}
 			params.page = q.page;
 			params.pageSize = q.pageSize;
 			if (q.sortBy) {
@@ -317,7 +319,9 @@ DataTableRoot.Grid = function Grid() {
 	};
 
 	const handleDelete = async (id: string) => {
-		if (!ctx.service.deleteProduct) return;
+		if (!ctx.service.deleteProduct) {
+			return;
+		}
 		if (confirm('Delete this item?')) {
 			await ctx.service.deleteProduct(id);
 			ctx.refresh();
@@ -424,7 +428,9 @@ DataTableRoot.Body = function Body() {
 							ctx.setSort(undefined, undefined);
 						} else {
 							const first = newConfigs[0];
-							if (first) ctx.setSort(first.key, first.direction);
+							if (first) {
+								ctx.setSort(first.key, first.direction);
+							}
 						}
 						return newConfigs;
 					}

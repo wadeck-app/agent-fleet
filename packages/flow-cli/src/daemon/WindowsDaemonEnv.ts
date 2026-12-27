@@ -7,10 +7,14 @@ import * as path from 'node:path';
  * hatch -- the daemon's resolveBashOnWindows() has its own known-location fallback.
  */
 export function resolveFlowBashPath(env: NodeJS.ProcessEnv): string | undefined {
-	if (env['FLOW_BASH_PATH']) return env['FLOW_BASH_PATH'];
+	if (env['FLOW_BASH_PATH']) {
+		return env['FLOW_BASH_PATH'];
+	}
 	for (const dir of (env['PATH'] ?? '').split(path.delimiter)) {
 		const candidate = path.join(dir, 'bash.exe');
-		if (fs.existsSync(candidate)) return candidate;
+		if (fs.existsSync(candidate)) {
+			return candidate;
+		}
 	}
 	return undefined;
 }
@@ -34,10 +38,14 @@ const PASSTHROUGH_ENV_VARS = ['PATH', 'OPENCODE_CONFIG_OPENAI', 'OPENCODE_CONFIG
 export function buildWindowsDaemonEnvLines(daemonEnv: NodeJS.ProcessEnv): string[] {
 	const lines: string[] = [];
 	const bashPath = daemonEnv['FLOW_BASH_PATH'];
-	if (bashPath) lines.push(`oShell.Environment("Process")("FLOW_BASH_PATH") = "${bashPath.replace(/"/g, '""')}"`);
+	if (bashPath) {
+		lines.push(`oShell.Environment("Process")("FLOW_BASH_PATH") = "${bashPath.replace(/"/g, '""')}"`);
+	}
 	for (const name of PASSTHROUGH_ENV_VARS) {
 		const value = daemonEnv[name];
-		if (value) lines.push(`oShell.Environment("Process")("${name}") = "${value.replace(/"/g, '""')}"`);
+		if (value) {
+			lines.push(`oShell.Environment("Process")("${name}") = "${value.replace(/"/g, '""')}"`);
+		}
 	}
 	return lines;
 }

@@ -34,7 +34,9 @@ export class StalledStepWatch {
 
 	/** Records traffic for an assignment. Unknown ids are ignored: nothing is being watched. */
 	progressed(assignmentId: string): void {
-		if (!this.lastActivity.has(assignmentId)) return;
+		if (!this.lastActivity.has(assignmentId)) {
+			return;
+		}
 		this.lastActivity.set(assignmentId, this.now());
 	}
 
@@ -53,7 +55,9 @@ export class StalledStepWatch {
 		const deadline = this.now() - this.limitMs;
 		const found: string[] = [];
 		for (const [assignmentId, at] of this.lastActivity) {
-			if (at <= deadline) found.push(assignmentId);
+			if (at <= deadline) {
+				found.push(assignmentId);
+			}
 		}
 		for (const assignmentId of found) this.lastActivity.delete(assignmentId);
 		return found;

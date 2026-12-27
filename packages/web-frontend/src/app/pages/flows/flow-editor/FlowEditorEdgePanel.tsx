@@ -51,7 +51,9 @@ export function FlowEditorEdgePanel({ selectedEdge, nodes, onDeleteEdge }: FlowE
 
 	// Get node names with proper type checking
 	const getNodeName = (node: FlowNode | undefined) => {
-		if (!node) return 'Unknown';
+		if (!node) {
+			return 'Unknown';
+		}
 		if (node.type === 'constant') {
 			// Constant nodes have different data structure
 			const constantData = node.data as { label?: string };

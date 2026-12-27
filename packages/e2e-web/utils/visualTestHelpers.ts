@@ -37,9 +37,13 @@ export async function ensureStoryExists(page: Page, storyId: string, timeout: nu
 	const delays = [0, 500, 1000, 2000];
 
 	for (const delay of delays) {
-		if (Date.now() - startTime > timeout) break;
+		if (Date.now() - startTime > timeout) {
+			break;
+		}
 
-		if (delay > 0) await new Promise(r => setTimeout(r, delay));
+		if (delay > 0) {
+			await new Promise(r => setTimeout(r, delay));
+		}
 
 		try {
 			// Fetch index.json using standard fetch() - simple and efficient

@@ -50,7 +50,9 @@ export class AssignmentLedger {
 	 */
 	describe(assignmentId: string): Assignment | undefined {
 		const found = this.outstanding.get(assignmentId);
-		if (found === undefined) return undefined;
+		if (found === undefined) {
+			return undefined;
+		}
 		const { assignmentId: id, executionId, stepId, started } = found;
 		return { assignmentId: id, executionId, stepId, started };
 	}
@@ -136,7 +138,9 @@ export class AssignmentLedger {
 	 */
 	markStarted(assignmentId: string): void {
 		const found = this.outstanding.get(assignmentId);
-		if (found !== undefined) found.started = true;
+		if (found !== undefined) {
+			found.started = true;
+		}
 	}
 
 	/** Assignments still outstanding for a worker, in issue order. */

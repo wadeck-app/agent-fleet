@@ -22,7 +22,9 @@ export function isSupportedSbxVersion(version: string): boolean {
 /** "0.51.0, 0.55.0 and 0.57.0", for messages. */
 export function describeSupportedSbxVersions(): string {
 	const last = SUPPORTED_SBX_VERSIONS.at(-1);
-	if (last === undefined || SUPPORTED_SBX_VERSIONS.length === 1) return SUPPORTED_SBX_VERSIONS.join('');
+	if (last === undefined || SUPPORTED_SBX_VERSIONS.length === 1) {
+		return SUPPORTED_SBX_VERSIONS.join('');
+	}
 	return `${SUPPORTED_SBX_VERSIONS.slice(0, -1).join(', ')} and ${last}`;
 }
 
@@ -32,7 +34,9 @@ export function isSbxVersionAtLeast(version: string, minimum: string): boolean {
 	const wanted = numericParts(minimum);
 	for (let index = 0; index < wanted.length; index++) {
 		const difference = (found[index] ?? 0) - (wanted[index] ?? 0);
-		if (difference !== 0) return difference > 0;
+		if (difference !== 0) {
+			return difference > 0;
+		}
 	}
 	return true;
 }

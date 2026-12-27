@@ -30,7 +30,9 @@ export class CrashGuard {
 	}
 
 	private async handle(kind: string, value: unknown): Promise<void> {
-		if (this.crashed) return;
+		if (this.crashed) {
+			return;
+		}
 		this.crashed = true;
 		const { log, cleanup, exit } = this.options;
 		const timeoutMs = this.options.timeoutMs ?? 15_000;

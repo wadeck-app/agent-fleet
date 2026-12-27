@@ -42,7 +42,8 @@ const EXAMPLES = {
 	idleStopMinutes: 'idleStopMinutes=5',
 	extraAllowedHosts: 'extraAllowedHosts=registry.example.org:443,*.npmjs.org:443',
 	acceptSshAgentForwarding: 'acceptSshAgentForwarding=true',
-	ssoRenewCommand: 'ssoRenewCommand=/opt/auto-aws-sso --profile {profile} --if-expired (absolute executable, then arguments separated by spaces; no shell)',
+	ssoRenewCommand:
+		'ssoRenewCommand=/opt/auto-aws-sso --profile {profile} --if-expired (absolute executable, then arguments separated by spaces; no shell)',
 	sbxPath: 'sbxPath=C:\\Users\\me\\AppData\\Local\\DockerSandboxes\\bin\\sbx.exe',
 };
 /** The model CLIs a step can run (src/ModelTool.ts: a test keeps the two lists equal). */
@@ -51,7 +52,7 @@ const MODEL_TOOL_NAMES = ['claude', 'codex', 'opencode'];
 const PROFILE_ALIAS_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 /** An AWS region (src/AwsRegion.ts AWS_REGION_PATTERN: a test keeps the two expressions equal). */
 const AWS_REGION_PATTERN = /^[a-z]{2}(-[a-z]+)+-\d$/;
-const REQUIRED =['projects', 'region', 'profiles'];
+const REQUIRED = ['projects', 'region', 'profiles'];
 const MAX_VALUE_LENGTH = 512;
 const CONTROL_CHARACTER = /[\u0000-\u001f\u007f]/;
 
@@ -75,7 +76,9 @@ function list(name, value) {
 }
 
 function whole(name, value) {
-	if (!/^[1-9]\d*$/.test(value)) throw optionError(name, `must be a whole number of at least 1, found "${value}"`);
+	if (!/^[1-9]\d*$/.test(value)) {
+		throw optionError(name, `must be a whole number of at least 1, found "${value}"`);
+	}
 	return value;
 }
 
@@ -120,9 +123,12 @@ function editDistance(left, right) {
 }
 
 function parseOptions(raw) {
-	if (raw === undefined || raw === null) raw = {};
-	if (typeof raw !== 'object' || Array.isArray(raw))
+	if (raw === undefined || raw === null) {
+		raw = {};
+	}
+	if (typeof raw !== 'object' || Array.isArray(raw)) {
 		throw fail('worker type sandbox: the source options must be key=value pairs');
+	}
 	for (const name of Object.keys(raw)) {
 		if (!Object.hasOwn(EXAMPLES, name)) {
 			const near = nearestOption(name);
@@ -131,10 +137,18 @@ function parseOptions(raw) {
 			);
 		}
 		const value = raw[name];
-		if (typeof value !== 'string') throw optionError(name, `must be a string, found ${JSON.stringify(value)}`);
-		if (value.trim() === '') throw optionError(name, 'is empty (leave the option out to use the default)');
-		if (value.length > MAX_VALUE_LENGTH) throw optionError(name, `must be at most ${MAX_VALUE_LENGTH} characters`);
-		if (CONTROL_CHARACTER.test(value)) throw optionError(name, 'must not contain a control character');
+		if (typeof value !== 'string') {
+			throw optionError(name, `must be a string, found ${JSON.stringify(value)}`);
+		}
+		if (value.trim() === '') {
+			throw optionError(name, 'is empty (leave the option out to use the default)');
+		}
+		if (value.length > MAX_VALUE_LENGTH) {
+			throw optionError(name, `must be at most ${MAX_VALUE_LENGTH} characters`);
+		}
+		if (CONTROL_CHARACTER.test(value)) {
+			throw optionError(name, 'must not contain a control character');
+		}
 	}
 	for (const name of REQUIRED) {
 		if (raw[name] === undefined) {
@@ -145,15 +159,18 @@ function parseOptions(raw) {
 	}
 
 	const projects = list('projects', raw.projects);
-	if (new Set(projects).size !== projects.length) throw optionError('projects', 'names a project twice');
+	if (new Set(projects).size !== projects.length) {
+		throw optionError('projects', 'names a project twice');
+	}
 	if (projects.some(id => !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id))) {
 		throw optionError(
 			'projects',
 			'has an id with a character a project id cannot have (letters, digits, ".", "_", "-")'
 		);
 	}
-	if (!AWS_REGION_PATTERN.test(raw.region))
+	if (!AWS_REGION_PATTERN.test(raw.region)) {
 		throw optionError('region', `is not an AWS region, found "${raw.region}"`);
+	}
 
 	// alias=host profile; the entry is split at the FIRST "=", so a host profile may contain "=". A comma separates entries,
 	// so a profile name with a comma cannot be written: it is refused, never cut.
@@ -202,9 +219,12 @@ function parseOptions(raw) {
 
 	const parsed = { projects, region: raw.region, profileEntries, extraAllowedHosts: [] };
 	if (raw.image !== undefined) {
-		if (/\s/.test(raw.image)) throw optionError('image', 'must not contain whitespace');
-		if (raw.image.startsWith('-'))
+		if (/\s/.test(raw.image)) {
+			throw optionError('image', 'must not contain whitespace');
+		}
+		if (raw.image.startsWith('-')) {
 			throw optionError('image', 'must not start with "-" (it would be read as an option)');
+		}
 		// repository:tag (or repository@digest): the image preflight matches `sbx template ls` rows, which a bare tag such as `m6` can never match. The same
 		// rule as src/ImageReference.ts (a test keeps them equal); refused, not completed: a guessed repository would run another image than the one written here.
 		if (!isTaggedImage(raw.image)) {
@@ -216,19 +236,25 @@ function parseOptions(raw) {
 		parsed.image = raw.image;
 	}
 	if (raw.pull !== undefined) {
-		if (!['always', 'missing', 'never'].includes(raw.pull))
+		if (!['always', 'missing', 'never'].includes(raw.pull)) {
 			throw optionError('pull', 'must be one of always, missing or never');
+		}
 		parsed.pull = raw.pull;
 	}
-	if (raw.cpus !== undefined) parsed.cpus = whole('cpus', raw.cpus);
-	if (raw.maxConcurrentSandboxes !== undefined)
+	if (raw.cpus !== undefined) {
+		parsed.cpus = whole('cpus', raw.cpus);
+	}
+	if (raw.maxConcurrentSandboxes !== undefined) {
 		parsed.maxConcurrentSandboxes = whole('maxConcurrentSandboxes', raw.maxConcurrentSandboxes);
+	}
 	if (raw.memory !== undefined) {
 		const match = /^([1-9]\d*)([mMgG])$/.exec(raw.memory);
-		if (match === null)
+		if (match === null) {
 			throw optionError('memory', `must look like 512m or 2g (binary units), found "${raw.memory}"`);
-		if (Number(match[1]) * (match[2].toLowerCase() === 'g' ? 1024 : 1) < 512)
+		}
+		if (Number(match[1]) * (match[2].toLowerCase() === 'g' ? 1024 : 1) < 512) {
 			throw optionError('memory', 'must be at least 512m (the sbx minimum)');
+		}
 		parsed.memory = `${match[1]}${match[2].toLowerCase()}`;
 	}
 	if (raw.idleStopMinutes !== undefined) {
@@ -238,7 +264,9 @@ function parseOptions(raw) {
 				`must be a positive number of minutes, found "${raw.idleStopMinutes}"`
 			);
 		}
-		if (Number(raw.idleStopMinutes) > 1440) throw optionError('idleStopMinutes', 'must be at most 1440 (24 hours)');
+		if (Number(raw.idleStopMinutes) > 1440) {
+			throw optionError('idleStopMinutes', 'must be at most 1440 (24 hours)');
+		}
 		parsed.idleStopMinutes = raw.idleStopMinutes;
 	}
 	if (raw.extraAllowedHosts !== undefined) {
@@ -248,8 +276,9 @@ function parseOptions(raw) {
 				!/^[A-Za-z0-9*][A-Za-z0-9.*-]*:\d{1,5}$/.test(host) ||
 				Number(host.slice(host.lastIndexOf(':') + 1)) > 65535
 		);
-		if (wrong !== undefined)
+		if (wrong !== undefined) {
 			throw optionError('extraAllowedHosts', `has the entry "${wrong}" which is not host:port`);
+		}
 		parsed.extraAllowedHosts = hosts;
 	}
 	if (raw.acceptSshAgentForwarding !== undefined) {
@@ -261,19 +290,26 @@ function parseOptions(raw) {
 	if (raw.ssoRenewCommand !== undefined) {
 		// The command a sandbox never names: only this operator option starts it, with no shell, when a host SSO session has expired.
 		const words = raw.ssoRenewCommand.split(' ').filter(word => word !== '');
-		if (!isAbsolute(words[0]))
+		if (!isAbsolute(words[0])) {
 			throw optionError('ssoRenewCommand', `must start with an absolute path to the renewer, found ${words[0]}`);
-		if (!isFile(words[0]))
+		}
+		if (!isFile(words[0])) {
 			throw optionError('ssoRenewCommand', `has an executable that is not a file that exists: ${words[0]}`);
+		}
 		parsed.ssoRenewCommand = words;
 	}
 	if (raw.sbxPath !== undefined) {
 		// The network form is recognised by its syntax, before `isAbsolute`: on a POSIX host `\\server\share\sbx.exe` is not absolute and
 		// would otherwise get the less specific message.
-		if (/^(?:\\\\|\/\/)/.test(raw.sbxPath))
+		if (/^(?:\\\\|\/\/)/.test(raw.sbxPath)) {
 			throw optionError('sbxPath', 'must be a local path, not a network path');
-		if (!isAbsolute(raw.sbxPath)) throw optionError('sbxPath', 'must be an absolute path');
-		if (!isFile(raw.sbxPath)) throw optionError('sbxPath', `must be a file that exists, found ${raw.sbxPath}`);
+		}
+		if (!isAbsolute(raw.sbxPath)) {
+			throw optionError('sbxPath', 'must be an absolute path');
+		}
+		if (!isFile(raw.sbxPath)) {
+			throw optionError('sbxPath', `must be a file that exists, found ${raw.sbxPath}`);
+		}
 		parsed.sbxPath = raw.sbxPath;
 	}
 	return parsed;
@@ -303,9 +339,14 @@ function wrapperArguments(parsed, sourceId) {
 		['--max-sandboxes', parsed.maxConcurrentSandboxes],
 		['--idle-minutes', parsed.idleStopMinutes],
 	];
-	for (const [flag, value] of pairs) if (value !== undefined) argv.push(flag, value);
+	for (const [flag, value] of pairs)
+		if (value !== undefined) {
+			argv.push(flag, value);
+		}
 	for (const host of parsed.extraAllowedHosts) argv.push('--extra-allowed-host', host);
-	if (parsed.acceptSshAgentForwarding === true) argv.push('--accept-ssh-agent-forwarding');
+	if (parsed.acceptSshAgentForwarding === true) {
+		argv.push('--accept-ssh-agent-forwarding');
+	}
 	// One token per word: a word that starts with "-" must not be read as an option of the wrapper.
 	for (const word of parsed.ssoRenewCommand ?? []) argv.push(`--sso-renew-arg=${word}`);
 	// The wrapper refuses a step the daemon did not route by one of this source's guarantees (RequiresGuard).
@@ -352,10 +393,14 @@ const INHERITED = [
 function childEnvironment(additions, parsed) {
 	const environment = {};
 	for (const [name, value] of Object.entries(process.env)) {
-		if (INHERITED.some(pattern => pattern.test(name))) environment[name] = value;
+		if (INHERITED.some(pattern => pattern.test(name))) {
+			environment[name] = value;
+		}
 	}
 	Object.assign(environment, additions);
-	if (parsed.sbxPath !== undefined) environment.SBX_PATH = parsed.sbxPath;
+	if (parsed.sbxPath !== undefined) {
+		environment.SBX_PATH = parsed.sbxPath;
+	}
 	return environment;
 }
 
@@ -446,7 +491,9 @@ function createInstance(context) {
 	}
 
 	function waitExit(milliseconds) {
-		if (exited) return Promise.resolve();
+		if (exited) {
+			return Promise.resolve();
+		}
 		return new Promise(resolve => {
 			const timer = setTimeout(resolve, milliseconds);
 			child.once('exit', () => {
@@ -483,7 +530,9 @@ function createInstance(context) {
 					throw new Error(describeFailure(found));
 				}
 				// Nothing is started: { launched: false } gives the credential minted for this ask back to the daemon (it caps them per source).
-				if (!exited) return { launched: false };
+				if (!exited) {
+					return { launched: false };
+				}
 				const other = presenceAlive(id);
 				if (other !== undefined) {
 					process.stderr.write(
@@ -511,24 +560,34 @@ function createInstance(context) {
 				stderrRaw = '';
 				pendingLine = '';
 				started.on('error', error => {
-					if (!mine()) return;
+					if (!mine()) {
+						return;
+					}
 					failure = { code: 'start-error', tail: scrub(error.message, token), token };
 					exited = true;
 				});
 				started.stderr?.on('data', data => {
-					if (!mine()) return;
+					if (!mine()) {
+						return;
+					}
 					stderrRaw = (stderrRaw + data.toString()).slice(-STDERR_TAIL_CHARACTERS * 2);
 					// Forwarded line by line, each line scrubbed whole: a credential cut between two chunks is rejoined first.
 					pendingLine += data.toString();
 					const lines = pendingLine.split('\n');
 					pendingLine = lines.pop() ?? '';
 					for (const line of lines)
-						if (line !== '') process.stderr.write(`[source ${sourceId}] ${scrub(line, token)}\n`);
+						if (line !== '') {
+							process.stderr.write(`[source ${sourceId}] ${scrub(line, token)}\n`);
+						}
 				});
 				started.on('exit', (code, signal) => {
-					if (!mine()) return;
+					if (!mine()) {
+						return;
+					}
 					exited = true;
-					if (pendingLine !== '') process.stderr.write(`[source ${sourceId}] ${scrub(pendingLine, token)}\n`);
+					if (pendingLine !== '') {
+						process.stderr.write(`[source ${sourceId}] ${scrub(pendingLine, token)}\n`);
+					}
 					pendingLine = '';
 					if (disposing === undefined && (code !== 0 || signal)) {
 						const lines = scrub(stderrRaw, token)
@@ -561,19 +620,25 @@ function createInstance(context) {
 		dispose() {
 			disposing ??= (async () => {
 				try {
-					if (child === undefined || exited) return;
+					if (child === undefined || exited) {
+						return;
+					}
 					const total = Number(process.env.FLOW_SANDBOX_PLUGIN_DISPOSE_MS ?? DISPOSE_BOUND_MS);
 					// The wrapper leaves by itself once the daemon closes its socket; ask politely, then insist, within the bound.
 					await waitExit(total * 0.6);
 					// Windows has no polite signal: child.kill() is TerminateProcess on the wrapper alone, which skips its own
 					// cleanup and leaves its descendants. taskkill /T ends the whole tree; POSIX gets SIGTERM, which the wrapper handles.
 					if (!exited) {
-						if (process.platform === 'win32')
+						if (process.platform === 'win32') {
 							spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true });
-						else child.kill();
+						} else {
+							child.kill();
+						}
 					}
 					await waitExit(total * 0.3);
-					if (!exited) child.kill('SIGKILL');
+					if (!exited) {
+						child.kill('SIGKILL');
+					}
 					await waitExit(total * 0.1);
 				} catch {
 					// dispose never throws: a leftover wrapper is the next start's `leftover list`

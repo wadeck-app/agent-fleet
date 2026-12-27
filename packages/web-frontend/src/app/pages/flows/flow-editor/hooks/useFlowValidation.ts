@@ -25,7 +25,9 @@ export function useFlowValidation(flowDefinition: FlowDefinition | null) {
 
 	// Real-time validation with debounce
 	useEffect(() => {
-		if (!flowDefinition) return;
+		if (!flowDefinition) {
+			return;
+		}
 
 		const timeout = setTimeout(() => {
 			validate();

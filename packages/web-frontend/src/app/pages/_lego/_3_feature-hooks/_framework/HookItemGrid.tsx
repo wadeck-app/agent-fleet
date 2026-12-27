@@ -79,7 +79,9 @@ export function HookItemGrid<T extends { id: string }>({
 				page?: number;
 				pageSize?: number;
 			} = {};
-			if (q.search) params.search = q.search;
+			if (q.search) {
+				params.search = q.search;
+			}
 			if (paginationFeature) {
 				params.page = q.page;
 				params.pageSize = q.pageSize;

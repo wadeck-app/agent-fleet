@@ -53,7 +53,9 @@ export class RequiresGuard {
 			);
 		}
 		const missing = (requires as string[]).filter(entry => !SANDBOX_GUARANTEES.includes(entry));
-		if (missing.length === 0) return undefined;
+		if (missing.length === 0) {
+			return undefined;
+		}
 		return (
 			`the step requires ${missing.map(entry => JSON.stringify(entry)).join(', ')}, which this worker does not guarantee, so the step was not run ` +
 			`(it was routed here by mistake, or the daemon and the plugin disagree). This worker provides: ${provided}. ` +

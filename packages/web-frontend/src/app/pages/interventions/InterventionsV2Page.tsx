@@ -146,7 +146,9 @@ export function InterventionsV2Page() {
 
 	// Handle bulk cancel
 	const handleBulkCancel = async () => {
-		if (selection.fstate.isEmpty) return;
+		if (selection.fstate.isEmpty) {
+			return;
+		}
 		bulkDelete.actions.openDialog();
 	};
 

@@ -17,7 +17,9 @@ export const UserInterventionNode = memo(({ data, selected }: UserInterventionNo
 	const hasErrors = validationIssues.some(i => i.severity === 'error');
 	const hasWarnings = validationIssues.some(i => i.severity === 'warning');
 
-	if (step.type !== 'user_intervention') return null;
+	if (step.type !== 'user_intervention') {
+		return null;
+	}
 
 	// Calculate dynamic node height based on port count
 	const maxPorts = Math.max(inputPorts.length, outputPorts.length);

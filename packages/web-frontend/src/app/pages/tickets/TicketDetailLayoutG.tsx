@@ -204,7 +204,9 @@ export function TicketDetailLayoutG({ ticket, ticketId, onUpdate, onRefresh }: T
 			allDirtyFields.fields = fieldsObject;
 		}
 
-		if (Object.keys(allDirtyFields).length === 0 || saving) return;
+		if (Object.keys(allDirtyFields).length === 0 || saving) {
+			return;
+		}
 
 		setSaving(true);
 		try {
@@ -568,7 +570,9 @@ export function TicketDetailLayoutG({ ticket, ticketId, onUpdate, onRefresh }: T
 								(() => {
 									const currentFields = fieldsItems.fstate.items.reduce(
 										(acc, item) => {
-											if (item.key) acc[item.key] = item.value;
+											if (item.key) {
+												acc[item.key] = item.value;
+											}
 											return acc;
 										},
 										{} as Record<string, string>

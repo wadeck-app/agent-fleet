@@ -75,7 +75,9 @@ export class HostScriptEnvironment {
 		const declaredUpper = new Set([...declared].map(name => name.toUpperCase()));
 		const result: HostScriptFilteredEnvironment = { env: {}, droppedNames: [] };
 		for (const [name, value] of Object.entries(environment ?? {})) {
-			if (value === undefined) continue;
+			if (value === undefined) {
+				continue;
+			}
 			const key = name.toUpperCase();
 			if (declaredUpper.has(key) || this.isBaseline(key)) {
 				result.env[name] = value;
@@ -88,13 +90,17 @@ export class HostScriptEnvironment {
 
 	/** One summary line for the log, or undefined when nothing was dropped. */
 	describe(filtered: HostScriptFilteredEnvironment): string | undefined {
-		if (filtered.droppedNames.length === 0) return undefined;
+		if (filtered.droppedNames.length === 0) {
+			return undefined;
+		}
 		const names = [...filtered.droppedNames].sort();
 		return `${names.length} variable(s) of the wrapper environment were not handed to the host script (${names.slice(0, 12).join(',')}${names.length > 12 ? ',...' : ''}); declare a name in the step's env to pass it.`;
 	}
 
 	private isBaseline(upperName: string): boolean {
-		if (WRAPPER_ONLY_PREFIXES.some(prefix => upperName.startsWith(prefix))) return false;
+		if (WRAPPER_ONLY_PREFIXES.some(prefix => upperName.startsWith(prefix))) {
+			return false;
+		}
 		return BASELINE_NAMES.has(upperName) || BASELINE_PREFIXES.some(prefix => upperName.startsWith(prefix));
 	}
 }

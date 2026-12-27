@@ -479,10 +479,18 @@ async function main() {
 	try {
 		// Parse command-line arguments
 		const args = process.argv.slice(2);
-		if (args.includes('--verbose')) CONFIG.logging.verbose = true;
-		if (args.includes('--silent')) CONFIG.logging.silent = true;
-		if (args.includes('--dry-run')) CONFIG.dryRun = true;
-		if (args.includes('--no-timings')) CONFIG.logging.showTimings = false;
+		if (args.includes('--verbose')) {
+			CONFIG.logging.verbose = true;
+		}
+		if (args.includes('--silent')) {
+			CONFIG.logging.silent = true;
+		}
+		if (args.includes('--dry-run')) {
+			CONFIG.dryRun = true;
+		}
+		if (args.includes('--no-timings')) {
+			CONFIG.logging.showTimings = false;
+		}
 
 		Logger.info('Visual Regression Test Generator\n');
 

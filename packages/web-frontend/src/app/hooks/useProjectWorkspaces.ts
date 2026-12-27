@@ -147,7 +147,9 @@ export function useProjectWorkspaces(): UseProjectWorkspacesResult {
 				const oldIndex = currentOrder.indexOf(activeId);
 				const newIndex = currentOrder.indexOf(overId);
 
-				if (oldIndex === -1 || newIndex === -1) return;
+				if (oldIndex === -1 || newIndex === -1) {
+					return;
+				}
 
 				const reordered = arrayMove(currentOrder, oldIndex, newIndex);
 

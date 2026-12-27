@@ -92,13 +92,18 @@ export class McpServer {
 		this.stopped = true;
 		// Synchronous: a host tool in flight has its process tree killed before stop() goes on, and its socket is gone.
 		this.stopController.abort(HOST_TOOL_ABORT_REASONS.stepEnded);
-		if (!this.tcpServer) return;
+		if (!this.tcpServer) {
+			return;
+		}
 		return new Promise((resolve, reject) => {
 			const server = this.tcpServer!;
 			this.tcpServer = null;
 			server.close(err => {
-				if (err) reject(err);
-				else resolve();
+				if (err) {
+					reject(err);
+				} else {
+					resolve();
+				}
 			});
 		});
 	}

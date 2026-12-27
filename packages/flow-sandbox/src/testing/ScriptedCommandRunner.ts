@@ -25,8 +25,12 @@ export class ScriptedCommandRunner implements CommandRunner {
 				`ScriptedCommandRunner has no outcome left for call ${this.requests.length}: ${request.command} ${request.args.join(' ')}`
 			);
 		}
-		if (outcome instanceof Error) throw outcome;
-		if (typeof outcome === 'function') return outcome(request);
+		if (outcome instanceof Error) {
+			throw outcome;
+		}
+		if (typeof outcome === 'function') {
+			return outcome(request);
+		}
 		return Promise.resolve(outcome);
 	}
 }

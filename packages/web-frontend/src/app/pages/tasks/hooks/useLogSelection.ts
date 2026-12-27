@@ -41,7 +41,9 @@ export function useLogSelection(logs: LogEntry[]): UseLogSelectionResult {
 
 	useEffect(() => {
 		// Only parse hash once on mount or when logs first load
-		if (hasInitializedFromHash || logs.length === 0) return;
+		if (hasInitializedFromHash || logs.length === 0) {
+			return;
+		}
 
 		const hash = window.location.hash;
 		if (!hash.startsWith('#log-')) {
@@ -133,7 +135,9 @@ export function useLogSelection(logs: LogEntry[]): UseLogSelectionResult {
 
 	// Scroll to selection (called from parent after render)
 	const scrollToSelection = useCallback(() => {
-		if (!shouldScrollToSelection || selectedLogIds.size === 0) return;
+		if (!shouldScrollToSelection || selectedLogIds.size === 0) {
+			return;
+		}
 
 		// Find the first selected log element
 		const firstSelectedId = Array.from(selectedLogIds)[0];

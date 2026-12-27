@@ -1,5 +1,4 @@
 import { parseArgs } from 'node:util';
-
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { requireAwsRegion } from '../AwsRegion';
@@ -82,16 +81,20 @@ function requireEnvironment(env: NodeJS.ProcessEnv, name: string, fail: Failer):
 /** A whole number of at least 1 (sbx takes whole CPUs; a cap of 1.5 sandboxes means nothing). */
 function positiveInteger(raw: string | undefined, fallback: number, name: string, fail: Failer): number {
 	const value = positiveNumber(raw, fallback, name, fail);
-	if (!Number.isInteger(value))
+	if (!Number.isInteger(value)) {
 		return fail(`${name} must be a whole number of at least 1, got ${JSON.stringify(raw)}.`);
+	}
 	return value;
 }
 
 function positiveNumber(raw: string | undefined, fallback: number, name: string, fail: Failer): number {
-	if (raw === undefined) return fallback;
+	if (raw === undefined) {
+		return fallback;
+	}
 	const value = Number(raw);
-	if (!Number.isFinite(value) || value <= 0)
+	if (!Number.isFinite(value) || value <= 0) {
 		return fail(`${name} must be a number greater than 0, got ${JSON.stringify(raw)}.`);
+	}
 	return value;
 }
 
@@ -140,8 +143,9 @@ export class HarnessConfigParser {
 			fail(`--wrapper-id ${JSON.stringify(wrapperId)} is not valid: use 1 to 12 lowercase letters or digits.`);
 		}
 		const projectIds = (values['project-id'] as string[] | undefined) ?? [];
-		if (projectIds.length === 0)
+		if (projectIds.length === 0) {
 			fail('--project-id is required: the daemon only routes a step to a worker attached to its project.');
+		}
 
 		const profileEntries = (values['profile'] as string[] | undefined) ?? [];
 		if (profileEntries.length === 0) {
@@ -155,8 +159,9 @@ export class HarnessConfigParser {
 		}
 
 		const region = values['region'] as string | undefined;
-		if (region === undefined)
+		if (region === undefined) {
 			fail('--region is required (for example us-east-1): the model host rule depends on it.');
+		}
 		try {
 			requireAwsRegion(region as string);
 		} catch (error) {
@@ -165,7 +170,9 @@ export class HarnessConfigParser {
 
 		const image = values['image'] as string | undefined;
 		const imageProblem = image === undefined ? undefined : ImageReference.problem(image);
-		if (imageProblem !== undefined) fail(`--image: ${imageProblem}.`);
+		if (imageProblem !== undefined) {
+			fail(`--image: ${imageProblem}.`);
+		}
 
 		const pull = values['pull'] as string | undefined;
 		if (pull !== undefined && pull !== 'always' && pull !== 'missing' && pull !== 'never') {
@@ -177,25 +184,33 @@ export class HarnessConfigParser {
 			'--idle-minutes',
 			fail
 		);
-		if (idleStopMinutes > MAX_IDLE_STOP_MINUTES) fail(`--idle-minutes must be at most ${MAX_IDLE_STOP_MINUTES}.`);
+		if (idleStopMinutes > MAX_IDLE_STOP_MINUTES) {
+			fail(`--idle-minutes must be at most ${MAX_IDLE_STOP_MINUTES}.`);
+		}
 
 		const labels = ['sandbox'];
 		for (const label of ((values['labels'] as string | undefined) ?? '').split(',')) {
 			const trimmed = label.trim();
-			if (trimmed !== '' && !labels.includes(trimmed)) labels.push(trimmed);
+			if (trimmed !== '' && !labels.includes(trimmed)) {
+				labels.push(trimmed);
+			}
 		}
 
 		const modelEnvironment: Record<string, string> = {};
 		for (const entry of (values['model-env'] as string[] | undefined) ?? []) {
 			const index = entry.indexOf('=');
-			if (index < 1) fail(`--model-env expects NAME=VALUE, got ${JSON.stringify(entry)}.`);
+			if (index < 1) {
+				fail(`--model-env expects NAME=VALUE, got ${JSON.stringify(entry)}.`);
+			}
 			modelEnvironment[entry.slice(0, index)] = entry.slice(index + 1);
 		}
 
 		const extraAllowedHosts = (values['extra-allowed-host'] as string[] | undefined) ?? [];
 		for (const host of extraAllowedHosts) {
 			const problem = NetworkResourceRule.problem(host);
-			if (problem !== undefined) fail(`invalid --extra-allowed-host ${JSON.stringify(host)}: ${problem}.`);
+			if (problem !== undefined) {
+				fail(`invalid --extra-allowed-host ${JSON.stringify(host)}: ${problem}.`);
+			}
 		}
 
 		// The aws CLI needs none of the FLOW_* launch variables (the worker token lets whoever has it speak as this worker).

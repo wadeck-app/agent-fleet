@@ -34,7 +34,9 @@ export function createMockTasksApi() {
 		}),
 
 		resolveNext: (response: PaginatedLogsResponse) => {
-			if (pendingCalls.length === 0) throw new Error('No pending calls');
+			if (pendingCalls.length === 0) {
+				throw new Error('No pending calls');
+			}
 			const next = pendingCalls.shift()!;
 			next.resolve(response);
 		},

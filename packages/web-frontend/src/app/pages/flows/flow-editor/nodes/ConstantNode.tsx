@@ -42,9 +42,15 @@ function getTypeIcon(type: VariableType) {
  * Format value for display
  */
 function formatValue(value: string | number | boolean | object, type: VariableType): string {
-	if (value === null || value === undefined) return 'null';
-	if (type === 'string') return `"${value}"`;
-	if (type === 'object') return JSON.stringify(value);
+	if (value === null || value === undefined) {
+		return 'null';
+	}
+	if (type === 'string') {
+		return `"${value}"`;
+	}
+	if (type === 'object') {
+		return JSON.stringify(value);
+	}
 	return String(value);
 }
 

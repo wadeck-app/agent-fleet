@@ -10,8 +10,11 @@ export class ObservedList<T> {
 	push(item: T): void {
 		this.items.push(item);
 		for (const waiter of this.waiters.splice(0)) {
-			if (waiter.predicate(this.items)) waiter.resolve();
-			else this.waiters.push(waiter);
+			if (waiter.predicate(this.items)) {
+				waiter.resolve();
+			} else {
+				this.waiters.push(waiter);
+			}
 		}
 	}
 
@@ -20,7 +23,9 @@ export class ObservedList<T> {
 	}
 
 	waitFor(predicate: (items: readonly T[]) => boolean): Promise<void> {
-		if (predicate(this.items)) return Promise.resolve();
+		if (predicate(this.items)) {
+			return Promise.resolve();
+		}
 		return new Promise(resolve => this.waiters.push({ predicate, resolve }));
 	}
 

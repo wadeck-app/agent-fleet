@@ -23,18 +23,24 @@ export class PwshShellStrategy implements ShellStrategy {
 	}
 
 	public resolve(env: NodeJS.ProcessEnv): string {
-		if (this.lookup.runsElsewhere) return this.lookup.whichOrThrow('pwsh');
+		if (this.lookup.runsElsewhere) {
+			return this.lookup.whichOrThrow('pwsh');
+		}
 		return process.platform === 'win32' ? this.resolveWindows(env) : this.resolveUnix();
 	}
 
 	private resolveWindows(env: NodeJS.ProcessEnv): string {
 		const pwshPath = this.whereExe('pwsh.exe');
-		if (pwshPath) return pwshPath;
+		if (pwshPath) {
+			return pwshPath;
+		}
 
 		const systemRoot = env['SystemRoot'] ?? env['SYSTEMROOT'] ?? 'C:\\Windows';
 		// Windows path semantics whatever the host node:path flavour is (see WindowsShellStrategies.posixHost.test.ts)
 		const powershellPath = path.win32.join(systemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-		if (fs.existsSync(powershellPath)) return powershellPath;
+		if (fs.existsSync(powershellPath)) {
+			return powershellPath;
+		}
 
 		throw new Error(
 			`pwsh not found: checked PATH for pwsh.exe and the built-in Windows PowerShell at ${powershellPath}. ` +
@@ -44,7 +50,9 @@ export class PwshShellStrategy implements ShellStrategy {
 
 	private resolveUnix(): string {
 		const result = this.lookup.lookup('which pwsh');
-		if ('found' in result) return result.found;
+		if ('found' in result) {
+			return result.found;
+		}
 		throw new Error(
 			"pwsh not found: checked PATH via 'which pwsh'. Install PowerShell 7+ (pwsh) or add it to PATH."
 		);
@@ -55,7 +63,9 @@ export class PwshShellStrategy implements ShellStrategy {
 		// its localized "could not find files" message straight to the console on a miss,
 		// bypassing stdio redirection otherwise (confirmed live: leaks even with stdio: 'pipe').
 		const result = this.lookup.lookup(`where.exe ${binary} 2>nul`);
-		if (!('found' in result)) return null;
+		if (!('found' in result)) {
+			return null;
+		}
 		return result.found.split('\n')[0]?.trim() || null;
 	}
 }

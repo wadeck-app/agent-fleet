@@ -94,7 +94,9 @@ export function useRealtimeRefresh(options: {
 
 	useEffect(() => {
 		// Don't subscribe if disabled
-		if (!enabled) return;
+		if (!enabled) {
+			return;
+		}
 
 		// Generate componentId from logPrefix
 		const componentId = logPrefix;

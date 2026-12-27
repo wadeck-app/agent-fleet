@@ -86,7 +86,9 @@ export class CodexEventParser {
 
 	/** Emit the final `result` event. A no-op when the stream never produced a thread id. */
 	public emitResult(durationMs: number): void {
-		if (!this.onStreamEvent || !this.initFired) return;
+		if (!this.onStreamEvent || !this.initFired) {
+			return;
+		}
 		this.onStreamEvent({
 			type: 'result',
 			subtype: 'result',
@@ -174,7 +176,9 @@ export class CodexEventParser {
 	}
 
 	private warnUnknown(kind: string): void {
-		if (this.warnedUnknown.has(kind)) return;
+		if (this.warnedUnknown.has(kind)) {
+			return;
+		}
 		this.warnedUnknown.add(kind);
 		console.warn(
 			`[CodexModelProvider] unrecognized codex event "${kind}" ignored -- the codex JSONL schema may have changed; run StepRunner.codex.integration.test with CODEX_INTEGRATION=1`
@@ -306,7 +310,9 @@ export class CodexEventParser {
 			.map(part => asString(part['text']))
 			.filter(Boolean)
 			.join('\n');
-		if (text) return text;
+		if (text) {
+			return text;
+		}
 		const error = isRecord(item?.['error']) ? item['error'] : undefined;
 		return error ? `error: ${asString(error['message'], '(no message)')}` : '';
 	}

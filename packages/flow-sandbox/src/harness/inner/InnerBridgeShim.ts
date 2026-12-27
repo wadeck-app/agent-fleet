@@ -78,9 +78,14 @@ export class InnerBridgeShim {
 			});
 		});
 		bridge.addEventListener('message', event => {
-			if (typeof event.data !== 'string') return;
-			if (this.worker !== undefined && this.worker.readyState === WorkerSocket.OPEN) this.worker.send(event.data);
-			else this.pending.push(event.data);
+			if (typeof event.data !== 'string') {
+				return;
+			}
+			if (this.worker !== undefined && this.worker.readyState === WorkerSocket.OPEN) {
+				this.worker.send(event.data);
+			} else {
+				this.pending.push(event.data);
+			}
 		});
 		let opened = false;
 		bridge.addEventListener('open', () => {
@@ -107,8 +112,12 @@ export class InnerBridgeShim {
 		}
 		this.worker = socket;
 		socket.on('message', (data, isBinary) => {
-			if (isBinary) return;
-			if (this.bridge?.readyState === WebSocket.OPEN) this.bridge.send(data.toString());
+			if (isBinary) {
+				return;
+			}
+			if (this.bridge?.readyState === WebSocket.OPEN) {
+				this.bridge.send(data.toString());
+			}
 		});
 		socket.on('close', () => {
 			this.worker = undefined;

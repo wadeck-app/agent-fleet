@@ -39,7 +39,9 @@ export class LeftoverCommand {
 
 	async run(args: readonly string[]): Promise<number> {
 		const [verb, ...rest] = args;
-		if (verb === 'list' && rest.length === 0) return this.guard(() => this.list());
+		if (verb === 'list' && rest.length === 0) {
+			return this.guard(() => this.list());
+		}
 		const force = rest.length === 2 && rest[1] === '--force';
 		if (verb === 'remove' && (rest.length === 1 || force) && rest[0] !== undefined && !rest[0].startsWith('-')) {
 			const name = rest[0];
@@ -92,7 +94,9 @@ export class LeftoverCommand {
 	}
 
 	private warnIfPresenceMissing(): void {
-		if (this.presence.exists()) return;
+		if (this.presence.exists()) {
+			return;
+		}
 		this.output.err(
 			`warning: the presence directory ${this.presence.directory} does not exist, so no wrapper is known to be alive. Wrong directory? Set FLOW_SANDBOX_PRESENCE_DIR to the one your wrappers use (--presence-dir).`
 		);

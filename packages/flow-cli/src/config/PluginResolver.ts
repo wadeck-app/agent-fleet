@@ -76,7 +76,9 @@ export class PluginResolver {
 	 */
 	async resolveApproval(): Promise<ApprovalProvider | undefined> {
 		const config = await this.configLoader.load();
-		if (!config.approval) return undefined;
+		if (!config.approval) {
+			return undefined;
+		}
 		if (!config.approval.type) {
 			throw new Error('approval.type is required in config. Expected format: plugins.<pluginId>.<implName>');
 		}

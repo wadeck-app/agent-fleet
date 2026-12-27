@@ -21,7 +21,9 @@ export const BASE_INPUT_CLASSES =
  * @returns A unique ID string
  */
 export function generateFieldId(label: string, customId?: string): string {
-	if (customId) return customId;
+	if (customId) {
+		return customId;
+	}
 	return `field-${label
 		.toLowerCase()
 		.replace(/[^a-z0-9\s]/g, '')

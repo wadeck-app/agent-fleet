@@ -39,7 +39,9 @@ export function admitTransport({ remoteAddress, encrypted }: TransportFacts): Tr
 	if (remoteAddress !== undefined && remoteAddress !== '' && LOOPBACK_ADDRESSES.has(remoteAddress)) {
 		return { ok: true };
 	}
-	if (encrypted) return { ok: true };
+	if (encrypted) {
+		return { ok: true };
+	}
 
 	const who =
 		remoteAddress === undefined || remoteAddress === '' ? 'a peer with an unreadable address' : remoteAddress;
@@ -63,8 +65,12 @@ export function admitTransport({ remoteAddress, encrypted }: TransportFacts): Tr
  *         advertises capacity it cannot serve.
  */
 export function resolveBindAddress(configured: string | undefined, options: { hasTls: boolean }): string {
-	if (configured === undefined || configured === '') return '127.0.0.1';
-	if (LOOPBACK_ADDRESSES.has(configured)) return configured;
+	if (configured === undefined || configured === '') {
+		return '127.0.0.1';
+	}
+	if (LOOPBACK_ADDRESSES.has(configured)) {
+		return configured;
+	}
 
 	if (!options.hasTls) {
 		throw new Error(
@@ -109,7 +115,9 @@ export function resolveSharedSecret(reference: string): string {
 			throw new Error(`The shared secret refers to file "${path}", which does not exist.`);
 		}
 		const value = readFileSync(path, 'utf8').trim();
-		if (value === '') throw new Error(`The shared secret file "${path}" is empty.`);
+		if (value === '') {
+			throw new Error(`The shared secret file "${path}" is empty.`);
+		}
 		return value;
 	}
 

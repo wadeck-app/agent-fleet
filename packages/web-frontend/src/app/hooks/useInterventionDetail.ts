@@ -156,7 +156,9 @@ export function useInterventionDetail({
 	// Submit response to intervention
 	const submitResponse = useCallback(
 		async (approved: boolean, comment?: string) => {
-			if (!interventionId) return;
+			if (!interventionId) {
+				return;
+			}
 
 			setSubmitting(true);
 			setError(null);

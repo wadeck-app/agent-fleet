@@ -49,7 +49,9 @@ export class ReadinessResponder {
 		const requestId = message['requestId'];
 		const requestIdText = typeof requestId === 'string' && requestId !== '' ? requestId : undefined;
 		// First, before any validation detail or check: the daemon waits for it (3 s).
-		if (requestIdText !== undefined) this.safeSend({ type: 'readiness_alive', requestId: requestIdText });
+		if (requestIdText !== undefined) {
+			this.safeSend({ type: 'readiness_alive', requestId: requestIdText });
+		}
 		const invalid = this.invalidity(message);
 		if (invalid !== undefined || requestIdText === undefined) {
 			this.options.log.warn(`invalid readiness_request: ${invalid}.`);
@@ -93,12 +95,20 @@ export class ReadinessResponder {
 	/** Shape problem of the request (text), or undefined.  */
 	private invalidity(message: JsonObject): string | undefined {
 		const requestId = message['requestId'];
-		if (typeof requestId !== 'string' || requestId === '') return 'requestId is missing or not a non-empty string';
-		if (typeof message['executionId'] !== 'string') return 'executionId is missing or not a string';
-		if (typeof message['stepId'] !== 'string') return 'stepId is missing or not a string';
+		if (typeof requestId !== 'string' || requestId === '') {
+			return 'requestId is missing or not a non-empty string';
+		}
+		if (typeof message['executionId'] !== 'string') {
+			return 'executionId is missing or not a string';
+		}
+		if (typeof message['stepId'] !== 'string') {
+			return 'stepId is missing or not a string';
+		}
 		const tool = message['tool'];
 		if (tool !== undefined) {
-			if (typeof tool !== 'string') return 'tool is not a string';
+			if (typeof tool !== 'string') {
+				return 'tool is not a string';
+			}
 			try {
 				requireModelTool(tool);
 			} catch (error) {
@@ -116,7 +126,9 @@ export class ReadinessResponder {
 		try {
 			this.options.send(message);
 		} catch (error) {
-			if (this.sendFailureLogged) return;
+			if (this.sendFailureLogged) {
+				return;
+			}
 			this.sendFailureLogged = true;
 			this.options.log.warn(
 				`could not send a readiness message to the daemon (${describeError(error)}); further failures are not reported.`

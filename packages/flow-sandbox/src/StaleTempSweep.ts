@@ -46,16 +46,24 @@ export class StaleTempSweep {
 		let anyWrapperAlive: boolean | undefined;
 		for (const name of names) {
 			const secrets = WRAPPER_SECRETS.exec(name);
-			if (secrets === null && !EXEC_ENV.test(name)) continue;
+			if (secrets === null && !EXEC_ENV.test(name)) {
+				continue;
+			}
 			const directory = path.join(tempDirectory, name);
 			try {
 				const stat = fs.lstatSync(directory);
-				if (!stat.isDirectory() || clock.now() - stat.mtimeMs < maxAgeMs) continue;
+				if (!stat.isDirectory() || clock.now() - stat.mtimeMs < maxAgeMs) {
+					continue;
+				}
 				if (secrets?.[1] !== undefined) {
-					if (presence.isWrapperAlive(secrets[1])) continue;
+					if (presence.isWrapperAlive(secrets[1])) {
+						continue;
+					}
 				} else {
 					anyWrapperAlive ??= presence.hasLiveWrapper();
-					if (anyWrapperAlive) continue;
+					if (anyWrapperAlive) {
+						continue;
+					}
 				}
 				fs.rmSync(directory, { recursive: true, force: true });
 				removed.push(name);

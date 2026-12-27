@@ -50,11 +50,17 @@ export class DefaultProvisioning implements ProvisioningProvider {
 
 	decide({ unmetDemand, waitingMs, declaredSources, allowance }: ProvisioningRequest): ProvisioningDecision {
 		const wanted = Math.min(Math.max(unmetDemand, 0), Math.max(allowance, 0));
-		if (wanted === 0) return { fork: 0 };
+		if (wanted === 0) {
+			return { fork: 0 };
+		}
 
-		if (declaredSources.length === 0) return { fork: wanted };
+		if (declaredSources.length === 0) {
+			return { fork: wanted };
+		}
 
-		if (waitingMs < this.waitMs) return { fork: 0 };
+		if (waitingMs < this.waitMs) {
+			return { fork: 0 };
+		}
 
 		const named = declaredSources.map(sourceId => `"${sourceId}"`).join(', ');
 		return {

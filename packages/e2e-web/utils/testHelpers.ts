@@ -188,7 +188,9 @@ export async function waitForCondition(
 	while (Date.now() - startTime < timeout) {
 		try {
 			const result = await checkFn();
-			if (result) return;
+			if (result) {
+				return;
+			}
 		} catch {
 			// Ignore errors and continue trying
 		}
@@ -248,7 +250,9 @@ export async function fillWithRetry(
 
 			// Verify the value was entered
 			const actualValue = await input.inputValue();
-			if (actualValue === value) return;
+			if (actualValue === value) {
+				return;
+			}
 
 			if (attempt < maxRetries - 1) {
 				await delay(500);

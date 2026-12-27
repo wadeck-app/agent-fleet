@@ -181,7 +181,9 @@ export function TasksPage() {
 	};
 
 	const handleBulkDelete = async () => {
-		if (selection.fstate.isEmpty) return;
+		if (selection.fstate.isEmpty) {
+			return;
+		}
 		bulkDelete.actions.openDialog();
 	};
 

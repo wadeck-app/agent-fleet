@@ -116,7 +116,9 @@ export function useScriptLogs({
 
 	// Load more logs (for infinite scroll)
 	const loadMore = useCallback(async () => {
-		if (!nextCursor || isLoadingMore) return;
+		if (!nextCursor || isLoadingMore) {
+			return;
+		}
 
 		try {
 			setIsLoadingMore(true);

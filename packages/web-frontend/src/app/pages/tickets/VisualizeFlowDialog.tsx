@@ -80,9 +80,15 @@ export function VisualizeFlowDialog({ proposal }: VisualizeFlowDialogProps) {
 								<Controls position="bottom-left" />
 								<MiniMap
 									nodeColor={node => {
-										if (node.type === 'model') return 'hsl(var(--primary))';
-										if (node.type === 'script') return 'hsl(var(--secondary))';
-										if (node.type === 'subflow') return 'hsl(var(--accent))';
+										if (node.type === 'model') {
+											return 'hsl(var(--primary))';
+										}
+										if (node.type === 'script') {
+											return 'hsl(var(--secondary))';
+										}
+										if (node.type === 'subflow') {
+											return 'hsl(var(--accent))';
+										}
 										return 'hsl(var(--muted))';
 									}}
 									className="!border-border !bg-card"

@@ -213,7 +213,9 @@ const setSelectedLinesEffect = StateEffect.define<LineSelection | null>();
 const lineHighlightDecoration = Decoration.line({ class: 'cm-selectedLine' });
 
 function buildLineDecorations(state: EditorState, selection: LineSelection | null): DecorationSet {
-	if (!selection) return Decoration.none;
+	if (!selection) {
+		return Decoration.none;
+	}
 	const decorations = [];
 	for (let line = selection.from; line <= selection.to; line++) {
 		if (line >= 1 && line <= state.doc.lines) {
@@ -278,7 +280,9 @@ export function CodeMirrorEditor({
 	// -- Editor initialisation ------------------------------------------------
 
 	useEffect(() => {
-		if (!editorRef.current) return;
+		if (!editorRef.current) {
+			return;
+		}
 
 		const appTheme = createAppTheme(isDark);
 		const highlightStyle = isDark ? darkHighlightStyle : lightHighlightStyle;
@@ -296,7 +300,9 @@ export function CodeMirrorEditor({
 				lineNumbers({
 					domEventHandlers: {
 						mousedown(view, line, event) {
-							if (!onLineSelectRef.current) return false;
+							if (!onLineSelectRef.current) {
+								return false;
+							}
 							const lineNo = view.state.doc.lineAt(line.from).number;
 							const mouseEvent = event as MouseEvent;
 
@@ -349,7 +355,9 @@ export function CodeMirrorEditor({
 
 	useEffect(() => {
 		const view = viewRef.current;
-		if (!view) return;
+		if (!view) {
+			return;
+		}
 
 		const currentValue = view.state.doc.toString();
 		if (currentValue !== value) {
@@ -366,7 +374,9 @@ export function CodeMirrorEditor({
 
 	useEffect(() => {
 		const view = viewRef.current;
-		if (!view) return;
+		if (!view) {
+			return;
+		}
 
 		const selection = selectedFrom !== null && selectedTo !== null ? { from: selectedFrom, to: selectedTo } : null;
 

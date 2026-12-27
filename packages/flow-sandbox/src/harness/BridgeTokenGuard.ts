@@ -19,7 +19,9 @@ export class BridgeTokenGuard {
 
 	/** Sets the secret of the sandbox (replacing the previous one). It must be long and random. */
 	expect(token: string): void {
-		if (token.length < 16) throw new Error('A bridge token must have at least 16 characters.');
+		if (token.length < 16) {
+			throw new Error('A bridge token must have at least 16 characters.');
+		}
 		this.expected = Buffer.from(token, 'utf8');
 	}
 
@@ -29,9 +31,15 @@ export class BridgeTokenGuard {
 	}
 
 	verify(presented: string | string[] | undefined): TokenVerdict {
-		if (this.expected === undefined) return { ok: false, reason: 'no bridge token is expected right now' };
-		if (presented === undefined) return { ok: false, reason: `no ${BRIDGE_TOKEN_HEADER} header` };
-		if (Array.isArray(presented)) return { ok: false, reason: `more than one ${BRIDGE_TOKEN_HEADER} header` };
+		if (this.expected === undefined) {
+			return { ok: false, reason: 'no bridge token is expected right now' };
+		}
+		if (presented === undefined) {
+			return { ok: false, reason: `no ${BRIDGE_TOKEN_HEADER} header` };
+		}
+		if (Array.isArray(presented)) {
+			return { ok: false, reason: `more than one ${BRIDGE_TOKEN_HEADER} header` };
+		}
 		if (presented.startsWith('flow-ph-')) {
 			return {
 				ok: false,

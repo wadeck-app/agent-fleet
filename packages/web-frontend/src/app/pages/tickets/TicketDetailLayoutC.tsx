@@ -88,7 +88,9 @@ export function TicketDetailLayoutC({ ticket, ticketId, onUpdate, onRefresh }: T
 	};
 
 	const handleSaveChanges = async () => {
-		if (Object.keys(dirtyFields).length === 0 || saving) return;
+		if (Object.keys(dirtyFields).length === 0 || saving) {
+			return;
+		}
 
 		setSaving(true);
 		try {

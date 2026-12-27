@@ -43,7 +43,9 @@ export function BoardView({ tasksByStatus, onTaskStatusChange }: BoardViewProps)
 		setActiveTask(null);
 
 		// Ignore if dropped outside a column or in the same column
-		if (!over) return;
+		if (!over) {
+			return;
+		}
 
 		// violations-suppress: ts/no-unsafe-type-cast dnd-kit UniqueIdentifier is string|number; board task IDs are always strings, column IDs are always TaskStatus strings
 		const taskId = active.id as string;
@@ -56,7 +58,9 @@ export function BoardView({ tasksByStatus, onTaskStatusChange }: BoardViewProps)
 		});
 
 		// Don't update if status hasn't changed
-		if (currentStatus === newStatus) return;
+		if (currentStatus === newStatus) {
+			return;
+		}
 
 		// Call the update callback
 		try {

@@ -58,11 +58,21 @@ export class BooksService {
 	 */
 	async getBooks(params?: GetBooksParams): Promise<BookListResponse> {
 		const query: Partial<BooksListQuery> = {};
-		if (params?.page) query.page = params.page;
-		if (params?.pageSize) query.pageSize = params.pageSize;
-		if (params?.sortBy) query.sortBy = params.sortBy;
-		if (params?.sortOrder) query.sortOrder = params.sortOrder;
-		if (params?.search) query.search = params.search;
+		if (params?.page) {
+			query.page = params.page;
+		}
+		if (params?.pageSize) {
+			query.pageSize = params.pageSize;
+		}
+		if (params?.sortBy) {
+			query.sortBy = params.sortBy;
+		}
+		if (params?.sortOrder) {
+			query.sortOrder = params.sortOrder;
+		}
+		if (params?.search) {
+			query.search = params.search;
+		}
 
 		return await booksApi.getAll(query as BooksListQuery);
 	}

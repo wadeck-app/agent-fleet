@@ -50,7 +50,9 @@ export function BookDialog({
 	// Using individual book fields as dependencies instead of book object reference
 	// This prevents form reset when book object changes but data fields remain the same
 	const initialData = useMemo(() => {
-		if (!book) return undefined;
+		if (!book) {
+			return undefined;
+		}
 		return {
 			title: book.title,
 			author: book.author,
@@ -65,7 +67,9 @@ export function BookDialog({
 	// Prepare edit mode info for BookForm (memoized to prevent form resets)
 	// Using individual book fields as dependencies to track version updates
 	const editMode = useMemo(() => {
-		if (!book) return undefined;
+		if (!book) {
+			return undefined;
+		}
 		return {
 			bookId: book.id,
 			version: book.version,

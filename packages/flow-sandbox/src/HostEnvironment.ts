@@ -30,7 +30,9 @@ export class HostEnvironment {
 		};
 		for (const name of ['APPDATA', 'LOCALAPPDATA'] as const) {
 			const value = source[name];
-			if (value !== undefined && value !== '') captured[HostEnvironment.CARRIERS[name]] = value;
+			if (value !== undefined && value !== '') {
+				captured[HostEnvironment.CARRIERS[name]] = value;
+			}
 		}
 		return captured;
 	}
@@ -48,7 +50,9 @@ export class HostEnvironment {
 		const carriers = new Set<string>(Object.values(HostEnvironment.CARRIERS).map(name => name.toLowerCase()));
 		const kept: NodeJS.ProcessEnv = {};
 		for (const [name, value] of Object.entries(env)) {
-			if (!carriers.has(name.toLowerCase())) kept[name] = value;
+			if (!carriers.has(name.toLowerCase())) {
+				kept[name] = value;
+			}
 		}
 		return { ...kept, ...HostEnvironment.capture(source, home) };
 	}
@@ -61,15 +65,23 @@ export class HostEnvironment {
 		const restored: NodeJS.ProcessEnv = {};
 		const carriers = new Set<string>(Object.values(HostEnvironment.CARRIERS).map(name => name.toLowerCase()));
 		for (const [name, value] of Object.entries(env)) {
-			if (!carriers.has(name.toLowerCase())) restored[name] = value;
+			if (!carriers.has(name.toLowerCase())) {
+				restored[name] = value;
+			}
 		}
 		const hostHome = HostEnvironment.valueOf(env, HostEnvironment.CARRIERS.HOME);
-		if (hostHome !== undefined) restored['HOME'] = hostHome;
+		if (hostHome !== undefined) {
+			restored['HOME'] = hostHome;
+		}
 		const userProfile = HostEnvironment.valueOf(env, HostEnvironment.CARRIERS.USERPROFILE) ?? hostHome;
-		if (userProfile !== undefined) restored['USERPROFILE'] = userProfile;
+		if (userProfile !== undefined) {
+			restored['USERPROFILE'] = userProfile;
+		}
 		for (const name of ['APPDATA', 'LOCALAPPDATA'] as const) {
 			const value = HostEnvironment.valueOf(env, HostEnvironment.CARRIERS[name]);
-			if (value !== undefined) restored[name] = value;
+			if (value !== undefined) {
+				restored[name] = value;
+			}
 		}
 		return restored;
 	}

@@ -90,7 +90,9 @@ export function WorkersWidget() {
 	// Update durations every second for busy workers
 	useEffect(() => {
 		const hasBusyWorkers = workers.some(w => w.state === 'busy' && w.taskStartedAt);
-		if (!hasBusyWorkers) return;
+		if (!hasBusyWorkers) {
+			return;
+		}
 
 		const interval = setInterval(() => {
 			setTick(prev => prev + 1);
@@ -104,8 +106,12 @@ export function WorkersWidget() {
 		.filter(worker => worker.connected)
 		.sort((a, b) => {
 			// Busy workers (state === 'busy') come first
-			if (a.state === 'busy' && b.state !== 'busy') return -1;
-			if (a.state !== 'busy' && b.state === 'busy') return 1;
+			if (a.state === 'busy' && b.state !== 'busy') {
+				return -1;
+			}
+			if (a.state !== 'busy' && b.state === 'busy') {
+				return 1;
+			}
 			return 0;
 		});
 

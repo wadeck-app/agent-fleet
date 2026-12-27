@@ -154,7 +154,9 @@ export class RunMounts {
 	/** A path written with the engine spelling of a mount, rewritten onto the mounted directory (the links of its prefix are already resolved). */
 	private rebase(hostPath: string): string {
 		for (const { spelling, mounted } of this.spellings) {
-			if (this.isUnder(mounted, hostPath) || !this.isUnder(spelling, hostPath)) continue;
+			if (this.isUnder(mounted, hostPath) || !this.isUnder(spelling, hostPath)) {
+				continue;
+			}
 			return this.flavor.join(mounted, this.flavor.relative(spelling, hostPath));
 		}
 		return hostPath;
@@ -173,10 +175,14 @@ export class RunMounts {
 			try {
 				stats = fs.lstatSync(current);
 			} catch (error) {
-				if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
+				if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+					return;
+				}
 				throw error;
 			}
-			if (stats.isSymbolicLink()) throw this.linkError(label, requested, current);
+			if (stats.isSymbolicLink()) {
+				throw this.linkError(label, requested, current);
+			}
 		}
 	}
 
@@ -228,11 +234,17 @@ export class RunMounts {
 	private gitEntryKind(workspaceDir: string): 'directory' | 'file' | undefined {
 		try {
 			const stats = fs.lstatSync(this.flavor.join(workspaceDir, '.git'));
-			if (stats.isDirectory()) return 'directory';
-			if (stats.isFile()) return 'file';
+			if (stats.isDirectory()) {
+				return 'directory';
+			}
+			if (stats.isFile()) {
+				return 'file';
+			}
 			return undefined;
 		} catch (error) {
-			if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+			if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+				return undefined;
+			}
 			throw error;
 		}
 	}

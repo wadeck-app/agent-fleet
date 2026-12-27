@@ -1,7 +1,12 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
+import {
+	AwsCredentialError,
+	type AwsProcessCredentials,
+	type CredentialExportOptions,
+	type CredentialSource,
+} from './AwsCredentialExporter';
 import type { CommandRunner } from './CommandRunner';
-import { AwsCredentialError, type AwsProcessCredentials, type CredentialExportOptions, type CredentialSource } from './AwsCredentialExporter';
 import { describeError } from './ErrorText';
 import type { SandboxLog } from './SandboxLog';
 
@@ -29,9 +34,7 @@ export interface RenewingCredentialSourceOptions {
 
 /** Renewer state of one profile: running, refused for `remainingMs` after a failure (`cause`), or free to start. */
 export type RenewalStatus =
-	| { state: 'idle' }
-	| { state: 'running' }
-	| { state: 'backoff'; cause: string; remainingMs: number };
+	{ state: 'idle' } | { state: 'running' } | { state: 'backoff'; cause: string; remainingMs: number };
 
 interface Renewal {
 	promise: Promise<string | undefined>;
@@ -67,7 +70,9 @@ export class RenewingCredentialSource implements CredentialSource {
 		try {
 			return await this.options.inner.export(hostProfile, exportOptions);
 		} catch (error) {
-			if (!(error instanceof AwsCredentialError) || error.code !== 'sso-expired') throw error;
+			if (!(error instanceof AwsCredentialError) || error.code !== 'sso-expired') {
+				throw error;
+			}
 			const failure = await this.renew(hostProfile);
 			if (failure !== undefined) {
 				throw new AwsCredentialError(
@@ -88,11 +93,15 @@ export class RenewingCredentialSource implements CredentialSource {
 
 	/** What the renewer of the profile is doing right now, without starting anything (readiness check). */
 	status(hostProfile: string): RenewalStatus {
-		if (this.running.has(hostProfile)) return { state: 'running' };
+		if (this.running.has(hostProfile)) {
+			return { state: 'running' };
+		}
 		const previous = this.failedAt.get(hostProfile);
 		if (previous !== undefined) {
 			const remainingMs = this.minIntervalMs - (this.now() - previous.at);
-			if (remainingMs > 0) return { state: 'backoff', cause: previous.cause, remainingMs };
+			if (remainingMs > 0) {
+				return { state: 'backoff', cause: previous.cause, remainingMs };
+			}
 		}
 		return { state: 'idle' };
 	}
@@ -100,10 +109,14 @@ export class RenewingCredentialSource implements CredentialSource {
 	/** Runs the renewer once for the profile (single-flight, 60 s backoff after a failure). undefined = renewed; a text = why not. */
 	renew(hostProfile: string): Promise<string | undefined> {
 		const running = this.running.get(hostProfile);
-		if (running !== undefined) return running.promise;
+		if (running !== undefined) {
+			return running.promise;
+		}
 		const previous = this.failedAt.get(hostProfile);
 		if (previous !== undefined && this.now() - previous.at < this.minIntervalMs) {
-			return Promise.resolve(`${previous.cause} (not retried before ${Math.ceil(this.minIntervalMs / 1000)} s have passed)`);
+			return Promise.resolve(
+				`${previous.cause} (not retried before ${Math.ceil(this.minIntervalMs / 1000)} s have passed)`
+			);
 		}
 		const renewal: Renewal = {
 			promise: this.runRenewer(hostProfile).finally(() => {
@@ -119,7 +132,9 @@ export class RenewingCredentialSource implements CredentialSource {
 			argument.split(RENEWER_PROFILE_PLACEHOLDER).join(hostProfile)
 		);
 		const { log } = this.options;
-		log.info(`AWS SSO session of profile "${hostProfile}" expired: running the configured renewer "${command}" once`);
+		log.info(
+			`AWS SSO session of profile "${hostProfile}" expired: running the configured renewer "${command}" once`
+		);
 		try {
 			const result = await this.options.commandRunner.run({
 				command: command as string,
@@ -134,7 +149,11 @@ export class RenewingCredentialSource implements CredentialSource {
 			}
 			// The first line only: the renewer output may carry a device code or a URL, never a secret of ours.
 			const detail = (result.stderr.trim() || result.stdout.trim()).split(/\r?\n/)[0] ?? '';
-			return this.fail(hostProfile, command as string, `exit code ${result.exitCode}${detail === '' ? '' : `: ${detail}`}`);
+			return this.fail(
+				hostProfile,
+				command as string,
+				`exit code ${result.exitCode}${detail === '' ? '' : `: ${detail}`}`
+			);
 		} catch (error) {
 			return this.fail(hostProfile, command as string, describeError(error));
 		}

@@ -12,7 +12,9 @@ export class EchoOracle {
 
 	/** Listens on a free loopback port and returns it. */
 	async start(): Promise<number> {
-		if (this.server !== undefined) throw new Error('EchoOracle is already started.');
+		if (this.server !== undefined) {
+			throw new Error('EchoOracle is already started.');
+		}
 		const server = http.createServer((request, response) => {
 			this.seen.push(request.headers.authorization ?? '<none>');
 			response.end('ok');
@@ -23,13 +25,17 @@ export class EchoOracle {
 		});
 		this.server = server;
 		const address = server.address();
-		if (address === null || typeof address === 'string') throw new Error('EchoOracle got no TCP address.');
+		if (address === null || typeof address === 'string') {
+			throw new Error('EchoOracle got no TCP address.');
+		}
 		this.boundPort = address.port;
 		return address.port;
 	}
 
 	get port(): number {
-		if (this.boundPort === undefined) throw new Error('EchoOracle is not started: call start() first.');
+		if (this.boundPort === undefined) {
+			throw new Error('EchoOracle is not started: call start() first.');
+		}
 		return this.boundPort;
 	}
 
@@ -50,7 +56,9 @@ export class EchoOracle {
 		const server = this.server;
 		this.server = undefined;
 		this.boundPort = undefined;
-		if (server === undefined) return;
+		if (server === undefined) {
+			return;
+		}
 		server.closeAllConnections();
 		await new Promise<void>(resolve => server.close(() => resolve()));
 	}

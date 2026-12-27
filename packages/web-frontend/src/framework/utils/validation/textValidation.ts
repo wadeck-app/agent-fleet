@@ -132,7 +132,9 @@ export function createValidator(...validators: Validator[]): Validator {
 	return (value: string) => {
 		for (const validator of validators) {
 			const error = validator(value);
-			if (error) return error;
+			if (error) {
+				return error;
+			}
 		}
 		return null;
 	};

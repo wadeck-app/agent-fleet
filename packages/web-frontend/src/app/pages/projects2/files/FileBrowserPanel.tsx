@@ -24,12 +24,18 @@ const isValidWidth = (value: unknown): value is number =>
  * Accepts "5" (single line) or "5-10" (range).
  */
 function parseLineParam(param: string | null): LineSelection | null {
-	if (!param) return null;
+	if (!param) {
+		return null;
+	}
 	const match = param.match(/^(\d+)(?:-(\d+))?$/);
-	if (!match) return null;
+	if (!match) {
+		return null;
+	}
 	const from = parseInt(match[1], 10);
 	const to = match[2] ? parseInt(match[2], 10) : from;
-	if (from < 1 || to < from) return null;
+	if (from < 1 || to < from) {
+		return null;
+	}
 	return { from, to };
 }
 

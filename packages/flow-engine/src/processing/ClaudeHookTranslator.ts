@@ -45,7 +45,9 @@ export class ClaudeHookTranslator {
 	 * Returns null when there are no hooks (caller should skip writing the settings file).
 	 */
 	static toSettingsJson(hooks: ToolHook[]): ClaudeHooksSettings | null {
-		if (hooks.length === 0) return null;
+		if (hooks.length === 0) {
+			return null;
+		}
 
 		const preToolUseEntries: ClaudeHookEntry[] = [];
 		const postToolUseEntries: ClaudeHookEntry[] = [];
@@ -118,11 +120,17 @@ export class ClaudeHookTranslator {
 			}
 		}
 
-		if (preToolUseEntries.length === 0 && postToolUseEntries.length === 0) return null;
+		if (preToolUseEntries.length === 0 && postToolUseEntries.length === 0) {
+			return null;
+		}
 
 		const settingsHooks: ClaudeHooksSettings['hooks'] = {};
-		if (preToolUseEntries.length > 0) settingsHooks['PreToolUse'] = preToolUseEntries;
-		if (postToolUseEntries.length > 0) settingsHooks['PostToolUse'] = postToolUseEntries;
+		if (preToolUseEntries.length > 0) {
+			settingsHooks['PreToolUse'] = preToolUseEntries;
+		}
+		if (postToolUseEntries.length > 0) {
+			settingsHooks['PostToolUse'] = postToolUseEntries;
+		}
 
 		return { hooks: settingsHooks };
 	}
