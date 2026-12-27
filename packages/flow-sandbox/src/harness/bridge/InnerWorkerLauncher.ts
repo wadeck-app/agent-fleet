@@ -1,7 +1,7 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import type { SandboxLog } from '../common/SandboxLog';
-import type { SandboxRuntime } from '../SandboxRuntime';
+import type { SandboxLog } from '#common/SandboxLog';
+import type { SandboxRuntime } from '#SandboxRuntime';
 
 export interface InnerWorkerExit {
 	/** Undefined when the exec itself failed (sbx error, sandbox stopped under it). */

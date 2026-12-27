@@ -11,7 +11,7 @@ import { ProfileAliases } from '../aws/ProfileAliases';
 import { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../common/SandboxError';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
-import { BridgeTokenGuard } from './BridgeTokenGuard';
+import { BridgeTokenGuard } from './bridge/BridgeTokenGuard';
 import { BRIDGE_TOKEN_VARIABLE, CredentialedSandboxPreparer } from './CredentialedSandboxPreparer';
 
 const DOCUMENT: AwsProcessCredentials = { Version: 1, AccessKeyId: 'ASIAEXAMPLE', SecretAccessKey: 'example-secret' };

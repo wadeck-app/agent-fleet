@@ -24,14 +24,14 @@ import { SystemClock } from '../timing/SystemClock';
 import { SystemScheduler } from '../timing/SystemScheduler';
 import { WrapperLog } from '../common/WrapperLog';
 import { WrapperPresence } from '../leftover/WrapperPresence';
-import { BridgeTokenGuard } from './BridgeTokenGuard';
+import { BridgeTokenGuard } from './bridge/BridgeTokenGuard';
 import { CredentialedSandboxPreparer } from './CredentialedSandboxPreparer';
 import { DaemonLink } from './daemon/DaemonLink';
 import { EnvironmentCommandRunner } from './EnvironmentCommandRunner';
-import { HarnessBridge } from './HarnessBridge';
+import { HarnessBridge } from './bridge/HarnessBridge';
 import { type HarnessConfig, HarnessConfigParser } from './HarnessConfig';
 import { HarnessWrapper } from './HarnessWrapper';
-import { SandboxInnerWorkerLauncher } from './InnerWorkerLauncher';
+import { SandboxInnerWorkerLauncher } from './bridge/InnerWorkerLauncher';
 import { RelayRegistration } from './daemon/RelayRegistration';
 
 /** Version string the harness reports to the daemon (`flow worker list`). */

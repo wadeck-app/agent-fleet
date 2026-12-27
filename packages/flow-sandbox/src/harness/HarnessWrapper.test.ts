@@ -15,11 +15,11 @@ import { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
 import { ObservedList } from '../testing/doubles/ObservedList';
 import { RecordingPresence } from '../testing/doubles/RecordingPresence';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
-import { BRIDGE_TOKEN_HEADER, BridgeTokenGuard } from './BridgeTokenGuard';
-import { HarnessBridge } from './HarnessBridge';
+import { BRIDGE_TOKEN_HEADER, BridgeTokenGuard } from './bridge/BridgeTokenGuard';
+import { HarnessBridge } from './bridge/HarnessBridge';
 import type { JsonObject } from './protocol/HarnessMessages';
 import { type DaemonControl, type DaemonHandlers, HarnessWrapper } from './HarnessWrapper';
-import type { InnerWorkerHandle, InnerWorkerLaunch, InnerWorkerLauncher } from './InnerWorkerLauncher';
+import type { InnerWorkerHandle, InnerWorkerLaunch, InnerWorkerLauncher } from './bridge/InnerWorkerLauncher';
 import { RelayRegistration } from './daemon/RelayRegistration';
 import type { PreparedSandbox, SandboxPreparer } from './SandboxPreparer';
 
