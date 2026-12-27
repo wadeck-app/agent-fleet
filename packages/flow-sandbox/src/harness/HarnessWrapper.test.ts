@@ -20,7 +20,7 @@ import { HarnessBridge } from './HarnessBridge';
 import type { JsonObject } from './protocol/HarnessMessages';
 import { type DaemonControl, type DaemonHandlers, HarnessWrapper } from './HarnessWrapper';
 import type { InnerWorkerHandle, InnerWorkerLaunch, InnerWorkerLauncher } from './InnerWorkerLauncher';
-import { RelayRegistration } from './RelayRegistration';
+import { RelayRegistration } from './daemon/RelayRegistration';
 import type { PreparedSandbox, SandboxPreparer } from './SandboxPreparer';
 
 const TOKEN = 'k'.repeat(40);

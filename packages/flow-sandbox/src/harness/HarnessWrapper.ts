@@ -7,12 +7,12 @@ import type { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
 import type { SandboxLog } from '../common/SandboxLog';
 import { SandboxableWorkspace } from '../workspace/SandboxableWorkspace';
 import { AssignmentRewriter } from './protocol/AssignmentRewriter';
-import { type AssignmentWait, newAssignmentWait, withTimeout } from './AssignmentWait';
-import { DaemonReporter } from './DaemonReporter';
+import { type AssignmentWait, newAssignmentWait, withTimeout } from './daemon/AssignmentWait';
+import { DaemonReporter } from './daemon/DaemonReporter';
 import { type JsonObject, isJsonObject, isNonEmptyString } from './protocol/HarnessMessages';
 import type { InnerWorkerHandle, InnerWorkerLauncher } from './InnerWorkerLauncher';
 import { InsideMessageGuard } from './protocol/InsideMessageGuard';
-import type { RelayRegistration } from './RelayRegistration';
+import type { RelayRegistration } from './daemon/RelayRegistration';
 import { ReturnedPaths } from './protocol/ReturnedPaths';
 import type { PreparedSandbox, SandboxPreparer } from './SandboxPreparer';
 

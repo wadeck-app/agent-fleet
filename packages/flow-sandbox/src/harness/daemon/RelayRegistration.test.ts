@@ -1,7 +1,7 @@
 import { WORKER_FEATURE_HOST_TOOLS } from 'flow-cli/src/ipc/Protocol';
 import { describe, expect, it } from 'vitest';
 
-import { eachRow } from '../testing/checks/EachRow';
+import { eachRow } from '#testing/checks/EachRow';
 import { RelayRegistration, type RelayRegistrationOptions } from './RelayRegistration';
 
 const OPTIONS: RelayRegistrationOptions = {

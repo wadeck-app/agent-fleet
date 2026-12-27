@@ -15,7 +15,7 @@ import { SandboxLifecycle } from '#lifecycle/SandboxLifecycle';
 import { type DirectoryResolver, realDirectoryResolver } from '#workspace/SandboxableWorkspace';
 import type { JsonObject } from '#harness/protocol/HarnessMessages';
 import type { DaemonControl, DaemonHandlers } from '#harness/HarnessWrapper';
-import { RelayRegistration } from '#harness/RelayRegistration';
+import { RelayRegistration } from '#harness/daemon/RelayRegistration';
 import { ObservedList } from '#testing/doubles/ObservedList';
 import { RecordingPresence } from '#testing/doubles/RecordingPresence';
 import { RecordingSandboxLog } from '#testing/doubles/RecordingSandboxLog';

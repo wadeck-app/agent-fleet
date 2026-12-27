@@ -1,7 +1,7 @@
-import { describeError } from '../common/ErrorText';
-import type { SandboxLog } from '../common/SandboxLog';
+import { describeError } from '#common/ErrorText';
+import type { SandboxLog } from '#common/SandboxLog';
 import { DaemonFrameFit } from './DaemonFrameFit';
-import type { JsonObject } from './protocol/HarnessMessages';
+import type { JsonObject } from '../protocol/HarnessMessages';
 
 const NO_DECLARED_OUTPUTS: ReadonlySet<string> = new Set();
 

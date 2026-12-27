@@ -26,13 +26,13 @@ import { WrapperLog } from '../common/WrapperLog';
 import { WrapperPresence } from '../leftover/WrapperPresence';
 import { BridgeTokenGuard } from './BridgeTokenGuard';
 import { CredentialedSandboxPreparer } from './CredentialedSandboxPreparer';
-import { DaemonLink } from './DaemonLink';
+import { DaemonLink } from './daemon/DaemonLink';
 import { EnvironmentCommandRunner } from './EnvironmentCommandRunner';
 import { HarnessBridge } from './HarnessBridge';
 import { type HarnessConfig, HarnessConfigParser } from './HarnessConfig';
 import { HarnessWrapper } from './HarnessWrapper';
 import { SandboxInnerWorkerLauncher } from './InnerWorkerLauncher';
-import { RelayRegistration } from './RelayRegistration';
+import { RelayRegistration } from './daemon/RelayRegistration';
 
 /** Version string the harness reports to the daemon (`flow worker list`). */
 const HARNESS_VERSION = 'sandbox-harness-m4';
