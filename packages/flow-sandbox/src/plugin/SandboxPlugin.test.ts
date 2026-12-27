@@ -15,7 +15,7 @@ import { AWS_REGION_PATTERN, requireAwsRegion } from '../aws/AwsRegion';
 import { PROFILE_ALIAS_PATTERN } from '../aws/ProfileAlias';
 import { ProfileAliases } from '../aws/ProfileAliases';
 import { SANDBOX_WORKSPACE_KINDS } from '../workspace/SandboxableWorkspace';
-import { SANDBOX_GUARANTEES } from '../exec/RequiresGuard';
+import { SANDBOX_GUARANTEES } from '../exec/wrapper/RequiresGuard';
 import { eachRow } from '../testing/checks/EachRow';
 
 // The plugin is plain JavaScript that a user's daemon loads from a directory (see plugin/plugin.config.js): it is imported

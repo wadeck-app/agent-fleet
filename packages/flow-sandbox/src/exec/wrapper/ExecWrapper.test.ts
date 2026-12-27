@@ -4,26 +4,26 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { FakeClock } from '../timing/FakeClock';
-import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
-import { FakeScheduler } from '../timing/FakeScheduler';
-import { ProfileAliases } from '../aws/ProfileAliases';
-import { RunMounts } from '../workspace/RunMounts';
-import { SandboxCapacity } from '../lifecycle/SandboxCapacity';
-import { SandboxError } from '../common/SandboxError';
-import { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
-import { type DirectoryResolver, realDirectoryResolver } from '../workspace/SandboxableWorkspace';
-import type { JsonObject } from '../harness/HarnessMessages';
-import type { DaemonControl, DaemonHandlers } from '../harness/HarnessWrapper';
-import { RelayRegistration } from '../harness/RelayRegistration';
-import { ObservedList } from '../testing/doubles/ObservedList';
-import { RecordingPresence } from '../testing/doubles/RecordingPresence';
-import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
+import { FakeClock } from '#timing/FakeClock';
+import { FakeSandboxRuntime } from '#runtime/FakeSandboxRuntime';
+import { FakeScheduler } from '#timing/FakeScheduler';
+import { ProfileAliases } from '#aws/ProfileAliases';
+import { RunMounts } from '#workspace/RunMounts';
+import { SandboxCapacity } from '#lifecycle/SandboxCapacity';
+import { SandboxError } from '#common/SandboxError';
+import { SandboxLifecycle } from '#lifecycle/SandboxLifecycle';
+import { type DirectoryResolver, realDirectoryResolver } from '#workspace/SandboxableWorkspace';
+import type { JsonObject } from '#harness/HarnessMessages';
+import type { DaemonControl, DaemonHandlers } from '#harness/HarnessWrapper';
+import { RelayRegistration } from '#harness/RelayRegistration';
+import { ObservedList } from '#testing/doubles/ObservedList';
+import { RecordingPresence } from '#testing/doubles/RecordingPresence';
+import { RecordingSandboxLog } from '#testing/doubles/RecordingSandboxLog';
 import { ExecWrapper, type StepExecutor, type StepExecutorContext } from './ExecWrapper';
-import type { ReadinessAnswer } from './reporting/ProfileReadinessCheck';
-import { WORKER_FEATURE_READINESS } from './reporting/ReadinessResponder';
-import { WORKER_FEATURE_RUN_HOLD } from './reporting/RunHoldAnnouncer';
-import { WORKER_FEATURE_WORKER_LOGS, type WorkerLogMessage } from './reporting/WorkerLogShipper';
+import type { ReadinessAnswer } from '../reporting/ProfileReadinessCheck';
+import { WORKER_FEATURE_READINESS } from '../reporting/ReadinessResponder';
+import { WORKER_FEATURE_RUN_HOLD } from '../reporting/RunHoldAnnouncer';
+import { WORKER_FEATURE_WORKER_LOGS, type WorkerLogMessage } from '../reporting/WorkerLogShipper';
 
 class FakeDaemon implements DaemonControl {
 	/** What the wrapper sent, awaitable: `arrivals.waitFor(...)` resolves in the turn of the message that matters. */

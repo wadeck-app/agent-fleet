@@ -10,10 +10,12 @@
 		"#credentials/*": "./src/credentials/*.ts",
 		"#harness/*": "./src/harness/*.ts",
 		"#leftover/*": "./src/leftover/*.ts",
+		"#lifecycle/*": "./src/lifecycle/*.ts",
 		"#network/*": "./src/network/*.ts",
 		"#runtime/*": "./src/runtime/*.ts",
 		"#SandboxRuntime": "./src/SandboxRuntime.ts",
 		"#sbx/*": "./src/sbx/*.ts",
+		"#secret-files/*": "./src/secret-files/*.ts",
 		"#testing/*": "./src/testing/*.ts",
 		"#timing/*": "./src/timing/*.ts",
 		"#workspace/*": "./src/workspace/*.ts"

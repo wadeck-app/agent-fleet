@@ -1,28 +1,28 @@
 import { WORKER_FEATURE_RUN_EVENTS } from 'flow-cli/src/ipc/Protocol';
 import { declaredOutputNames } from 'flow-cli/src/worker/StepResultFrame';
 
-import { describeError } from '../common/ErrorText';
-import type { ModelTool } from '../runtime/ModelTool';
-import type { RunMounts } from '../workspace/RunMounts';
-import { SandboxError } from '../common/SandboxError';
-import type { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
-import type { SandboxLog } from '../common/SandboxLog';
-import { type DirectoryResolver, SandboxableWorkspace, realDirectoryResolver } from '../workspace/SandboxableWorkspace';
-import { DaemonFrameFit } from '../harness/DaemonFrameFit';
-import { DaemonReporter } from '../harness/DaemonReporter';
-import { type JsonObject, isJsonObject, isNonEmptyString } from '../harness/HarnessMessages';
-import type { DaemonControl, DaemonHandlers } from '../harness/HarnessWrapper';
-import { InsideMessageGuard } from '../harness/InsideMessageGuard';
-import type { RelayRegistration } from '../harness/RelayRegistration';
-import { ReturnedPaths } from '../harness/ReturnedPaths';
+import { describeError } from '#common/ErrorText';
+import type { ModelTool } from '#runtime/ModelTool';
+import type { RunMounts } from '#workspace/RunMounts';
+import { SandboxError } from '#common/SandboxError';
+import type { SandboxLifecycle } from '#lifecycle/SandboxLifecycle';
+import type { SandboxLog } from '#common/SandboxLog';
+import { type DirectoryResolver, SandboxableWorkspace, realDirectoryResolver } from '#workspace/SandboxableWorkspace';
+import { DaemonFrameFit } from '#harness/DaemonFrameFit';
+import { DaemonReporter } from '#harness/DaemonReporter';
+import { type JsonObject, isJsonObject, isNonEmptyString } from '#harness/HarnessMessages';
+import type { DaemonControl, DaemonHandlers } from '#harness/HarnessWrapper';
+import { InsideMessageGuard } from '#harness/InsideMessageGuard';
+import type { RelayRegistration } from '#harness/RelayRegistration';
+import { ReturnedPaths } from '#harness/ReturnedPaths';
 import { ExecAssignment, type PreparedAssignment } from './ExecAssignment';
 import { ExecRunEnd } from './ExecRunEnd';
 import type { ExecPreparedSandbox, ExecSandboxPreparer } from './ExecSandboxPreparer';
-import type { ProfileReadinessCheck } from './reporting/ProfileReadinessCheck';
-import { ReadinessResponder, WORKER_FEATURE_READINESS } from './reporting/ReadinessResponder';
+import type { ProfileReadinessCheck } from '../reporting/ProfileReadinessCheck';
+import { ReadinessResponder, WORKER_FEATURE_READINESS } from '../reporting/ReadinessResponder';
 import { READ_ONLY_GUARANTEE, RequiresGuard } from './RequiresGuard';
-import { RunHoldAnnouncer, WORKER_FEATURE_RUN_HOLD } from './reporting/RunHoldAnnouncer';
-import { WORKER_FEATURE_WORKER_LOGS, type WorkerLogShipper } from './reporting/WorkerLogShipper';
+import { RunHoldAnnouncer, WORKER_FEATURE_RUN_HOLD } from '../reporting/RunHoldAnnouncer';
+import { WORKER_FEATURE_WORKER_LOGS, type WorkerLogShipper } from '../reporting/WorkerLogShipper';
 
 /** What the engine reports for a step that ran (the shape of flow-cli's `WorkerAdapter.execute` result). */
 export interface StepOutcome {

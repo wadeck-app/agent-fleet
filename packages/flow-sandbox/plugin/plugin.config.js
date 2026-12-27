@@ -505,7 +505,7 @@ function createInstance(context) {
 
 	return {
 		// What the workers of this source enforce, read by the daemon for routing (a flow's `requires:`); never worker labels. Declaring any makes the source requirement-only: it never gets a step without requirements. A subset of
-		// the manifest list below. Kept equal to SANDBOX_GUARANTEES (src/exec/RequiresGuard.ts) by a test; the reasons for each entry,
+		// the manifest list below. Kept equal to SANDBOX_GUARANTEES (src/exec/wrapper/RequiresGuard.ts) by a test; the reasons for each entry,
 		// and for the one that is NOT listed (net=filtered), are there.
 		guarantees: [...GUARANTEES],
 		// The workspace kinds this type accepts (may only narrow the manifest's list). In-place and readonly would expose <project>/.flow and

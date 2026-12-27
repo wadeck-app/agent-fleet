@@ -27,7 +27,7 @@
  * list and remove those with
  *   node --import tsx packages/flow-sandbox/scripts/LeftoverCli.mjs list | remove <name>
  */
-import { runExecWrapper } from '../src/exec/ExecMain.ts';
+import { runExecWrapper } from '../src/exec/wrapper/ExecMain.ts';
 
 try {
 	await runExecWrapper(process.argv.slice(2), process.env);

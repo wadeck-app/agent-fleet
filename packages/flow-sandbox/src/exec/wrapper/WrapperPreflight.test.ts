@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { ProfileAliases } from '../aws/ProfileAliases';
-import type { SbxIntrospection } from '../sbx/SbxIntrospection';
-import { type PrerequisiteReport, SbxPrerequisiteCheck } from '../sbx/SbxPrerequisiteCheck';
-import { eachRow } from '../testing/checks/EachRow';
-import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
+import { ProfileAliases } from '#aws/ProfileAliases';
+import type { SbxIntrospection } from '#sbx/SbxIntrospection';
+import { type PrerequisiteReport, SbxPrerequisiteCheck } from '#sbx/SbxPrerequisiteCheck';
+import { eachRow } from '#testing/checks/EachRow';
+import { RecordingSandboxLog } from '#testing/doubles/RecordingSandboxLog';
 import { SbxTemplateListing, WrapperPreflight } from './WrapperPreflight';
 
 const OK: PrerequisiteReport = { ok: true, findings: [{ id: 'version', severity: 'ok', message: 'sbx 0.51.0' }] };

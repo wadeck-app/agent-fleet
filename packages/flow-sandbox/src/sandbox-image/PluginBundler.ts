@@ -31,7 +31,7 @@ export class PluginBundler {
 		const version = process.env['BUNDLE_VERSION'] ?? '0.0.0-sandbox-plugin';
 		const requireFromHere = createRequire(import.meta.url);
 		await build({
-			entryPoints: [path.join(packageRoot, 'src', 'exec', 'WrapperBundleMain.ts')],
+			entryPoints: [path.join(packageRoot, 'src', 'exec', 'wrapper', 'WrapperBundleMain.ts')],
 			outfile: path.join(pluginDirectory, 'wrapper.cjs'),
 			bundle: true,
 			platform: 'node',

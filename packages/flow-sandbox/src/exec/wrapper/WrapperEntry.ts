@@ -1,15 +1,15 @@
 import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
-import { hostFactsFor } from '../workspace/HostFacts';
-import { runLeftover } from '../leftover/LeftoverMain';
-import { PresenceDirectory } from '../leftover/PresenceDirectory';
-import { SbxBinaryLocator } from '../sbx/SbxBinaryLocator';
-import { SbxCliRuntime } from '../sbx/SbxCliRuntime';
-import { SbxPrerequisiteCheck } from '../sbx/SbxPrerequisiteCheck';
-import { SbxProcess } from '../sbx/SbxProcess';
-import { WorkerCredentialFilter } from '../credentials/WorkerCredentialFilter';
-import { WrapperLog } from '../common/WrapperLog';
-import { HarnessConfigParser } from '../harness/HarnessConfig';
+import { hostFactsFor } from '#workspace/HostFacts';
+import { runLeftover } from '#leftover/LeftoverMain';
+import { PresenceDirectory } from '#leftover/PresenceDirectory';
+import { SbxBinaryLocator } from '#sbx/SbxBinaryLocator';
+import { SbxCliRuntime } from '#sbx/SbxCliRuntime';
+import { SbxPrerequisiteCheck } from '#sbx/SbxPrerequisiteCheck';
+import { SbxProcess } from '#sbx/SbxProcess';
+import { WorkerCredentialFilter } from '#credentials/WorkerCredentialFilter';
+import { WrapperLog } from '#common/WrapperLog';
+import { HarnessConfigParser } from '#harness/HarnessConfig';
 import { runExecWrapper } from './ExecMain';
 import { WrapperPreflight } from './WrapperPreflight';
 

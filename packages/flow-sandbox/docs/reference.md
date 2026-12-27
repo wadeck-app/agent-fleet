@@ -260,7 +260,7 @@ A flow reaches the exec wrapper in one of two ways, and only one of them isolate
 
 ### Requiring guarantees (`requires:`)
 
-A flow asks for the sandbox with `requires: [sandbox]` (flow level; a step may add entries; injected steps inherit the flow's). The daemon matches each entry, by equality, against the guarantees of the AUTHENTICATED source instance, never against worker labels (a worker declares those itself), and filters in the router before any acceptance plugin. This plugin declares, in the manifest (static upper bound) and on the instance (what routing reads), the same list, kept equal to `SANDBOX_GUARANTEES` (`src/exec/RequiresGuard.ts`) by a test:
+A flow asks for the sandbox with `requires: [sandbox]` (flow level; a step may add entries; injected steps inherit the flow's). The daemon matches each entry, by equality, against the guarantees of the AUTHENTICATED source instance, never against worker labels (a worker declares those itself), and filters in the router before any acceptance plugin. This plugin declares, in the manifest (static upper bound) and on the instance (what routing reads), the same list, kept equal to `SANDBOX_GUARANTEES` (`src/exec/wrapper/RequiresGuard.ts`) by a test:
 
 | Guarantee              | What backs it                                                                                                                                                                                                                     |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

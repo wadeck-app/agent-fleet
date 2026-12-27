@@ -1,8 +1,8 @@
-import { describeError } from '../common/ErrorText';
-import type { ProfileAliases } from '../aws/ProfileAliases';
-import type { SandboxLog } from '../common/SandboxLog';
-import { SandboxOptionsParser } from '../runtime/SandboxOptionsParser';
-import type { PrerequisiteReport } from '../sbx/SbxPrerequisiteCheck';
+import { describeError } from '#common/ErrorText';
+import type { ProfileAliases } from '#aws/ProfileAliases';
+import type { SandboxLog } from '#common/SandboxLog';
+import { SandboxOptionsParser } from '#runtime/SandboxOptionsParser';
+import type { PrerequisiteReport } from '#sbx/SbxPrerequisiteCheck';
 
 /** The rows of `sbx template ls`: `<repository> <tag> <id> ...`, the repository possibly with registry and namespace. */
 export class SbxTemplateListing {
