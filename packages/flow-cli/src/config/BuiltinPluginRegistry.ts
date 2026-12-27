@@ -1,4 +1,4 @@
-import { FLOW_PLUGIN_SHAPE, type FlowPlugin, isFlowPlugin } from './FlowPlugin';
+import { FLOW_PLUGIN_SHAPE, type FlowPlugin, describeInvalidFlowPlugin, isFlowPlugin } from './FlowPlugin';
 import { PluginModuleLoader } from './PluginModuleLoader';
 import { PluginRegistry } from './PluginRegistry';
 
@@ -6,12 +6,18 @@ const LABEL = 'flow';
 
 // Module-level, as in queue's plugin-api: built-ins register themselves at startup and are resolved without an import,
 // which is what a standalone bundle without node_modules needs.
-const registry = new PluginRegistry<FlowPlugin>({ label: LABEL, isValid: isFlowPlugin, shape: FLOW_PLUGIN_SHAPE });
+const registry = new PluginRegistry<FlowPlugin>({
+	label: LABEL,
+	isValid: isFlowPlugin,
+	shape: FLOW_PLUGIN_SHAPE,
+	describeInvalid: describeInvalidFlowPlugin,
+});
 const loader = new PluginModuleLoader<FlowPlugin>({
 	label: LABEL,
 	registry,
 	isValid: isFlowPlugin,
 	shape: FLOW_PLUGIN_SHAPE,
+	describeInvalid: describeInvalidFlowPlugin,
 });
 
 /**

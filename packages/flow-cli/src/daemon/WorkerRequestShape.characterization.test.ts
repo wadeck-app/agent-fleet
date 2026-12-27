@@ -70,17 +70,21 @@ describe('the request a source is asked to obtain a worker with - characterizati
 	it('is the same for a built-in worker type, which gets the token service through its host instead', async () => {
 		const requests: unknown[] = [];
 		registerBuiltinPlugin('plugins.thing.default', {
-			extensionPoint: 'worker-type',
-			create: () =>
-				Promise.resolve({
-					source: {
-						obtainWorker: (request: unknown) => {
-							requests.push(request);
-							return Promise.resolve();
-						},
-					},
-					dispose: () => Promise.resolve(),
-				}),
+			extensions: [
+				{
+					extensionPoint: 'worker-type',
+					create: () =>
+						Promise.resolve({
+							source: {
+								obtainWorker: (request: unknown) => {
+									requests.push(request);
+									return Promise.resolve();
+								},
+							},
+							dispose: () => Promise.resolve(),
+						}),
+				},
+			],
 		});
 		const issueLaunchToken = vi.fn(() => 'minted');
 		const workerTypes = new WorkerTypeInstances(new PluginLoader(), () => {});

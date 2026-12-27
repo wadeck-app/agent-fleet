@@ -1,11 +1,11 @@
 import type { RunEndEvent, WorkerTypeInstance } from 'extension-points';
 import { getErrorMessage } from 'shared-common/utils/getErrorMessage';
 
-import type { FlowPlugin } from '../config/FlowPlugin.js';
+import { type FlowPlugin, extensionPointsOf, findExtension } from '../config/FlowPlugin.js';
 import type { PluginLoader } from '../config/PluginLoader.js';
 import { raceWithTimeout } from './BoundedWait.js';
-import { BundledPluginsDirectory } from './BundledPluginsDirectory.js';
 import { findBuiltinWorkerType } from './BuiltinWorkerTypes.js';
+import { BundledPluginsDirectory } from './BundledPluginsDirectory.js';
 import type { ForkWorkerInputs } from './ForkWorkerTypePlugin.js';
 import { INBOUND_PLUGIN_REF, entryNudgeUrlToCopy } from './InboundNudgeOption.js';
 import type { RegisteredRelay } from './RelayRegistry.js';
@@ -101,9 +101,10 @@ export class WorkerTypeInstances {
 		 */
 		private readonly lookupBuiltin: (typeRef: string) => FlowPlugin | undefined = findBuiltinWorkerType,
 		/** The plugins folder shipped with flow-cli: the directory of a plugin source declared without a pluginsDir. */
-		private readonly bundled: Pick<BundledPluginsDirectory, 'directoryFor' | 'searched'> = new BundledPluginsDirectory(
-			import.meta.url
-		)
+		private readonly bundled: Pick<
+			BundledPluginsDirectory,
+			'directoryFor' | 'searched'
+		> = new BundledPluginsDirectory(import.meta.url)
 	) {
 		this.buildTimeoutMs = timeouts.buildTimeoutMs ?? DEFAULT_BUILD_TIMEOUT_MS;
 		this.disposeTimeoutMs = timeouts.disposeTimeoutMs ?? DEFAULT_DISPOSE_TIMEOUT_MS;
@@ -264,7 +265,10 @@ export class WorkerTypeInstances {
 	guaranteesOf(entry: WorkerSourceEntry): string[] {
 		return entry.plugin === undefined
 			? []
-			: this.guarantees.of(entry.sourceId, exclusivityKey(entry.plugin, this.directoryOf(entry.plugin, entry.pluginsDir)));
+			: this.guarantees.of(
+					entry.sourceId,
+					exclusivityKey(entry.plugin, this.directoryOf(entry.plugin, entry.pluginsDir))
+				);
 	}
 
 	/**
@@ -277,7 +281,10 @@ export class WorkerTypeInstances {
 	workspacesOf(entry: WorkerSourceEntry): string[] | undefined {
 		return entry.plugin === undefined
 			? undefined
-			: this.workspaces.of(entry.sourceId, exclusivityKey(entry.plugin, this.directoryOf(entry.plugin, entry.pluginsDir)));
+			: this.workspaces.of(
+					entry.sourceId,
+					exclusivityKey(entry.plugin, this.directoryOf(entry.plugin, entry.pluginsDir))
+				);
 	}
 
 	/**
@@ -459,12 +466,16 @@ export class WorkerTypeInstances {
 		options: unknown,
 		host: WorkerTypeHost
 	): Promise<unknown> {
-		if (registered.extensionPoint !== WORKER_TYPE_POINT) {
+		const extension = findExtension(registered, WORKER_TYPE_POINT);
+		if (extension === undefined) {
+			const served = extensionPointsOf(registered)
+				.map(point => `"${point}"`)
+				.join(', ');
 			throw new Error(
-				`built-in "${typeRef}" serves the extension point "${registered.extensionPoint}", not "${WORKER_TYPE_POINT}", so source "${sourceId}" cannot use it`
+				`built-in "${typeRef}" does not serve the extension point "${WORKER_TYPE_POINT}" (it serves: ${served}), so source "${sourceId}" cannot use it`
 			);
 		}
-		return registered.create({ sourceId, options, host });
+		return extension.create({ sourceId, options, host });
 	}
 
 	private async load(

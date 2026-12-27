@@ -55,23 +55,27 @@ const WIRING = ' This is a wiring mistake in the daemon, not a configuration err
  * undone on purpose: it would make a synchronous startup step async and add a failure path for no behaviour gain.
  */
 export const forkWorkerTypePlugin: FlowPlugin<WorkerTypeInstance> = {
-	extensionPoint: 'worker-type',
-	create: context => {
-		const sourceId = String(context['sourceId']);
-		const fork = (context['host'] as { fork?: unknown } | undefined)?.fork;
-		if (fork === undefined) {
-			return Promise.reject(
-				new PluginConfigurationError(
-					`the fork worker type is the daemon's own fallback and cannot be built for the declared source "${sourceId}". Fix: flow worker source remove ${sourceId}.`
-				)
-			);
-		}
-		try {
-			return Promise.resolve(buildForkWorkerType(checkedInputs(fork)));
-		} catch (err) {
-			return Promise.reject(err instanceof Error ? err : new Error(String(err)));
-		}
-	},
+	extensions: [
+		{
+			extensionPoint: 'worker-type',
+			create: context => {
+				const sourceId = String(context['sourceId']);
+				const fork = (context['host'] as { fork?: unknown } | undefined)?.fork;
+				if (fork === undefined) {
+					return Promise.reject(
+						new PluginConfigurationError(
+							`the fork worker type is the daemon's own fallback and cannot be built for the declared source "${sourceId}". Fix: flow worker source remove ${sourceId}.`
+						)
+					);
+				}
+				try {
+					return Promise.resolve(buildForkWorkerType(checkedInputs(fork)));
+				} catch (err) {
+					return Promise.reject(err instanceof Error ? err : new Error(String(err)));
+				}
+			},
+		},
+	],
 };
 
 /** @throws when the inputs the daemon lent are not what this plugin was written against */

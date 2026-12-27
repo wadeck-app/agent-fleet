@@ -3,15 +3,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { FLOW_PLUGIN_SHAPE, type FlowPlugin, isFlowPlugin } from './FlowPlugin';
+import { FLOW_PLUGIN_SHAPE, type FlowPlugin, describeInvalidFlowPlugin, isFlowPlugin } from './FlowPlugin';
 import { PluginModuleLoader } from './PluginModuleLoader';
 import { PluginRegistry } from './PluginRegistry';
 
 function makePlugin(extensionPoint = 'worker-type'): FlowPlugin {
-	return { extensionPoint, create: async () => ({ dispose: async () => {} }) };
+	return { extensions: [{ extensionPoint, create: async () => ({ dispose: async () => {} }) }] };
 }
 
-const VALID = "{ extensionPoint: 'worker-type', create: async () => ({ dispose: async () => {} }) }";
+const VALID = "{ extensions: [{ extensionPoint: 'worker-type', create: async () => ({ dispose: async () => {} }) }] }";
+
+function pointOf(plugin: FlowPlugin): string | undefined {
+	return plugin.extensions[0]?.extensionPoint;
+}
 
 describe('PluginModuleLoader', () => {
 	let dir: string;
@@ -30,6 +34,7 @@ describe('PluginModuleLoader', () => {
 			registry,
 			isValid: isFlowPlugin,
 			shape: FLOW_PLUGIN_SHAPE,
+			describeInvalid: describeInvalidFlowPlugin,
 			importPackage: async name => {
 				importedPackages.push(name);
 				if (!(name in packages)) {
@@ -89,37 +94,37 @@ describe('PluginModuleLoader', () => {
 		it('accepts the default export', async () => {
 			const file = writeModule('default.mjs', `export default ${VALID};`);
 
-			expect((await loader.load(file)).extensionPoint).toBe('worker-type');
+			expect(pointOf(await loader.load(file))).toBe('worker-type');
 		});
 
 		it('accepts a named "plugin" export', async () => {
 			const file = writeModule('named.mjs', `export const plugin = ${VALID};`);
 
-			expect((await loader.load(file)).extensionPoint).toBe('worker-type');
+			expect(pointOf(await loader.load(file))).toBe('worker-type');
 		});
 
 		it('accepts the module itself', async () => {
 			const file = writeModule(
 				'itself.mjs',
-				"export const extensionPoint = 'worker-type'; export async function create() { return { dispose: async () => {} }; }"
+				"export const extensions = [{ extensionPoint: 'worker-type', create: async () => ({ dispose: async () => {} }) }];"
 			);
 
-			expect((await loader.load(file)).extensionPoint).toBe('worker-type');
+			expect(pointOf(await loader.load(file))).toBe('worker-type');
 		});
 
 		it('prefers default over the named export', async () => {
 			const file = writeModule(
 				'both.mjs',
-				`export default { extensionPoint: 'from-default', create: async () => ({}) }; export const plugin = ${VALID};`
+				`export default { extensions: [{ extensionPoint: 'from-default', create: async () => ({}) }] }; export const plugin = ${VALID};`
 			);
 
-			expect((await loader.load(file)).extensionPoint).toBe('from-default');
+			expect(pointOf(await loader.load(file))).toBe('from-default');
 		});
 
 		it('imports a bare package name through importPackage', async () => {
 			packages['flow-plugin-x'] = { default: makePlugin('from-package') };
 
-			expect((await loader.load('flow-plugin-x')).extensionPoint).toBe('from-package');
+			expect(pointOf(await loader.load('flow-plugin-x'))).toBe('from-package');
 			expect(importedPackages).toEqual(['flow-plugin-x']);
 		});
 	});
@@ -131,7 +136,7 @@ describe('PluginModuleLoader', () => {
 				expect(file).toMatch(/^[A-Za-z]:[\\/]/);
 			}
 
-			expect((await loader.load(file)).extensionPoint).toBe('worker-type');
+			expect(pointOf(await loader.load(file))).toBe('worker-type');
 		});
 
 		it('rejects a relative path with the fix, and imports nothing', async () => {
@@ -214,6 +219,27 @@ describe('PluginModuleLoader', () => {
 			expect(error.message).toContain(FLOW_PLUGIN_SHAPE);
 			expect(error.message).toMatch(/does not export a valid plugin/);
 			expect((error.cause as Error).message).toContain(FLOW_PLUGIN_SHAPE);
+		});
+
+		it('adds the fix when the module still exports the old single-extension shape', async () => {
+			const file = writeModule(
+				'old.mjs',
+				"export default { extensionPoint: 'worker-type', create: async () => ({ dispose: async () => {} }) };"
+			);
+
+			const error = await failureOf(file);
+
+			expect(error.message).toMatch(
+				/move extensionPoint\/create into extensions: \[\{ extensionPoint, create \}\]/
+			);
+		});
+
+		it('does not add the old-shape hint to another invalid export', async () => {
+			const file = writeModule('other.mjs', 'export default { nope: 1 };');
+
+			const error = await failureOf(file);
+
+			expect(error.message).not.toMatch(/old plugin shape/);
 		});
 
 		it('keeps a syntax error of the module as cause', async () => {

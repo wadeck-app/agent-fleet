@@ -59,12 +59,12 @@ describe('inbound worker-type plugin', () => {
 		registerBuiltinWorkerTypes();
 
 		expect(INBOUND_WORKER_TYPE_REF).toBe('plugins.inbound.default');
-		expect(inboundWorkerTypePlugin.extensionPoint).toBe('worker-type');
+		expect(inboundWorkerTypePlugin.extensions[0]!.extensionPoint).toBe('worker-type');
 		expect(getBuiltinPlugin(INBOUND_WORKER_TYPE_REF)).toBe(inboundWorkerTypePlugin);
 	});
 
 	it('builds an instance whose source nudges the url of its options, and does nothing without one', async () => {
-		const withUrl = (await inboundWorkerTypePlugin.create({
+		const withUrl = (await inboundWorkerTypePlugin.extensions[0]!.create({
 			sourceId: 'terminal-1',
 			options: { nudgeUrl: URL_A },
 		})) as ReturnType<typeof buildInboundWorkerType>;
@@ -72,9 +72,10 @@ describe('inbound worker-type plugin', () => {
 		expect(sendNudgeMock).toHaveBeenCalledExactlyOnceWith(URL_A, ENDPOINT);
 
 		sendNudgeMock.mockClear();
-		const without = (await inboundWorkerTypePlugin.create({ sourceId: 'terminal-1', options: {} })) as ReturnType<
-			typeof buildInboundWorkerType
-		>;
+		const without = (await inboundWorkerTypePlugin.extensions[0]!.create({
+			sourceId: 'terminal-1',
+			options: {},
+		})) as ReturnType<typeof buildInboundWorkerType>;
 		await without.source.obtainWorker(request);
 		expect(sendNudgeMock).not.toHaveBeenCalled();
 	});
@@ -88,10 +89,12 @@ describe('inbound worker-type plugin', () => {
 	});
 
 	it('refuses options that are not an object with a string nudgeUrl, naming the plugin and the fix', async () => {
-		await expect(inboundWorkerTypePlugin.create({ sourceId: 's', options: { nudgeUrl: 42 } })).rejects.toThrow(
+		await expect(
+			inboundWorkerTypePlugin.extensions[0]!.create({ sourceId: 's', options: { nudgeUrl: 42 } })
+		).rejects.toThrow(
 			'the inbound worker type needs options.nudgeUrl to be a string (an http(s) URL), got number. Fix: flow worker source remove s, then declare it again with a URL.'
 		);
-		await expect(inboundWorkerTypePlugin.create({ sourceId: 's', options: 'x' })).rejects.toThrow(
+		await expect(inboundWorkerTypePlugin.extensions[0]!.create({ sourceId: 's', options: 'x' })).rejects.toThrow(
 			'the inbound worker type needs its options to be an object, got string.'
 		);
 	});
@@ -141,7 +144,7 @@ describe('WorkerTypeInstances - the inbound entry nudgeUrl', () => {
 	});
 
 	it('does not leak the entry to the plugin: it sees sourceId and options only', async () => {
-		const create = vi.spyOn(inboundWorkerTypePlugin, 'create');
+		const create = vi.spyOn(inboundWorkerTypePlugin.extensions[0]!, 'create');
 
 		await contact(entry({ nudgeUrl: URL_A, tokenHash: 'secret-hash', sourceTokenHash: 'secret-2' }));
 
@@ -153,14 +156,18 @@ describe('WorkerTypeInstances - the inbound entry nudgeUrl', () => {
 	it('adds no nudgeUrl to the options of another built-in worker type', async () => {
 		const seen: unknown[] = [];
 		registerBuiltinPlugin('plugins.other.default', {
-			extensionPoint: 'worker-type',
-			create: context => {
-				seen.push(context);
-				return Promise.resolve({
-					source: { obtainWorker: () => Promise.resolve() },
-					dispose: () => Promise.resolve(),
-				});
-			},
+			extensions: [
+				{
+					extensionPoint: 'worker-type',
+					create: context => {
+						seen.push(context);
+						return Promise.resolve({
+							source: { obtainWorker: () => Promise.resolve() },
+							dispose: () => Promise.resolve(),
+						});
+					},
+				},
+			],
 		});
 
 		await contact(entry({ plugin: 'other.default', nudgeUrl: URL_A }));

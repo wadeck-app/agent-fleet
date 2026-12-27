@@ -4,6 +4,8 @@ export interface PluginRegistryOptions<TPlugin> {
 	isValid: (value: unknown) => value is TPlugin;
 	/** Shape a valid plugin has, quoted in the registration error. */
 	shape: string;
+	/** Optional extra detail for an invalid value (e.g. a known old shape and its fix); appended to the error when defined. */
+	describeInvalid?: (value: unknown) => string | undefined;
 }
 
 /** Name/alias -> plugin map. Generic over the plugin contract; copies the semantics of queue's built-in registry. */
@@ -18,10 +20,12 @@ export class PluginRegistry<TPlugin> {
 	 * @throws when the plugin has the wrong shape, a name is empty, or a name/alias belongs to a different object
 	 */
 	register(name: string, plugin: TPlugin, aliases: string[] = []): void {
-		const { label, isValid, shape } = this.options;
+		const { label, isValid, shape, describeInvalid } = this.options;
 		if (!isValid(plugin)) {
+			const hint = describeInvalid?.(plugin);
 			throw new Error(
-				`[${label}] Plugin for "${name}" does not conform to the plugin contract (expected ${shape}).`
+				`[${label}] Plugin for "${name}" does not conform to the plugin contract (expected ${shape}).` +
+					(hint === undefined ? '' : ` ${hint}`)
 			);
 		}
 		const names = [name, ...aliases];

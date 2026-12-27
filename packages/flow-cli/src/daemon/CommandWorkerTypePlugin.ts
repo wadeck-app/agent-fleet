@@ -1,9 +1,9 @@
 import type { WorkerTypeInstance } from 'extension-points';
+import { isRecord } from 'shared-common/utils/isRecord';
 
 import type { FlowPlugin } from '../config/FlowPlugin.js';
 import { type CommandSourceOptions, CommandWorkerSource } from './CommandWorkerSource.js';
 import { PluginConfigurationError } from './PluginConfigurationError.js';
-import { isRecord } from 'shared-common/utils/isRecord';
 
 /** The type reference the command worker type is registered under (see BuiltinPluginRegistry). */
 export const COMMAND_WORKER_TYPE_REF = 'plugins.command.default';
@@ -43,22 +43,26 @@ export function buildCommandWorkerType(
  * provider string never did that, so `--command "echo ${HOME}"` means different things in the two forms.
  */
 export const commandWorkerTypePlugin: FlowPlugin<WorkerTypeInstance> = {
-	extensionPoint: 'worker-type',
-	create: context => {
-		try {
-			const sourceId = String(context['sourceId']);
-			return Promise.resolve(
-				buildCommandWorkerType(
-					checkedOptions(sourceId, context['options']),
-					checkedHost(context['host']),
-					COMMAND_PLUGIN_REF,
-					checkedRevoke(context['host'])
-				)
-			);
-		} catch (err) {
-			return Promise.reject(err instanceof Error ? err : new Error(String(err)));
-		}
-	},
+	extensions: [
+		{
+			extensionPoint: 'worker-type',
+			create: context => {
+				try {
+					const sourceId = String(context['sourceId']);
+					return Promise.resolve(
+						buildCommandWorkerType(
+							checkedOptions(sourceId, context['options']),
+							checkedHost(context['host']),
+							COMMAND_PLUGIN_REF,
+							checkedRevoke(context['host'])
+						)
+					);
+				} catch (err) {
+					return Promise.reject(err instanceof Error ? err : new Error(String(err)));
+				}
+			},
+		},
+	],
 };
 
 const COMMAND_PLUGIN_REF = 'command.default';

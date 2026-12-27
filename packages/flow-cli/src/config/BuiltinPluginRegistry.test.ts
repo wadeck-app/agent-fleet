@@ -13,7 +13,7 @@ import {
 import type { FlowPlugin } from './FlowPlugin';
 
 function makePlugin(): FlowPlugin {
-	return { extensionPoint: 'worker-type', create: async () => ({ dispose: async () => {} }) };
+	return { extensions: [{ extensionPoint: 'worker-type', create: async () => ({ dispose: async () => {} }) }] };
 }
 
 describe('built-in plugin registry (module level)', () => {
@@ -52,8 +52,20 @@ describe('built-in plugin registry (module level)', () => {
 
 	it('validates the flow plugin shape at registration', () => {
 		expect(() => registerBuiltinPlugin('bad', {} as unknown as FlowPlugin)).toThrow(
-			/"bad".*extensionPoint: string, create: function/
+			/"bad".*extensions: \[\{ extensionPoint: string, create: function \}/
 		);
+	});
+
+	it('refuses the old single-extension shape with the fix, at registration', () => {
+		const old = { extensionPoint: 'worker-type', create: async () => ({ dispose: async () => {} }) };
+
+		expect(() => registerBuiltinPlugin('old', old as unknown as FlowPlugin)).toThrow(
+			/"old".*move extensionPoint\/create into extensions: \[\{ extensionPoint, create \}\]/
+		);
+	});
+
+	it('does not add the old-shape hint to another invalid plugin', () => {
+		expect(() => registerBuiltinPlugin('bad', {} as unknown as FlowPlugin)).not.toThrow(/old plugin shape/);
 	});
 
 	it('the test-only reset isolates tests from each other', () => {
@@ -90,11 +102,11 @@ describe('built-in plugin registry (module level)', () => {
 			const file = join(dir, 'external.mjs');
 			writeFileSync(
 				file,
-				"export default { extensionPoint: 'external', create: async () => ({ dispose: async () => {} }) };",
+				"export default { extensions: [{ extensionPoint: 'external', create: async () => ({ dispose: async () => {} }) }] };",
 				'utf8'
 			);
 
-			expect((await loadPlugin(file)).extensionPoint).toBe('external');
+			expect((await loadPlugin(file)).extensions[0]?.extensionPoint).toBe('external');
 			await expect(loadPlugin(join(dir, 'missing.mjs'))).rejects.toThrow(/Built-in plugins: sandbox\./);
 		});
 	});

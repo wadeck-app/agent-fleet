@@ -65,8 +65,12 @@ describe('worker type load failures - characterization', () => {
 
 	it('renders an arbitrary error of a built-in as a bug in flow', async () => {
 		registerBuiltinPlugin('plugins.thing.default', {
-			extensionPoint: 'worker-type',
-			create: () => Promise.reject(new Error('boom')),
+			extensions: [
+				{
+					extensionPoint: 'worker-type',
+					create: () => Promise.reject(new Error('boom')),
+				},
+			],
 		});
 
 		const message = await messageOf(instances().get(entry({ plugin: 'thing.default' })));

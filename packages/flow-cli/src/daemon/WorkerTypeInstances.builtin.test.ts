@@ -72,18 +72,22 @@ function builtin(overrides: Partial<WorkerTypeInstance> = {}, extensionPoint = '
 	const created: unknown[] = [];
 	const disposed: string[] = [];
 	const plugin: FlowPlugin = {
-		extensionPoint,
-		create: context => {
-			created.push(context);
-			return Promise.resolve({
-				source: { obtainWorker: () => Promise.resolve() },
-				dispose: () => {
-					disposed.push('disposed');
-					return Promise.resolve();
+		extensions: [
+			{
+				extensionPoint,
+				create: context => {
+					created.push(context);
+					return Promise.resolve({
+						source: { obtainWorker: () => Promise.resolve() },
+						dispose: () => {
+							disposed.push('disposed');
+							return Promise.resolve();
+						},
+						...overrides,
+					} as WorkerTypeInstance);
 				},
-				...overrides,
-			} as WorkerTypeInstance);
-		},
+			},
+		],
 	};
 	return { plugin, created, disposed };
 }
@@ -154,6 +158,23 @@ describe('WorkerTypeInstances - registry before pluginsDir', () => {
 		expect(message).toContain('permission-prompt');
 	});
 
+	it('uses the worker-type extension of a plugin that also serves another point, and lists the points when none matches', async () => {
+		const worker = builtin();
+		const other = builtin({}, 'permission-prompt');
+		const mixed: FlowPlugin = { extensions: [...other.plugin.extensions, ...worker.plugin.extensions] };
+		registerBuiltinPlugin(`plugins.${SHADOWED_REF}`, mixed);
+
+		await instances().get(entry());
+
+		expect(worker.created).toHaveLength(1);
+		expect(other.created).toHaveLength(0);
+
+		__resetBuiltinPluginsForTests();
+		registerBuiltinPlugin(`plugins.${SHADOWED_REF}`, other.plugin);
+
+		expect(await messageOf(instances().get(entry()))).toContain('serves: "permission-prompt"');
+	});
+
 	it('enforces the worker-type instance contract on a built-in too', async () => {
 		registerBuiltinPlugin(`plugins.${SHADOWED_REF}`, builtin({ dispose: undefined }).plugin);
 
@@ -165,8 +186,12 @@ describe('WorkerTypeInstances - registry before pluginsDir', () => {
 
 	it('bounds the build of a built-in by the same build timeout as a plugin from disk', async () => {
 		registerBuiltinPlugin(`plugins.${SHADOWED_REF}`, {
-			extensionPoint: 'worker-type',
-			create: () => new Promise<never>(() => {}),
+			extensions: [
+				{
+					extensionPoint: 'worker-type',
+					create: () => new Promise<never>(() => {}),
+				},
+			],
 		});
 
 		const message = await messageOf(instances({ buildTimeoutMs: 20 }).get(entry()));
@@ -211,8 +236,12 @@ describe('WorkerTypeInstances - a built-in that fails to load', () => {
 
 	it('reports a failing factory as a bug of flow, with the source and the cause, and no advice for plugins on disk', async () => {
 		const message = await failureOf({
-			extensionPoint: 'worker-type',
-			create: () => Promise.reject(new Error('boom')),
+			extensions: [
+				{
+					extensionPoint: 'worker-type',
+					create: () => Promise.reject(new Error('boom')),
+				},
+			],
 		});
 
 		expect(message).toBe(
@@ -233,7 +262,7 @@ describe('WorkerTypeInstances - a built-in that fails to load', () => {
 
 	it('reports a build that never finishes the same way', async () => {
 		const message = await failureOf(
-			{ extensionPoint: 'worker-type', create: () => new Promise<never>(() => {}) },
+			{ extensions: [{ extensionPoint: 'worker-type', create: () => new Promise<never>(() => {}) }] },
 			{
 				buildTimeoutMs: 20,
 			}
@@ -313,8 +342,12 @@ describe('WorkerTypeInstances - a built-in without pluginsDir', () => {
 
 	it('names no directory in a built-in failure either', async () => {
 		registerBuiltinPlugin(`plugins.${SHADOWED_REF}`, {
-			extensionPoint: 'worker-type',
-			create: () => Promise.reject(new Error('boom')),
+			extensions: [
+				{
+					extensionPoint: 'worker-type',
+					create: () => Promise.reject(new Error('boom')),
+				},
+			],
 		});
 		const { pluginsDir: _omitted, ...withoutDir } = entry();
 

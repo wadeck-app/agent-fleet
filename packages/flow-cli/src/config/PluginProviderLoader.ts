@@ -1,5 +1,5 @@
 import { getBuiltinPlugin } from './BuiltinPluginRegistry';
-import type { FlowPlugin } from './FlowPlugin';
+import { type FlowPluginExtension, extensionPointsOf, findExtension } from './FlowPlugin';
 import type { PluginLoader } from './PluginLoader';
 
 /**
@@ -35,10 +35,14 @@ export class PluginProviderLoader {
 			}
 			return this.legacy.loadProvider(typeRef, extensionPoint, options, pluginsDir);
 		}
-		if (registered.extensionPoint !== extensionPoint) {
+		const extension = findExtension(registered, extensionPoint);
+		if (extension === undefined) {
+			const served = extensionPointsOf(registered)
+				.map(point => `"${point}"`)
+				.join(', ');
 			throw new Error(
-				`Plugin "${typeRef}" serves the extension point "${registered.extensionPoint}", not "${extensionPoint}". ` +
-					`Move it to a "${registered.extensionPoint}" entry of the configuration.`
+				`Plugin "${typeRef}" does not serve the extension point "${extensionPoint}"; it serves: ${served}. ` +
+					`Move it to an entry of the configuration for one of those points.`
 			);
 		}
 		if (pluginsDir !== undefined) {
@@ -47,13 +51,13 @@ export class PluginProviderLoader {
 				`plugin "${typeRef}" is a built-in of flow, so it is served from the built-in registry and the pluginsDir "${pluginsDir}" you gave is ignored. To use a copy from that directory, give it another plugin id.`
 			);
 		}
-		return this.createInstance(typeRef, registered, options);
+		return this.createInstance(typeRef, extension, options);
 	}
 
 	// Checked here, at load time: a missing dispose would otherwise only surface at teardown, when nothing can be fixed.
 	private async createInstance(
 		typeRef: string,
-		plugin: FlowPlugin,
+		plugin: FlowPluginExtension,
 		options: Record<string, unknown>
 	): Promise<unknown> {
 		let instance: unknown;

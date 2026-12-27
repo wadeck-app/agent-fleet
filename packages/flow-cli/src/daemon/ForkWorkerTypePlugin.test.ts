@@ -58,7 +58,7 @@ describe('fork worker-type plugin', () => {
 		registerBuiltinWorkerTypes();
 
 		expect(FORK_WORKER_TYPE_REF).toBe('plugins.fork.default');
-		expect(forkWorkerTypePlugin.extensionPoint).toBe('worker-type');
+		expect(forkWorkerTypePlugin.extensions[0]!.extensionPoint).toBe('worker-type');
 		expect(getBuiltinPlugin(FORK_WORKER_TYPE_REF)).toBe(forkWorkerTypePlugin);
 	});
 
@@ -91,7 +91,7 @@ describe('fork worker-type plugin', () => {
 	});
 
 	it('is built by its factory only from the inputs of the daemon host', async () => {
-		const instance = (await forkWorkerTypePlugin.create({
+		const instance = (await forkWorkerTypePlugin.extensions[0]!.create({
 			sourceId: 'built-in:fork',
 			host: { fork: { httpPort: 1, wsPort: 2 } },
 		})) as ReturnType<typeof buildForkWorkerType>;
@@ -100,7 +100,7 @@ describe('fork worker-type plugin', () => {
 	});
 
 	it('builds the same worker as the daemon path: same spawn command, arguments and environment', async () => {
-		const viaPlugin = (await forkWorkerTypePlugin.create({
+		const viaPlugin = (await forkWorkerTypePlugin.extensions[0]!.create({
 			sourceId: 'built-in:fork',
 			host: { fork: { httpPort: 100, wsPort: () => 200, claudePath: 'C:/claude.exe' } },
 		})) as ReturnType<typeof buildForkWorkerType>;
@@ -125,7 +125,7 @@ describe('fork worker-type plugin', () => {
 	});
 
 	it('refuses to be built for a declared source, as a configuration error that says how to fix it', async () => {
-		const error = await forkWorkerTypePlugin.create({ sourceId: 'laptop', options: {} }).then(
+		const error = await forkWorkerTypePlugin.extensions[0]!.create({ sourceId: 'laptop', options: {} }).then(
 			() => undefined,
 			(err: unknown) => err
 		);
@@ -161,7 +161,10 @@ describe('fork worker-type plugin', () => {
 
 	it('refuses wrongly shaped inputs as a wiring mistake', async () => {
 		await expect(
-			forkWorkerTypePlugin.create({ sourceId: 'built-in:fork', host: { fork: { httpPort: 'x', wsPort: 2 } } })
+			forkWorkerTypePlugin.extensions[0]!.create({
+				sourceId: 'built-in:fork',
+				host: { fork: { httpPort: 'x', wsPort: 2 } },
+			})
 		).rejects.toThrow(
 			'the fork worker type needs host.fork.httpPort to be a number, got string. This is a wiring mistake in the daemon, not a configuration error -- please report it.'
 		);

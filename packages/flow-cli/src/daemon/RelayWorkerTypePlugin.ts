@@ -34,16 +34,20 @@ export function buildRelayWorkerType(findRelay: FindRelay): WorkerTypeInstance {
  * lends it as `host.findRelay`, to built-ins only (see WorkerTypeInstances), so third-party code never receives a socket.
  */
 export const relayWorkerTypePlugin: FlowPlugin<WorkerTypeInstance> = {
-	extensionPoint: 'worker-type',
-	create: options => {
-		const host = options['host'] as { findRelay?: FindRelay } | undefined;
-		if (typeof host?.findRelay !== 'function') {
-			return Promise.reject(
-				new Error(
-					`the relay worker type needs the daemon's relay lookup (host.findRelay), which was not supplied. This is a wiring mistake in the daemon, not a configuration error -- please report it.`
-				)
-			);
-		}
-		return Promise.resolve(buildRelayWorkerType(host.findRelay));
-	},
+	extensions: [
+		{
+			extensionPoint: 'worker-type',
+			create: options => {
+				const host = options['host'] as { findRelay?: FindRelay } | undefined;
+				if (typeof host?.findRelay !== 'function') {
+					return Promise.reject(
+						new Error(
+							`the relay worker type needs the daemon's relay lookup (host.findRelay), which was not supplied. This is a wiring mistake in the daemon, not a configuration error -- please report it.`
+						)
+					);
+				}
+				return Promise.resolve(buildRelayWorkerType(host.findRelay));
+			},
+		},
+	],
 };

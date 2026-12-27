@@ -93,7 +93,7 @@ describe('PluginProviderLoader', () => {
 		it('builds the instance of a plugin registered under the type reference, with the options', async () => {
 			const instance = { dispose: async () => {} };
 			const create = vi.fn(async () => instance);
-			const plugin: FlowPlugin = { extensionPoint: 'worker-type', create };
+			const plugin: FlowPlugin = { extensions: [{ extensionPoint: 'worker-type', create }] };
 			registerBuiltinPlugin('plugins.sandbox.default', plugin);
 			const legacy = { loadProvider: vi.fn() };
 
@@ -112,8 +112,7 @@ describe('PluginProviderLoader', () => {
 
 		it('fails when the registered plugin serves another extension point, naming both', async () => {
 			registerBuiltinPlugin('plugins.sandbox.default', {
-				extensionPoint: 'worker-type',
-				create: async () => ({ dispose: async () => {} }),
+				extensions: [{ extensionPoint: 'worker-type', create: async () => ({ dispose: async () => {} }) }],
 			});
 
 			await expect(
@@ -122,7 +121,46 @@ describe('PluginProviderLoader', () => {
 					'workspace',
 					{}
 				)
-			).rejects.toThrow(/"plugins\.sandbox\.default".*"worker-type".*"workspace"/);
+			).rejects.toThrow(/"plugins\.sandbox\.default".*"workspace".*serves: "worker-type"/);
+		});
+
+		it('lists every point a two-extension plugin serves when it is asked for another', async () => {
+			const create = async () => ({ dispose: async () => {} });
+			registerBuiltinPlugin('plugins.sandbox.default', {
+				extensions: [
+					{ extensionPoint: 'worker-type', create },
+					{ extensionPoint: 'workspace', create },
+				],
+			});
+
+			await expect(
+				new PluginProviderLoader({ loadProvider: vi.fn() }).loadProvider(
+					'plugins.sandbox.default',
+					'approval',
+					{}
+				)
+			).rejects.toThrow(/"approval".*serves: "worker-type", "workspace"/);
+		});
+
+		it('selects the extension of the requested point in a two-extension plugin', async () => {
+			const workerInstance = { dispose: async () => {} };
+			const workspaceInstance = { dispose: async () => {} };
+			const createWorker = vi.fn(async () => workerInstance);
+			const createWorkspace = vi.fn(async () => workspaceInstance);
+			registerBuiltinPlugin('plugins.sandbox.default', {
+				extensions: [
+					{ extensionPoint: 'worker-type', create: createWorker },
+					{ extensionPoint: 'workspace', create: createWorkspace },
+				],
+			});
+			const loader = new PluginProviderLoader({ loadProvider: vi.fn() });
+
+			const built = await loader.loadProvider('plugins.sandbox.default', 'workspace', { image: 'x' });
+
+			expect(built).toBe(workspaceInstance);
+			expect(createWorkspace).toHaveBeenCalledWith({ image: 'x' });
+			expect(createWorker).not.toHaveBeenCalled();
+			expect(await loader.loadProvider('plugins.sandbox.default', 'worker-type', {})).toBe(workerInstance);
 		});
 
 		it.each([
@@ -132,8 +170,7 @@ describe('PluginProviderLoader', () => {
 			['an object whose dispose is not a function', { dispose: 'later' }],
 		])('fails at load time, naming the type reference, when create() returns %s', async (_label, returned) => {
 			registerBuiltinPlugin('plugins.sandbox.default', {
-				extensionPoint: 'worker-type',
-				create: async () => returned as never,
+				extensions: [{ extensionPoint: 'worker-type', create: async () => returned as never }],
 			});
 
 			await expect(
@@ -148,10 +185,14 @@ describe('PluginProviderLoader', () => {
 		it('wraps a throw from create() with the type reference and keeps it as cause', async () => {
 			const failure = new Error('docker is not running');
 			registerBuiltinPlugin('plugins.sandbox.default', {
-				extensionPoint: 'worker-type',
-				create: async () => {
-					throw failure;
-				},
+				extensions: [
+					{
+						extensionPoint: 'worker-type',
+						create: async () => {
+							throw failure;
+						},
+					},
+				],
 			});
 
 			const error = await new PluginProviderLoader({ loadProvider: vi.fn() })
@@ -169,7 +210,7 @@ describe('PluginProviderLoader', () => {
 		// precedence is now the same as WorkerTypeInstances: a registered built-in answers first, and says so loudly.
 		it('a registered built-in answers ahead of an explicit pluginsDir, and says the directory is ignored', async () => {
 			const create = vi.fn(async () => ({ dispose: async () => {} }));
-			registerBuiltinPlugin('plugins.legacy.default', { extensionPoint: 'workspace', create });
+			registerBuiltinPlugin('plugins.legacy.default', { extensions: [{ extensionPoint: 'workspace', create }] });
 			writeLegacyPlugin('legacy');
 			const messages: { level: string; message: string }[] = [];
 			const legacy = { loadProvider: vi.fn() };

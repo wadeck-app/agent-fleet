@@ -52,13 +52,13 @@ describe('relay worker-type plugin', () => {
 	it('is a worker-type plugin whose factory builds an instance over the relay source', async () => {
 		const { relay, sent } = acceptingRelay();
 
-		const instance = (await relayWorkerTypePlugin.create({
+		const instance = (await relayWorkerTypePlugin.extensions[0]!.create({
 			sourceId: 'build-box',
 			options: {},
 			host: { findRelay: () => relay },
 		})) as ReturnType<typeof buildRelayWorkerType>;
 
-		expect(relayWorkerTypePlugin.extensionPoint).toBe('worker-type');
+		expect(relayWorkerTypePlugin.extensions[0]!.extensionPoint).toBe('worker-type');
 		await instance.source.obtainWorker(request);
 		expect(sent).toHaveLength(1);
 		expect(sent[0]).toMatchObject({ type: 'provide_worker', projects: [], labels: [] });
@@ -78,12 +78,12 @@ describe('relay worker-type plugin', () => {
 	});
 
 	it('refuses to be built without the daemon host service, naming the plugin and saying it is a wiring mistake', async () => {
-		await expect(relayWorkerTypePlugin.create({ sourceId: 'build-box', options: {} })).rejects.toThrow(
-			/relay worker type.*findRelay.*report it/is
-		);
-		await expect(relayWorkerTypePlugin.create({ sourceId: 'build-box', options: {}, host: {} })).rejects.toThrow(
-			/findRelay/
-		);
+		await expect(
+			relayWorkerTypePlugin.extensions[0]!.create({ sourceId: 'build-box', options: {} })
+		).rejects.toThrow(/relay worker type.*findRelay.*report it/is);
+		await expect(
+			relayWorkerTypePlugin.extensions[0]!.create({ sourceId: 'build-box', options: {}, host: {} })
+		).rejects.toThrow(/findRelay/);
 	});
 
 	it('registers statically under its type reference, and registering twice is harmless', () => {

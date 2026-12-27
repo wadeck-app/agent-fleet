@@ -59,7 +59,7 @@ async function contact(e: ReturnType<typeof entry>): Promise<string[]> {
 describe('fix 1 - the entry nudgeUrl is never env-expanded', () => {
 	it('hands the plugin the LITERAL text of the entry URL and never reads the variable', async () => {
 		process.env['INBOUND_SECRET'] = 's3cret-value';
-		const create = vi.spyOn(inboundWorkerTypePlugin, 'create');
+		const create = vi.spyOn(inboundWorkerTypePlugin.extensions[0]!, 'create');
 		const url = 'http://127.0.0.1:5555/nudge?${INBOUND_SECRET}';
 
 		const reported = await contact(entry({ nudgeUrl: url }));

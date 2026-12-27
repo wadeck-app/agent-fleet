@@ -41,14 +41,14 @@ describe('command worker-type plugin', () => {
 		registerBuiltinWorkerTypes();
 
 		expect(COMMAND_WORKER_TYPE_REF).toBe('plugins.command.default');
-		expect(commandWorkerTypePlugin.extensionPoint).toBe('worker-type');
+		expect(commandWorkerTypePlugin.extensions[0]!.extensionPoint).toBe('worker-type');
 		expect(getBuiltinPlugin(COMMAND_WORKER_TYPE_REF)).toBe(commandWorkerTypePlugin);
 	});
 
 	it('builds an instance whose source runs the declared command, with the token minted by the host', async () => {
 		const issueLaunchToken = vi.fn(() => 'minted');
 
-		const instance = (await commandWorkerTypePlugin.create({
+		const instance = (await commandWorkerTypePlugin.extensions[0]!.create({
 			sourceId: 'laptop',
 			options: { command: 'flow', args: ['worker'] },
 			host: { issueLaunchToken },
@@ -63,7 +63,7 @@ describe('command worker-type plugin', () => {
 	});
 
 	it('works without a token issuer, as the provider string does: no token variable', async () => {
-		const instance = (await commandWorkerTypePlugin.create({
+		const instance = (await commandWorkerTypePlugin.extensions[0]!.create({
 			sourceId: 'laptop',
 			options: { command: 'flow' },
 		})) as ReturnType<typeof buildCommandWorkerType>;
@@ -152,9 +152,10 @@ describe('WorkerSourceRegistry - the command worker type declared as a plugin', 
 
 describe('command worker-type plugin - follow-ups from the review', () => {
 	it('names the form in the missing-command error: built-in:command for the provider string, command.default for the plugin', async () => {
-		const viaPlugin = (await commandWorkerTypePlugin.create({ sourceId: 'laptop', options: {} })) as ReturnType<
-			typeof buildCommandWorkerType
-		>;
+		const viaPlugin = (await commandWorkerTypePlugin.extensions[0]!.create({
+			sourceId: 'laptop',
+			options: {},
+		})) as ReturnType<typeof buildCommandWorkerType>;
 		await expect(viaPlugin.source.obtainWorker(request)).rejects.toThrow(
 			'source "laptop" uses command.default but declares no command to run. Add options.command to the source entry.'
 		);
@@ -199,10 +200,12 @@ describe('command worker-type plugin - follow-ups from the review', () => {
 			`the command worker type needs options.cwd to be a string, got number.${fix}`,
 		],
 	])('refuses %s with an actionable error', async (_label, context, message) => {
-		await expect(commandWorkerTypePlugin.create({ sourceId: 'laptop', ...context })).rejects.toThrow(message);
+		await expect(commandWorkerTypePlugin.extensions[0]!.create({ sourceId: 'laptop', ...context })).rejects.toThrow(
+			message
+		);
 	});
 
 	it('still accepts no options at all: a missing command is reported when a worker is asked for', async () => {
-		await expect(commandWorkerTypePlugin.create({ sourceId: 'laptop' })).resolves.toBeDefined();
+		await expect(commandWorkerTypePlugin.extensions[0]!.create({ sourceId: 'laptop' })).resolves.toBeDefined();
 	});
 });

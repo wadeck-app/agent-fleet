@@ -84,8 +84,12 @@ describe('how a worker type load failure is rendered', () => {
 	it('keeps the original error as the cause', async () => {
 		const original = new PluginConfigurationError('nope. Fix: x.');
 		registerBuiltinPlugin('plugins.thing.default', {
-			extensionPoint: 'worker-type',
-			create: () => Promise.reject(original),
+			extensions: [
+				{
+					extensionPoint: 'worker-type',
+					create: () => Promise.reject(original),
+				},
+			],
 		});
 
 		const error = await instances()
@@ -114,8 +118,12 @@ describe('how a worker type load failure is rendered', () => {
 
 	it('still renders an arbitrary error of a built-in as a bug in flow', async () => {
 		registerBuiltinPlugin('plugins.thing.default', {
-			extensionPoint: 'worker-type',
-			create: () => Promise.reject(new Error('boom')),
+			extensions: [
+				{
+					extensionPoint: 'worker-type',
+					create: () => Promise.reject(new Error('boom')),
+				},
+			],
 		});
 
 		expect(await messageOf(instances().get(entry({ plugin: 'thing.default' })))).toBe(

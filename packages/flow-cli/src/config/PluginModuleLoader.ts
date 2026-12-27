@@ -10,6 +10,8 @@ export interface PluginModuleLoaderOptions<TPlugin> {
 	isValid: (value: unknown) => value is TPlugin;
 	/** Shape a valid plugin has, quoted in the error. */
 	shape: string;
+	/** Optional extra detail for an invalid export (e.g. a known old shape and its fix); appended to the error when defined. */
+	describeInvalid?: (value: unknown) => string | undefined;
 	/** Imports a bare package name. Defaults to `import()`; replaceable because the standalone bundle has no node_modules. */
 	importPackage?: (packageName: string) => Promise<unknown>;
 }
@@ -50,9 +52,11 @@ export class PluginModuleLoader<TPlugin> {
 			// Order of queue's loader: default export, then the named `plugin` export, then the module itself.
 			const candidate = isRecord(mod) ? (mod['default'] ?? mod['plugin'] ?? mod) : mod;
 			if (!this.options.isValid(candidate)) {
+				const hint = this.options.describeInvalid?.(candidate);
 				throw new Error(
 					`Module "${moduleName}" does not export a valid plugin ` +
-						`(expected a default or "plugin" export, or the module itself, shaped ${this.options.shape}).`
+						`(expected a default or "plugin" export, or the module itself, shaped ${this.options.shape}).` +
+						(hint === undefined ? '' : ` ${hint}`)
 				);
 			}
 			return candidate;
