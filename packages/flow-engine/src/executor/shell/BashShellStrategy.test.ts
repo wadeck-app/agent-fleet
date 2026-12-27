@@ -20,6 +20,7 @@ describe('BashShellStrategy', () => {
 	afterEach(() => {
 		restorePlatform?.();
 		vi.restoreAllMocks();
+		vi.unstubAllEnvs();
 	});
 
 	describe('on Windows', () => {
@@ -34,6 +35,7 @@ describe('BashShellStrategy', () => {
 		});
 
 		it('falls back to a known Git for Windows install path', () => {
+			vi.stubEnv('ProgramFiles', 'C:\\Program Files');
 			vi.mocked(fs.existsSync).mockImplementation(p => p === 'C:\\Program Files\\Git\\usr\\bin\\bash.exe');
 
 			expect(strategy.resolve({})).toBe('C:\\Program Files\\Git\\usr\\bin\\bash.exe');

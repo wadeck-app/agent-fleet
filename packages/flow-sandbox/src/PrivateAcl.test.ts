@@ -60,6 +60,20 @@ describe('PrivateAcl (command building, any platform)', () => {
 		expect(calls).toEqual([]);
 	});
 
+	it('fails loudly when SystemRoot is given nowhere (no guessed Windows directory)', () => {
+		const saved = process.env['SystemRoot'];
+		delete process.env['SystemRoot'];
+		try {
+			expect(() =>
+				PrivateAcl.restrictToCurrentUser('C:\\Temp\\x', 'file', { platform: 'win32', run: runnerRecording([], {}) })
+			).toThrow(/SystemRoot environment variable is not set/);
+		} finally {
+			if (saved !== undefined) {
+				process.env['SystemRoot'] = saved;
+			}
+		}
+	});
+
 	it('fails loudly, with what to do, when the ACL cannot be set or the user cannot be identified (no silent fallback)', async () => {
 		await eachRow<[string, Parameters<typeof runnerRecording>[1], RegExp]>(
 			[

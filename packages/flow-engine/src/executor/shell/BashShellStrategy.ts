@@ -5,7 +5,7 @@ import { DefaultProcessLauncher } from '../../processing/DefaultProcessLauncher'
 import type { ProcessLauncher } from '../../processing/ProcessLauncher';
 import { LauncherShellLookup } from './LauncherShellLookup';
 import type { ShellStrategy } from './ShellStrategy';
-import { GIT_BASH_WINDOWS_LOCATIONS } from './WindowsInstallPaths';
+import { gitBashWindowsLocations } from './WindowsInstallPaths';
 
 /**
  * Resolves the bash binary for `shell: bash` steps.
@@ -21,8 +21,6 @@ import { GIT_BASH_WINDOWS_LOCATIONS } from './WindowsInstallPaths';
  * falling back to a bare 'bash' lookup that could silently resolve to WSL.
  */
 export class BashShellStrategy implements ShellStrategy {
-	private static readonly KNOWN_WINDOWS_LOCATIONS = GIT_BASH_WINDOWS_LOCATIONS;
-
 	private readonly lookup: LauncherShellLookup;
 
 	constructor(launcher: ProcessLauncher = new DefaultProcessLauncher()) {
@@ -42,7 +40,7 @@ export class BashShellStrategy implements ShellStrategy {
 			return pinned;
 		}
 
-		for (const loc of BashShellStrategy.KNOWN_WINDOWS_LOCATIONS) {
+		for (const loc of gitBashWindowsLocations(process.env)) {
 			if (fs.existsSync(loc)) {
 				return loc;
 			}
@@ -60,7 +58,7 @@ export class BashShellStrategy implements ShellStrategy {
 
 		throw new Error(
 			'bash not found: checked FLOW_BASH_PATH, known Git for Windows install paths ' +
-				'(C:\\Program Files\\Git\\usr\\bin\\bash.exe and similar), and PATH for bash.exe. ' +
+				'(under the ProgramFiles and ProgramFiles(x86) directories), and PATH for bash.exe. ' +
 				'Install Git Bash or add it to PATH.'
 		);
 	}

@@ -38,7 +38,14 @@ export class PrivateAcl {
 		}
 		const run = options.run ?? defaultRun;
 		// The Windows programs by absolute path: in Git Bash the name `whoami` finds the GNU one, which does not understand /user.
-		const system32 = path.win32.join(options.systemRoot ?? process.env['SystemRoot'] ?? 'C:\\Windows', 'System32');
+		const systemRoot = options.systemRoot ?? process.env['SystemRoot'];
+		if (systemRoot === undefined || systemRoot === '') {
+			throw new SandboxError(
+				'binary-missing',
+				`Cannot restrict '${target}' to the current user: the SystemRoot environment variable is not set, so icacls.exe cannot be located. Set SystemRoot (normally the Windows directory) and retry.`,
+			);
+		}
+		const system32 = path.win32.join(systemRoot, 'System32');
 		const whoami = path.win32.join(system32, 'whoami.exe');
 		const icacls = path.win32.join(system32, 'icacls.exe');
 		const grant =

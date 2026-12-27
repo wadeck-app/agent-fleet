@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import type { ShellStrategy } from './ShellStrategy';
-import { DEFAULT_WINDOWS_SYSTEM_ROOT } from './WindowsInstallPaths';
+import { windowsSystemRoot } from './WindowsInstallPaths';
 
 /**
  * cmd.exe only exists on Windows -- there is no equivalent binary to fall back to on
@@ -17,7 +17,7 @@ export class CmdShellStrategy implements ShellStrategy {
 			);
 		}
 
-		const systemRoot = env['SystemRoot'] ?? env['SYSTEMROOT'] ?? DEFAULT_WINDOWS_SYSTEM_ROOT;
+		const systemRoot = windowsSystemRoot(env);
 		// Windows path semantics whatever the host node:path flavour is (see WindowsShellStrategies.posixHost.test.ts)
 		const cmdPath = path.win32.join(systemRoot, 'System32', 'cmd.exe');
 		if (fs.existsSync(cmdPath)) {

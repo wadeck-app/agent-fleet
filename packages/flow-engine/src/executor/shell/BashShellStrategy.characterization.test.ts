@@ -22,6 +22,7 @@ describe('BashShellStrategy -- host characterization', () => {
 	afterEach(() => {
 		restorePlatform?.();
 		vi.restoreAllMocks();
+		vi.unstubAllEnvs();
 	});
 
 	it('Linux: runs exactly `which bash` and trims the answer', () => {
@@ -43,6 +44,8 @@ describe('BashShellStrategy -- host characterization', () => {
 
 	it('Windows: never runs a command, pinned path wins over Git locations, WSL System32 bash is never chosen', () => {
 		restorePlatform = mockPlatform('win32');
+		vi.stubEnv('ProgramFiles', 'C:\\Program Files');
+		vi.stubEnv('ProgramFiles(x86)', 'C:\\Program Files (x86)');
 		vi.mocked(fs.existsSync).mockImplementation(
 			p =>
 				p === 'C:\\pinned\\bash.exe' ||
@@ -60,6 +63,8 @@ describe('BashShellStrategy -- host characterization', () => {
 
 	it('Windows: an unusable pin falls through to the known locations in order', () => {
 		restorePlatform = mockPlatform('win32');
+		vi.stubEnv('ProgramFiles', 'C:\\Program Files');
+		vi.stubEnv('ProgramFiles(x86)', 'C:\\Program Files (x86)');
 		vi.mocked(fs.existsSync).mockImplementation(
 			p => p === 'C:\\Program Files (x86)\\Git\\usr\\bin\\bash.exe' || p === 'C:\\Program Files\\Git\\bin\\bash.exe'
 		);
@@ -71,11 +76,13 @@ describe('BashShellStrategy -- host characterization', () => {
 
 	it('Windows: exact error text when nothing is found', () => {
 		restorePlatform = mockPlatform('win32');
+		vi.stubEnv('ProgramFiles', 'C:\\Program Files');
+		vi.stubEnv('ProgramFiles(x86)', 'C:\\Program Files (x86)');
 		vi.mocked(fs.existsSync).mockReturnValue(false);
 
 		expect(() => new BashShellStrategy().resolve({})).toThrow(
 			'bash not found: checked FLOW_BASH_PATH, known Git for Windows install paths ' +
-				'(C:\\Program Files\\Git\\usr\\bin\\bash.exe and similar), and PATH for bash.exe. ' +
+				'(under the ProgramFiles and ProgramFiles(x86) directories), and PATH for bash.exe. ' +
 				'Install Git Bash or add it to PATH.'
 		);
 	});

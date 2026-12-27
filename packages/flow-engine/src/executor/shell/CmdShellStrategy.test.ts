@@ -31,10 +31,8 @@ describe('CmdShellStrategy', () => {
 			expect(strategy.resolve({ SystemRoot: 'C:\\Windows' })).toBe('C:\\Windows\\System32\\cmd.exe');
 		});
 
-		it('defaults SystemRoot to C:\\Windows when the env var is absent', () => {
-			vi.mocked(fs.existsSync).mockImplementation(p => p === 'C:\\Windows\\System32\\cmd.exe');
-
-			expect(strategy.resolve({})).toBe('C:\\Windows\\System32\\cmd.exe');
+		it('fails loudly when SystemRoot is absent', () => {
+			expect(() => strategy.resolve({})).toThrow(/neither SystemRoot nor SYSTEMROOT is set/);
 		});
 
 		it('throws an actionable error when cmd.exe is missing', () => {

@@ -5,7 +5,7 @@ import { DefaultProcessLauncher } from '../../processing/DefaultProcessLauncher'
 import type { ProcessLauncher } from '../../processing/ProcessLauncher';
 import { LauncherShellLookup } from './LauncherShellLookup';
 import type { ShellStrategy } from './ShellStrategy';
-import { DEFAULT_WINDOWS_SYSTEM_ROOT } from './WindowsInstallPaths';
+import { windowsSystemRoot } from './WindowsInstallPaths';
 
 /**
  * Resolves PowerShell: prefers PowerShell Core (pwsh) everywhere, and on Windows falls back to
@@ -36,7 +36,7 @@ export class PwshShellStrategy implements ShellStrategy {
 			return pwshPath;
 		}
 
-		const systemRoot = env['SystemRoot'] ?? env['SYSTEMROOT'] ?? DEFAULT_WINDOWS_SYSTEM_ROOT;
+		const systemRoot = windowsSystemRoot(env);
 		// Windows path semantics whatever the host node:path flavour is (see WindowsShellStrategies.posixHost.test.ts)
 		const powershellPath = path.win32.join(systemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
 		if (fs.existsSync(powershellPath)) {
