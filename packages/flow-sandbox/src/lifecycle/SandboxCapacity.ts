@@ -1,7 +1,7 @@
 import { RunSandboxName } from './RunSandboxName';
-import { SandboxError } from './SandboxError';
-import type { SandboxRuntime } from './SandboxRuntime';
-import { SerialQueue } from './SerialQueue';
+import { SandboxError } from '../SandboxError';
+import type { SandboxRuntime } from '../SandboxRuntime';
+import { SerialQueue } from '../SerialQueue';
 
 /**
  * The cap on sandboxes that run at the same time (T-13), shared by every SandboxLifecycle of one process.

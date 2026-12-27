@@ -1,8 +1,8 @@
-import { describeError } from './ErrorText';
+import { describeError } from '../ErrorText';
 import { FailedCreateCleanup } from './FailedCreateCleanup';
-import type { RunMounts } from './RunMounts';
+import type { RunMounts } from '../RunMounts';
 import { RunSandboxName } from './RunSandboxName';
-import { SandboxError } from './SandboxError';
+import { SandboxError } from '../SandboxError';
 import {
 	type Held,
 	type HeldSandbox,
@@ -13,8 +13,8 @@ import {
 	type StepRequest,
 	validateLifecycleOptions,
 } from './SandboxLifecycleTypes';
-import type { CancelScheduled } from './Scheduler';
-import { SerialQueue } from './SerialQueue';
+import type { CancelScheduled } from '../Scheduler';
+import { SerialQueue } from '../SerialQueue';
 
 export type {
 	HeldSandbox,

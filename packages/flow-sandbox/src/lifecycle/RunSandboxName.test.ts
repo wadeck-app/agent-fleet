@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { RunSandboxName, SANDBOX_NAME_MAX_LENGTH } from './RunSandboxName';
-import { failure } from './testing/ExpectedFailures';
+import { failure } from '../testing/ExpectedFailures';
 
 describe('RunSandboxName', () => {
 	it('formats the owner marker, wrapper id and execution id, and round-trips ids with hyphens (the wrapper id never has one)', () => {

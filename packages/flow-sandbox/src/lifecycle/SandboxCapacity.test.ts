@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { FakeClock } from './FakeClock';
-import { FakeSandboxRuntime } from './runtime/FakeSandboxRuntime';
+import { FakeClock } from '../FakeClock';
+import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { SandboxCapacity } from './SandboxCapacity';
-import { SandboxError } from './SandboxError';
-import { eachRow } from './testing/EachRow';
-import { rejection } from './testing/ExpectedFailures';
+import { SandboxError } from '../SandboxError';
+import { eachRow } from '../testing/EachRow';
+import { rejection } from '../testing/ExpectedFailures';
 
 async function createRunning(runtime: FakeSandboxRuntime, name: string): Promise<void> {
 	await runtime.create({ name, agent: 'shell', mounts: [{ hostPath: '/w' }], cpus: 1, memory: '1g' });

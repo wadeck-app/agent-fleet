@@ -7,7 +7,7 @@ import { ImageReference } from '../ImageReference';
 import { NetworkResourceRule } from '../NetworkResourceRule';
 import { PresenceDirectory } from '../PresenceDirectory';
 import { ProfileAliases } from '../aws/ProfileAliases';
-import { RunSandboxName } from '../RunSandboxName';
+import { RunSandboxName } from '../lifecycle/RunSandboxName';
 import { SandboxError } from '../SandboxError';
 import { MAX_IDLE_STOP_MINUTES, SANDBOX_OPTION_DEFAULTS } from '../runtime/SandboxOptionsParser';
 

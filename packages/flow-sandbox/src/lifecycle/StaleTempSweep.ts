@@ -1,9 +1,9 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import type { Clock } from './Clock';
-import { describeError } from './ErrorText';
-import type { SandboxLog } from './SandboxLog';
+import type { Clock } from '../Clock';
+import { describeError } from '../ErrorText';
+import type { SandboxLog } from '../SandboxLog';
 
 export interface StaleTempSweepOptions {
 	tempDirectory: string;

@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import { RunMetaDirectory } from './RunMetaDirectory';
+import { RunMetaDirectory } from './lifecycle/RunMetaDirectory';
 import { SandboxError } from './SandboxError';
 
 /**

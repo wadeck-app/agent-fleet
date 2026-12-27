@@ -1,5 +1,5 @@
-import { describeError } from './ErrorText';
-import type { SandboxLog } from './SandboxLog';
+import { describeError } from '../ErrorText';
+import type { SandboxLog } from '../SandboxLog';
 
 export interface CrashGuardOptions {
 	/** Where the crash events come from: `process`, or an emitter in a test. */

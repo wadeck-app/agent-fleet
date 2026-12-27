@@ -3,15 +3,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { FakeClock } from './FakeClock';
-import { FakeScheduler } from './FakeScheduler';
-import { RunMounts } from './RunMounts';
+import { FakeClock } from '../FakeClock';
+import { FakeScheduler } from '../FakeScheduler';
+import { RunMounts } from '../RunMounts';
 import { SandboxCapacity } from './SandboxCapacity';
 import { SandboxLifecycle } from './SandboxLifecycle';
-import { rejection } from './testing/ExpectedFailures';
-import { MockSbxHarness } from './testing/MockSbxHarness';
-import { RecordingPresence } from './testing/RecordingPresence';
-import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
+import { rejection } from '../testing/ExpectedFailures';
+import { MockSbxHarness } from '../testing/MockSbxHarness';
+import { RecordingPresence } from '../testing/RecordingPresence';
+import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 
 const disposers: (() => void)[] = [];
 afterEach(() => {

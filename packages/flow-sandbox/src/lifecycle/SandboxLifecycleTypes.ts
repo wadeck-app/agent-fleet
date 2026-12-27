@@ -1,12 +1,12 @@
-import type { RunMounts } from './RunMounts';
+import type { RunMounts } from '../RunMounts';
 import { RunSandboxName } from './RunSandboxName';
 import type { SandboxCapacity } from './SandboxCapacity';
-import { SandboxError } from './SandboxError';
-import type { SandboxLog } from './SandboxLog';
-import { MAX_IDLE_STOP_MINUTES } from './runtime/SandboxOptionsParser';
-import type { SandboxRuntime } from './SandboxRuntime';
-import type { CancelScheduled, Scheduler } from './Scheduler';
-import type { PresencePublisher } from './WrapperPresence';
+import { SandboxError } from '../SandboxError';
+import type { SandboxLog } from '../SandboxLog';
+import { MAX_IDLE_STOP_MINUTES } from '../runtime/SandboxOptionsParser';
+import type { SandboxRuntime } from '../SandboxRuntime';
+import type { CancelScheduled, Scheduler } from '../Scheduler';
+import type { PresencePublisher } from '../WrapperPresence';
 
 export interface SandboxLifecycleOptions {
 	/** Identifies this worker in sandbox names (see RunSandboxName). */

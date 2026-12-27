@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import { CleanupStack } from './CleanupStack';
 import { CrashGuard } from './CrashGuard';
-import { eachRow } from './testing/EachRow';
-import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
+import { eachRow } from '../testing/EachRow';
+import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 
 async function crash(
 	event: 'uncaughtException' | 'unhandledRejection',

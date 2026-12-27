@@ -3,7 +3,7 @@ import { declaredOutputNames } from 'flow-cli/src/worker/StepResultFrame';
 import { describeError } from '../ErrorText';
 import type { RunMounts } from '../RunMounts';
 import { SandboxError } from '../SandboxError';
-import type { SandboxLifecycle } from '../SandboxLifecycle';
+import type { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
 import type { SandboxLog } from '../SandboxLog';
 import { SandboxableWorkspace } from '../SandboxableWorkspace';
 import { AssignmentRewriter } from './AssignmentRewriter';

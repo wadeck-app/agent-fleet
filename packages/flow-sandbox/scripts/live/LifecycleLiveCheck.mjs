@@ -29,8 +29,8 @@ import path from 'node:path';
 
 import { LeftoverSandboxes } from '../../src/LeftoverSandboxes.ts';
 import { RunMounts } from '../../src/RunMounts.ts';
-import { SandboxCapacity } from '../../src/SandboxCapacity.ts';
-import { SandboxLifecycle } from '../../src/SandboxLifecycle.ts';
+import { SandboxCapacity } from '../../src/lifecycle/SandboxCapacity.ts';
+import { SandboxLifecycle } from '../../src/lifecycle/SandboxLifecycle.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { SystemClock } from '../../src/SystemClock.ts';
 import { SystemScheduler } from '../../src/SystemScheduler.ts';

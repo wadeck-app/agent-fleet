@@ -1,7 +1,7 @@
-import { describeError } from './ErrorText';
-import { SandboxError } from './SandboxError';
-import type { SandboxLog } from './SandboxLog';
-import type { SandboxRuntime } from './SandboxRuntime';
+import { describeError } from '../ErrorText';
+import { SandboxError } from '../SandboxError';
+import type { SandboxLog } from '../SandboxLog';
+import type { SandboxRuntime } from '../SandboxRuntime';
 
 /**
  * What to do after `sbx create` fails. A timeout (or a crash of the CLI) says nothing about the VM: sbx may already

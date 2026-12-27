@@ -3,17 +3,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FakeClock } from './FakeClock';
-import { FakeSandboxRuntime } from './runtime/FakeSandboxRuntime';
-import { FakeScheduler } from './FakeScheduler';
-import { RunMounts } from './RunMounts';
+import { FakeClock } from '../FakeClock';
+import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
+import { FakeScheduler } from '../FakeScheduler';
+import { RunMounts } from '../RunMounts';
 import { SandboxCapacity } from './SandboxCapacity';
-import { SandboxError } from './SandboxError';
+import { SandboxError } from '../SandboxError';
 import { SandboxLifecycle, type SandboxLifecycleOptions } from './SandboxLifecycle';
-import { eachRow } from './testing/EachRow';
-import { rejection } from './testing/ExpectedFailures';
-import { RecordingPresence } from './testing/RecordingPresence';
-import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
+import { eachRow } from '../testing/EachRow';
+import { rejection } from '../testing/ExpectedFailures';
+import { RecordingPresence } from '../testing/RecordingPresence';
+import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 
 const MINUTE = 60_000;
 const NAME = 'flow-sbx-w1-run1';

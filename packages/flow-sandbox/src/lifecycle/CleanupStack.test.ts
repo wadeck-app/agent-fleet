@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CleanupStack } from './CleanupStack';
-import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
+import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 
 describe('CleanupStack', () => {
 	it('runs every step once, last registered first, keeps going after a failing step and logs it', async () => {

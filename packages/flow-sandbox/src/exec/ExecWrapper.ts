@@ -5,7 +5,7 @@ import { describeError } from '../ErrorText';
 import type { ModelTool } from '../runtime/ModelTool';
 import type { RunMounts } from '../RunMounts';
 import { SandboxError } from '../SandboxError';
-import type { SandboxLifecycle } from '../SandboxLifecycle';
+import type { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
 import type { SandboxLog } from '../SandboxLog';
 import { type DirectoryResolver, SandboxableWorkspace, realDirectoryResolver } from '../SandboxableWorkspace';
 import { DaemonFrameFit } from '../harness/DaemonFrameFit';

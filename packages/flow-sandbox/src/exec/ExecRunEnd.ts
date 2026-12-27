@@ -1,5 +1,5 @@
 import { describeError } from '../ErrorText';
-import type { SandboxLifecycle } from '../SandboxLifecycle';
+import type { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
 import type { SandboxLog } from '../SandboxLog';
 import type { JsonObject } from '../harness/HarnessMessages';
 
