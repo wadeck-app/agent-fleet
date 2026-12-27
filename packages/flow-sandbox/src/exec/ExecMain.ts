@@ -22,13 +22,13 @@ import { RenewingCredentialSource } from '../credentials/RenewingCredentialSourc
 import { RunMounts } from '../workspace/RunMounts';
 import { SandboxCapacity } from '../lifecycle/SandboxCapacity';
 import { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
-import type { SandboxLog } from '../SandboxLog';
+import type { SandboxLog } from '../common/SandboxLog';
 import { SbxCliRuntime } from '../sbx/SbxCliRuntime';
 import { SbxPrerequisiteCheck } from '../sbx/SbxPrerequisiteCheck';
 import { StaleTempSweep } from '../lifecycle/StaleTempSweep';
 import { SystemClock } from '../timing/SystemClock';
 import { SystemScheduler } from '../timing/SystemScheduler';
-import { WrapperLog } from '../WrapperLog';
+import { WrapperLog } from '../common/WrapperLog';
 import { WrapperPresence } from '../leftover/WrapperPresence';
 import { DaemonLink } from '../harness/DaemonLink';
 import { EnvironmentCommandRunner } from '../harness/EnvironmentCommandRunner';

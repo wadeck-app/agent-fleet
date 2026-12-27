@@ -9,7 +9,7 @@ import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { HostCredentialEndpoint } from '../credentials/HostCredentialEndpoint';
 import { ProfileAliases } from '../aws/ProfileAliases';
 import { RunMounts } from '../workspace/RunMounts';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 import { ExecSandboxPreparer } from './ExecSandboxPreparer';
 

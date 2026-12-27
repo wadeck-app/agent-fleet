@@ -8,7 +8,7 @@ import { NetworkResourceRule } from '../network/NetworkResourceRule';
 import { PresenceDirectory } from '../leftover/PresenceDirectory';
 import { ProfileAliases } from '../aws/ProfileAliases';
 import { RunSandboxName } from '../lifecycle/RunSandboxName';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { MAX_IDLE_STOP_MINUTES, SANDBOX_OPTION_DEFAULTS } from '../runtime/SandboxOptionsParser';
 
 export interface HarnessConfig {

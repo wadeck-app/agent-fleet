@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import { RunMetaDirectory } from '../lifecycle/RunMetaDirectory';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 
 /**
  * The workspace provider kinds the sandbox worker accepts: declared in the plugin manifest and on the instance (plugin/plugin.config.js,

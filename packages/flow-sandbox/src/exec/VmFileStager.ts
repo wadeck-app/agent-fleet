@@ -2,8 +2,8 @@ import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { SandboxError } from '../SandboxError';
-import type { SandboxLog } from '../SandboxLog';
+import { SandboxError } from '../common/SandboxError';
+import type { SandboxLog } from '../common/SandboxLog';
 import type { SandboxRuntime } from '../SandboxRuntime';
 import { McpConfigRewriter } from './McpConfigRewriter';
 

@@ -1,6 +1,6 @@
-import { describeError } from '../ErrorText';
+import { describeError } from '../common/ErrorText';
 import type { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
-import type { SandboxLog } from '../SandboxLog';
+import type { SandboxLog } from '../common/SandboxLog';
 import type { JsonObject } from '../harness/HarnessMessages';
 
 const REASONS = new Set(['completed', 'failed', 'daemon_stopping']);

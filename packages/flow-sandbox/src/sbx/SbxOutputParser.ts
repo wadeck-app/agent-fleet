@@ -1,6 +1,6 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import type { SandboxInfo } from '../SandboxRuntime';
 import type { NetworkMode, NetworkPolicySummary, SbxDiagnoseReport, SettingValue } from './SbxIntrospection';
 

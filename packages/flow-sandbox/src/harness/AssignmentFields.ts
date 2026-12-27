@@ -1,6 +1,6 @@
 import type { RunMounts } from '../workspace/RunMounts';
-import { SandboxError } from '../SandboxError';
-import type { SandboxLog } from '../SandboxLog';
+import { SandboxError } from '../common/SandboxError';
+import type { SandboxLog } from '../common/SandboxLog';
 import { type JsonObject, type SandboxStepType, isJsonObject, isNonEmptyString } from './HarnessMessages';
 
 export interface ParsedAssignment {

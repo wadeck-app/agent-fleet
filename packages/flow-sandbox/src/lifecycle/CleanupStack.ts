@@ -1,5 +1,5 @@
-import { describeError } from '../ErrorText';
-import type { SandboxLog } from '../SandboxLog';
+import { describeError } from '../common/ErrorText';
+import type { SandboxLog } from '../common/SandboxLog';
 
 /**
  * What a wrapper must undo when it ends, however it ends: each resource registers its undo right after it is acquired,

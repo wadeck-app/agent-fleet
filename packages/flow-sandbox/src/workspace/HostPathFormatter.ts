@@ -1,4 +1,4 @@
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 
 /**
  * Puts a host path in the form `sbx.exe` can open. On Windows sbx wants `<drive>:\dir` (a Git Bash style

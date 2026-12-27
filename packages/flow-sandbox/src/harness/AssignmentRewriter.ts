@@ -1,6 +1,6 @@
 import type { RunMounts } from '../workspace/RunMounts';
-import { SandboxError } from '../SandboxError';
-import type { SandboxLog } from '../SandboxLog';
+import { SandboxError } from '../common/SandboxError';
+import type { SandboxLog } from '../common/SandboxLog';
 import { UNC, WINDOWS_ABSOLUTE, flavorOf } from '../exec/HostPaths';
 import { AssignmentFields } from './AssignmentFields';
 import { type ActiveAssignment, type JsonObject, type SandboxStepType } from './HarnessMessages';

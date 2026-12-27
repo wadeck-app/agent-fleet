@@ -5,8 +5,8 @@ import { HostEnvironment } from '../workspace/HostEnvironment';
 import { HostPathFormatter } from '../workspace/HostPathFormatter';
 import { describeSupportedSbxVersions, isSupportedSbxVersion, supportedSbxReleaseUrls } from './PinnedSbxVersion';
 import { PrivateEnvFile } from '../secret-files/PrivateEnvFile';
-import { SandboxError } from '../SandboxError';
-import type { SandboxLog } from '../SandboxLog';
+import { SandboxError } from '../common/SandboxError';
+import type { SandboxLog } from '../common/SandboxLog';
 import { SandboxRequestValidator } from '../runtime/SandboxRequestValidator';
 import type {
 	CopyInRequest,

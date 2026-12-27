@@ -1,8 +1,8 @@
 import type { RunMounts } from '../workspace/RunMounts';
 import { RunSandboxName } from './RunSandboxName';
 import type { SandboxCapacity } from './SandboxCapacity';
-import { SandboxError } from '../SandboxError';
-import type { SandboxLog } from '../SandboxLog';
+import { SandboxError } from '../common/SandboxError';
+import type { SandboxLog } from '../common/SandboxLog';
 import { MAX_IDLE_STOP_MINUTES } from '../runtime/SandboxOptionsParser';
 import type { SandboxRuntime } from '../SandboxRuntime';
 import type { CancelScheduled, Scheduler } from '../timing/Scheduler';

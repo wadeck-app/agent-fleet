@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { WrapperPresence } from './WrapperPresence';
 
 let directory: string;

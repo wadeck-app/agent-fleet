@@ -1,5 +1,5 @@
 import { RunSandboxName } from './RunSandboxName';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import type { SandboxRuntime } from '../SandboxRuntime';
 import { SerialQueue } from '../timing/SerialQueue';
 

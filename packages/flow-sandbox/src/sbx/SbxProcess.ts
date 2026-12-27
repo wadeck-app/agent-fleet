@@ -2,8 +2,8 @@ import { type ChildProcess, spawn } from 'node:child_process';
 import { StringDecoder } from 'node:string_decoder';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { BoundedText } from '../BoundedText';
-import { SandboxError } from '../SandboxError';
+import { BoundedText } from '../common/BoundedText';
+import { SandboxError } from '../common/SandboxError';
 import type { SbxBinary } from './SbxBinaryLocator';
 
 export interface SbxProcessRequest {

@@ -1,5 +1,5 @@
 import { PROFILE_ALIAS_PATTERN } from '../aws/ProfileAlias';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 
 /** Environment variable that carries the placeholder of the endpoint secret inside the sandbox. */
 export const CREDENTIAL_TOKEN_VARIABLE = 'FLOW_CREDENTIAL_TOKEN';

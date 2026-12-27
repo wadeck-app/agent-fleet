@@ -1,6 +1,6 @@
 import { requireAwsRegion } from './AwsRegion';
 import { requireProfileAlias } from './ProfileAlias';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 
 export interface CodexBedrockRequest {
 	/** Bedrock model id of the OpenAI-on-Bedrock form, for example `openai.gpt-5.6-terra`. */

@@ -1,6 +1,6 @@
-import { describeError } from '../ErrorText';
-import { SandboxError } from '../SandboxError';
-import type { SandboxLog } from '../SandboxLog';
+import { describeError } from '../common/ErrorText';
+import { SandboxError } from '../common/SandboxError';
+import type { SandboxLog } from '../common/SandboxLog';
 import type { SandboxRuntime } from '../SandboxRuntime';
 
 /**

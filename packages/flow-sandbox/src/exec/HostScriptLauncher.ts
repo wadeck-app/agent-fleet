@@ -1,7 +1,7 @@
 import type { ProcessLauncher, ProcessSignal } from 'flow-engine';
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
 
-import type { SandboxLog } from '../SandboxLog';
+import type { SandboxLog } from '../common/SandboxLog';
 import type { HostScriptEnvironment } from './HostScriptEnvironment';
 
 export interface HostScriptLauncherOptions {

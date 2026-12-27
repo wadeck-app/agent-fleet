@@ -1,8 +1,8 @@
-import { describeError } from '../ErrorText';
+import { describeError } from '../common/ErrorText';
 import { FailedCreateCleanup } from './FailedCreateCleanup';
 import type { RunMounts } from '../workspace/RunMounts';
 import { RunSandboxName } from './RunSandboxName';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import {
 	type Held,
 	type HeldSandbox,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { PureMounts } from '../testing/PureMounts';
 import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 import { AssignmentRewriter } from './AssignmentRewriter';

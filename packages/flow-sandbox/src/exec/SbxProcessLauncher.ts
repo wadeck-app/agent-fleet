@@ -2,8 +2,8 @@ import type { ProcessLauncher, ProcessSignal } from 'flow-engine';
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { SandboxError } from '../SandboxError';
-import type { SandboxLog } from '../SandboxLog';
+import { SandboxError } from '../common/SandboxError';
+import type { SandboxLog } from '../common/SandboxLog';
 import type { SandboxRuntime } from '../SandboxRuntime';
 import type { McpCallbackRules } from './McpCallbackRules';
 import {

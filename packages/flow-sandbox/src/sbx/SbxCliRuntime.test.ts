@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import type { CreateSandboxRequest } from '../SandboxRuntime';
 import type { SbxCliRuntime, SbxCliRuntimeOptions } from './SbxCliRuntime';
 import { rejection } from '../testing/ExpectedFailures';

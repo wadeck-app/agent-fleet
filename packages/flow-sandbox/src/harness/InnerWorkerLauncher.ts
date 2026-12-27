@@ -1,6 +1,6 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import type { SandboxLog } from '../SandboxLog';
+import type { SandboxLog } from '../common/SandboxLog';
 import type { SandboxRuntime } from '../SandboxRuntime';
 
 export interface InnerWorkerExit {

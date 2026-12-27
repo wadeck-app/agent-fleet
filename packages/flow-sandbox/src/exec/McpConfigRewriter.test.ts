@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { McpConfigRewriter, VM_FORWARDER_PATH } from './McpConfigRewriter';
 
 /** The host's node and the engine's MCP server, written the way each kind of host writes them. Every case runs for both. */

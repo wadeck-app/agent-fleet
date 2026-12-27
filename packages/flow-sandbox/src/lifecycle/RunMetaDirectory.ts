@@ -1,4 +1,4 @@
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 
 const OUTPUTS_SUFFIX = /[\\/]outputs$/;
 

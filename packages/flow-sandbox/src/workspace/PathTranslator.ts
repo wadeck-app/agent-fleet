@@ -1,4 +1,4 @@
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 
 /** A host or sandbox path that a step supplied inside env or script text and that is NOT translated. */
 export interface PathWarning {

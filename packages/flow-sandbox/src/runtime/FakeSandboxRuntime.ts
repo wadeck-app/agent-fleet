@@ -1,5 +1,5 @@
 import type { Clock } from '../timing/Clock';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { SandboxRequestValidator } from './SandboxRequestValidator';
 import type {
 	CopyInRequest,

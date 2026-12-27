@@ -8,7 +8,7 @@ import { CredentialGlueInstaller } from './CredentialGlueInstaller';
 import { CredentialProcessScript } from './CredentialProcessScript';
 import { FakeClock } from '../timing/FakeClock';
 import { type FakeExecHandler, FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import type { ExecRequest } from '../SandboxRuntime';
 import { BashRequirement } from '../testing/BashRequirement';
 

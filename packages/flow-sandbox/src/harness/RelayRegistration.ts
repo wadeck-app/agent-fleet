@@ -1,4 +1,4 @@
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { type JsonObject, WORKER_FEATURES } from './HarnessMessages';
 
 export interface RelayRegistrationOptions {

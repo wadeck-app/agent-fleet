@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { SandboxCapacity } from './SandboxCapacity';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { eachRow } from '../testing/EachRow';
 import { rejection } from '../testing/ExpectedFailures';
 

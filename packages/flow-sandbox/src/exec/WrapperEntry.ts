@@ -8,7 +8,7 @@ import { SbxCliRuntime } from '../sbx/SbxCliRuntime';
 import { SbxPrerequisiteCheck } from '../sbx/SbxPrerequisiteCheck';
 import { SbxProcess } from '../sbx/SbxProcess';
 import { WorkerCredentialFilter } from '../credentials/WorkerCredentialFilter';
-import { WrapperLog } from '../WrapperLog';
+import { WrapperLog } from '../common/WrapperLog';
 import { HarnessConfigParser } from '../harness/HarnessConfig';
 import { runExecWrapper } from './ExecMain';
 import { WrapperPreflight } from './WrapperPreflight';

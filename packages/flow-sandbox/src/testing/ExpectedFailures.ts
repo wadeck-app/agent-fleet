@@ -1,4 +1,4 @@
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 
 function describeCase(label: string | undefined): string {
 	return label === undefined ? '' : ` [case: ${label}]`;

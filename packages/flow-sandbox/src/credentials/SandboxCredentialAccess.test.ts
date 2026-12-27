@@ -10,7 +10,7 @@ import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { HostCredentialEndpoint } from './HostCredentialEndpoint';
 import { PathTranslator } from '../workspace/PathTranslator';
 import { type CredentialAccessRequest, SandboxCredentialAccess } from './SandboxCredentialAccess';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { SandboxNetworkRules } from '../network/SandboxNetworkRules';
 import { rejection } from '../testing/ExpectedFailures';
 import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';

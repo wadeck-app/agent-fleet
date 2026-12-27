@@ -1,12 +1,12 @@
 import { WORKER_FEATURE_RUN_EVENTS } from 'flow-cli/src/ipc/Protocol';
 import { declaredOutputNames } from 'flow-cli/src/worker/StepResultFrame';
 
-import { describeError } from '../ErrorText';
+import { describeError } from '../common/ErrorText';
 import type { ModelTool } from '../runtime/ModelTool';
 import type { RunMounts } from '../workspace/RunMounts';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import type { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
-import type { SandboxLog } from '../SandboxLog';
+import type { SandboxLog } from '../common/SandboxLog';
 import { type DirectoryResolver, SandboxableWorkspace, realDirectoryResolver } from '../workspace/SandboxableWorkspace';
 import { DaemonFrameFit } from '../harness/DaemonFrameFit';
 import { DaemonReporter } from '../harness/DaemonReporter';

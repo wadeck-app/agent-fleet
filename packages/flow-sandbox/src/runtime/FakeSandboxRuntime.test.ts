@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from './FakeSandboxRuntime';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import type { CreateSandboxRequest } from '../SandboxRuntime';
 import { rejectionOf } from '../testing/ExpectedFailures';
 import { describeSandboxRuntimeContract } from '../testing/SandboxRuntimeContract';

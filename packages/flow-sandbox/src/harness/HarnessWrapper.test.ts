@@ -10,7 +10,7 @@ import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { FakeScheduler } from '../timing/FakeScheduler';
 import { RunMounts } from '../workspace/RunMounts';
 import { SandboxCapacity } from '../lifecycle/SandboxCapacity';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
 import { ObservedList } from '../testing/ObservedList';
 import { RecordingPresence } from '../testing/RecordingPresence';

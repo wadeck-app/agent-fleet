@@ -7,8 +7,8 @@ import {
 	type CredentialSource,
 } from '../aws/AwsCredentialExporter';
 import type { CommandRunner } from '../runtime/CommandRunner';
-import { describeError } from '../ErrorText';
-import type { SandboxLog } from '../SandboxLog';
+import { describeError } from '../common/ErrorText';
+import type { SandboxLog } from '../common/SandboxLog';
 
 /** Placeholder of the host AWS profile in the renewer arguments. */
 export const RENEWER_PROFILE_PLACEHOLDER = '{profile}';

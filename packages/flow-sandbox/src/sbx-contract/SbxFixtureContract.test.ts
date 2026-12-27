@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { SUPPORTED_SBX_VERSIONS } from '../sbx/PinnedSbxVersion';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { SbxCliRuntime } from '../sbx/SbxCliRuntime';
 import { SbxOutputParser } from '../sbx/SbxOutputParser';
 import { SbxStartNoticeFilter } from '../sbx/SbxStartNoticeFilter';

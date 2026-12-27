@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import type { JsonObject } from '../harness/HarnessMessages';
 import { PureMounts } from '../testing/PureMounts';
 import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';

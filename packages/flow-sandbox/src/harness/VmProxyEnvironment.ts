@@ -1,4 +1,4 @@
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 
 /**
  * Variables of the VM that make a process use the sbx proxy (HTTP(S)_PROXY and friends) and trust its CA.

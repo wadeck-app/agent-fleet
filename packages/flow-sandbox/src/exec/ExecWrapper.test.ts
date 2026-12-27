@@ -10,7 +10,7 @@ import { FakeScheduler } from '../timing/FakeScheduler';
 import { ProfileAliases } from '../aws/ProfileAliases';
 import { RunMounts } from '../workspace/RunMounts';
 import { SandboxCapacity } from '../lifecycle/SandboxCapacity';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
 import { type DirectoryResolver, realDirectoryResolver } from '../workspace/SandboxableWorkspace';
 import type { JsonObject } from '../harness/HarnessMessages';

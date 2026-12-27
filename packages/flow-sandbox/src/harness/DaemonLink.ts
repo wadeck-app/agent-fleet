@@ -1,8 +1,8 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { WebSocket } from 'ws';
 
-import { SandboxError } from '../SandboxError';
-import type { SandboxLog } from '../SandboxLog';
+import { SandboxError } from '../common/SandboxError';
+import type { SandboxLog } from '../common/SandboxLog';
 import { type JsonObject, MAX_FRAME_BYTES, isJsonObject } from './HarnessMessages';
 
 export interface DaemonLinkOptions {

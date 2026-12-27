@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { SbxOutputParser } from '../sbx/SbxOutputParser';
 import { SbxFixtures } from '../testing/SbxFixtures';
 

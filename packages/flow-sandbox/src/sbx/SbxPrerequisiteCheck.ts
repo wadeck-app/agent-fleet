@@ -7,7 +7,7 @@ import {
 	isSupportedSbxVersion,
 	supportedSbxReleaseUrls,
 } from './PinnedSbxVersion';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import type { SbxDiagnoseCheck, SbxIntrospection, SettingValue } from './SbxIntrospection';
 
 export type PrerequisiteSeverity = 'ok' | 'info' | 'warning' | 'error';

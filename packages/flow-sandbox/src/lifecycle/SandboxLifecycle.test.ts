@@ -8,7 +8,7 @@ import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { FakeScheduler } from '../timing/FakeScheduler';
 import { RunMounts } from '../workspace/RunMounts';
 import { SandboxCapacity } from './SandboxCapacity';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { SandboxLifecycle, type SandboxLifecycleOptions } from './SandboxLifecycle';
 import { eachRow } from '../testing/EachRow';
 import { rejection } from '../testing/ExpectedFailures';

@@ -1,7 +1,7 @@
 import type { Clock } from '../timing/Clock';
 import { CREDENTIAL_TOKEN_VARIABLE } from './CredentialProcessScript';
-import { SandboxError } from '../SandboxError';
-import type { SandboxLog } from '../SandboxLog';
+import { SandboxError } from '../common/SandboxError';
+import type { SandboxLog } from '../common/SandboxLog';
 import type { SandboxRuntime } from '../SandboxRuntime';
 import { SystemClock } from '../timing/SystemClock';
 

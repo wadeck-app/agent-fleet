@@ -1,4 +1,4 @@
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 
 /** Aliases travel in a URL query and in the AWS config of the VM: letters, digits, "_" and "-". */
 export const PROFILE_ALIAS_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;

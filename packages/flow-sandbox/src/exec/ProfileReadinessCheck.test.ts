@@ -11,7 +11,7 @@ import { FakeClock } from '../timing/FakeClock';
 import { FakeScheduler } from '../timing/FakeScheduler';
 import { ProfileAliases } from '../aws/ProfileAliases';
 import { RenewingCredentialSource } from '../credentials/RenewingCredentialSource';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 import { ScriptedCommandRunner } from '../testing/ScriptedCommandRunner';
 import { ProfileReadinessCheck } from './ProfileReadinessCheck';

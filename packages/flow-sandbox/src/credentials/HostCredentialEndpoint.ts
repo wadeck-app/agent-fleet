@@ -6,8 +6,8 @@ import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { AwsCredentialError, type AwsCredentialErrorCode, type CredentialSource } from '../aws/AwsCredentialExporter';
 import { CredentialPlaceholder } from './CredentialPlaceholder';
 import { PROFILE_ALIAS_PATTERN } from '../aws/ProfileAlias';
-import { SandboxError } from '../SandboxError';
-import type { SandboxLog } from '../SandboxLog';
+import { SandboxError } from '../common/SandboxError';
+import type { SandboxLog } from '../common/SandboxLog';
 import { SandboxRequestValidator } from '../runtime/SandboxRequestValidator';
 
 export interface HostCredentialEndpointOptions {

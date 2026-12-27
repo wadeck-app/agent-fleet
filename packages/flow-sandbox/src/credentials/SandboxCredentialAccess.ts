@@ -7,8 +7,8 @@ import { CredentialSubstitutionCheck, type CredentialSubstitutionCheckOptions } 
 import type { HostCredentialEndpoint } from './HostCredentialEndpoint';
 import type { PathTranslator } from '../workspace/PathTranslator';
 import { PrivateSecretFile } from '../secret-files/PrivateSecretFile';
-import { SandboxError } from '../SandboxError';
-import type { SandboxLog } from '../SandboxLog';
+import { SandboxError } from '../common/SandboxError';
+import type { SandboxLog } from '../common/SandboxLog';
 import type { SandboxNetworkRules, SandboxNetworkRulesRequest } from '../network/SandboxNetworkRules';
 import type { SandboxRuntime } from '../SandboxRuntime';
 

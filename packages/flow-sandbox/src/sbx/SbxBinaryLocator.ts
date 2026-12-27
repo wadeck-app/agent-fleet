@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import { describeSupportedSbxVersions, supportedSbxReleaseUrls } from './PinnedSbxVersion';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 
 /** A runnable sbx: script mocks (`.mjs`, `.js`, `.cjs`) run through node because they are not executable on Windows. */
 export interface SbxBinary {

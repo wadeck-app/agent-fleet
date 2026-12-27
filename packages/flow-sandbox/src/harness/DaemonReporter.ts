@@ -1,5 +1,5 @@
-import { describeError } from '../ErrorText';
-import type { SandboxLog } from '../SandboxLog';
+import { describeError } from '../common/ErrorText';
+import type { SandboxLog } from '../common/SandboxLog';
 import { DaemonFrameFit } from './DaemonFrameFit';
 import type { JsonObject } from './HarnessMessages';
 

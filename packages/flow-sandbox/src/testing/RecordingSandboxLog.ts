@@ -1,4 +1,4 @@
-import type { SandboxLog } from '../SandboxLog';
+import type { SandboxLog } from '../common/SandboxLog';
 import { ObservedList } from './ObservedList';
 
 /** A SandboxLog that keeps every line, for tests. */

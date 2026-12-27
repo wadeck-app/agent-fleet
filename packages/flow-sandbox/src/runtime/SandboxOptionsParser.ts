@@ -1,6 +1,6 @@
 import { ImageReference } from '../sandbox-image/ImageReference';
 import { NetworkResourceRule } from '../network/NetworkResourceRule';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 
 /** Fully resolved options of the sandbox layer: every field has a value except `image`. */
 export interface SandboxOptions {

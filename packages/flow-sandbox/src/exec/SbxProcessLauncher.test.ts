@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FakeClock } from '../timing/FakeClock';
 import { type FakeExecHandler, FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { RunMounts } from '../workspace/RunMounts';
-import { SandboxError } from '../SandboxError';
+import { SandboxError } from '../common/SandboxError';
 import type { SandboxRuntime } from '../SandboxRuntime';
 import { eachRow } from '../testing/EachRow';
 import { MockSbxHarness } from '../testing/MockSbxHarness';
