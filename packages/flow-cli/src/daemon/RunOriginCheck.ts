@@ -1,4 +1,5 @@
 import type { DaemonResponse } from '../ipc/Protocol.js';
+import { isRecord } from 'shared-common/utils/isRecord';
 
 const OPTIONAL_TEXT_FIELDS = ['projectId', 'projectName', 'cwd'] as const;
 
@@ -17,10 +18,10 @@ export function checkRunOrigin(origin: unknown): DaemonResponse | undefined {
 		code: 'INVALID_ORIGIN',
 		message: `The run request carries an invalid origin: ${reason}. The CLI and the daemon are likely of different versions: update both with: flow cli update`,
 	});
-	if (typeof origin !== 'object' || origin === null || Array.isArray(origin)) {
+	if (!isRecord(origin)) {
 		return refusal('expected an object');
 	}
-	const fields = origin as Record<string, unknown>;
+	const fields = origin;
 	for (const required of ['tool', 'at'] as const) {
 		if (typeof fields[required] !== 'string' || fields[required] === '') {
 			return refusal(`"${required}" must be a non-empty text`);

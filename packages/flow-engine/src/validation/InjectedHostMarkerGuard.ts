@@ -1,4 +1,6 @@
 /** A step of an injected batch that carries `host`, with the chain of ids from the batch down to it. */
+import { isRecord } from 'shared-common/utils/isRecord';
+
 export interface InjectedHostMarker {
 	stepId: string;
 	path: string;
@@ -31,10 +33,10 @@ export class InjectedHostMarkerGuard {
 
 	private static collect(steps: readonly unknown[], chain: string[], found: InjectedHostMarker[]): void {
 		for (const step of steps) {
-			if (step === null || typeof step !== 'object' || Array.isArray(step)) {
+			if (!isRecord(step)) {
 				continue;
 			}
-			const record = step as Record<string, unknown>;
+			const record = step;
 			const id = typeof record['id'] === 'string' ? record['id'] : '(no id)';
 			const path = [...chain, id];
 			if ('host' in record && record['host'] !== false) {

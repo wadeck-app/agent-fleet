@@ -73,7 +73,7 @@ function read(root: unknown, path: Path): unknown {
 		if (node === null || typeof node !== 'object') {
 			return undefined;
 		}
-		node = (node as Record<string, unknown>)[key];
+		node = Reflect.get(node, key);
 	}
 	return node;
 }
@@ -82,7 +82,7 @@ function read(root: unknown, path: Path): unknown {
 function write(root: StepCompletedReport, path: Path, value: string): StepCompletedReport {
 	const copy = (node: unknown, rest: Path): unknown => {
 		const [key, ...tail] = rest;
-		const clone = { ...(node as Record<string, unknown>) };
+		const clone: Record<string, unknown> = typeof node === 'object' && node !== null ? { ...node } : {};
 		clone[key!] = tail.length === 0 ? value : copy(clone[key!], tail);
 		return clone;
 	};

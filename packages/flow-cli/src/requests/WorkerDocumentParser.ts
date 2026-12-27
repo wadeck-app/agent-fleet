@@ -1,4 +1,5 @@
 import type { WorkerFlow } from './WorkerDocuments.js';
+import { isRecord } from 'shared-common/utils/isRecord';
 
 /** What a replicated `register` carries on stdin (docs/flow-worker-directory.md): the machine and the date come from the command flags. */
 export interface RegistrationBody {
@@ -50,10 +51,10 @@ export class WorkerDocumentParser {
 	}
 
 	private static exactObject(value: unknown, where: string, keys: readonly string[]): Record<string, unknown> {
-		if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+		if (!isRecord(value)) {
 			throw new Error(`${where} must be a JSON object`);
 		}
-		const object = value as Record<string, unknown>;
+		const object = value;
 		const extra = Object.keys(object).filter(key => !keys.includes(key));
 		if (extra.length > 0) {
 			throw new Error(`${where} has an unknown key "${extra[0] ?? ''}" (accepted: ${keys.join(', ')}); a newer flow-cli may have written it, which a new --schema would announce`);

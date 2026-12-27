@@ -96,10 +96,11 @@ export function Data2DetailPanel<T extends object>({
 				{item && !isLoading && (
 					<div className="space-y-3">
 						{columns.map(column => {
-							// violations-suppress: ts/no-unsafe-type-cast column.key is a dynamic string accessor; T is only constrained to object, so the lookup is widened to Record<string, unknown>
+							// Dynamic string accessor: T is only constrained to object.
+							const rawValue: unknown = Reflect.get(item, column.key);
 							const value = column.render
 								? column.render(item)
-								: String((item as Record<string, unknown>)[column.key] ?? '');
+								: String(rawValue ?? '');
 
 							return (
 								<div key={column.key} className="flex flex-col gap-1">

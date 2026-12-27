@@ -39,19 +39,19 @@ export class PlacementCatalog {
 			);
 		}
 		const declared = PlacementCatalog.names(placements);
-		if (declared.length === 0) {
+		if (declared.length === 0 || !PlacementCatalog.isMap(placements)) {
 			throw new Error(
 				`${where}: unknown placement ${JSON.stringify(name)}: the flow declares no placements. Add placements: { ${name}: ["sandbox"] } at flow level.`
 			);
 		}
-		if (!Object.hasOwn(placements as object, name)) {
+		if (!Object.hasOwn(placements, name)) {
 			const near = PlacementCatalog.closest(placements, name);
 			throw new Error(
 				`${where}: unknown placement ${JSON.stringify(name)}. Declared placements: ${declared.join(', ')}.` +
 					(near.length > 0 ? ` Did you mean ${near.map(candidate => `"${candidate}"`).join(' or ')}?` : '')
 			);
 		}
-		const entries = (placements as Record<string, unknown>)[name];
+		const entries = placements[name];
 		PlacementCatalog.assertShape(name, entries, where);
 		return RequirementSyntax.normalise(entries, `${where}: placement "${name}"`);
 	}

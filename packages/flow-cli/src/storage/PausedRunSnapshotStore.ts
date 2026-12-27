@@ -5,6 +5,7 @@ import * as path from 'node:path';
 
 import type { ExecutionMasks } from '../secrets/ExecutionMasks';
 import { AtomicRecordWriter } from './AtomicRecordWriter';
+import { isRecord } from 'shared-common/utils/isRecord';
 
 /** Version written in every snapshot file; a file of another version is refused, never guessed at. */
 export const PAUSED_SNAPSHOT_VERSION = 1;
@@ -150,7 +151,7 @@ export class PausedRunSnapshotStore {
 		if (typeof payload !== 'object' || payload === null) {
 			return 'no payload';
 		}
-		const p = payload as Record<string, unknown>;
+		const p: Record<string, unknown> = isRecord(payload) ? payload : {};
 		const isObject = (v: unknown): boolean => typeof v === 'object' && v !== null && !Array.isArray(v);
 		for (const key of ['run', 'scheduler', 'context', 'workspace']) {
 			if (!isObject(p[key])) {
@@ -163,8 +164,8 @@ export class PausedRunSnapshotStore {
 		if (typeof p['stepCount'] !== 'number') {
 			return '"stepCount" is not a number';
 		}
-		const workspace = p['workspace'] as Record<string, unknown>;
-		if (typeof workspace['path'] !== 'string' || typeof workspace['id'] !== 'string') {
+		const workspace = p['workspace'];
+		if (!isRecord(workspace) || typeof workspace['path'] !== 'string' || typeof workspace['id'] !== 'string') {
 			return '"workspace" has no path and id';
 		}
 		return undefined;

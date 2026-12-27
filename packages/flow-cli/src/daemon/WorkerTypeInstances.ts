@@ -423,7 +423,7 @@ export class WorkerTypeInstances {
 		const options =
 			entryNudgeUrl === undefined
 				? expanded
-				: { ...(expanded as Record<string, unknown> | undefined), nudgeUrl: entryNudgeUrl };
+				: { ...(typeof expanded === 'object' ? expanded : undefined), nudgeUrl: entryNudgeUrl };
 		const loading = this.load(entry, plugin, pluginsDir, options, host, registered);
 		let built: WorkerTypeInstance | undefined;
 		const outcome = await raceWithTimeout(

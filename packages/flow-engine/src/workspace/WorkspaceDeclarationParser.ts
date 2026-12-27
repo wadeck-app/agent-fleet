@@ -5,6 +5,8 @@
  * Whether the provider exists is NOT decided here (named instances come from the user's config); the daemon checks
  * that when it resolves the provider.
  */
+import { isRecord } from 'shared-common/utils/isRecord';
+
 
 /** The providers every installation has. Listed in the messages that tell an author what to write. */
 export const BUILTIN_WORKSPACE_PROVIDERS = ['in-place', 'pool', 'readonly', 'worktree'] as const;
@@ -50,14 +52,14 @@ export class WorkspaceDeclarationParser {
 		if (typeof declaration === 'string') {
 			return WorkspaceDeclarationParser.fromName(declaration, {});
 		}
-		if (typeof declaration !== 'object' || Array.isArray(declaration)) {
+		if (!isRecord(declaration)) {
 			return fail({
 				field: 'workspace',
 				message: `"workspace" must be a provider name or an object with a "provider" key, got ${Array.isArray(declaration) ? 'an array' : typeof declaration}.`,
 				suggestion: `Use a provider name (${PROVIDER_LIST}) or an object. Examples: ${EXAMPLES}.`,
 			});
 		}
-		return WorkspaceDeclarationParser.fromObject(declaration as Record<string, unknown>);
+		return WorkspaceDeclarationParser.fromObject(declaration);
 	}
 
 	/** The provider a declaration stands for, or "(invalid workspace)" when it declares none: for summaries, never for decisions. */

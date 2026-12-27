@@ -31,8 +31,8 @@ export async function eachRow(rows: readonly unknown[], check: (...args: never[]
 function rowName(row: unknown): string {
 	if (Array.isArray(row)) return JSON.stringify(row[0] ?? row).slice(0, 80);
 	if (typeof row === 'object' && row !== null) {
-		const named = row as Record<string, unknown>;
-		const label = named['label'] ?? named['name'] ?? named['type'] ?? named['mode'] ?? named['event'];
+		const label: unknown =
+			Reflect.get(row, 'label') ?? Reflect.get(row, 'name') ?? Reflect.get(row, 'type') ?? Reflect.get(row, 'mode') ?? Reflect.get(row, 'event');
 		return JSON.stringify(label ?? row).slice(0, 80);
 	}
 	return JSON.stringify(row);

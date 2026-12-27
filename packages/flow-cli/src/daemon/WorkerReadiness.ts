@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { WebSocket } from 'ws';
+import { isRecord } from 'shared-common/utils/isRecord';
 
 import { type ReadinessAnswer, WORKER_FEATURE_READINESS } from '../ipc/Protocol';
 import type { StepDeferral } from '../storage/ExecutionTransition';
@@ -519,7 +520,7 @@ function describePhase(phase: StepDeferral['phase'], settings: ReadinessSettings
 
 /** Reads what a worker sent; anything that is not a well-formed `ready` or `not_ready` is a not_ready, never a `ready`. */
 function parseAnswer(raw: unknown): ReadinessAnswer & { result: string } {
-	const answer = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
+	const answer: Record<string, unknown> = isRecord(raw) ? raw : {};
 	if (answer['result'] === 'ready') {
 		return { result: 'ready' };
 	}

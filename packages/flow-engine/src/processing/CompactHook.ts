@@ -40,7 +40,7 @@ export function validateOnCompact(params: { onCompact: OnCompactConfig; provider
 /** Recognizes the three compaction-related stream events; undefined for anything else. */
 export function extractCompactEvent(event: StreamJsonEvent): CompactEvent | undefined {
 	if (event.type === 'system' && event.subtype === 'compact_boundary') {
-		const meta = (event.data.compact_metadata ?? {}) as Record<string, unknown>;
+		const meta: Record<string, unknown> = event.data.compact_metadata ?? {};
 		return {
 			event: 'success',
 			...(typeof meta['trigger'] === 'string' ? { trigger: meta['trigger'] } : {}),

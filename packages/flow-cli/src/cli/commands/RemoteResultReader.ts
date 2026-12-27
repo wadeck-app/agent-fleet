@@ -1,4 +1,6 @@
 /** What a `flow remote` call ended with, read from the one JSON document of `machine run --json`. */
+import { isRecord } from 'shared-common/utils/isRecord';
+
 export type RemoteOutcome =
 	| { kind: 'success'; stdout: string; stderr: string }
 	| { kind: 'remote-failure'; exitCode: number; stdout: string; stderr: string }
@@ -41,10 +43,10 @@ export class RemoteResultReader {
 				raw,
 			};
 		}
-		if (typeof document !== 'object' || document === null || Array.isArray(document)) {
+		if (!isRecord(document)) {
 			return { kind: 'unreadable', problem: 'the JSON document is not an object', raw };
 		}
-		const fields = document as Record<string, unknown>;
+		const fields = document;
 		const type = fields['type'];
 		const code = fields['code'];
 		const message = fields['message'];

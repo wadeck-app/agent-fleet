@@ -3,6 +3,7 @@ import type { WorkerTypeInstance } from 'extension-points';
 import type { FlowPlugin } from '../config/FlowPlugin.js';
 import { type CommandSourceOptions, CommandWorkerSource } from './CommandWorkerSource.js';
 import { PluginConfigurationError } from './PluginConfigurationError.js';
+import { isRecord } from 'shared-common/utils/isRecord';
 
 /** The type reference the command worker type is registered under (see BuiltinPluginRegistry). */
 export const COMMAND_WORKER_TYPE_REF = 'plugins.command.default';
@@ -97,12 +98,12 @@ function checkedOptions(sourceId: string, options: unknown): CommandSourceOption
 	if (options === undefined) {
 		return {};
 	}
-	if (typeof options !== 'object' || options === null || Array.isArray(options)) {
+	if (!isRecord(options)) {
 		throw new PluginConfigurationError(
 			`the command worker type needs its options to be an object, got ${typeName(options)}.${fix}`
 		);
 	}
-	const { command, args, cwd } = options as Record<string, unknown>;
+	const { command, args, cwd } = options;
 	for (const [name, value] of [
 		['command', command],
 		['cwd', cwd],

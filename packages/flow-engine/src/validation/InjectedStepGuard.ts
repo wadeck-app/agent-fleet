@@ -1,4 +1,6 @@
 /** One thing wrong with a step of an injected batch, with the chain of ids from the batch down to it. */
+import { isRecord } from 'shared-common/utils/isRecord';
+
 export interface InjectedStepViolation {
 	stepId: string;
 	path: string;
@@ -67,10 +69,10 @@ export class InjectedStepGuard {
 
 	private static collect(steps: readonly unknown[], chain: string[], found: InjectedStepViolation[]): void {
 		for (const step of steps) {
-			if (step === null || typeof step !== 'object' || Array.isArray(step)) {
+			if (!isRecord(step)) {
 				continue;
 			}
-			const record = step as Record<string, unknown>;
+			const record = step;
 			const id = typeof record['id'] === 'string' ? record['id'] : '(no id)';
 			const path = [...chain, id];
 			const report = (problem: string): void => {

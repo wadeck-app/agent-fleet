@@ -147,11 +147,11 @@ export function formatWorkspace(workspace: unknown): string {
 	if (workspace === null || typeof workspace !== 'object' || Array.isArray(workspace)) {
 		return '(missing or invalid: run flow validate)';
 	}
-	const { provider, ...options } = workspace as Record<string, unknown>;
+	const provider: unknown = Reflect.get(workspace, 'provider');
 	if (typeof provider !== 'string') {
 		return '(no provider: run flow validate)';
 	}
-	return [provider, ...Object.entries(options).map(([key, value]) => `${key}:${JSON.stringify(value)}`)].join('  ');
+	return [provider, ...Object.entries(workspace).filter(([key]) => key !== 'provider').map(([key, value]) => `${key}:${JSON.stringify(value)}`)].join('  ');
 }
 
 /**

@@ -388,7 +388,7 @@ export class RunRequestHandler {
 				{
 					since: new Date().toISOString(),
 					message: waiting.message,
-					run: run as unknown as Record<string, unknown>,
+					run,
 				}
 			);
 		}
@@ -435,7 +435,7 @@ export class RunRequestHandler {
 			this.executions.setProject(executionId, { projectId, projectRoot });
 			// Kept for the restart snapshot of a paused run (`requestId` only serves the idempotency of this request).
 			const { requestId: _requestId, ...runCommand } = cmd;
-			this.executions.bindRunCommand(executionId, runCommand as unknown as Record<string, unknown>);
+			this.executions.bindRunCommand(executionId, runCommand);
 			// Same for the requirements: read per placement from the execution, so a step injected later inherits them.
 			if (accepted.requirements !== undefined) {
 				this.executions.bindRequirements(executionId, accepted.requirements);

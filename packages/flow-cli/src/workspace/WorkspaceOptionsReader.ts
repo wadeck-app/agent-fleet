@@ -2,6 +2,8 @@
  * Checks the options a flow gives to a workspace provider (`workspace: { provider: pool, dir, count }`): an option the
  * provider does not know is an error naming what it accepts, so a typo never goes unnoticed.
  */
+import { isRecord } from 'shared-common/utils/isRecord';
+
 export class WorkspaceOptionsReader {
 	constructor(
 		private readonly providerName: string,
@@ -12,12 +14,12 @@ export class WorkspaceOptionsReader {
 		if (options === undefined || options === null) {
 			return {};
 		}
-		if (typeof options !== 'object' || Array.isArray(options)) {
+		if (!isRecord(options)) {
 			throw new Error(
 				`Invalid options for workspace provider "${this.providerName}": options must be an object of key: value, got ${Array.isArray(options) ? 'an array' : typeof options}.`
 			);
 		}
-		const given = options as Record<string, unknown>;
+		const given = options;
 		for (const key of Object.keys(given)) {
 			if (!this.accepted.includes(key)) {
 				const acceptedText =

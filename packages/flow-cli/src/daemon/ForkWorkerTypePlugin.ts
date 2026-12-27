@@ -79,7 +79,8 @@ function checkedInputs(fork: unknown): ForkWorkerInputs {
 	if (typeof fork !== 'object' || fork === null) {
 		throw new Error(`the fork worker type got host.fork that is not an object (${typeof fork}).${WIRING}`);
 	}
-	const { httpPort, wsPort } = fork as Record<string, unknown>;
+	const httpPort: unknown = 'httpPort' in fork ? fork.httpPort : undefined;
+	const wsPort: unknown = 'wsPort' in fork ? fork.wsPort : undefined;
 	if (typeof httpPort !== 'number') {
 		throw new Error(
 			`the fork worker type needs host.fork.httpPort to be a number, got ${typeof httpPort}.${WIRING}`

@@ -278,8 +278,8 @@ describe('flow worker source command', () => {
 
 			const out = printed();
 			const [listed] = JSON.parse(out) as { nudgeUrl: string; options: Record<string, unknown> }[];
-			expect(listed!.nudgeUrl).toBe('http://127.0.0.1:5555/nudge?…');
-			expect(listed!.options).toEqual({ nudgeUrl: 'http://127.0.0.1:6666/x?…', projects: ['C:/proj'] });
+			expect(listed!.nudgeUrl).toBe('http://127.0.0.1:5555/nudge?...');
+			expect(listed!.options).toEqual({ nudgeUrl: 'http://127.0.0.1:6666/x?...', projects: ['C:/proj'] });
 			for (const secret of ['pw', 'abc123', 'p2', 'zzz']) {
 				expect(out).not.toContain(secret);
 			}
