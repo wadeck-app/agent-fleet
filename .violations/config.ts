@@ -30,6 +30,14 @@ export default {
 		'./.violations/rules/app-module-ascii-only.ts': true,
 		// Downgrade to warning: 338 pre-existing unsafe casts across 91 files require broader refactoring
 		'ts/no-unsafe-type-cast': { $severity: 'warning' },
+		// Radix compound-component wrappers (shadcn style): the parts of one component live in one file by design
+		'ts/no-inline-subcomponent': {
+			$exclude: [
+				'packages/web-frontend/src/framework/components/advanced/Combobox.tsx',
+				'packages/web-frontend/src/framework/components/forms/Select.tsx',
+				'packages/web-frontend/src/framework/components/overlays/Dialog.tsx',
+			],
+		},
 		// Vendored sbx release fixtures (versioned directory names, owned by the user): their layout is not ours to rename
 		'app-module/naming-convention': { $exclude: ['packages/flow-sandbox/fixtures/**'] },
 		// ISBN is a real acronym (BookTable column label)

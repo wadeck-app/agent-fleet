@@ -11,8 +11,6 @@ import { Button } from '@framework/components/primitives/Button';
 import { cn } from '@framework/lib/utils';
 import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
 
-// violations-suppress: ts/no-inline-subcomponent tightly-coupled primitive sub-parts belong in the same file
-
 const Combobox = ComboboxPrimitive.Root;
 
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
