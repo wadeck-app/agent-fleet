@@ -33,7 +33,7 @@ import { fileURLToPath } from 'node:url';
 const FIXTURE_VERSION = '0.51.0';
 const fixtureDir = path.join(
 	path.dirname(fileURLToPath(import.meta.url)),
-	'..',
+	'../..',
 	'..',
 	'fixtures',
 	`sbx-${FIXTURE_VERSION}`

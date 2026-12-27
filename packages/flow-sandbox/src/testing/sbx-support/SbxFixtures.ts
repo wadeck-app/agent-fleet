@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PINNED_SBX_VERSION } from '../sbx/PinnedSbxVersion';
+import { PINNED_SBX_VERSION } from '#sbx/PinnedSbxVersion';
 
 export interface FixtureCommand {
 	id: string;
@@ -19,7 +19,7 @@ export interface FixtureManifest {
 	commands: FixtureCommand[];
 }
 
-const PACKAGE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const PACKAGE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..', '..');
 
 /**
  * The REAL sbx outputs captured by scripts/CaptureSbxFixtures.mjs. A missing fixture is an error with the

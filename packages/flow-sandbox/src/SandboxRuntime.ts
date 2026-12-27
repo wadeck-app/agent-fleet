@@ -2,7 +2,7 @@
  * The sandbox operations the rest of flow needs, independent of the tool behind them.
  * Implementations: SbxCliRuntime (real sbx) and FakeSandboxRuntime (tests of later milestones).
  *
- * Contract shared by both (checked by testing/SandboxRuntimeContract.ts):
+ * Contract shared by both (checked by testing/sbx-support/SandboxRuntimeContract.ts):
  * - A missing sandbox is a SandboxError of kind 'not-found'; a duplicate name is 'already-exists'.
  * - Paths in `mounts` and copy host sides are HOST paths; `cwd` and sandbox-side copy paths are the paths
  *   as seen INSIDE the sandbox (translate with PathTranslator first).

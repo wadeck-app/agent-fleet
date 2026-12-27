@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PluginBundler } from '../sandbox-image/PluginBundler';
-import { MOCK_SBX_PATH, MockSbxHarness } from '../testing/MockSbxHarness';
+import { MOCK_SBX_PATH, MockSbxHarness } from '../testing/sbx-support/MockSbxHarness';
 
 // The BUILT artifact (not the source), copied where no node_modules can be reached (the temp directory), loaded by flow's REAL
 // PluginLoader and WorkerTypeInstances. Built here, so CI needs no prior `npm run bundle`.

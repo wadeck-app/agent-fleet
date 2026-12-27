@@ -18,7 +18,7 @@ function fail(message) {
 
 const version = process.env.SBX_REPLAY_VERSION;
 if (!version) fail('SBX_REPLAY_VERSION is not set.');
-const directory = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'fixtures', `sbx-${version}`);
+const directory = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..', '..', 'fixtures', `sbx-${version}`);
 const manifest = JSON.parse(fs.readFileSync(path.join(directory, 'manifest.json'), 'utf8'));
 
 function replay(id, sandbox) {

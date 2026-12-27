@@ -9,7 +9,7 @@ import { RunMounts } from '../workspace/RunMounts';
 import { SandboxCapacity } from './SandboxCapacity';
 import { SandboxLifecycle } from './SandboxLifecycle';
 import { rejection } from '../testing/ExpectedFailures';
-import { MockSbxHarness } from '../testing/MockSbxHarness';
+import { MockSbxHarness } from '../testing/sbx-support/MockSbxHarness';
 import { RecordingPresence } from '../testing/doubles/RecordingPresence';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 

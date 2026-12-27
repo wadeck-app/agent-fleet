@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { PINNED_SBX_VERSION } from '../sbx/PinnedSbxVersion';
 import { SbxBinaryLocator } from '../sbx/SbxBinaryLocator';
 import { SbxProcess, type SbxProcessResult } from '../sbx/SbxProcess';
-import { MOCK_SBX_PATH, MockSbxHarness } from '../testing/MockSbxHarness';
-import { SbxFixtures } from '../testing/SbxFixtures';
+import { MOCK_SBX_PATH, MockSbxHarness } from '../testing/sbx-support/MockSbxHarness';
+import { SbxFixtures } from '../testing/sbx-support/SbxFixtures';
 
 // Fidelity of the sbx mock against the REAL captured outputs (.claude/docs/mock-fidelity.md).
 // What the mock invents (the "synthetic" outputs) is listed in README.md and verified only by the gated live check.

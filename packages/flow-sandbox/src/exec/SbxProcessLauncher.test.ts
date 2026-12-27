@@ -10,7 +10,7 @@ import { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../common/SandboxError';
 import type { SandboxRuntime } from '../SandboxRuntime';
 import { eachRow } from '../testing/EachRow';
-import { MockSbxHarness } from '../testing/MockSbxHarness';
+import { MockSbxHarness } from '../testing/sbx-support/MockSbxHarness';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { McpCallbackRules } from './McpCallbackRules';
 import { FIRST_SYNTHETIC_PID } from './SandboxChildProcess';

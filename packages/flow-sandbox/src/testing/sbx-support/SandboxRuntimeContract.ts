@@ -4,8 +4,8 @@ import * as path from 'node:path';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { describe, expect, it } from 'vitest';
 
-import type { SandboxRuntime } from '../SandboxRuntime';
-import { rejection } from './ExpectedFailures';
+import type { SandboxRuntime } from '#SandboxRuntime';
+import { rejection } from '../ExpectedFailures';
 
 export interface RuntimeUnderTest {
 	runtime: SandboxRuntime;

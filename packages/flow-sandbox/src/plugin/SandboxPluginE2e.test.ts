@@ -10,7 +10,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { PluginBundler } from '../sandbox-image/PluginBundler';
 import { DaemonIsolationGuard } from '../testing/DaemonIsolationGuard';
-import { MOCK_SBX_PATH, type MockSbxCall } from '../testing/MockSbxHarness';
+import { MOCK_SBX_PATH, type MockSbxCall } from '../testing/sbx-support/MockSbxHarness';
 
 /**
  * END TO END WITHOUT A VM: a real flow daemon of this checkout (started from source with tsx, like ExecLiveCheck.mjs), the

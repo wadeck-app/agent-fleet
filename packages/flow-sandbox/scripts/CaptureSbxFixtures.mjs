@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Captures REAL sbx outputs into fixtures/sbx-<version>/ for the sbx mock (src/testing/sbx-mock.mjs).
+ * Captures REAL sbx outputs into fixtures/sbx-<version>/ for the sbx mock (src/testing/sbx-support/sbx-mock.mjs).
  *
  * Read-only commands and "not found" probes touch nothing. The populated `ls --json` and `policy ls --json` need
  * something to list, so the script creates ONE throw-away sandbox (flow-sbx-capture-<random>, agent shell,

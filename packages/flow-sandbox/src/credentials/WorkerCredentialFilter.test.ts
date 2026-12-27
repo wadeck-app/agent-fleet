@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { WorkerCredentialFilter } from './WorkerCredentialFilter';
 import { eachRow } from '../testing/EachRow';
-import { MockSbxHarness } from '../testing/MockSbxHarness';
+import { MockSbxHarness } from '../testing/sbx-support/MockSbxHarness';
 
 let harness: MockSbxHarness | undefined;
 

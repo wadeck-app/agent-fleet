@@ -14,8 +14,8 @@ import type {
 } from './SbxIntrospection';
 import { SbxOutputParser } from './SbxOutputParser';
 import { type PrerequisiteFinding, type PrerequisiteReport, SbxPrerequisiteCheck } from './SbxPrerequisiteCheck';
-import { MOCK_SBX_PATH, MockSbxHarness } from '../testing/MockSbxHarness';
-import { SbxFixtures } from '../testing/SbxFixtures';
+import { MOCK_SBX_PATH, MockSbxHarness } from '../testing/sbx-support/MockSbxHarness';
+import { SbxFixtures } from '../testing/sbx-support/SbxFixtures';
 
 // Two kinds of test. The ones that read the real texts a failing sbx prints (garbage output, missing executable,
 // wrong version, daemon down) go through the sbx mock, where every call is a child process. The ones that check what

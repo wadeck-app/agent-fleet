@@ -6,7 +6,7 @@ import { SandboxError } from '../common/SandboxError';
 import type { CreateSandboxRequest } from '../SandboxRuntime';
 import type { SbxCliRuntime, SbxCliRuntimeOptions } from './SbxCliRuntime';
 import { rejection } from '../testing/ExpectedFailures';
-import { MOCK_SBX_PATH, MockSbxHarness } from '../testing/MockSbxHarness';
+import { MOCK_SBX_PATH, MockSbxHarness } from '../testing/sbx-support/MockSbxHarness';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 
 // Every call of the mock is a real child process (about 50 ms each): a test spends them on one sandbox that goes
