@@ -76,7 +76,7 @@ export class CodexHookTranslator {
 
 		const hasDeny = rules.some(r => r.type === 'deny');
 		const source = `'use strict';
-const fs = require('fs');
+const fs = require('node:fs');
 const RULES = ${JSON.stringify(rules)};
 const LOG_FILE = ${JSON.stringify(logFile)};
 const HAS_DENY = ${hasDeny};
@@ -87,8 +87,14 @@ const ALIASES = { write: 'apply_patch', edit: 'apply_patch' };
 function matches(pattern, toolName) {
   const candidates = [pattern];
   const alias = ALIASES[pattern.toLowerCase()];
-  if (alias) candidates.push(alias);
+  if (alias) {
+    candidates.push(alias);
+  }
   return candidates.some(p => new RegExp('^' + p.replace(/[.+^\${}()|[\\]\\\\]/g, '\\\\$&').replace(/\\*/g, '.*') + '$', 'i').test(toolName));
+}
+
+function reasonOf(thrown) {
+  return thrown && thrown.message;
 }
 
 function deny(reason) {
@@ -103,7 +109,9 @@ process.stdin.on('end', () => {
     const toolName = String(payload.tool_name);
     const toolInput = JSON.stringify(payload.tool_input === undefined ? {} : payload.tool_input);
     for (const rule of RULES) {
-      if (rule.timing !== PHASE) continue;
+      if (rule.timing !== PHASE) {
+        continue;
+      }
       if (rule.type === 'log') {
         const line = PHASE === 'before'
           ? '[tool-use] ' + toolName + ' ' + toolInput
@@ -111,13 +119,19 @@ process.stdin.on('end', () => {
         fs.appendFileSync(LOG_FILE, line + '\\n');
         continue;
       }
-      if (rule.toolPattern !== undefined && !matches(rule.toolPattern, toolName)) continue;
-      if (rule.argsContains !== undefined && !toolInput.toLowerCase().includes(rule.argsContains.toLowerCase())) continue;
+      if (rule.toolPattern !== undefined && !matches(rule.toolPattern, toolName)) {
+        continue;
+      }
+      if (rule.argsContains !== undefined && !toolInput.toLowerCase().includes(rule.argsContains.toLowerCase())) {
+        continue;
+      }
       deny('Tool denied: ' + rule.reason);
       return;
     }
-  } catch (err) {
-    if (HAS_DENY && PHASE === 'before') deny('Tool denied: the hook script failed (' + (err && err.message) + '), failing closed');
+  } catch (thrown) {
+    if (HAS_DENY && PHASE === 'before') {
+      deny('Tool denied: the hook script failed (' + reasonOf(thrown) + '), failing closed');
+    }
   }
 });
 `;
