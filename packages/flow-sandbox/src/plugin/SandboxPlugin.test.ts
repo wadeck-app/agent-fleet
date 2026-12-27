@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HostEnvironment } from '../HostEnvironment';
 import { ImageReference } from '../ImageReference';
 import { MODEL_TOOLS } from '../ModelTool';
+import { AWS_REGION_PATTERN, requireAwsRegion } from '../AwsRegion';
 import { PROFILE_ALIAS_PATTERN } from '../ProfileAlias';
 import { ProfileAliases } from '../ProfileAliases';
 import { SANDBOX_WORKSPACE_KINDS } from '../SandboxableWorkspace';
@@ -56,6 +57,7 @@ interface PluginModule {
 		wrapperId(sourceId: string): string;
 		MODEL_TOOL_NAMES: readonly string[];
 		PROFILE_ALIAS_PATTERN_SOURCE: string;
+		AWS_REGION_PATTERN_SOURCE: string;
 		wrapperArguments(parsed: Record<string, unknown>, sourceId: string): string[];
 		setSpawn(implementation: unknown): void;
 	};
@@ -857,6 +859,44 @@ describe('sandbox plugin: the alias rule is the package rule', () => {
 		expect(() => plugin.internals.parseOptions({ ...GOOD, profiles: 'my.alias=a' })).toThrow(
 			/alias "my\.alias".*1 to 64 letters, digits, "_" or "-"/
 		);
+	});
+});
+
+describe('sandbox plugin: the region rule is the package rule', () => {
+	it('uses the very pattern of the package (compared by the source of the expression)', async () => {
+		const plugin = await load();
+
+		expect(plugin.internals.AWS_REGION_PATTERN_SOURCE).toBe(AWS_REGION_PATTERN.source);
+	});
+
+	it.each([
+		'us-east-1',
+		'eu-central-2',
+		'ap-southeast-4',
+		'us-gov-west-1',
+		'us-east-10',
+		'us-east',
+		'US-EAST-1',
+		'us-east-1.evil.com',
+		'us_east_1',
+		'',
+	])('accepts or refuses %j exactly like requireAwsRegion', async region => {
+		const plugin = await load();
+
+		let accepted = true;
+		try {
+			plugin.internals.parseOptions({ ...GOOD, region: region === '' ? ' ' : region });
+		} catch {
+			accepted = false;
+		}
+		let packageAccepts = true;
+		try {
+			requireAwsRegion(region);
+		} catch {
+			packageAccepts = false;
+		}
+
+		expect(accepted).toBe(packageAccepts);
 	});
 });
 

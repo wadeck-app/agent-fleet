@@ -3,7 +3,7 @@ import { type ModelTool, requireModelTool } from '../ModelTool';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';
 import type { JsonObject } from '../harness/HarnessMessages';
-import type { ProfileReadinessCheck } from './ProfileReadinessCheck';
+import { ProfileReadinessCheck } from './ProfileReadinessCheck';
 
 /**
  * The `readiness` protocol of the flow daemon (flow-cli `Protocol.ts`: `WORKER_FEATURE_READINESS`, messages
@@ -30,8 +30,6 @@ export interface ReadinessResponderOptions {
 export class ReadinessResponder {
 	static readonly INVALID_REASON = 'invalid-readiness-request';
 	static readonly CHECK_FAILED_REASON = 'readiness-check-failed';
-	/** The daemon waits for a retry this long (seconds) after a not-ready answer caused by the wrapper itself. */
-	private static readonly RETRY_AFTER_SECONDS = 30;
 
 	private sendFailureLogged = false;
 
@@ -60,7 +58,7 @@ export class ReadinessResponder {
 					requestIdText,
 					ReadinessResponder.INVALID_REASON,
 					`The wrapper could not read the readiness request: ${invalid}.`,
-					ReadinessResponder.RETRY_AFTER_SECONDS
+					ProfileReadinessCheck.RETRY_AFTER_SECONDS
 				);
 			}
 			return;
@@ -87,7 +85,7 @@ export class ReadinessResponder {
 				id,
 				ReadinessResponder.CHECK_FAILED_REASON,
 				describeError(error),
-				ReadinessResponder.RETRY_AFTER_SECONDS
+				ProfileReadinessCheck.RETRY_AFTER_SECONDS
 			);
 		}
 	}

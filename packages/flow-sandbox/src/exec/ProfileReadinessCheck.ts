@@ -37,7 +37,7 @@ export interface ProfileReadinessCheckOptions {
 export class ProfileReadinessCheck {
 	/** A positive answer is reused for this long (ms, clock based). */
 	static readonly CACHE_MS = 15_000;
-	/** `retryAfterSeconds` of every not-ready answer. */
+	/** `retryAfterSeconds` of every not-ready answer, also those ReadinessResponder gives for its own failures. */
 	static readonly RETRY_AFTER_SECONDS = 30;
 	/**
 	 * Default limit (ms) of one credential resolution: the AWS CLI child is killed by its runner at that

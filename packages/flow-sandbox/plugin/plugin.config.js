@@ -49,7 +49,9 @@ const EXAMPLES = {
 const MODEL_TOOL_NAMES = ['claude', 'codex', 'opencode'];
 /** A profile alias (src/ProfileAlias.ts PROFILE_ALIAS_PATTERN: a test keeps the two expressions equal). */
 const PROFILE_ALIAS_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
-const REQUIRED = ['projects', 'region', 'profiles'];
+/** An AWS region (src/AwsRegion.ts AWS_REGION_PATTERN: a test keeps the two expressions equal). */
+const AWS_REGION_PATTERN = /^[a-z]{2}(-[a-z]+)+-\d$/;
+const REQUIRED =['projects', 'region', 'profiles'];
 const MAX_VALUE_LENGTH = 512;
 const CONTROL_CHARACTER = /[\u0000-\u001f\u007f]/;
 
@@ -150,7 +152,7 @@ function parseOptions(raw) {
 			'has an id with a character a project id cannot have (letters, digits, ".", "_", "-")'
 		);
 	}
-	if (!/^[a-z]{2}(?:-[a-z]+)+-\d{1,2}$/.test(raw.region))
+	if (!AWS_REGION_PATTERN.test(raw.region))
 		throw optionError('region', `is not an AWS region, found "${raw.region}"`);
 
 	// alias=host profile; the entry is split at the FIRST "=", so a host profile may contain "=". A comma separates entries,
@@ -620,6 +622,7 @@ export const internals = {
 	wrapperArguments,
 	MODEL_TOOL_NAMES,
 	PROFILE_ALIAS_PATTERN_SOURCE: PROFILE_ALIAS_PATTERN.source,
+	AWS_REGION_PATTERN_SOURCE: AWS_REGION_PATTERN.source,
 	setSpawn(implementation) {
 		spawnProcess = implementation ?? spawn;
 	},

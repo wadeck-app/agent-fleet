@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { CREDENTIAL_TOKEN_VARIABLE, CredentialProcessScript } from './CredentialProcessScript';
 import { NodeCommandRunner } from './NodeCommandRunner';
+import { PROFILE_ALIAS_PATTERN } from './ProfileAlias';
 import { BashRequirement } from './testing/BashRequirement';
 import { failure } from './testing/ExpectedFailures';
 
@@ -32,6 +33,10 @@ describe('CredentialProcessScript.render', () => {
 		expect(script).toContain('-H "Authorization: Bearer ${FLOW_CREDENTIAL_TOKEN}"');
 		expect(CREDENTIAL_TOKEN_VARIABLE).toBe('FLOW_CREDENTIAL_TOKEN');
 		expect(script).not.toMatch(/AKIA|ASIA|aws_secret|SecretAccessKey/);
+	});
+
+	it('checks the alias with the very pattern of ProfileAlias', () => {
+		expect(CredentialProcessScript.render(41234)).toContain(`=~ ${PROFILE_ALIAS_PATTERN.source} ]]`);
 	});
 
 	it('refuses a port that is not a TCP port', () => {
