@@ -30,6 +30,8 @@ export default {
 		'./.violations/rules/app-module-ascii-only.ts': true,
 		// Downgrade to warning: 338 pre-existing unsafe casts across 91 files require broader refactoring
 		'ts/no-unsafe-type-cast': { $severity: 'warning' },
+		// ISBN is a real acronym (BookTable column label)
+		'shared/no-uppercase-literal': { allowedAcronyms: ['ISBN'] },
 		// ReviewThreadItem uses icon-only ghost buttons requiring muted/destructive tokens without matching variant
 		'tailwind/no-button-classname-style-override': { $exclude: ['**/tickets/ReviewThreadItem.tsx'] },
 	},
