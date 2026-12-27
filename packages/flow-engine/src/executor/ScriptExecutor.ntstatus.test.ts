@@ -13,8 +13,8 @@ import { PROCESS_COUNT_COMMAND } from './NtStatusDescriber';
 import { ScriptExecutor } from './ScriptExecutor';
 import { ScriptFailureMessageBuilder } from './ScriptFailureMessageBuilder';
 import { executeScriptStep } from './ScriptStepExecutor';
-import { BashInvocation } from './shell/BashInvocation';
-import { BashShellStrategy } from './shell/BashShellStrategy';
+import { BashInvocation } from '../processing/shell/BashInvocation';
+import { BashShellStrategy } from '../processing/shell/BashShellStrategy';
 
 vi.mock('child_process');
 

@@ -13,7 +13,7 @@ import type { ScriptFlowStep, StepTrace } from '../types';
 import { ScriptExecutor } from './ScriptExecutor';
 import type { ScriptExecutionOptions } from './ScriptExecutor';
 import { executeScriptStep } from './ScriptStepExecutor';
-import { BashShellStrategy } from './shell/BashShellStrategy';
+import { BashShellStrategy } from '../processing/shell/BashShellStrategy';
 
 vi.mock('child_process', async importOriginal => {
 	const actual = await importOriginal<typeof import('child_process')>();
@@ -66,7 +66,7 @@ describe('ScriptExecutor strict mode - command construction (spawn mocked)', () 
 		vi.spyOn(child_process, 'spawn');
 		const cmdChild = makeMockChild();
 		const spy = vi.spyOn(child_process, 'spawn').mockReturnValue(cmdChild as unknown as child_process.ChildProcess);
-		const { CmdShellStrategy } = await import('./shell/CmdShellStrategy');
+		const { CmdShellStrategy } = await import('../processing/shell/CmdShellStrategy');
 		vi.spyOn(CmdShellStrategy.prototype, 'resolve').mockReturnValue('cmd.exe');
 		const promise = new ScriptExecutor().execute({ script: 'echo hi', shellKind: 'cmd', strict: true });
 		setImmediate(() => cmdChild.emit('close', 0));

@@ -1,7 +1,7 @@
 import { NtStatusDescriber } from './NtStatusDescriber';
 import type { ProcessCountResult } from './WindowsProcessCounter';
 import { WindowsProcessCounter } from './WindowsProcessCounter';
-import { BashInvocation } from './shell/BashInvocation';
+import { BashInvocation } from '../processing/shell/BashInvocation';
 
 export interface ScriptFailureInfo {
 	exitCode: number;

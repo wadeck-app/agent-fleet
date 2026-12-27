@@ -7,9 +7,9 @@ import { setupTest } from 'test-utils/helpers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ScriptExecutionError, ScriptExecutor, normalizePathKey } from './ScriptExecutor';
-import { BashShellStrategy } from './shell/BashShellStrategy';
-import { CmdShellStrategy } from './shell/CmdShellStrategy';
-import { PwshShellStrategy } from './shell/PwshShellStrategy';
+import { BashShellStrategy } from '../processing/shell/BashShellStrategy';
+import { CmdShellStrategy } from '../processing/shell/CmdShellStrategy';
+import { PwshShellStrategy } from '../processing/shell/PwshShellStrategy';
 
 // Mock child_process
 vi.mock('child_process');

@@ -1,6 +1,6 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import type { ProcessLauncher } from '../../processing/ProcessLauncher';
+import type { ProcessLauncher } from '../ProcessLauncher';
 
 export type ShellLookupResult = { found: string } | { reason: string };
 

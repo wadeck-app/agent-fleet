@@ -13,12 +13,12 @@ import { DefaultProcessLauncher } from '../processing/DefaultProcessLauncher';
 import type { ProcessLauncher } from '../processing/ProcessLauncher';
 import { NtStatusDescriber } from './NtStatusDescriber';
 import { killAllRunningScripts, superviseScriptProcess } from './ScriptProcessSupervisor';
-import { BashInvocation } from './shell/BashInvocation';
-import { BashShellStrategy } from './shell/BashShellStrategy';
-import { CmdShellStrategy } from './shell/CmdShellStrategy';
-import { PwshShellStrategy } from './shell/PwshShellStrategy';
-import type { ShellStrategy } from './shell/ShellStrategy';
-import { ensureGitCoreutilsOnPath, normalizePathKey, resolveBashOnWindows } from './shell/WindowsBashEnvironment';
+import { BashInvocation } from '../processing/shell/BashInvocation';
+import { BashShellStrategy } from '../processing/shell/BashShellStrategy';
+import { CmdShellStrategy } from '../processing/shell/CmdShellStrategy';
+import { PwshShellStrategy } from '../processing/shell/PwshShellStrategy';
+import type { ShellStrategy } from '../processing/shell/ShellStrategy';
+import { ensureGitCoreutilsOnPath, normalizePathKey, resolveBashOnWindows } from '../processing/shell/WindowsBashEnvironment';
 
 export { normalizePathKey, killAllRunningScripts };
 
@@ -89,7 +89,7 @@ export interface ScriptExecutionOptions {
 	 * Explicit shell kind requested via the step's `shell:` YAML field.
 	 * Distinct from `shell` above (which is passed straight to Node's spawn). When set, takes
 	 * priority over the implicit Windows multiline-bash heuristic and dispatches through the
-	 * matching ShellStrategy (see ./shell/*.ts).
+	 * matching ShellStrategy (see ../processing/shell/*.ts).
 	 */
 	shellKind?: 'bash' | 'cmd' | 'pwsh';
 

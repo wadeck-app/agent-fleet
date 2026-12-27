@@ -14,9 +14,9 @@ import { EventEmitter } from 'node:events';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ScriptExecutor } from './ScriptExecutor';
-import { BashShellStrategy } from './shell/BashShellStrategy';
-import { CmdShellStrategy } from './shell/CmdShellStrategy';
-import { PwshShellStrategy } from './shell/PwshShellStrategy';
+import { BashShellStrategy } from '../processing/shell/BashShellStrategy';
+import { CmdShellStrategy } from '../processing/shell/CmdShellStrategy';
+import { PwshShellStrategy } from '../processing/shell/PwshShellStrategy';
 
 vi.mock('node:child_process', async importOriginal => {
 	const actual = await importOriginal<typeof import('node:child_process')>();

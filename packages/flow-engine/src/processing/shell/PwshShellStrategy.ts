@@ -1,8 +1,8 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import { DefaultProcessLauncher } from '../../processing/DefaultProcessLauncher';
-import type { ProcessLauncher } from '../../processing/ProcessLauncher';
+import { DefaultProcessLauncher } from '../DefaultProcessLauncher';
+import type { ProcessLauncher } from '../ProcessLauncher';
 import { LauncherShellLookup } from './LauncherShellLookup';
 import type { ShellStrategy } from './ShellStrategy';
 import { windowsSystemRoot } from './WindowsInstallPaths';

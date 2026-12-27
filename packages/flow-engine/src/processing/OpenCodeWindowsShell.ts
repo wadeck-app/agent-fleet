@@ -10,7 +10,7 @@
  * Only an explicit, discovered Git Bash path is ever offered. The daemon's own SHELL (possibly an
  * MSYS style `/bin/bash.exe`) is never forwarded, and nothing is guessed when Git Bash is absent.
  */
-import { resolveBashOnWindows } from '../executor/shell/WindowsBashEnvironment';
+import { resolveBashOnWindows } from './shell/WindowsBashEnvironment';
 // AbsolutePathSyntax is a dependency-free leaf, so processing -> validation creates no cycle.
 import { AbsolutePathSyntax } from '../validation/AbsolutePathSyntax';
 

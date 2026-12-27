@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FakeProcessLauncher, createFakeChild } from '../test-utils/FakeProcessLauncher';
 import { findDirectProcessApiUses } from '../test-utils/assertNoDirectProcessApi';
 import { ScriptExecutor } from './ScriptExecutor';
-import { BashShellStrategy } from './shell/BashShellStrategy';
+import { BashShellStrategy } from '../processing/shell/BashShellStrategy';
 
 vi.mock('node:child_process', async importOriginal => {
 	const actual = await importOriginal<typeof import('node:child_process')>();
