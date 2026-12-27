@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { SbxOutputParser } from './sbx/SbxOutputParser';
-import { SbxFixtures } from './testing/SbxFixtures';
+import { SbxOutputParser } from '../sbx/SbxOutputParser';
+import { SbxFixtures } from '../testing/SbxFixtures';
 
 // sbx 0.55.0 captured on the Linux box (Ubuntu 26.04): the same parser must read it, since 0.55.0 is in SUPPORTED_SBX_VERSIONS.
 const parser = new SbxOutputParser();

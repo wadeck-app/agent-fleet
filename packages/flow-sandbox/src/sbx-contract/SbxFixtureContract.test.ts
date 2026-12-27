@@ -2,17 +2,17 @@ import * as fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { SUPPORTED_SBX_VERSIONS } from './sbx/PinnedSbxVersion';
-import { SandboxError } from './SandboxError';
-import { SbxCliRuntime } from './sbx/SbxCliRuntime';
-import { SbxOutputParser } from './sbx/SbxOutputParser';
-import { SbxStartNoticeFilter } from './sbx/SbxStartNoticeFilter';
-import { SbxFixtures } from './testing/SbxFixtures';
+import { SUPPORTED_SBX_VERSIONS } from '../sbx/PinnedSbxVersion';
+import { SandboxError } from '../SandboxError';
+import { SbxCliRuntime } from '../sbx/SbxCliRuntime';
+import { SbxOutputParser } from '../sbx/SbxOutputParser';
+import { SbxStartNoticeFilter } from '../sbx/SbxStartNoticeFilter';
+import { SbxFixtures } from '../testing/SbxFixtures';
 
 // Every sbx output the package interprets, checked on the captured fixtures of EVERY validated version, so that adding a version
 // to SUPPORTED_SBX_VERSIONS without its fixtures (or with outputs the parsers cannot read) fails here and not in production.
 // Outputs with no fixture at all are listed in README ("Parsed sbx outputs").
-const REPLAY = fileURLToPath(new URL('./testing/sbx-replay.mjs', import.meta.url));
+const REPLAY = fileURLToPath(new URL('../testing/sbx-replay.mjs', import.meta.url));
 const MISSING = 'fs-capture-missing';
 
 const parser = new SbxOutputParser();

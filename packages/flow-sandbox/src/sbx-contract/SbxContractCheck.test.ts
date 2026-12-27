@@ -1,10 +1,10 @@
 import * as http from 'node:http';
 import { describe, expect, it } from 'vitest';
 
-import { CREDENTIAL_TOKEN_VARIABLE } from './credentials/CredentialProcessScript';
+import { CREDENTIAL_TOKEN_VARIABLE } from '../credentials/CredentialProcessScript';
 import { EchoOracle } from './EchoOracle';
-import { SandboxError } from './SandboxError';
-import type { ExecRequest, ExecResult, SecretRemoveRequest, SecretRequest } from './SandboxRuntime';
+import { SandboxError } from '../SandboxError';
+import type { ExecRequest, ExecResult, SecretRemoveRequest, SecretRequest } from '../SandboxRuntime';
 import { type ContractCheckResult, type ContractSbx, SbxContractCheck } from './SbxContractCheck';
 
 const SECRET = 'CONTRACT-REAL-SECRET-0123456789';

@@ -1,12 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { CredentialPlaceholder } from './credentials/CredentialPlaceholder';
-import { CREDENTIAL_TOKEN_VARIABLE } from './credentials/CredentialProcessScript';
+import { CredentialPlaceholder } from '../credentials/CredentialPlaceholder';
+import { CREDENTIAL_TOKEN_VARIABLE } from '../credentials/CredentialProcessScript';
 import type { EchoOracle } from './EchoOracle';
-import { describeSupportedSbxVersions, isSbxVersionAtLeast, isSupportedSbxVersion } from './sbx/PinnedSbxVersion';
-import { SandboxError } from './SandboxError';
-import type { SbxCliRuntime } from './sbx/SbxCliRuntime';
+import { describeSupportedSbxVersions, isSbxVersionAtLeast, isSupportedSbxVersion } from '../sbx/PinnedSbxVersion';
+import { SandboxError } from '../SandboxError';
+import type { SbxCliRuntime } from '../sbx/SbxCliRuntime';
 
 /** The part of SbxCliRuntime the contract check drives: the same calls the plugin makes to prepare a credential. */
 export type ContractSbx = Pick<
