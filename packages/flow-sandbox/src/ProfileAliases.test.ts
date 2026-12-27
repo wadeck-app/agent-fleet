@@ -99,13 +99,7 @@ describe('ProfileAliases', () => {
 			}
 		));
 
-	it('picks the first tool a script-first sandbox is prepared for', () => {
-		expect(ProfileAliases.parse(['work=a']).firstTool()).toBe('claude');
-		expect(ProfileAliases.parse(['claude=a', 'codex=b']).firstTool()).toBe('claude');
-		expect(ProfileAliases.parse(['codex=b']).firstTool()).toBe('codex');
-	});
-
-	it('requireFor checks the tool of a model step, and a script step against the first tool, throwing the fix of aliasFor', () => {
+	it('requireFor checks the tool of a model step (the fix of aliasFor) and accepts a script step whatever the aliases', () => {
 		const claudeOnly = ProfileAliases.parse(['claude=a']);
 
 		expect(() => claudeOnly.requireFor('claude')).not.toThrow();

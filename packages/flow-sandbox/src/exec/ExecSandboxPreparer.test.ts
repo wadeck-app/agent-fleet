@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AwsProcessCredentials } from '../AwsCredentialExporter';
 import { FakeClock } from '../FakeClock';
@@ -9,6 +9,7 @@ import { FakeSandboxRuntime } from '../FakeSandboxRuntime';
 import { HostCredentialEndpoint } from '../HostCredentialEndpoint';
 import { ProfileAliases } from '../ProfileAliases';
 import { RunMounts } from '../RunMounts';
+import { SandboxError } from '../SandboxError';
 import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 import { ExecSandboxPreparer } from './ExecSandboxPreparer';
 
@@ -129,7 +130,7 @@ describe('ExecSandboxPreparer for codex and opencode (plain prompt steps)', () =
 	});
 
 	it('adds only the hosts a later tool needs (no duplicate rule), once, and never widens a script step', async () => {
-		const prepared = await preparer().prepare(SANDBOX, mounts);
+		const prepared = await preparer().prepare(SANDBOX, mounts, 'claude');
 		const rulesBefore = runtime.callsTo('allowNetwork').length;
 
 		await prepared.ensureTool('codex');
@@ -151,7 +152,7 @@ describe('ExecSandboxPreparer for codex and opencode (plain prompt steps)', () =
 
 describe('ExecSandboxPreparer', () => {
 	it('opens only the credential endpoint and the Bedrock host for this sandbox (no bridge port)', async () => {
-		await preparer().prepare(SANDBOX, mounts);
+		await preparer().prepare(SANDBOX, mounts, 'claude');
 		const rules = [...runtime.state(SANDBOX).networkRules];
 		expect(rules.sort()).toEqual(
 			[`localhost:${endpoint.port}`, 'bedrock-runtime.us-east-1.amazonaws.com:443'].sort()
@@ -159,7 +160,11 @@ describe('ExecSandboxPreparer', () => {
 	});
 
 	it('gives model steps the Bedrock environment and the session store on the .meta mount, script steps nothing', async () => {
-		const prepared = await preparer({ ANTHROPIC_DEFAULT_SONNET_MODEL: 'sonnet-x' }).prepare(SANDBOX, mounts);
+		const prepared = await preparer({ ANTHROPIC_DEFAULT_SONNET_MODEL: 'sonnet-x' }).prepare(
+			SANDBOX,
+			mounts,
+			'claude'
+		);
 		const model = prepared.envFor('model', 'claude');
 		expect(model).toMatchObject({
 			AWS_PROFILE: 'claude',
@@ -177,30 +182,138 @@ describe('ExecSandboxPreparer', () => {
 	});
 
 	it('writes no settings.json into the claude session store (renewal happens behind the credential endpoint, not through a Claude hook)', async () => {
-		await preparer().prepare(SANDBOX, mounts);
+		await preparer().prepare(SANDBOX, mounts, 'claude');
 
 		expect(fs.existsSync(path.join(root, 'ws.meta', 'sessions', 'claude', 'settings.json'))).toBe(false);
 	});
 
 	it('does not copy the proxy variables (sbx exec keeps the sandbox environment)', async () => {
-		const prepared = await preparer().prepare(SANDBOX, mounts);
+		const prepared = await preparer().prepare(SANDBOX, mounts, 'claude');
 		expect(Object.keys(prepared.envFor('model', 'claude')).some(name => /proxy/i.test(name))).toBe(false);
 	});
 
 	it('rolls the credential access back when preparing fails after it was attached, so a retry works', async () => {
-		await expect(preparer().prepare(SANDBOX, mountsWithoutMeta())).rejects.toThrow(
+		await expect(preparer().prepare(SANDBOX, mountsWithoutMeta(), 'claude')).rejects.toThrow(
 			'RunMounts must have two mounts'
 		);
 
 		expect(runtime.state(SANDBOX).networkRules.size).toBe(0);
 		expect([...runtime.state(SANDBOX).secrets.values()]).toEqual([]);
-		await expect(preparer().prepare(SANDBOX, mounts)).resolves.toBeDefined();
+		await expect(preparer().prepare(SANDBOX, mounts, 'claude')).resolves.toBeDefined();
 	});
 
 	it('detach removes the credential access', async () => {
-		const prepared = await preparer().prepare(SANDBOX, mounts);
+		const prepared = await preparer().prepare(SANDBOX, mounts, 'claude');
 		await prepared.detach();
 		expect(runtime.state(SANDBOX).networkRules.has('bedrock-runtime.us-east-1.amazonaws.com:443')).toBe(false);
+	});
+});
+
+describe('ExecSandboxPreparer lazy credential access (credentials are for model steps only)', () => {
+	function allCommands(): string {
+		return JSON.stringify(runtime.callsTo('exec').map(call => call.request));
+	}
+
+	function expectNothingAttached(grants: { mock: { calls: unknown[] } }): void {
+		expect(grants.mock.calls).toHaveLength(0);
+		expect(runtime.callsTo('allowNetwork')).toHaveLength(0);
+		expect(runtime.callsTo('setSecret')).toHaveLength(0);
+		expect(runtime.callsTo('exec')).toHaveLength(0);
+		expect(allCommands()).not.toContain('/ping');
+		expect(runtime.state(SANDBOX).networkRules.size).toBe(0);
+		expect([...runtime.state(SANDBOX).secrets.values()]).toEqual([]);
+		expect(fs.readdirSync(path.join(root, 'secrets'))).toEqual([]);
+		expect(fs.existsSync(path.join(root, 'ws.meta', 'sessions'))).toBe(false);
+	}
+
+	it('a script-first sandbox attaches nothing: no grant, rule, secret, glue write or /ping check', async () => {
+		const grants = vi.spyOn(endpoint, 'registerSandbox');
+
+		const prepared = await preparer().prepare(SANDBOX, mounts);
+
+		expectNothingAttached(grants);
+		expect(prepared.envFor('script', undefined)).toEqual({});
+	});
+
+	it('attaches once at the first model step, not again for another tool, and a script after it gets {}', async () => {
+		const grants = vi.spyOn(endpoint, 'registerSandbox');
+		const prepared = await preparer().prepare(SANDBOX, mounts);
+
+		await prepared.ensureTool('claude');
+		expect(grants.mock.calls).toHaveLength(1);
+		expect(runtime.callsTo('setSecret')).toHaveLength(1);
+		await prepared.ensureTool('claude');
+		await prepared.ensureTool('codex');
+
+		expect(grants.mock.calls).toHaveLength(1);
+		expect(runtime.callsTo('setSecret')).toHaveLength(1);
+		expect(prepared.envFor('model', 'codex')['CODEX_HOME']).toMatch(/sessions\/codex$/);
+		expect(prepared.envFor('script', undefined)).toEqual({});
+	});
+
+	it('a model-first sandbox attaches in prepare, exactly once', async () => {
+		const grants = vi.spyOn(endpoint, 'registerSandbox');
+
+		const prepared = await preparer().prepare(SANDBOX, mounts, 'claude');
+		await prepared.ensureTool('claude');
+		await prepared.ensureTool('opencode');
+
+		expect(grants.mock.calls).toHaveLength(1);
+	});
+
+	it('detach with nothing attached is a no-op, also when called twice', async () => {
+		const grants = vi.spyOn(endpoint, 'registerSandbox');
+		const prepared = await preparer().prepare(SANDBOX, mounts);
+
+		await prepared.detach();
+		await prepared.detach();
+
+		expectNothingAttached(grants);
+	});
+
+	it('detach after the lazy attach removes the access, and a later ensureTool attaches again', async () => {
+		const prepared = await preparer().prepare(SANDBOX, mounts);
+		await prepared.ensureTool('claude');
+		await prepared.detach();
+		expect(runtime.state(SANDBOX).networkRules.size).toBe(0);
+
+		await prepared.ensureTool('claude');
+
+		expect(runtime.state(SANDBOX).networkRules.has('bedrock-runtime.us-east-1.amazonaws.com:443')).toBe(true);
+	});
+
+	it('a failed attach in ensureTool leaves nothing behind and a retry works', async () => {
+		const prepared = await preparer().prepare(SANDBOX, mounts);
+		runtime.failNext('setSecret', new SandboxError('invalid-options', 'secret store down'));
+
+		await expect(prepared.ensureTool('claude')).rejects.toThrow('secret store down');
+
+		expect(runtime.state(SANDBOX).networkRules.size).toBe(0);
+		expect([...runtime.state(SANDBOX).secrets.values()]).toEqual([]);
+		expect(() => prepared.envFor('model', 'claude')).toThrow(/not prepared for claude/);
+		await expect(prepared.ensureTool('claude')).resolves.toBeUndefined();
+		expect(prepared.envFor('model', 'claude')['AWS_PROFILE']).toBe('claude');
+	});
+
+	it('a failed tool preparation after the lazy attach rolls the attach back, and a retry works', async () => {
+		const prepared = await preparer().prepare(SANDBOX, mountsWithoutMeta());
+
+		await expect(prepared.ensureTool('claude')).rejects.toThrow('RunMounts must have two mounts');
+
+		expect(runtime.state(SANDBOX).networkRules.size).toBe(0);
+		expect([...runtime.state(SANDBOX).secrets.values()]).toEqual([]);
+		await expect(preparer().prepare(SANDBOX, mounts, 'claude')).resolves.toBeDefined();
+	});
+
+	it('a model tool without alias fails before anything is attached, with the fix', async () => {
+		const grants = vi.spyOn(endpoint, 'registerSandbox');
+		const prepared = await preparer({}, ProfileAliases.parse(['claude=host-profile'])).prepare(SANDBOX, mounts);
+
+		await expect(prepared.ensureTool('codex')).rejects.toThrow(
+			'codex step but no codex alias: add codex=<profile> to the profiles option of this source'
+		);
+
+		expectNothingAttached(grants);
 	});
 });
 
@@ -213,7 +326,7 @@ describe('ExecSandboxPreparer with one alias per tool', () => {
 	}
 
 	it('exposes every alias in the VM config of ONE credential access and gives each tool its own alias', async () => {
-		const prepared = await preparer().prepare(SANDBOX, mounts);
+		const prepared = await preparer().prepare(SANDBOX, mounts, 'claude');
 		await prepared.ensureTool('codex');
 		await prepared.ensureTool('opencode');
 
@@ -232,7 +345,7 @@ describe('ExecSandboxPreparer with one alias per tool', () => {
 	});
 
 	it('refuses a codex step on a claude-only source with the fix, before any network rule is added, and does not use the claude alias', async () => {
-		const prepared = await preparer({}, claudeOnly).prepare(SANDBOX, mounts);
+		const prepared = await preparer({}, claudeOnly).prepare(SANDBOX, mounts, 'claude');
 		const rulesBefore = runtime.callsTo('allowNetwork').length;
 
 		await expect(prepared.ensureTool('codex')).rejects.toThrow(
@@ -244,12 +357,13 @@ describe('ExecSandboxPreparer with one alias per tool', () => {
 		expect(fs.existsSync(path.join(root, 'ws.meta', 'sessions', 'codex', 'config.toml'))).toBe(false);
 	});
 
-	it('requireAlias refuses a tool without an alias before anything is touched, and accepts one that has it or a script', () => {
+	it('requireAlias refuses a tool without an alias before anything is touched, and accepts one that has it or a script (whatever the aliases)', () => {
 		expect(() => preparer({}, claudeOnly).requireAlias('codex')).toThrow(
 			'codex step but no codex alias: add codex=<profile> to the profiles option of this source'
 		);
 		expect(() => preparer({}, claudeOnly).requireAlias('claude')).not.toThrow();
 		expect(() => preparer({}, codexOnly).requireAlias(undefined)).not.toThrow();
+		expect(() => preparer({}, ProfileAliases.parse(['work=a'])).requireAlias(undefined)).not.toThrow();
 		expect(runtime.callsTo('exec')).toHaveLength(0);
 	});
 
@@ -262,8 +376,11 @@ describe('ExecSandboxPreparer with one alias per tool', () => {
 		expect([...runtime.state(SANDBOX).secrets.values()]).toEqual([]);
 	});
 
-	it('prepares a script-first sandbox for the first tool that has an alias, not for claude', async () => {
+	it('a script-first sandbox of a codex-only source attaches nothing until its codex step, and never prepares claude', async () => {
 		const prepared = await preparer({}, codexOnly).prepare(SANDBOX, mounts);
+		expect(runtime.state(SANDBOX).networkRules.size).toBe(0);
+
+		await prepared.ensureTool('codex');
 
 		expect(runtime.state(SANDBOX).networkRules.has('bedrock-mantle.us-east-1.api.aws:443')).toBe(true);
 		expect(fs.existsSync(path.join(root, 'ws.meta', 'sessions', 'claude'))).toBe(false);

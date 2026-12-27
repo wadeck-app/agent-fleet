@@ -14,6 +14,8 @@ import { SandboxNetworkRules } from '../SandboxNetworkRules';
 import type { SandboxRuntime } from '../SandboxRuntime';
 import { ToolStoreRedirect } from '../ToolStoreRedirect';
 
+type AttachedAccess = Awaited<ReturnType<SandboxCredentialAccess['attach']>>;
+
 export type ExecStepType = 'model' | 'script';
 
 export interface ExecSandboxPreparerOptions {
@@ -33,13 +35,13 @@ export interface ExecSandboxPreparerOptions {
 
 export interface ExecPreparedSandbox {
 	/**
-	 * Makes the sandbox ready for a model tool it was not prepared for (network rules for its hosts, its session store, its
-	 * configuration). Idempotent. Call it before {@link envFor} for a tool.
+	 * Makes the sandbox ready for a model tool: the first call attaches the credential access (never done for a script), then the
+	 * network rules for the tool's hosts, its session store and its configuration. Idempotent. Call it before {@link envFor} for a tool.
 	 */
 	ensureTool(tool: ModelTool): Promise<void>;
 	/** Environment merged into the `env` of each step of this type and tool (the wrapper's values win). */
 	envFor(stepType: ExecStepType, tool: ModelTool | undefined): Readonly<Record<string, string>>;
-	/** Undoes `prepare` on a sandbox that still exists; not needed when the sandbox is removed. */
+	/** Undoes the credential access on a sandbox that still exists (a no-op when none was attached); not needed when the sandbox is removed. */
 	detach(): Promise<void>;
 }
 
@@ -52,49 +54,61 @@ export interface ExecPreparedSandbox {
  *
  * Per tool (a step's `provider`): claude gets the Bedrock environment (its profile alias, region, `CLAUDE_CODE_USE_BEDROCK`, config
  * file, store); codex gets `CODEX_HOME` on the mount with a `config.toml` that selects the Bedrock provider (the engine passes
- * the model with `-m`); opencode gets the AWS profile and region and `XDG_DATA_HOME` on the mount. A tool's hosts are opened
- * only when a step of that tool is first served. Script steps get nothing: no credential reaches a script's environment.
+ * the model with `-m`); opencode gets the AWS profile and region and `XDG_DATA_HOME` on the mount. Everything credential-related
+ * is LAZY: the access is attached, and a tool's hosts opened, when a model step of that tool is first served. A sandbox that
+ * only runs script steps is never attached (no grant, secret, rule or glue file), and no credential reaches a script's environment.
  */
 export class ExecSandboxPreparer {
 	constructor(private readonly options: ExecSandboxPreparerOptions) {}
 
-	/** Throws with the fix when the source has no alias for the tool of a step; the wrapper calls it before any sandbox is created or used. */
+	/** Throws with the fix when the source has no alias for the tool of a model step; a script step (undefined) needs none. The wrapper calls it before any sandbox is created or used. */
 	requireAlias(tool: ModelTool | undefined): void {
 		this.options.profiles.requireFor(tool);
 	}
 
+	/**
+	 * `requestedTool` undefined (a script-first sandbox) touches nothing: the credential access is attached by the first
+	 * `ensureTool`. A defined one is ensured right here.
+	 */
 	async prepare(sandbox: string, mounts: RunMounts, requestedTool?: ModelTool): Promise<ExecPreparedSandbox> {
 		const { options } = this;
-		// A script-first sandbox is prepared for the first tool the source has an alias for; a tool without one fails here, before anything is attached.
-		const firstTool = requestedTool ?? options.profiles.firstTool();
-		options.profiles.aliasFor(firstTool);
 		const rules = new SandboxNetworkRules(options.runtime, options.log);
-		const access = await new SandboxCredentialAccess({
-			runtime: options.runtime,
-			endpoint: options.endpoint,
-			networkRules: rules,
-			glue: new CredentialGlueInstaller(options.runtime),
-			translator: mounts.translator,
-			tempDirectory: options.secretsDirectory,
-			log: options.log,
-		}).attach({
-			sandbox,
-			aliases: options.profiles.aliasNames(),
-			region: options.region,
-			tools: [firstTool],
-			...(options.extraAllowedHosts === undefined ? {} : { extraAllowedHosts: options.extraAllowedHosts }),
-		});
-
-		let stores: ToolStoreRedirect;
 		const environments = new Map<ModelTool, Readonly<Record<string, string>>>();
-		const openHosts = new Set(rules.resourcesFor(this.rulesRequest(sandbox, firstTool)));
-		const prepareTool = (tool: ModelTool): Readonly<Record<string, string>> => {
+		const openHosts = new Set<string>();
+		let access: AttachedAccess | undefined;
+		let stores: ToolStoreRedirect | undefined;
+
+		const attach = async (tool: ModelTool): Promise<AttachedAccess> => {
+			const attached = await new SandboxCredentialAccess({
+				runtime: options.runtime,
+				endpoint: options.endpoint,
+				networkRules: rules,
+				glue: new CredentialGlueInstaller(options.runtime),
+				translator: mounts.translator,
+				tempDirectory: options.secretsDirectory,
+				log: options.log,
+			}).attach({
+				sandbox,
+				aliases: options.profiles.aliasNames(),
+				region: options.region,
+				tools: [tool],
+				...(options.extraAllowedHosts === undefined ? {} : { extraAllowedHosts: options.extraAllowedHosts }),
+			});
+			for (const host of rules.resourcesFor(this.rulesRequest(sandbox, tool))) openHosts.add(host);
+			return attached;
+		};
+
+		const prepareTool = (
+			current: AttachedAccess,
+			redirect: ToolStoreRedirect,
+			tool: ModelTool
+		): Readonly<Record<string, string>> => {
 			const alias = options.profiles.aliasFor(tool);
-			const store = stores.prepare(tool);
+			const store = redirect.prepare(tool);
 			switch (tool) {
 				case 'claude':
 					return {
-						...access.env,
+						...current.env,
 						AWS_PROFILE: alias,
 						CLAUDE_CODE_USE_BEDROCK: '1',
 						...store.env,
@@ -110,56 +124,64 @@ export class ExecSandboxPreparer {
 						}),
 						'utf8'
 					);
-					return { ...access.env, ...store.env };
+					return { ...current.env, ...store.env };
 				case 'opencode':
-					return { ...access.env, AWS_PROFILE: alias, ...store.env };
+					return { ...current.env, AWS_PROFILE: alias, ...store.env };
 				default:
 					throw new Error(`No environment is defined for model tool "${String(tool)}".`);
 			}
 		};
 
-		try {
-			stores = new ToolStoreRedirect({
-				translator: mounts.translator,
-				workspaceMetaDir: mounts.metaMount().hostPath,
-				platform: options.platform,
-				codexDisablePlugins: true,
-			});
-			environments.set(firstTool, prepareTool(firstTool));
-		} catch (error) {
-			// The credential access was attached above: undo it so a retry does not meet "already has a credential grant".
-			await access.detach().catch(detachError => {
-				options.log.warn(
-					`Could not undo the credential access of "${sandbox}" after a failure: ${describeError(detachError)}`
+		const ensureTool = async (tool: ModelTool): Promise<void> => {
+			if (environments.has(tool)) return;
+			// Before anything is attached or opened: a tool without an alias must leave the sandbox as it was.
+			options.profiles.aliasFor(tool);
+			if (access === undefined || stores === undefined) {
+				const attached = await attach(tool);
+				try {
+					const redirect = new ToolStoreRedirect({
+						translator: mounts.translator,
+						workspaceMetaDir: mounts.metaMount().hostPath,
+						platform: options.platform,
+						codexDisablePlugins: true,
+					});
+					const environment = prepareTool(attached, redirect, tool);
+					access = attached;
+					stores = redirect;
+					environments.set(tool, environment);
+				} catch (error) {
+					// The credential access was attached above: undo it so a retry does not meet "already has a credential grant".
+					await attached.detach().catch(detachError => {
+						options.log.warn(
+							`Could not undo the credential access of "${sandbox}" after a failure: ${describeError(detachError)}`
+						);
+					});
+					openHosts.clear();
+					throw error;
+				}
+				options.log.info(
+					`sandbox "${sandbox}" prepared (exec variant) for ${tool}: model env keys ${Object.keys(
+						environments.get(tool) ?? {}
+					)
+						.sort()
+						.join(',')}`
 				);
-			});
-			throw error;
-		}
-		options.log.info(
-			`sandbox "${sandbox}" prepared (exec variant) for ${firstTool}: model env keys ${Object.keys(
-				environments.get(firstTool) ?? {}
-			)
-				.sort()
-				.join(',')}`
-		);
+				return;
+			}
+			const needed = rules.resourcesFor(this.rulesRequest(sandbox, tool)).filter(host => !openHosts.has(host));
+			if (needed.length > 0) {
+				await options.runtime.allowNetwork({ sandbox, resources: needed });
+				for (const host of needed) openHosts.add(host);
+				options.log.info(`network rules added for ${tool}: sandbox=${sandbox} resources=${needed.join(',')}`);
+			}
+			// The access already serves the tools prepared before: only the attach made by the very call that failed is undone.
+			environments.set(tool, prepareTool(access, stores, tool));
+		};
+
+		if (requestedTool !== undefined) await ensureTool(requestedTool);
 
 		return {
-			ensureTool: async tool => {
-				if (environments.has(tool)) return;
-				// Before any network rule: a tool without an alias must leave the sandbox as it was.
-				options.profiles.aliasFor(tool);
-				const needed = rules
-					.resourcesFor(this.rulesRequest(sandbox, tool))
-					.filter(host => !openHosts.has(host));
-				if (needed.length > 0) {
-					await options.runtime.allowNetwork({ sandbox, resources: needed });
-					for (const host of needed) openHosts.add(host);
-					options.log.info(
-						`network rules added for ${tool}: sandbox=${sandbox} resources=${needed.join(',')}`
-					);
-				}
-				environments.set(tool, prepareTool(tool));
-			},
+			ensureTool,
 			envFor: (stepType, tool) => {
 				if (stepType !== 'model') return {};
 				const resolved = tool ?? 'claude';
@@ -171,7 +193,15 @@ export class ExecSandboxPreparer {
 				}
 				return environment;
 			},
-			detach: () => access.detach(),
+			detach: async () => {
+				if (access === undefined) return;
+				const attached = access;
+				access = undefined;
+				stores = undefined;
+				environments.clear();
+				openHosts.clear();
+				await attached.detach();
+			},
 		};
 	}
 

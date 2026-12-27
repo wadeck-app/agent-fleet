@@ -747,7 +747,7 @@ describe('ExecWrapper refuses a tool without a profile alias before any sandbox 
 		expect(failureText()).toContain('codex step but no codex alias');
 	});
 
-	it('does not refuse a script step: its sandbox is prepared for the first tool that has an alias', async () => {
+	it('does not refuse a script step whatever the aliases: no credential is prepared for it', async () => {
 		sourceProfiles = ProfileAliases.parse(['codex=b']);
 
 		await run(assign('probe'));

@@ -98,15 +98,9 @@ export class ProfileAliases {
 		return alias;
 	}
 
-	/** Throws with the fix when the step could not be prepared: a model step's tool, or (undefined, a script) the first tool of a script-first sandbox. */
+	/** Throws with the fix when the tool of a model step has no alias; a script step (undefined) needs none: no credential is prepared for it. */
 	requireFor(tool: ModelTool | undefined): void {
-		this.aliasFor(tool ?? this.firstTool());
-	}
-
-	/** The tool a sandbox is prepared for when its first step is a script: claude when it can, else the first tool with an alias. */
-	firstTool(): ModelTool {
-		if (this.shared !== undefined) return 'claude';
-		return MODEL_TOOLS.find(tool => this.profiles.has(tool)) as ModelTool;
+		if (tool !== undefined) this.aliasFor(tool);
 	}
 
 	/** One line for the log: aliases only, never a host profile name. */
