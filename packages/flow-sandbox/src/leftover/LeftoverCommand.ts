@@ -1,7 +1,7 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { type LeftoverSandboxes, formatAge } from './LeftoverSandboxes';
-import { SandboxError } from './SandboxError';
+import { SandboxError } from '../SandboxError';
 
 /** The presence directory the check of "is that run alive?" reads; if it does not exist, nothing is known about the wrappers. */
 export interface PresenceDirectoryStatus {

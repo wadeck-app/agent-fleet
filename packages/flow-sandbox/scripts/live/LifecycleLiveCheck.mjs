@@ -27,14 +27,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { LeftoverSandboxes } from '../../src/LeftoverSandboxes.ts';
+import { LeftoverSandboxes } from '../../src/leftover/LeftoverSandboxes.ts';
 import { RunMounts } from '../../src/RunMounts.ts';
 import { SandboxCapacity } from '../../src/lifecycle/SandboxCapacity.ts';
 import { SandboxLifecycle } from '../../src/lifecycle/SandboxLifecycle.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { SystemClock } from '../../src/SystemClock.ts';
 import { SystemScheduler } from '../../src/SystemScheduler.ts';
-import { WrapperPresence } from '../../src/WrapperPresence.ts';
+import { WrapperPresence } from '../../src/leftover/WrapperPresence.ts';
 
 function refuse(message) {
 	console.error(`LifecycleLiveCheck refused to run: ${message}`);

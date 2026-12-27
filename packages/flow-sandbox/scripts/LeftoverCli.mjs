@@ -18,6 +18,6 @@
  *
  * Exit code: 0 done, 1 refused or failed, 2 usage error.
  */
-import { runLeftover } from '../src/LeftoverMain.ts';
+import { runLeftover } from '../src/leftover/LeftoverMain.ts';
 
 process.exitCode = await runLeftover(process.argv.slice(2), process.env);

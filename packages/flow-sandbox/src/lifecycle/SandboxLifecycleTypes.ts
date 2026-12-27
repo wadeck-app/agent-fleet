@@ -6,7 +6,7 @@ import type { SandboxLog } from '../SandboxLog';
 import { MAX_IDLE_STOP_MINUTES } from '../runtime/SandboxOptionsParser';
 import type { SandboxRuntime } from '../SandboxRuntime';
 import type { CancelScheduled, Scheduler } from '../Scheduler';
-import type { PresencePublisher } from '../WrapperPresence';
+import type { PresencePublisher } from '../leftover/WrapperPresence';
 
 export interface SandboxLifecycleOptions {
 	/** Identifies this worker in sandbox names (see RunSandboxName). */

@@ -5,8 +5,8 @@ import { LeftoverCommand } from './LeftoverCommand';
 import { LeftoverSandboxes } from './LeftoverSandboxes';
 import { PresenceDirectory } from './PresenceDirectory';
 import { isProcessAlive } from './ProcessLiveness';
-import { SbxCliRuntime } from './sbx/SbxCliRuntime';
-import { SystemClock } from './SystemClock';
+import { SbxCliRuntime } from '../sbx/SbxCliRuntime';
+import { SystemClock } from '../SystemClock';
 import { WrapperPresence } from './WrapperPresence';
 
 /**

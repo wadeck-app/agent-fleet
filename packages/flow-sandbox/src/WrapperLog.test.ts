@@ -3,7 +3,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { isProcessAlive } from './ProcessLiveness';
+import { isProcessAlive } from './leftover/ProcessLiveness';
 import { WrapperLog } from './WrapperLog';
 import { eachRow } from './testing/EachRow';
 

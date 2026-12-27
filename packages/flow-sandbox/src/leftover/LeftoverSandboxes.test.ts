@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { FakeClock } from './FakeClock';
-import { FakeSandboxRuntime } from './runtime/FakeSandboxRuntime';
+import { FakeClock } from '../FakeClock';
+import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { LeftoverSandboxes, formatAge } from './LeftoverSandboxes';
-import { SandboxError } from './SandboxError';
-import { rejection } from './testing/ExpectedFailures';
-import { RecordingPresence } from './testing/RecordingPresence';
-import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
+import { SandboxError } from '../SandboxError';
+import { rejection } from '../testing/ExpectedFailures';
+import { RecordingPresence } from '../testing/RecordingPresence';
+import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 
 const MINUTE = 60_000;
 

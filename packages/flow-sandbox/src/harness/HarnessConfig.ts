@@ -5,7 +5,7 @@ import { requireAwsRegion } from '../aws/AwsRegion';
 import { HostEnvironment } from '../HostEnvironment';
 import { ImageReference } from '../ImageReference';
 import { NetworkResourceRule } from '../NetworkResourceRule';
-import { PresenceDirectory } from '../PresenceDirectory';
+import { PresenceDirectory } from '../leftover/PresenceDirectory';
 import { ProfileAliases } from '../aws/ProfileAliases';
 import { RunSandboxName } from '../lifecycle/RunSandboxName';
 import { SandboxError } from '../SandboxError';

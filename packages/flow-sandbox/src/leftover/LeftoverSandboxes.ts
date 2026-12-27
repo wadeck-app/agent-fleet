@@ -1,10 +1,10 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import type { Clock } from './Clock';
-import { RunSandboxName } from './lifecycle/RunSandboxName';
-import { SandboxError } from './SandboxError';
-import type { SandboxLog } from './SandboxLog';
-import type { SandboxRuntime } from './SandboxRuntime';
+import type { Clock } from '../Clock';
+import { RunSandboxName } from '../lifecycle/RunSandboxName';
+import { SandboxError } from '../SandboxError';
+import type { SandboxLog } from '../SandboxLog';
+import type { SandboxRuntime } from '../SandboxRuntime';
 import type { LiveRunCheck } from './WrapperPresence';
 
 export interface LeftoverSandbox {

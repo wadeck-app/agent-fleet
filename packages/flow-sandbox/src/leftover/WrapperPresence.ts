@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { RunSandboxName } from './lifecycle/RunSandboxName';
-import { SandboxError } from './SandboxError';
+import { RunSandboxName } from '../lifecycle/RunSandboxName';
+import { SandboxError } from '../SandboxError';
 
 /** What a wrapper tells the outside world about itself. */
 export interface PresencePublisher {

@@ -1,8 +1,8 @@
 import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
 import { hostFactsFor } from '../HostFacts';
-import { runLeftover } from '../LeftoverMain';
-import { PresenceDirectory } from '../PresenceDirectory';
+import { runLeftover } from '../leftover/LeftoverMain';
+import { PresenceDirectory } from '../leftover/PresenceDirectory';
 import { SbxBinaryLocator } from '../sbx/SbxBinaryLocator';
 import { SbxCliRuntime } from '../sbx/SbxCliRuntime';
 import { SbxPrerequisiteCheck } from '../sbx/SbxPrerequisiteCheck';
