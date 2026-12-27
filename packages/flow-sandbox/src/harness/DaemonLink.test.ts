@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { WebSocket } from 'ws';
 import { WebSocketServer } from 'ws';
 
-import { ObservedList } from '../testing/ObservedList';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { ObservedList } from '../testing/doubles/ObservedList';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { DaemonLink } from './DaemonLink';
 import { type JsonObject, MAX_FRAME_BYTES } from './HarnessMessages';
 

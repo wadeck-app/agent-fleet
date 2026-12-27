@@ -12,8 +12,8 @@ import { FakeScheduler } from '../timing/FakeScheduler';
 import { ProfileAliases } from '../aws/ProfileAliases';
 import { RenewingCredentialSource } from '../credentials/RenewingCredentialSource';
 import { SandboxError } from '../common/SandboxError';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
-import { ScriptedCommandRunner } from '../testing/ScriptedCommandRunner';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
+import { ScriptedCommandRunner } from '../testing/doubles/ScriptedCommandRunner';
 import { ProfileReadinessCheck } from './ProfileReadinessCheck';
 
 const OK: CommandRunResult = { exitCode: 0, stdout: '', stderr: '' };

@@ -2,7 +2,7 @@ import { DefaultProcessLauncher, type ProcessLauncher } from 'flow-engine';
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { HostScriptEnvironment } from './HostScriptEnvironment';
 import { HostScriptLauncher } from './HostScriptLauncher';
 

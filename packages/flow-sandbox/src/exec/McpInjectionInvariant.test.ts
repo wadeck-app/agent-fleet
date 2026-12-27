@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ObservedList } from '../testing/ObservedList';
+import { ObservedList } from '../testing/doubles/ObservedList';
 import { ImageMcpServerStager } from './ImageMcpServerStager';
 
 /**

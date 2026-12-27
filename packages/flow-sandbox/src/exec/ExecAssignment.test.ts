@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RunMounts } from '../workspace/RunMounts';
 import type { JsonObject } from '../harness/HarnessMessages';
 import { failure } from '../testing/ExpectedFailures';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { ExecAssignment } from './ExecAssignment';
 
 let root: string;

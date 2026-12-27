@@ -10,7 +10,7 @@ import { HostCredentialEndpoint } from '../credentials/HostCredentialEndpoint';
 import { ProfileAliases } from '../aws/ProfileAliases';
 import { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../common/SandboxError';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { BridgeTokenGuard } from './BridgeTokenGuard';
 import { BRIDGE_TOKEN_VARIABLE, CredentialedSandboxPreparer } from './CredentialedSandboxPreparer';
 

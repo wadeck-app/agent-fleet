@@ -4,7 +4,7 @@ import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { SandboxNetworkRules, type SandboxNetworkRulesRequest } from './SandboxNetworkRules';
 import { failure } from '../testing/ExpectedFailures';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 
 const base: SandboxNetworkRulesRequest = {
 	sandbox: 'box-1',

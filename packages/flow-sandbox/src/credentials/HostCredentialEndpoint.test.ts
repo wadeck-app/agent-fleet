@@ -12,8 +12,8 @@ import {
 import { HostCredentialEndpoint, type HostCredentialEndpointOptions } from './HostCredentialEndpoint';
 import { RenewingCredentialSource } from './RenewingCredentialSource';
 import { failure, rejection } from '../testing/ExpectedFailures';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
-import { ScriptedCommandRunner } from '../testing/ScriptedCommandRunner';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
+import { ScriptedCommandRunner } from '../testing/doubles/ScriptedCommandRunner';
 
 const DOCUMENT: AwsProcessCredentials = {
 	Version: 1,

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../common/SandboxError';
 import { eachRow } from '../testing/EachRow';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { AssignmentRewriter } from './AssignmentRewriter';
 import type { JsonObject } from './HarnessMessages';
 

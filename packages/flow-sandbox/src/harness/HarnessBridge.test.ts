@@ -2,8 +2,8 @@ import { once } from 'node:events';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 
-import { ObservedList } from '../testing/ObservedList';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { ObservedList } from '../testing/doubles/ObservedList';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { BRIDGE_TOKEN_HEADER, BridgeTokenGuard } from './BridgeTokenGuard';
 import { HarnessBridge } from './HarnessBridge';
 import { MAX_FRAME_BYTES } from './HarnessMessages';

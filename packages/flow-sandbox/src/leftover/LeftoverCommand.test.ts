@@ -6,8 +6,8 @@ import { LEFTOVER_EXIT_FAILED, LEFTOVER_EXIT_OK, LEFTOVER_EXIT_USAGE, LeftoverCo
 import { LeftoverSandboxes } from './LeftoverSandboxes';
 import { SandboxError } from '../common/SandboxError';
 import { eachRow } from '../testing/EachRow';
-import { RecordingPresence } from '../testing/RecordingPresence';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { RecordingPresence } from '../testing/doubles/RecordingPresence';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 
 let clock: FakeClock;
 let runtime: FakeSandboxRuntime;

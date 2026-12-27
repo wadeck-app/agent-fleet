@@ -1,4 +1,4 @@
-import type { CommandRunRequest, CommandRunResult, CommandRunner } from '../runtime/CommandRunner';
+import type { CommandRunRequest, CommandRunResult, CommandRunner } from '#runtime/CommandRunner';
 
 export type ScriptedOutcome = CommandRunResult | Error | ((request: CommandRunRequest) => Promise<CommandRunResult>);
 

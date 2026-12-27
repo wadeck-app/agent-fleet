@@ -11,7 +11,7 @@ import { SandboxError } from '../common/SandboxError';
 import type { SandboxRuntime } from '../SandboxRuntime';
 import { eachRow } from '../testing/EachRow';
 import { MockSbxHarness } from '../testing/MockSbxHarness';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { McpCallbackRules } from './McpCallbackRules';
 import { FIRST_SYNTHETIC_PID } from './SandboxChildProcess';
 import { SbxProcessLauncher } from './SbxProcessLauncher';

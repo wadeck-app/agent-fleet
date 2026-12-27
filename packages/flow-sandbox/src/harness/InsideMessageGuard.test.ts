@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { RunMounts } from '../workspace/RunMounts';
 import { eachRow } from '../testing/EachRow';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { ASSIGNMENT_SCOPED_TYPES, type ActiveAssignment, type JsonObject, MAX_FRAME_BYTES } from './HarnessMessages';
 import { type InsideDecision, InsideMessageGuard } from './InsideMessageGuard';
 import { ReturnedPaths } from './ReturnedPaths';

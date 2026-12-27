@@ -10,7 +10,7 @@ import { HostCredentialEndpoint } from '../credentials/HostCredentialEndpoint';
 import { ProfileAliases } from '../aws/ProfileAliases';
 import { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../common/SandboxError';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { ExecSandboxPreparer } from './ExecSandboxPreparer';
 
 const DOCUMENT: AwsProcessCredentials = { Version: 1, AccessKeyId: 'ASIAEXAMPLE', SecretAccessKey: 'example-secret' };

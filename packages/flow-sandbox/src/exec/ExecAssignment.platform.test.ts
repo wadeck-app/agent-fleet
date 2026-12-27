@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { SandboxError } from '../common/SandboxError';
 import type { JsonObject } from '../harness/HarnessMessages';
-import { PureMounts } from '../testing/PureMounts';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { PureMounts } from '../testing/doubles/PureMounts';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { ExecAssignment } from './ExecAssignment';
 
 /** Every case runs for a Windows host and a POSIX host on any machine: the platform is a parameter and the mounts are strings. */

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { AwsCredentialError, type AwsProcessCredentials, type CredentialSource } from '../aws/AwsCredentialExporter';
 import { RenewingCredentialSource } from './RenewingCredentialSource';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
-import { ScriptedCommandRunner, type ScriptedOutcome } from '../testing/ScriptedCommandRunner';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
+import { ScriptedCommandRunner, type ScriptedOutcome } from '../testing/doubles/ScriptedCommandRunner';
 
 const CREDENTIALS: AwsProcessCredentials = { Version: 1, AccessKeyId: 'AKIA', SecretAccessKey: 'secret' };
 const OK = { exitCode: 0, stdout: '', stderr: '' };

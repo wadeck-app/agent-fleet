@@ -4,7 +4,7 @@ import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { ProviderSecrets } from './ProviderSecrets';
 import { rejection } from '../testing/ExpectedFailures';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 
 async function setup(environment: Record<string, string | undefined>): Promise<{
 	runtime: FakeSandboxRuntime;

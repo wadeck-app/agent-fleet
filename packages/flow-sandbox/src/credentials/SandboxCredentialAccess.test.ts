@@ -13,7 +13,7 @@ import { type CredentialAccessRequest, SandboxCredentialAccess } from './Sandbox
 import { SandboxError } from '../common/SandboxError';
 import { SandboxNetworkRules } from '../network/SandboxNetworkRules';
 import { rejection } from '../testing/ExpectedFailures';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 
 const DOCUMENT: AwsProcessCredentials = { Version: 1, AccessKeyId: 'ASIAEXAMPLE', SecretAccessKey: 'example-secret' };
 

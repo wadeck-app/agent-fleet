@@ -12,8 +12,8 @@ import { SandboxError } from '../common/SandboxError';
 import { SandboxLifecycle, type SandboxLifecycleOptions } from './SandboxLifecycle';
 import { eachRow } from '../testing/EachRow';
 import { rejection } from '../testing/ExpectedFailures';
-import { RecordingPresence } from '../testing/RecordingPresence';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { RecordingPresence } from '../testing/doubles/RecordingPresence';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 
 const MINUTE = 60_000;
 const NAME = 'flow-sbx-w1-run1';

@@ -4,6 +4,13 @@
 	"private": true,
 	"type": "module",
 	"main": "./src/SandboxRuntime.ts",
+	"imports": {
+		"#common/*": "./src/common/*.ts",
+		"#leftover/*": "./src/leftover/*.ts",
+		"#runtime/*": "./src/runtime/*.ts",
+		"#testing/*": "./src/testing/*.ts",
+		"#workspace/*": "./src/workspace/*.ts"
+	},
 	"scripts": {
 		"build": "tsc --build tsconfig.json",
 		"bundle": "node --import tsx scripts/BundlePlugin.mjs",

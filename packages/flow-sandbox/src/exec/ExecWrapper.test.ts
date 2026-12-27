@@ -16,9 +16,9 @@ import { type DirectoryResolver, realDirectoryResolver } from '../workspace/Sand
 import type { JsonObject } from '../harness/HarnessMessages';
 import type { DaemonControl, DaemonHandlers } from '../harness/HarnessWrapper';
 import { RelayRegistration } from '../harness/RelayRegistration';
-import { ObservedList } from '../testing/ObservedList';
-import { RecordingPresence } from '../testing/RecordingPresence';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { ObservedList } from '../testing/doubles/ObservedList';
+import { RecordingPresence } from '../testing/doubles/RecordingPresence';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { ExecWrapper, type StepExecutor, type StepExecutorContext } from './ExecWrapper';
 import type { ReadinessAnswer } from './ProfileReadinessCheck';
 import { WORKER_FEATURE_READINESS } from './ReadinessResponder';

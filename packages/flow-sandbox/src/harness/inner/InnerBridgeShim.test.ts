@@ -3,7 +3,7 @@ import type { IncomingHttpHeaders } from 'node:http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WebSocket, WebSocketServer } from 'ws';
 
-import { ObservedList } from '../../testing/ObservedList';
+import { ObservedList } from '#testing/doubles/ObservedList';
 import { InnerBridgeShim, type WorkerProcess } from './InnerBridgeShim';
 
 let host: WebSocketServer;

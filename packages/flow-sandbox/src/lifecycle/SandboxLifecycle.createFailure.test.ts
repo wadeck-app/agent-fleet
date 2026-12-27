@@ -10,8 +10,8 @@ import { SandboxCapacity } from './SandboxCapacity';
 import { SandboxLifecycle } from './SandboxLifecycle';
 import { rejection } from '../testing/ExpectedFailures';
 import { MockSbxHarness } from '../testing/MockSbxHarness';
-import { RecordingPresence } from '../testing/RecordingPresence';
-import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { RecordingPresence } from '../testing/doubles/RecordingPresence';
+import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 
 const disposers: (() => void)[] = [];
 afterEach(() => {

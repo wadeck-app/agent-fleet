@@ -1,4 +1,4 @@
-import type { LiveRunCheck, PresencePublisher } from '../leftover/WrapperPresence';
+import type { LiveRunCheck, PresencePublisher } from '#leftover/WrapperPresence';
 
 /** In-memory presence for tests: records publications and answers liveness from what was published or set. */
 export class RecordingPresence implements PresencePublisher, LiveRunCheck {
