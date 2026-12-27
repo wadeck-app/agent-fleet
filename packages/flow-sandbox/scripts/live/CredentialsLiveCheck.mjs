@@ -38,7 +38,7 @@ import { AwsCredentialExporter } from '../../src/aws/AwsCredentialExporter.ts';
 import { CodexBedrockSettings } from '../../src/aws/CodexBedrockSettings.ts';
 import { CredentialGlueInstaller } from '../../src/credentials/CredentialGlueInstaller.ts';
 import { HostCredentialEndpoint } from '../../src/credentials/HostCredentialEndpoint.ts';
-import { NodeCommandRunner } from '../../src/NodeCommandRunner.ts';
+import { NodeCommandRunner } from '../../src/runtime/NodeCommandRunner.ts';
 import { PathTranslator } from '../../src/PathTranslator.ts';
 import { ProviderSecrets } from '../../src/credentials/ProviderSecrets.ts';
 import { SandboxCredentialAccess } from '../../src/credentials/SandboxCredentialAccess.ts';

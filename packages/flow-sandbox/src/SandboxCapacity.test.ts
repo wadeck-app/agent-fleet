@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { FakeClock } from './FakeClock';
-import { FakeSandboxRuntime } from './FakeSandboxRuntime';
+import { FakeSandboxRuntime } from './runtime/FakeSandboxRuntime';
 import { SandboxCapacity } from './SandboxCapacity';
 import { SandboxError } from './SandboxError';
 import { eachRow } from './testing/EachRow';

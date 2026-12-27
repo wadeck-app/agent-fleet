@@ -14,7 +14,7 @@ import { CrashGuard } from '../CrashGuard';
 import { HostCredentialEndpoint } from '../credentials/HostCredentialEndpoint';
 import { hostFactsFor } from '../HostFacts';
 import { LeftoverSandboxes } from '../LeftoverSandboxes';
-import { NodeCommandRunner } from '../NodeCommandRunner';
+import { NodeCommandRunner } from '../runtime/NodeCommandRunner';
 import { PresenceDirectory } from '../PresenceDirectory';
 import { PrivateAcl } from '../PrivateAcl';
 import { isProcessAlive } from '../ProcessLiveness';

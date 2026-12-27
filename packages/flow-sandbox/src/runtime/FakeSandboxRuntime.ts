@@ -1,5 +1,5 @@
-import type { Clock } from './Clock';
-import { SandboxError } from './SandboxError';
+import type { Clock } from '../Clock';
+import { SandboxError } from '../SandboxError';
 import { SandboxRequestValidator } from './SandboxRequestValidator';
 import type {
 	CopyInRequest,
@@ -14,7 +14,7 @@ import type {
 	SecretRemoveRequest,
 	SecretRequest,
 	ServiceSecretRequest,
-} from './SandboxRuntime';
+} from '../SandboxRuntime';
 
 export type SandboxMethod = keyof SandboxRuntime;
 

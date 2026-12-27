@@ -1,4 +1,4 @@
-import { MODEL_TOOLS, type ModelTool, requireModelTool } from '../ModelTool';
+import { MODEL_TOOLS, type ModelTool, requireModelTool } from '../runtime/ModelTool';
 import { requireProfileAlias } from './ProfileAlias';
 import { SandboxError } from '../SandboxError';
 

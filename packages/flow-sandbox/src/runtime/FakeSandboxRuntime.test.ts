@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { FakeClock } from './FakeClock';
+import { FakeClock } from '../FakeClock';
 import { FakeSandboxRuntime } from './FakeSandboxRuntime';
-import { SandboxError } from './SandboxError';
-import type { CreateSandboxRequest } from './SandboxRuntime';
-import { rejectionOf } from './testing/ExpectedFailures';
-import { describeSandboxRuntimeContract } from './testing/SandboxRuntimeContract';
+import { SandboxError } from '../SandboxError';
+import type { CreateSandboxRequest } from '../SandboxRuntime';
+import { rejectionOf } from '../testing/ExpectedFailures';
+import { describeSandboxRuntimeContract } from '../testing/SandboxRuntimeContract';
 
 describeSandboxRuntimeContract('FakeSandboxRuntime', () => ({
 	runtime: new FakeSandboxRuntime({ clock: new FakeClock() }),

@@ -1,4 +1,4 @@
-import { type ModelTool, requireModelTool } from '../ModelTool';
+import { type ModelTool, requireModelTool } from '../runtime/ModelTool';
 import type { RunMounts } from '../RunMounts';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';

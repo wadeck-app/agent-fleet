@@ -1,12 +1,12 @@
-import { NetworkResourceRule } from './NetworkResourceRule';
-import { SandboxError } from './SandboxError';
+import { NetworkResourceRule } from '../NetworkResourceRule';
+import { SandboxError } from '../SandboxError';
 import {
 	type CreateSandboxRequest,
 	type ExecRequest,
 	SBX_SECRET_SERVICES,
 	type SecretRequest,
 	type ServiceSecretRequest,
-} from './SandboxRuntime';
+} from '../SandboxRuntime';
 
 const SANDBOX_NAME = /^[A-Za-z0-9][A-Za-z0-9.-]+$/;
 const AGENT_NAME = /^[a-z][a-z0-9-]*$/;

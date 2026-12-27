@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 
 import { FakeClock } from '../FakeClock';
-import { FakeSandboxRuntime } from '../FakeSandboxRuntime';
+import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { FakeScheduler } from '../FakeScheduler';
 import { RunMounts } from '../RunMounts';
 import { SandboxCapacity } from '../SandboxCapacity';

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { FakeClock } from '../FakeClock';
-import { FakeSandboxRuntime } from '../FakeSandboxRuntime';
+import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { rejection } from '../testing/ExpectedFailures';
 import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 import { VmFileStager } from './VmFileStager';

@@ -1,4 +1,4 @@
-import type { CommandRunner } from '../CommandRunner';
+import type { CommandRunner } from '../runtime/CommandRunner';
 import { SandboxError } from '../SandboxError';
 
 export type AwsCredentialErrorCode =

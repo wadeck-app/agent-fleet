@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { NodeCommandRunner } from './NodeCommandRunner';
-import { rejection } from './testing/ExpectedFailures';
+import { rejection } from '../testing/ExpectedFailures';
 
 const directories: string[] = [];
 

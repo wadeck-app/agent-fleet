@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { FakeClock } from './FakeClock';
-import { FakeSandboxRuntime } from './FakeSandboxRuntime';
+import { FakeSandboxRuntime } from './runtime/FakeSandboxRuntime';
 import { LeftoverSandboxes, formatAge } from './LeftoverSandboxes';
 import { SandboxError } from './SandboxError';
 import { rejection } from './testing/ExpectedFailures';

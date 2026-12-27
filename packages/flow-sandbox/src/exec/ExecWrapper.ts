@@ -2,7 +2,7 @@ import { WORKER_FEATURE_RUN_EVENTS } from 'flow-cli/src/ipc/Protocol';
 import { declaredOutputNames } from 'flow-cli/src/worker/StepResultFrame';
 
 import { describeError } from '../ErrorText';
-import type { ModelTool } from '../ModelTool';
+import type { ModelTool } from '../runtime/ModelTool';
 import type { RunMounts } from '../RunMounts';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLifecycle } from '../SandboxLifecycle';

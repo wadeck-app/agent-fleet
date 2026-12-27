@@ -38,7 +38,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createIsolatedCliEnv } from '../../../flow-cli/src/test-utils/IsolatedCliEnv.ts';
 import { hostHomeDirectory } from '../../../shared-common/src/utils/HostHomeDirectory.ts';
 import { HostEnvironment } from '../../src/HostEnvironment.ts';
-import { NodeCommandRunner } from '../../src/NodeCommandRunner.ts';
+import { NodeCommandRunner } from '../../src/runtime/NodeCommandRunner.ts';
 import { PluginBundler } from '../../src/PluginBundler.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { requireDefaultSbxPath } from './DefaultSbxPath.mjs';

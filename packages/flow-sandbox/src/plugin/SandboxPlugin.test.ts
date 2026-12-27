@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { HostEnvironment } from '../HostEnvironment';
 import { ImageReference } from '../ImageReference';
-import { MODEL_TOOLS } from '../ModelTool';
+import { MODEL_TOOLS } from '../runtime/ModelTool';
 import { AWS_REGION_PATTERN, requireAwsRegion } from '../aws/AwsRegion';
 import { PROFILE_ALIAS_PATTERN } from '../aws/ProfileAlias';
 import { ProfileAliases } from '../aws/ProfileAliases';

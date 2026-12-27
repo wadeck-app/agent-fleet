@@ -1,4 +1,4 @@
-import { SandboxError } from './SandboxError';
+import { SandboxError } from '../SandboxError';
 
 /** The model CLIs a sandbox can run. */
 export const MODEL_TOOLS = ['claude', 'codex', 'opencode'] as const;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MODEL_TOOLS, requireModelTool } from './ModelTool';
-import { failure } from './testing/ExpectedFailures';
+import { failure } from '../testing/ExpectedFailures';
 
 describe('requireModelTool', () => {
 	it('lists the tools of the model CLIs and accepts each of them', () => {

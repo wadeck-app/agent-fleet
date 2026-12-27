@@ -46,7 +46,7 @@ const EXAMPLES = {
 		'ssoRenewCommand=/opt/auto-aws-sso --profile {profile} --if-expired (absolute executable, then arguments separated by spaces; no shell)',
 	sbxPath: 'sbxPath=C:\\Users\\me\\AppData\\Local\\DockerSandboxes\\bin\\sbx.exe',
 };
-/** The model CLIs a step can run (src/ModelTool.ts: a test keeps the two lists equal). */
+/** The model CLIs a step can run (src/runtime/ModelTool.ts: a test keeps the two lists equal). */
 const MODEL_TOOL_NAMES = ['claude', 'codex', 'opencode'];
 /** A profile alias (src/aws/ProfileAlias.ts PROFILE_ALIAS_PATTERN: a test keeps the two expressions equal). */
 const PROFILE_ALIAS_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;

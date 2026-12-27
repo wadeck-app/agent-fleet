@@ -2,7 +2,7 @@ import { BashShellStrategy, PwshShellStrategy } from 'flow-engine';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { FakeClock } from '../FakeClock';
-import { FakeSandboxRuntime } from '../FakeSandboxRuntime';
+import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { failure } from '../testing/ExpectedFailures';
 import { VmExecutableLookup } from './VmExecutableLookup';
 

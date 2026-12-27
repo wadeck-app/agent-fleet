@@ -5,7 +5,7 @@ import { CodexBedrockSettings } from '../aws/CodexBedrockSettings';
 import { CredentialGlueInstaller } from '../credentials/CredentialGlueInstaller';
 import { describeError } from '../ErrorText';
 import type { HostCredentialEndpoint } from '../credentials/HostCredentialEndpoint';
-import type { ModelTool } from '../ModelTool';
+import type { ModelTool } from '../runtime/ModelTool';
 import type { ProfileAliases } from '../aws/ProfileAliases';
 import type { RunMounts } from '../RunMounts';
 import { SandboxCredentialAccess } from '../credentials/SandboxCredentialAccess';

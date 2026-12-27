@@ -3,7 +3,7 @@ import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { AwsCredentialError, type CredentialSource } from '../aws/AwsCredentialExporter';
 import type { Clock } from '../Clock';
 import { describeError } from '../ErrorText';
-import type { ModelTool } from '../ModelTool';
+import type { ModelTool } from '../runtime/ModelTool';
 import type { ProfileAliases } from '../aws/ProfileAliases';
 import type { RenewingCredentialSource } from '../credentials/RenewingCredentialSource';
 import type { Scheduler } from '../Scheduler';

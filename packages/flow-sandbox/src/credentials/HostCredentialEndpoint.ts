@@ -8,7 +8,7 @@ import { CredentialPlaceholder } from './CredentialPlaceholder';
 import { PROFILE_ALIAS_PATTERN } from '../aws/ProfileAlias';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';
-import { SandboxRequestValidator } from '../SandboxRequestValidator';
+import { SandboxRequestValidator } from '../runtime/SandboxRequestValidator';
 
 export interface HostCredentialEndpointOptions {
 	/** Renewal of an expired SSO session, when wanted, is the source's job (RenewingCredentialSource): the endpoint only maps its failures. */

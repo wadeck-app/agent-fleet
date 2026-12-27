@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import { type ModelTool, requireModelTool } from './ModelTool';
+import { type ModelTool, requireModelTool } from './runtime/ModelTool';
 import type { PathTranslator } from './PathTranslator';
 
 export interface ToolStoreRedirectOptions {

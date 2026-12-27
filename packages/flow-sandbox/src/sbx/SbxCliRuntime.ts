@@ -7,7 +7,7 @@ import { describeSupportedSbxVersions, isSupportedSbxVersion, supportedSbxReleas
 import { PrivateEnvFile } from '../PrivateEnvFile';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';
-import { SandboxRequestValidator } from '../SandboxRequestValidator';
+import { SandboxRequestValidator } from '../runtime/SandboxRequestValidator';
 import type {
 	CopyInRequest,
 	CopyOutRequest,

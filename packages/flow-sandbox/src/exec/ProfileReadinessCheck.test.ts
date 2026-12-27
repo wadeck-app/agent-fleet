@@ -6,7 +6,7 @@ import {
 	type CredentialExportOptions,
 	type CredentialSource,
 } from '../aws/AwsCredentialExporter';
-import type { CommandRunResult } from '../CommandRunner';
+import type { CommandRunResult } from '../runtime/CommandRunner';
 import { FakeClock } from '../FakeClock';
 import { FakeScheduler } from '../FakeScheduler';
 import { ProfileAliases } from '../aws/ProfileAliases';
