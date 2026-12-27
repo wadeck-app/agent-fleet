@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MAX_TIMER_DELAY_MS, SystemScheduler } from './SystemScheduler';
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 
 describe('SystemScheduler', () => {
 	beforeEach(() => {

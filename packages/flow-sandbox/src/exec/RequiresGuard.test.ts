@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 import { RequiresGuard, SANDBOX_GUARANTEES } from './RequiresGuard';
 
 describe('SANDBOX_GUARANTEES', () => {

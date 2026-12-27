@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
-import { failure } from '../testing/ExpectedFailures';
+import { failure } from '../testing/checks/ExpectedFailures';
 import { VmExecutableLookup } from './VmExecutableLookup';
 
 let runtime: FakeSandboxRuntime;

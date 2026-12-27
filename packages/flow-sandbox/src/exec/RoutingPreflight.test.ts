@@ -4,7 +4,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { FlowSourceLookup } from './FlowSourceLookup';
 import { RoutingPreflight } from './RoutingPreflight';

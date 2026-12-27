@@ -4,7 +4,7 @@ import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { LeftoverSandboxes, formatAge } from './LeftoverSandboxes';
 import { SandboxError } from '../common/SandboxError';
-import { rejection } from '../testing/ExpectedFailures';
+import { rejection } from '../testing/checks/ExpectedFailures';
 import { RecordingPresence } from '../testing/doubles/RecordingPresence';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { HostEnvironment } from './HostEnvironment';
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 
 describe('HostEnvironment', () => {
 	it('puts the real directories back for the wrapper children only, removes the carriers, and changes nothing without them', async () => {

@@ -12,7 +12,7 @@ import { PathTranslator } from '../workspace/PathTranslator';
 import { type CredentialAccessRequest, SandboxCredentialAccess } from './SandboxCredentialAccess';
 import { SandboxError } from '../common/SandboxError';
 import { SandboxNetworkRules } from '../network/SandboxNetworkRules';
-import { rejection } from '../testing/ExpectedFailures';
+import { rejection } from '../testing/checks/ExpectedFailures';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 
 const DOCUMENT: AwsProcessCredentials = { Version: 1, AccessKeyId: 'ASIAEXAMPLE', SecretAccessKey: 'example-secret' };

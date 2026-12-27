@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { RunMetaDirectory } from './RunMetaDirectory';
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 
 describe('RunMetaDirectory', () => {
 	it('derives the run meta directory from outputsDir (each layout)', async () => {

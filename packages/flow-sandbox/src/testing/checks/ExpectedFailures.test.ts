@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { SandboxError } from '../common/SandboxError';
+import { SandboxError } from '#common/SandboxError';
 import { failure, rejection, rejectionOf } from './ExpectedFailures';
 
 // The helpers every other test leans on: one that passed on a missing or a foreign error would hide failures.

@@ -10,8 +10,8 @@ import { RunMounts } from '../workspace/RunMounts';
 import { SandboxCapacity } from './SandboxCapacity';
 import { SandboxError } from '../common/SandboxError';
 import { SandboxLifecycle, type SandboxLifecycleOptions } from './SandboxLifecycle';
-import { eachRow } from '../testing/EachRow';
-import { rejection } from '../testing/ExpectedFailures';
+import { eachRow } from '../testing/checks/EachRow';
+import { rejection } from '../testing/checks/ExpectedFailures';
 import { RecordingPresence } from '../testing/doubles/RecordingPresence';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 

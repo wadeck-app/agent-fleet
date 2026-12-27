@@ -10,7 +10,7 @@ import { FakeClock } from '../timing/FakeClock';
 import { type FakeExecHandler, FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { SandboxError } from '../common/SandboxError';
 import type { ExecRequest } from '../SandboxRuntime';
-import { BashRequirement } from '../testing/BashRequirement';
+import { BashRequirement } from '../testing/checks/BashRequirement';
 
 const roots: string[] = [];
 

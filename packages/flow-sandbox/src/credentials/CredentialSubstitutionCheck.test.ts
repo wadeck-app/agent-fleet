@@ -4,7 +4,7 @@ import { CredentialSubstitutionCheck, type CredentialSubstitutionCheckOptions } 
 import { FakeClock } from '../timing/FakeClock';
 import { type FakeExecHandler, FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import type { ExecRequest } from '../SandboxRuntime';
-import { rejection } from '../testing/ExpectedFailures';
+import { rejection } from '../testing/checks/ExpectedFailures';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 
 const PLACEHOLDER = 'kkphfixedplaceholder0123456789ab';

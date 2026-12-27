@@ -21,6 +21,6 @@ sbx location: `binaryPath` option, `SBX_MOCK_PATH`, `SBX_PATH`, `%LOCALAPPDATA%\
 
 `npm run test --workspace=flow-sandbox`. Tests run `SbxCliRuntime` against `src/testing/sbx-support/sbx-mock.mjs` through real child processes (state and call log in `SBX_MOCK_STATE_DIR`, failures via `SBX_MOCK_SCENARIO`). `FakeSandboxRuntime` and `SbxCliRuntime` share `testing/sbx-support/SandboxRuntimeContract.ts`.
 
-Needs `bash` on PATH (Git for Windows on Windows): `CredentialProcessScript.test.ts` and `CredentialGlueInstaller.test.ts` run the real bash scripts. Without it they fail in `beforeAll` (`testing/BashRequirement.ts`) with that message; they never skip. No test needs the real `sbx`, AWS, Docker or the network beyond loopback; `src/exec/McpInjectionInvariant.test.ts` stages the image's `mcp-server.cjs` itself, so no build step comes before the tests.
+Needs `bash` on PATH (Git for Windows on Windows): `CredentialProcessScript.test.ts` and `CredentialGlueInstaller.test.ts` run the real bash scripts. Without it they fail in `beforeAll` (`testing/checks/BashRequirement.ts`) with that message; they never skip. No test needs the real `sbx`, AWS, Docker or the network beyond loopback; `src/exec/McpInjectionInvariant.test.ts` stages the image's `mcp-server.cjs` itself, so no build step comes before the tests.
 
 Mock fidelity, live check, limits, milestones M2 to M7 (credentials, lifecycle, harness, exec variant, `sandbox.exec`, images): [docs/reference.md](docs/reference.md).

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CodexBedrockSettings } from './CodexBedrockSettings';
-import { failure } from '../testing/ExpectedFailures';
+import { failure } from '../testing/checks/ExpectedFailures';
 
 const request = { model: 'openai.gpt-5.6-terra', profileAlias: 'codex', region: 'us-east-1' };
 

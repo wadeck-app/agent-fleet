@@ -4,8 +4,8 @@ import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SbxBinaryLocator, type SbxBinaryLocatorOptions } from './SbxBinaryLocator';
-import { eachRow } from '../testing/EachRow';
-import { failure } from '../testing/ExpectedFailures';
+import { eachRow } from '../testing/checks/EachRow';
+import { failure } from '../testing/checks/ExpectedFailures';
 
 const NODE = 'node-for-tests';
 

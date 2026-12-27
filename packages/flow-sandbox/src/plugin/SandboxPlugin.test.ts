@@ -16,7 +16,7 @@ import { PROFILE_ALIAS_PATTERN } from '../aws/ProfileAlias';
 import { ProfileAliases } from '../aws/ProfileAliases';
 import { SANDBOX_WORKSPACE_KINDS } from '../workspace/SandboxableWorkspace';
 import { SANDBOX_GUARANTEES } from '../exec/RequiresGuard';
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 
 // The plugin is plain JavaScript that a user's daemon loads from a directory (see plugin/plugin.config.js): it is imported
 // by file URL here, exactly like the daemon's loader does, never through the TypeScript sources.

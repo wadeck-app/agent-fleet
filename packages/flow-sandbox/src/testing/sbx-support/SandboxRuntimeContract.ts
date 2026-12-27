@@ -5,7 +5,7 @@ import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { describe, expect, it } from 'vitest';
 
 import type { SandboxRuntime } from '#SandboxRuntime';
-import { rejection } from '../ExpectedFailures';
+import { rejection } from '../checks/ExpectedFailures';
 
 export interface RuntimeUnderTest {
 	runtime: SandboxRuntime;

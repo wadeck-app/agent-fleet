@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { HostPathFormatter } from './HostPathFormatter';
-import { failure } from '../testing/ExpectedFailures';
+import { failure } from '../testing/checks/ExpectedFailures';
 
 describe('HostPathFormatter on Windows', () => {
 	const formatter = new HostPathFormatter('win32');

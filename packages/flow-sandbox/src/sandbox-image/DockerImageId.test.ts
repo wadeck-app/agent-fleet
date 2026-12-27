@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DockerImageId } from './DockerImageId';
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 
 const HEX = 'a'.repeat(64);
 const ID = `sha256:${HEX}`;

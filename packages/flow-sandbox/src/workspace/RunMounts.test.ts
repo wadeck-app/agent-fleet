@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { RunMounts } from './RunMounts';
-import { failure } from '../testing/ExpectedFailures';
+import { failure } from '../testing/checks/ExpectedFailures';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 
 let root: string;

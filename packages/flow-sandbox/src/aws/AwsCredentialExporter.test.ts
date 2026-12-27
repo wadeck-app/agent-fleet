@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { AwsCredentialError, AwsCredentialExporter } from './AwsCredentialExporter';
 import { SandboxError } from '../common/SandboxError';
-import { rejectionOf } from '../testing/ExpectedFailures';
+import { rejectionOf } from '../testing/checks/ExpectedFailures';
 import { ScriptedCommandRunner } from '../testing/doubles/ScriptedCommandRunner';
 
 const DOCUMENT = {

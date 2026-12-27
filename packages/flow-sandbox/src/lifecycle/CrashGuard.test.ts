@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CleanupStack } from './CleanupStack';
 import { CrashGuard } from './CrashGuard';
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 
 async function crash(

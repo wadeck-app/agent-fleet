@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 import { DaemonFrameFit } from './DaemonFrameFit';
 import type { JsonObject } from './HarnessMessages';
 

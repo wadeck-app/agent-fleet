@@ -5,7 +5,7 @@ import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { LEFTOVER_EXIT_FAILED, LEFTOVER_EXIT_OK, LEFTOVER_EXIT_USAGE, LeftoverCommand } from './LeftoverCommand';
 import { LeftoverSandboxes } from './LeftoverSandboxes';
 import { SandboxError } from '../common/SandboxError';
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 import { RecordingPresence } from '../testing/doubles/RecordingPresence';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 

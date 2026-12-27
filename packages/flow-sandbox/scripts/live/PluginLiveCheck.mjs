@@ -42,7 +42,7 @@ import { NodeCommandRunner } from '../../src/runtime/NodeCommandRunner.ts';
 import { PluginBundler } from '../../src/sandbox-image/PluginBundler.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { requireDefaultSbxPath } from './DefaultSbxPath.mjs';
-import { DaemonIsolationGuard } from '../../src/testing/DaemonIsolationGuard.ts';
+import { DaemonIsolationGuard } from '../../src/testing/checks/DaemonIsolationGuard.ts';
 
 function refuse(message) {
 	console.error(`PluginLiveCheck refused to run: ${message}`);

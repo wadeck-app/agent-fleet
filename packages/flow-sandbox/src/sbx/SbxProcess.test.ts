@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import type { SbxBinary } from './SbxBinaryLocator';
 import { SbxProcess, type SbxProcessRequest } from './SbxProcess';
-import { rejection } from '../testing/ExpectedFailures';
+import { rejection } from '../testing/checks/ExpectedFailures';
 
 // SbxProcess knows nothing about sbx verbs, so it is exercised with small node scripts written per test.
 

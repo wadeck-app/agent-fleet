@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SandboxOptionsParser } from './SandboxOptionsParser';
-import { failure as sandboxFailure } from '../testing/ExpectedFailures';
+import { failure as sandboxFailure } from '../testing/checks/ExpectedFailures';
 
 const parser = new SandboxOptionsParser();
 

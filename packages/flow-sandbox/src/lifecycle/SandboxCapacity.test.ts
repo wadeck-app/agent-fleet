@@ -4,8 +4,8 @@ import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { SandboxCapacity } from './SandboxCapacity';
 import { SandboxError } from '../common/SandboxError';
-import { eachRow } from '../testing/EachRow';
-import { rejection } from '../testing/ExpectedFailures';
+import { eachRow } from '../testing/checks/EachRow';
+import { rejection } from '../testing/checks/ExpectedFailures';
 
 async function createRunning(runtime: FakeSandboxRuntime, name: string): Promise<void> {
 	await runtime.create({ name, agent: 'shell', mounts: [{ hostPath: '/w' }], cpus: 1, memory: '1g' });

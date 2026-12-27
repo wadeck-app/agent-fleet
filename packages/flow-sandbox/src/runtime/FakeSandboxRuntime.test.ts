@@ -4,7 +4,7 @@ import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from './FakeSandboxRuntime';
 import { SandboxError } from '../common/SandboxError';
 import type { CreateSandboxRequest } from '../SandboxRuntime';
-import { rejectionOf } from '../testing/ExpectedFailures';
+import { rejectionOf } from '../testing/checks/ExpectedFailures';
 import { describeSandboxRuntimeContract } from '../testing/sbx-support/SandboxRuntimeContract';
 
 describeSandboxRuntimeContract('FakeSandboxRuntime', () => ({

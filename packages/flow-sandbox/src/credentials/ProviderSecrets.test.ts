@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { ProviderSecrets } from './ProviderSecrets';
-import { rejection } from '../testing/ExpectedFailures';
+import { rejection } from '../testing/checks/ExpectedFailures';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 
 async function setup(environment: Record<string, string | undefined>): Promise<{

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { SandboxError } from '../common/SandboxError';
 import type { CreateSandboxRequest } from '../SandboxRuntime';
 import type { SbxCliRuntime, SbxCliRuntimeOptions } from './SbxCliRuntime';
-import { rejection } from '../testing/ExpectedFailures';
+import { rejection } from '../testing/checks/ExpectedFailures';
 import { MOCK_SBX_PATH, MockSbxHarness } from '../testing/sbx-support/MockSbxHarness';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 

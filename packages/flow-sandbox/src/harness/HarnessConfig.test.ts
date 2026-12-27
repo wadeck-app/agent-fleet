@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 import { HarnessConfigParser } from './HarnessConfig';
 
 const ENV: NodeJS.ProcessEnv = {

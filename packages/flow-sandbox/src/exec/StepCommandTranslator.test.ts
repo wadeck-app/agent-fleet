@@ -7,7 +7,7 @@ import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../common/SandboxError';
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 import { PureMounts } from '../testing/doubles/PureMounts';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { StepCommandTranslator } from './StepCommandTranslator';

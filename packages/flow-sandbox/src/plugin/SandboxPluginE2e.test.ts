@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { PluginBundler } from '../sandbox-image/PluginBundler';
-import { DaemonIsolationGuard } from '../testing/DaemonIsolationGuard';
+import { DaemonIsolationGuard } from '../testing/checks/DaemonIsolationGuard';
 import { MOCK_SBX_PATH, type MockSbxCall } from '../testing/sbx-support/MockSbxHarness';
 
 /**

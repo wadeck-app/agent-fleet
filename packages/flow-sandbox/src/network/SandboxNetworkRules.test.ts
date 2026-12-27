@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { SandboxNetworkRules, type SandboxNetworkRulesRequest } from './SandboxNetworkRules';
-import { failure } from '../testing/ExpectedFailures';
+import { failure } from '../testing/checks/ExpectedFailures';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 
 const base: SandboxNetworkRulesRequest = {

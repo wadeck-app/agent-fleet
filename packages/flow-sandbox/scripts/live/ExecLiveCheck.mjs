@@ -52,7 +52,7 @@ import { hostHomeDirectory } from '../../../shared-common/src/utils/HostHomeDire
 import { McpServer } from '../../../flow-cli/src/worker/McpServer.ts';
 import { AwsCredentialExporter } from '../../src/aws/AwsCredentialExporter.ts';
 import { HostEnvironment } from '../../src/workspace/HostEnvironment.ts';
-import { DaemonIsolationGuard } from '../../src/testing/DaemonIsolationGuard.ts';
+import { DaemonIsolationGuard } from '../../src/testing/checks/DaemonIsolationGuard.ts';
 import { LeftoverSandboxes } from '../../src/leftover/LeftoverSandboxes.ts';
 import { NodeCommandRunner } from '../../src/runtime/NodeCommandRunner.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';

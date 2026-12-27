@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { type AclCommandRunner, PrivateAcl } from './PrivateAcl';
 import { PrivateEnvFile } from './PrivateEnvFile';
 import { PrivateSecretFile } from './PrivateSecretFile';
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 
 const SID = 'S-1-5-21-111-222-333-1001';
 

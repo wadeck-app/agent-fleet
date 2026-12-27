@@ -11,7 +11,7 @@ import {
 } from '../aws/AwsCredentialExporter';
 import { HostCredentialEndpoint, type HostCredentialEndpointOptions } from './HostCredentialEndpoint';
 import { RenewingCredentialSource } from './RenewingCredentialSource';
-import { failure, rejection } from '../testing/ExpectedFailures';
+import { failure, rejection } from '../testing/checks/ExpectedFailures';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { ScriptedCommandRunner } from '../testing/doubles/ScriptedCommandRunner';
 

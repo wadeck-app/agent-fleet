@@ -18,7 +18,7 @@ import { HostEnvironment } from '../../src/workspace/HostEnvironment.ts';
 import { NodeCommandRunner } from '../../src/runtime/NodeCommandRunner.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { defaultSbxPath } from '../live/DefaultSbxPath.mjs';
-import { DaemonIsolationGuard } from '../../src/testing/DaemonIsolationGuard.ts';
+import { DaemonIsolationGuard } from '../../src/testing/checks/DaemonIsolationGuard.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const repositoryRoot = path.resolve(here, '..', '..', '..', '..');

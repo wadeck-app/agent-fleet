@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ProfileAliases } from './ProfileAliases';
-import { eachRow } from '../testing/EachRow';
+import { eachRow } from '../testing/checks/EachRow';
 
 function failure(action: () => unknown): Error {
 	try {
