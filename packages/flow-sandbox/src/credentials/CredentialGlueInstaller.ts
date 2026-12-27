@@ -1,7 +1,7 @@
-import { AwsConfigFile } from './aws/AwsConfigFile';
+import { AwsConfigFile } from '../aws/AwsConfigFile';
 import { CredentialProcessScript } from './CredentialProcessScript';
-import { SandboxError } from './SandboxError';
-import type { SandboxRuntime } from './SandboxRuntime';
+import { SandboxError } from '../SandboxError';
+import type { SandboxRuntime } from '../SandboxRuntime';
 
 export interface CredentialGlueRequest {
 	sandbox: string;

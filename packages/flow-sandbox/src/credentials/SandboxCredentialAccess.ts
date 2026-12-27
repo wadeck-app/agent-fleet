@@ -5,12 +5,12 @@ import { CredentialPlaceholder } from './CredentialPlaceholder';
 import { CREDENTIAL_TOKEN_VARIABLE } from './CredentialProcessScript';
 import { CredentialSubstitutionCheck, type CredentialSubstitutionCheckOptions } from './CredentialSubstitutionCheck';
 import type { HostCredentialEndpoint } from './HostCredentialEndpoint';
-import type { PathTranslator } from './PathTranslator';
-import { PrivateSecretFile } from './PrivateSecretFile';
-import { SandboxError } from './SandboxError';
-import type { SandboxLog } from './SandboxLog';
-import type { SandboxNetworkRules, SandboxNetworkRulesRequest } from './SandboxNetworkRules';
-import type { SandboxRuntime } from './SandboxRuntime';
+import type { PathTranslator } from '../PathTranslator';
+import { PrivateSecretFile } from '../PrivateSecretFile';
+import { SandboxError } from '../SandboxError';
+import type { SandboxLog } from '../SandboxLog';
+import type { SandboxNetworkRules, SandboxNetworkRulesRequest } from '../SandboxNetworkRules';
+import type { SandboxRuntime } from '../SandboxRuntime';
 
 export interface SandboxCredentialAccessOptions {
 	runtime: SandboxRuntime;

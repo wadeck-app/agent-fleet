@@ -4,10 +4,10 @@ import * as path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { CREDENTIAL_TOKEN_VARIABLE, CredentialProcessScript } from './CredentialProcessScript';
-import { NodeCommandRunner } from './NodeCommandRunner';
-import { PROFILE_ALIAS_PATTERN } from './aws/ProfileAlias';
-import { BashRequirement } from './testing/BashRequirement';
-import { failure } from './testing/ExpectedFailures';
+import { NodeCommandRunner } from '../NodeCommandRunner';
+import { PROFILE_ALIAS_PATTERN } from '../aws/ProfileAlias';
+import { BashRequirement } from '../testing/BashRequirement';
+import { failure } from '../testing/ExpectedFailures';
 
 const roots: string[] = [];
 

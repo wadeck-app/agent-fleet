@@ -5,7 +5,7 @@ import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import type { CommandRunRequest, CommandRunResult, CommandRunner } from './CommandRunner';
 import { SandboxError } from './SandboxError';
-import { WorkerCredentialFilter } from './WorkerCredentialFilter';
+import { WorkerCredentialFilter } from './credentials/WorkerCredentialFilter';
 
 /** Output kept per stream; a command that prints more is killed (a credential document is a few hundred bytes). */
 const MAX_OUTPUT_CHARACTERS = 1024 * 1024;

@@ -8,12 +8,12 @@ import {
 	AwsCredentialExporter,
 	type AwsProcessCredentials,
 	type CredentialSource,
-} from './aws/AwsCredentialExporter';
+} from '../aws/AwsCredentialExporter';
 import { HostCredentialEndpoint, type HostCredentialEndpointOptions } from './HostCredentialEndpoint';
 import { RenewingCredentialSource } from './RenewingCredentialSource';
-import { failure, rejection } from './testing/ExpectedFailures';
-import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
-import { ScriptedCommandRunner } from './testing/ScriptedCommandRunner';
+import { failure, rejection } from '../testing/ExpectedFailures';
+import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { ScriptedCommandRunner } from '../testing/ScriptedCommandRunner';
 
 const DOCUMENT: AwsProcessCredentials = {
 	Version: 1,

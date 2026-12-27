@@ -6,7 +6,7 @@ import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 import { AwsCredentialExporter } from '../aws/AwsCredentialExporter';
 import { CleanupStack } from '../CleanupStack';
 import { CrashGuard } from '../CrashGuard';
-import { HostCredentialEndpoint } from '../HostCredentialEndpoint';
+import { HostCredentialEndpoint } from '../credentials/HostCredentialEndpoint';
 import { hostFactsFor } from '../HostFacts';
 import { LeftoverSandboxes } from '../LeftoverSandboxes';
 import { NodeCommandRunner } from '../NodeCommandRunner';

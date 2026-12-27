@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { CredentialPlaceholder } from './CredentialPlaceholder';
-import { CREDENTIAL_TOKEN_VARIABLE } from './CredentialProcessScript';
+import { CredentialPlaceholder } from './credentials/CredentialPlaceholder';
+import { CREDENTIAL_TOKEN_VARIABLE } from './credentials/CredentialProcessScript';
 import type { EchoOracle } from './EchoOracle';
 import { describeSupportedSbxVersions, isSbxVersionAtLeast, isSupportedSbxVersion } from './PinnedSbxVersion';
 import { SandboxError } from './SandboxError';

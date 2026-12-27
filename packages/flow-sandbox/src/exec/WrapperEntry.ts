@@ -7,7 +7,7 @@ import { SbxBinaryLocator } from '../SbxBinaryLocator';
 import { SbxCliRuntime } from '../SbxCliRuntime';
 import { SbxPrerequisiteCheck } from '../SbxPrerequisiteCheck';
 import { SbxProcess } from '../SbxProcess';
-import { WorkerCredentialFilter } from '../WorkerCredentialFilter';
+import { WorkerCredentialFilter } from '../credentials/WorkerCredentialFilter';
 import { WrapperLog } from '../WrapperLog';
 import { HarnessConfigParser } from '../harness/HarnessConfig';
 import { runExecWrapper } from './ExecMain';

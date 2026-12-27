@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { CredentialSubstitutionCheck, type CredentialSubstitutionCheckOptions } from './CredentialSubstitutionCheck';
-import { FakeClock } from './FakeClock';
-import { type FakeExecHandler, FakeSandboxRuntime } from './FakeSandboxRuntime';
-import type { ExecRequest } from './SandboxRuntime';
-import { rejection } from './testing/ExpectedFailures';
-import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
+import { FakeClock } from '../FakeClock';
+import { type FakeExecHandler, FakeSandboxRuntime } from '../FakeSandboxRuntime';
+import type { ExecRequest } from '../SandboxRuntime';
+import { rejection } from '../testing/ExpectedFailures';
+import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 
 const PLACEHOLDER = 'kkphfixedplaceholder0123456789ab';
 

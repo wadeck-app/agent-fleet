@@ -3,17 +3,17 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { type AwsProcessCredentials, type CredentialSource } from './aws/AwsCredentialExporter';
+import { type AwsProcessCredentials, type CredentialSource } from '../aws/AwsCredentialExporter';
 import { CredentialGlueInstaller } from './CredentialGlueInstaller';
-import { FakeClock } from './FakeClock';
-import { FakeSandboxRuntime } from './FakeSandboxRuntime';
+import { FakeClock } from '../FakeClock';
+import { FakeSandboxRuntime } from '../FakeSandboxRuntime';
 import { HostCredentialEndpoint } from './HostCredentialEndpoint';
-import { PathTranslator } from './PathTranslator';
+import { PathTranslator } from '../PathTranslator';
 import { type CredentialAccessRequest, SandboxCredentialAccess } from './SandboxCredentialAccess';
-import { SandboxError } from './SandboxError';
-import { SandboxNetworkRules } from './SandboxNetworkRules';
-import { rejection } from './testing/ExpectedFailures';
-import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
+import { SandboxError } from '../SandboxError';
+import { SandboxNetworkRules } from '../SandboxNetworkRules';
+import { rejection } from '../testing/ExpectedFailures';
+import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 
 const DOCUMENT: AwsProcessCredentials = { Version: 1, AccessKeyId: 'ASIAEXAMPLE', SecretAccessKey: 'example-secret' };
 

@@ -32,7 +32,7 @@ import type {
 import { SbxOutputParser } from './SbxOutputParser';
 import { SbxProcess, type SbxProcessResult } from './SbxProcess';
 import { SbxStartNoticeFilter } from './SbxStartNoticeFilter';
-import { WorkerCredentialFilter } from './WorkerCredentialFilter';
+import { WorkerCredentialFilter } from './credentials/WorkerCredentialFilter';
 
 export interface SbxCliRuntimeOptions {
 	/** Executable path. Default: SBX_MOCK_PATH, SBX_PATH, the Windows install directory, then PATH. */

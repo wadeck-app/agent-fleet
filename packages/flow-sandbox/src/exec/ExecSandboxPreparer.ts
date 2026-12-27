@@ -2,13 +2,13 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import { CodexBedrockSettings } from '../aws/CodexBedrockSettings';
-import { CredentialGlueInstaller } from '../CredentialGlueInstaller';
+import { CredentialGlueInstaller } from '../credentials/CredentialGlueInstaller';
 import { describeError } from '../ErrorText';
-import type { HostCredentialEndpoint } from '../HostCredentialEndpoint';
+import type { HostCredentialEndpoint } from '../credentials/HostCredentialEndpoint';
 import type { ModelTool } from '../ModelTool';
 import type { ProfileAliases } from '../aws/ProfileAliases';
 import type { RunMounts } from '../RunMounts';
-import { SandboxCredentialAccess } from '../SandboxCredentialAccess';
+import { SandboxCredentialAccess } from '../credentials/SandboxCredentialAccess';
 import type { SandboxLog } from '../SandboxLog';
 import { SandboxNetworkRules } from '../SandboxNetworkRules';
 import type { SandboxRuntime } from '../SandboxRuntime';

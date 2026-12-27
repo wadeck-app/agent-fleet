@@ -1,6 +1,6 @@
-import { SandboxError } from './SandboxError';
-import type { SandboxLog } from './SandboxLog';
-import type { SandboxRuntime, SbxSecretService } from './SandboxRuntime';
+import { SandboxError } from '../SandboxError';
+import type { SandboxLog } from '../SandboxLog';
+import type { SandboxRuntime, SbxSecretService } from '../SandboxRuntime';
 
 export interface ProviderSecretRequest {
 	sandbox: string;

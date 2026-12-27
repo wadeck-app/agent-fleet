@@ -3,12 +3,12 @@ import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { AwsCredentialError, type AwsCredentialErrorCode, type CredentialSource } from './aws/AwsCredentialExporter';
+import { AwsCredentialError, type AwsCredentialErrorCode, type CredentialSource } from '../aws/AwsCredentialExporter';
 import { CredentialPlaceholder } from './CredentialPlaceholder';
-import { PROFILE_ALIAS_PATTERN } from './aws/ProfileAlias';
-import { SandboxError } from './SandboxError';
-import type { SandboxLog } from './SandboxLog';
-import { SandboxRequestValidator } from './SandboxRequestValidator';
+import { PROFILE_ALIAS_PATTERN } from '../aws/ProfileAlias';
+import { SandboxError } from '../SandboxError';
+import type { SandboxLog } from '../SandboxLog';
+import { SandboxRequestValidator } from '../SandboxRequestValidator';
 
 export interface HostCredentialEndpointOptions {
 	/** Renewal of an expired SSO session, when wanted, is the source's job (RenewingCredentialSource): the endpoint only maps its failures. */

@@ -1,9 +1,9 @@
-import type { Clock } from './Clock';
+import type { Clock } from '../Clock';
 import { CREDENTIAL_TOKEN_VARIABLE } from './CredentialProcessScript';
-import { SandboxError } from './SandboxError';
-import type { SandboxLog } from './SandboxLog';
-import type { SandboxRuntime } from './SandboxRuntime';
-import { SystemClock } from './SystemClock';
+import { SandboxError } from '../SandboxError';
+import type { SandboxLog } from '../SandboxLog';
+import type { SandboxRuntime } from '../SandboxRuntime';
+import { SystemClock } from '../SystemClock';
 
 export interface CredentialSubstitutionRequest {
 	sandbox: string;

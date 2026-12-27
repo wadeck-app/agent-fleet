@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { FakeClock } from './FakeClock';
-import { FakeSandboxRuntime } from './FakeSandboxRuntime';
+import { FakeClock } from '../FakeClock';
+import { FakeSandboxRuntime } from '../FakeSandboxRuntime';
 import { ProviderSecrets } from './ProviderSecrets';
-import { rejection } from './testing/ExpectedFailures';
-import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
+import { rejection } from '../testing/ExpectedFailures';
+import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 
 async function setup(environment: Record<string, string | undefined>): Promise<{
 	runtime: FakeSandboxRuntime;

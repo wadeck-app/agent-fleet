@@ -6,11 +6,11 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { CredentialGlueInstaller } from './CredentialGlueInstaller';
 import { CredentialProcessScript } from './CredentialProcessScript';
-import { FakeClock } from './FakeClock';
-import { type FakeExecHandler, FakeSandboxRuntime } from './FakeSandboxRuntime';
-import { SandboxError } from './SandboxError';
-import type { ExecRequest } from './SandboxRuntime';
-import { BashRequirement } from './testing/BashRequirement';
+import { FakeClock } from '../FakeClock';
+import { type FakeExecHandler, FakeSandboxRuntime } from '../FakeSandboxRuntime';
+import { SandboxError } from '../SandboxError';
+import type { ExecRequest } from '../SandboxRuntime';
+import { BashRequirement } from '../testing/BashRequirement';
 
 const roots: string[] = [];
 
