@@ -13,7 +13,7 @@ import { SandboxCapacity } from '#lifecycle/SandboxCapacity';
 import { SandboxError } from '#common/SandboxError';
 import { SandboxLifecycle } from '#lifecycle/SandboxLifecycle';
 import { type DirectoryResolver, realDirectoryResolver } from '#workspace/SandboxableWorkspace';
-import type { JsonObject } from '#harness/HarnessMessages';
+import type { JsonObject } from '#harness/protocol/HarnessMessages';
 import type { DaemonControl, DaemonHandlers } from '#harness/HarnessWrapper';
 import { RelayRegistration } from '#harness/RelayRegistration';
 import { ObservedList } from '#testing/doubles/ObservedList';

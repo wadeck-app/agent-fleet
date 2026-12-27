@@ -7,7 +7,7 @@ import {
 import { serializeWorkerFrame } from 'flow-cli/src/worker/WorkerFrame';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import type { JsonObject } from './HarnessMessages';
+import type { JsonObject } from './protocol/HarnessMessages';
 
 /**
  * Makes a message fit the daemon's frame limit the way flow's own worker does (flow-cli `Worker.ts`), by calling the

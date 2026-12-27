@@ -17,7 +17,7 @@ import { RecordingPresence } from '../testing/doubles/RecordingPresence';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { BRIDGE_TOKEN_HEADER, BridgeTokenGuard } from './BridgeTokenGuard';
 import { HarnessBridge } from './HarnessBridge';
-import type { JsonObject } from './HarnessMessages';
+import type { JsonObject } from './protocol/HarnessMessages';
 import { type DaemonControl, type DaemonHandlers, HarnessWrapper } from './HarnessWrapper';
 import type { InnerWorkerHandle, InnerWorkerLaunch, InnerWorkerLauncher } from './InnerWorkerLauncher';
 import { RelayRegistration } from './RelayRegistration';

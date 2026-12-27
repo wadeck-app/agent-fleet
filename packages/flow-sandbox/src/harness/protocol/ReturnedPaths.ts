@@ -1,5 +1,5 @@
-import type { RunMounts } from '../workspace/RunMounts';
-import { SandboxError } from '../common/SandboxError';
+import type { RunMounts } from '#workspace/RunMounts';
+import { SandboxError } from '#common/SandboxError';
 import type { JsonObject } from './HarnessMessages';
 
 export interface ReturnedPathsResult {

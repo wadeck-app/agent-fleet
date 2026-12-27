@@ -2,8 +2,8 @@ import { type ModelTool, requireModelTool } from '#runtime/ModelTool';
 import type { RunMounts } from '#workspace/RunMounts';
 import { SandboxError } from '#common/SandboxError';
 import type { SandboxLog } from '#common/SandboxLog';
-import { AssignmentFields } from '#harness/AssignmentFields';
-import { type JsonObject, isJsonObject } from '#harness/HarnessMessages';
+import { AssignmentFields } from '#harness/protocol/AssignmentFields';
+import { type JsonObject, isJsonObject } from '#harness/protocol/HarnessMessages';
 import type { ExecStepType } from './ExecSandboxPreparer';
 import { UNC, WINDOWS_ABSOLUTE, flavorOf } from '../translation/HostPaths';
 

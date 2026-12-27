@@ -6,7 +6,7 @@ import { type RawData, WebSocket, WebSocketServer } from 'ws';
 import { SandboxError } from '../common/SandboxError';
 import type { SandboxLog } from '../common/SandboxLog';
 import { BRIDGE_TOKEN_HEADER, type BridgeTokenGuard } from './BridgeTokenGuard';
-import { type JsonObject, MAX_FRAME_BYTES } from './HarnessMessages';
+import { type JsonObject, MAX_FRAME_BYTES } from './protocol/HarnessMessages';
 
 export interface HarnessBridgeOptions {
 	tokens: BridgeTokenGuard;

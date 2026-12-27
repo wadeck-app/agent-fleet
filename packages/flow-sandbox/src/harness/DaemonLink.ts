@@ -3,7 +3,7 @@ import { WebSocket } from 'ws';
 
 import { SandboxError } from '../common/SandboxError';
 import type { SandboxLog } from '../common/SandboxLog';
-import { type JsonObject, MAX_FRAME_BYTES, isJsonObject } from './HarnessMessages';
+import { type JsonObject, MAX_FRAME_BYTES, isJsonObject } from './protocol/HarnessMessages';
 
 export interface DaemonLinkOptions {
 	/** `FLOW_DAEMON_WS_URL`, given by the built-in:command source. */

@@ -2,7 +2,7 @@ import { describeError } from '#common/ErrorText';
 import { type ModelTool, requireModelTool } from '#runtime/ModelTool';
 import { SandboxError } from '#common/SandboxError';
 import type { SandboxLog } from '#common/SandboxLog';
-import type { JsonObject } from '#harness/HarnessMessages';
+import type { JsonObject } from '#harness/protocol/HarnessMessages';
 import { ProfileReadinessCheck } from './ProfileReadinessCheck';
 
 /**

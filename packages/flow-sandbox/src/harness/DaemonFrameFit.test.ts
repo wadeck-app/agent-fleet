@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { eachRow } from '../testing/checks/EachRow';
 import { DaemonFrameFit } from './DaemonFrameFit';
-import type { JsonObject } from './HarnessMessages';
+import type { JsonObject } from './protocol/HarnessMessages';
 
 const LIMIT = 1024 * 1024;
 const HEADER = { assignmentId: 'as1', executionId: 'run1', stepId: 's1' };

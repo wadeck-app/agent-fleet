@@ -1,6 +1,6 @@
 import { WORKER_FEATURE_RUN_HOLD } from 'flow-cli/src/ipc/Protocol';
 
-import type { JsonObject } from '#harness/HarnessMessages';
+import type { JsonObject } from '#harness/protocol/HarnessMessages';
 
 // The `run-hold` protocol of the flow daemon (messages `worker_hold_enabled` and `worker_hold`) is defined in flow-cli
 // `Protocol.ts`.

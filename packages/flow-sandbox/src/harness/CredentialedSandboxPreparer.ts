@@ -12,7 +12,7 @@ import { SandboxNetworkRules } from '../network/SandboxNetworkRules';
 import type { SandboxRuntime } from '../SandboxRuntime';
 import { ToolStoreRedirect } from '../workspace/ToolStoreRedirect';
 import type { BridgeTokenGuard } from './BridgeTokenGuard';
-import type { SandboxStepType } from './HarnessMessages';
+import type { SandboxStepType } from './protocol/HarnessMessages';
 import type { PreparedSandbox, SandboxPreparer } from './SandboxPreparer';
 import { VmProxyEnvironment } from './VmProxyEnvironment';
 

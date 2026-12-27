@@ -6,14 +6,14 @@ import { SandboxError } from '../common/SandboxError';
 import type { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
 import type { SandboxLog } from '../common/SandboxLog';
 import { SandboxableWorkspace } from '../workspace/SandboxableWorkspace';
-import { AssignmentRewriter } from './AssignmentRewriter';
+import { AssignmentRewriter } from './protocol/AssignmentRewriter';
 import { type AssignmentWait, newAssignmentWait, withTimeout } from './AssignmentWait';
 import { DaemonReporter } from './DaemonReporter';
-import { type JsonObject, isJsonObject, isNonEmptyString } from './HarnessMessages';
+import { type JsonObject, isJsonObject, isNonEmptyString } from './protocol/HarnessMessages';
 import type { InnerWorkerHandle, InnerWorkerLauncher } from './InnerWorkerLauncher';
-import { InsideMessageGuard } from './InsideMessageGuard';
+import { InsideMessageGuard } from './protocol/InsideMessageGuard';
 import type { RelayRegistration } from './RelayRegistration';
-import { ReturnedPaths } from './ReturnedPaths';
+import { ReturnedPaths } from './protocol/ReturnedPaths';
 import type { PreparedSandbox, SandboxPreparer } from './SandboxPreparer';
 
 /** The bridge as the wrapper uses it (HarnessBridge, or a fake). */

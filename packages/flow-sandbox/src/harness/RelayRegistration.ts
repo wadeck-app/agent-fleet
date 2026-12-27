@@ -1,5 +1,5 @@
 import { SandboxError } from '../common/SandboxError';
-import { type JsonObject, WORKER_FEATURES } from './HarnessMessages';
+import { type JsonObject, WORKER_FEATURES } from './protocol/HarnessMessages';
 
 export interface RelayRegistrationOptions {
 	/** Registry ids of the projects the harness serves; the daemon routes steps by them. */

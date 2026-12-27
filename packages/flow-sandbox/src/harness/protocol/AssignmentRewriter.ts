@@ -1,7 +1,7 @@
-import type { RunMounts } from '../workspace/RunMounts';
-import { SandboxError } from '../common/SandboxError';
-import type { SandboxLog } from '../common/SandboxLog';
-import { UNC, WINDOWS_ABSOLUTE, flavorOf } from '../exec/translation/HostPaths';
+import type { RunMounts } from '#workspace/RunMounts';
+import { SandboxError } from '#common/SandboxError';
+import type { SandboxLog } from '#common/SandboxLog';
+import { UNC, WINDOWS_ABSOLUTE, flavorOf } from '#exec/translation/HostPaths';
 import { AssignmentFields } from './AssignmentFields';
 import { type ActiveAssignment, type JsonObject, type SandboxStepType } from './HarnessMessages';
 

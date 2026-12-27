@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SandboxError } from '#common/SandboxError';
-import type { JsonObject } from '#harness/HarnessMessages';
+import type { JsonObject } from '#harness/protocol/HarnessMessages';
 import { RecordingSandboxLog } from '#testing/doubles/RecordingSandboxLog';
 import type { ReadinessAnswer } from './ProfileReadinessCheck';
 import { ReadinessResponder } from './ReadinessResponder';

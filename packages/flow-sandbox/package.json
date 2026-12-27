@@ -8,6 +8,7 @@
 		"#aws/*": "./src/aws/*.ts",
 		"#common/*": "./src/common/*.ts",
 		"#credentials/*": "./src/credentials/*.ts",
+		"#exec/*": "./src/exec/*.ts",
 		"#harness/*": "./src/harness/*.ts",
 		"#leftover/*": "./src/leftover/*.ts",
 		"#lifecycle/*": "./src/lifecycle/*.ts",
