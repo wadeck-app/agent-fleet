@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CommandRunRequest, CommandRunner } from '../runtime/CommandRunner';
+import type { CommandRunRequest, CommandRunner } from '#runtime/CommandRunner';
 import { EnvironmentCommandRunner } from './EnvironmentCommandRunner';
 
 function recorder(): { runner: CommandRunner; requests: CommandRunRequest[] } {

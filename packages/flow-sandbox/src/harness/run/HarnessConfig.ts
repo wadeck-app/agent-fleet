@@ -1,15 +1,15 @@
 import { parseArgs } from 'node:util';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { requireAwsRegion } from '../aws/AwsRegion';
-import { HostEnvironment } from '../workspace/HostEnvironment';
-import { ImageReference } from '../sandbox-image/ImageReference';
-import { NetworkResourceRule } from '../network/NetworkResourceRule';
-import { PresenceDirectory } from '../leftover/PresenceDirectory';
-import { ProfileAliases } from '../aws/ProfileAliases';
-import { RunSandboxName } from '../lifecycle/RunSandboxName';
-import { SandboxError } from '../common/SandboxError';
-import { MAX_IDLE_STOP_MINUTES, SANDBOX_OPTION_DEFAULTS } from '../runtime/SandboxOptionsParser';
+import { requireAwsRegion } from '#aws/AwsRegion';
+import { HostEnvironment } from '#workspace/HostEnvironment';
+import { ImageReference } from '#sandbox-image/ImageReference';
+import { NetworkResourceRule } from '#network/NetworkResourceRule';
+import { PresenceDirectory } from '#leftover/PresenceDirectory';
+import { ProfileAliases } from '#aws/ProfileAliases';
+import { RunSandboxName } from '#lifecycle/RunSandboxName';
+import { SandboxError } from '#common/SandboxError';
+import { MAX_IDLE_STOP_MINUTES, SANDBOX_OPTION_DEFAULTS } from '#runtime/SandboxOptionsParser';
 
 export interface HarnessConfig {
 	/** `FLOW_DAEMON_WS_URL`, `FLOW_WORKER_SOURCE_ID`, `FLOW_WORKER_TOKEN`: set by the built-in:command source. */

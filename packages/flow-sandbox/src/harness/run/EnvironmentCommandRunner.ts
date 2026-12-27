@@ -1,4 +1,4 @@
-import type { CommandRunRequest, CommandRunResult, CommandRunner } from '../runtime/CommandRunner';
+import type { CommandRunRequest, CommandRunResult, CommandRunner } from '#runtime/CommandRunner';
 
 /**
  * Gives every command run through it a fixed environment (instead of the one of this process). The harness is

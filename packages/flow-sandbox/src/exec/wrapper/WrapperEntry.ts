@@ -9,7 +9,7 @@ import { SbxPrerequisiteCheck } from '#sbx/SbxPrerequisiteCheck';
 import { SbxProcess } from '#sbx/SbxProcess';
 import { WorkerCredentialFilter } from '#credentials/WorkerCredentialFilter';
 import { WrapperLog } from '#common/WrapperLog';
-import { HarnessConfigParser } from '#harness/HarnessConfig';
+import { HarnessConfigParser } from '#harness/run/HarnessConfig';
 import { runExecWrapper } from './ExecMain';
 import { WrapperPreflight } from './WrapperPreflight';
 

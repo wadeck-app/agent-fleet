@@ -23,7 +23,7 @@
  * No run-end events exist yet (plan C2): sandboxes are left STOPPED, never removed. Clean up with
  *   node --import tsx packages/flow-sandbox/scripts/LeftoverCli.mjs list | remove <name>
  */
-import { runHarness } from '../src/harness/HarnessMain.ts';
+import { runHarness } from '../src/harness/run/HarnessMain.ts';
 
 try {
 	await runHarness(process.argv.slice(2), process.env);

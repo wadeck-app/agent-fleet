@@ -14,6 +14,7 @@
 		"#lifecycle/*": "./src/lifecycle/*.ts",
 		"#network/*": "./src/network/*.ts",
 		"#runtime/*": "./src/runtime/*.ts",
+		"#sandbox-image/*": "./src/sandbox-image/*.ts",
 		"#SandboxRuntime": "./src/SandboxRuntime.ts",
 		"#sbx/*": "./src/sbx/*.ts",
 		"#secret-files/*": "./src/secret-files/*.ts",

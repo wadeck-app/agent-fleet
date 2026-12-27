@@ -11,7 +11,7 @@ import { type DirectoryResolver, SandboxableWorkspace, realDirectoryResolver } f
 import { DaemonFrameFit } from '#harness/daemon/DaemonFrameFit';
 import { DaemonReporter } from '#harness/daemon/DaemonReporter';
 import { type JsonObject, isJsonObject, isNonEmptyString } from '#harness/protocol/HarnessMessages';
-import type { DaemonControl, DaemonHandlers } from '#harness/HarnessWrapper';
+import type { DaemonControl, DaemonHandlers } from '#harness/run/HarnessWrapper';
 import { InsideMessageGuard } from '#harness/protocol/InsideMessageGuard';
 import type { RelayRegistration } from '#harness/daemon/RelayRegistration';
 import { ReturnedPaths } from '#harness/protocol/ReturnedPaths';
