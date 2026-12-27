@@ -6,7 +6,7 @@ const MAX_LABELS_LISTED = 5;
 
 /** A name the flow declared, quoted (so a quote or a newline in it cannot break the sentence) and capped. */
 function quoted(name: string): string {
-	const capped = name.length > MAX_NAME_LENGTH ? `${name.slice(0, MAX_NAME_LENGTH - 1)}…` : name;
+	const capped = name.length > MAX_NAME_LENGTH ? `${name.slice(0, MAX_NAME_LENGTH - 1)}...` : name;
 	return JSON.stringify(capped);
 }
 

@@ -122,7 +122,7 @@ function getAuditEntryData(
 									const toStr = serialize(toValue);
 									const isMultiLine = fromStr.includes('\n') || toStr.includes('\n');
 									const truncate = (s: string, max: number) =>
-										s.length > max ? s.slice(0, max) + '…' : s;
+										s.length > max ? s.slice(0, max) + '...' : s;
 									return (
 										<tr key={field}>
 											<td

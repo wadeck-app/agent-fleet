@@ -102,6 +102,6 @@ describe('ExecutionWorkspaces provider resolution', () => {
 		const message = (result as { response: { message: string } }).response.message;
 		expect(message).toContain('Fix: run flow from inside the repository.');
 		expect(message).not.toContain('s3cret');
-		expect(message).not.toContain('…');
+		expect(message).not.toContain('...');
 	});
 });

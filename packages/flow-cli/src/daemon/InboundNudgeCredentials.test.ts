@@ -135,7 +135,7 @@ describe('(d) the conflict message does not echo credentials', () => {
 		);
 
 		expect(report).toContain(
-			'nudgeUrl is set twice with different values (entry "http://127.0.0.1:5555/nudge?…", options "http://127.0.0.1:6666/other?…").'
+			'nudgeUrl is set twice with different values (entry "http://127.0.0.1:5555/nudge?...", options "http://127.0.0.1:6666/other?...").'
 		);
 		expect(report).not.toContain('pw');
 		expect(report).not.toContain('abc123');

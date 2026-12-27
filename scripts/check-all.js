@@ -89,8 +89,7 @@ async function main() {
 			chalk.bold.red(`❌ ${failedChecks.length} check(s) failed:`)
 		);
 		for (const failed of failedChecks) {
-			// console.log(chalk.red(`║     • ${failed.name}                            ║`));
-			console.log(chalk.red(`  • ${failed.name}`));
+			console.log(chalk.red(`  - ${failed.name}`));
 		}
 		// console.log(chalk.blue('╚═══════════════════════════════════════════╝'));
 		console.log('');

@@ -108,7 +108,7 @@ export function TaskInfoPanel({ task }: TaskInfoPanelProps) {
          hover:underline
        `}
 						>
-							view ticket: <span className="font-mono">{task.ticketId.slice(0, 8)}…</span>
+							view ticket: <span className="font-mono">{task.ticketId.slice(0, 8)}...</span>
 						</Link>
 					</div>
 				</div>

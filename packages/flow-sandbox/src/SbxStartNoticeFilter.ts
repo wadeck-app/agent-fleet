@@ -1,6 +1,6 @@
 /**
  * Drops the notice `sbx exec` prints on STDERR when it had to start a stopped sandbox (fixture `exec-after-stop`):
- * `  ✓ sandbox <name> — started`. It comes before the output of the command, so a step would otherwise find a line it
+ * the line "sandbox <name> started" preceded by a check mark (see noticeFor). It comes before the output of the command, so a step would otherwise find a line it
  * never wrote in its stderr.
  *
  * Only that exact line, for that sandbox, at the very beginning of the stream is removed. There is no switch in sbx 0.51.0
@@ -20,7 +20,7 @@ export class SbxStartNoticeFilter {
 	}
 
 	static noticeFor(sandbox: string): string {
-		return `  ✓ sandbox ${sandbox} — started\n`;
+		return `  \u2713 sandbox ${sandbox} \u2014 started\n`;
 	}
 
 	/** The full stderr of a finished command, without the notice. */

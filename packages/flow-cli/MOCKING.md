@@ -12,7 +12,7 @@ The config file is a YAML/JSON map of step id to an env overlay. The overlay is 
 step's `env` with the highest priority, overriding both the flow's global `env:` and the step's
 own declared `env:`. For model steps this reaches the existing mock-CLI convention
 (`*_MOCK_PATH`, `*_MOCK_RESPONSE`, `*_MOCK_EXIT_CODE`) implemented by the scripts in
-`packages/flow-engine/src/testing/{claude,opencode,codex}-mock.mjs` — use those scripts as the
+`packages/flow-engine/src/testing/{claude,opencode,codex}-mock.mjs` - use those scripts as the
 template for a custom scenario (multi-turn, simulated tool call, forced failure).
 
 For script steps, no special handling is needed: the step's `env:` already reaches the
@@ -44,6 +44,6 @@ fail with that stderr, exercising the step's retry/`subStepFeedback` path.
 
 ## Visible by design
 
-Every overridden step prints a banner — `⚠ MOCK: step '<id>' output replaced by <config file>`
-— to both the daemon log and the execution log, so a mocked run can never be mistaken for a
+Every overridden step prints a banner - `MOCK: step '<id>' output replaced by <config file>`
+- to both the daemon log and the execution log, so a mocked run can never be mistaken for a
 real one later.

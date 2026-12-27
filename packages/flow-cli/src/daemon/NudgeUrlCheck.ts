@@ -44,7 +44,7 @@ export function nudgeUrlProblem(url: string, allowReferences: boolean): NudgeUrl
 export function redactNudgeUrl(url: string): string {
 	try {
 		const parsed = new URL(url);
-		return `${parsed.protocol}//${parsed.host}${parsed.pathname}${parsed.search === '' ? '' : '?…'}`;
+		return `${parsed.protocol}//${parsed.host}${parsed.pathname}${parsed.search === '' ? '' : '?...'}`;
 	} catch {
 		return '<not a valid URL>';
 	}

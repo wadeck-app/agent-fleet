@@ -151,7 +151,7 @@ export function TriggeredTasksSection({
           hover:underline
         `}
 							>
-								view task: <span className="font-mono">{task.id.slice(0, 8)}…</span>
+								view task: <span className="font-mono">{task.id.slice(0, 8)}...</span>
 							</Link>
 						</div>
 					))}

@@ -156,14 +156,14 @@ describe('the reason text', () => {
 			worker()
 		);
 
-		expect(reason).toBe(`it lacks the labels "a\\"b\\nc", "${'x'.repeat(79)}…", "l3", "l4", "l5" and 2 more`);
+		expect(reason).toBe(`it lacks the labels "a\\"b\\nc", "${'x'.repeat(79)}...", "l3", "l4", "l5" and 2 more`);
 		expect(reason).not.toContain('\n');
 	});
 
 	it('quotes and caps the shell', () => {
 		const reason = explainDefaultRefusal(step({ shellKind: ('bash"' + 'y'.repeat(200)) as never }), worker());
 
-		expect(reason).toBe(`it cannot run the shell "bash\\"${'y'.repeat(74)}…"`);
+		expect(reason).toBe(`it cannot run the shell "bash\\"${'y'.repeat(74)}..."`);
 	});
 
 	it('is what refusalOf says for a default refusal, for every refused pair of the grid (never the plugin sentence)', () => {

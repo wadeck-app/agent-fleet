@@ -45,7 +45,7 @@ export function redactGitText(text: string): string {
 		.map(maskSecrets);
 	const kept = lines
 		.slice(0, MAX_LINES)
-		.map(line => (line.length > MAX_LINE_LENGTH ? `${line.slice(0, MAX_LINE_LENGTH)}…` : line));
+		.map(line => (line.length > MAX_LINE_LENGTH ? `${line.slice(0, MAX_LINE_LENGTH)}\u2026` : line));
 	const omitted = lines.length - kept.length;
 	if (omitted > 0) {
 		kept.push(`(${String(omitted)} more lines omitted)`);

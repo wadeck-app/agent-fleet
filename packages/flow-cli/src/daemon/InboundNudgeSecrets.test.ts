@@ -93,7 +93,7 @@ describe('fix 2 - failure messages never echo userinfo or query values', () => {
 		const reported = await contact(provider('http://user:pw@127.0.0.1:5555/nudge?token=abc123'));
 
 		expect(reported).toEqual([
-			'could not obtain a worker from source "terminal-1": nudge to "terminal-1" at http://127.0.0.1:5555/nudge?… failed: boom',
+			'could not obtain a worker from source "terminal-1": nudge to "terminal-1" at http://127.0.0.1:5555/nudge?... failed: boom',
 		]);
 	});
 

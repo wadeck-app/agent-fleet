@@ -104,7 +104,7 @@ export function TicketDetailLayoutB({ ticket, ticketId, onUpdate, onRefresh }: T
 			<div className="border-b pb-4">
 				<h1 className="text-2xl font-bold">{ticket.title}</h1>
 				<div className="mt-2 text-sm text-muted-foreground">
-					Created {formatRelativeTime(ticket.createdAt)} • Updated {formatRelativeTime(ticket.updatedAt)}
+					Created {formatRelativeTime(ticket.createdAt)} - Updated {formatRelativeTime(ticket.updatedAt)}
 				</div>
 			</div>
 
