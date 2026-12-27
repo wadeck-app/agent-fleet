@@ -155,7 +155,7 @@ export class SandboxChildProcess extends EventEmitter {
 
 	private createInput(): Writable {
 		return new Writable({
-			write: (chunk: Buffer | string, _encoding, callback) => {
+			write: (chunk: string | Buffer, _encoding, callback) => {
 				if (this.inputEnded) {
 					callback(
 						this.inputWriteError ??

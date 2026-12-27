@@ -56,9 +56,8 @@ export class DistributeMain {
 			case 'allow-set':
 			case 'check':
 				return this.info(sub, tail);
-			default:
-				return this.fail(`unknown subcommand ${JSON.stringify(sub.slice(0, 40))}.\n${USAGE}`, 1);
 		}
+		return this.fail(`unknown subcommand ${JSON.stringify(sub.slice(0, 40))}.\n${USAGE}`, 1);
 	}
 
 	private async apply(words: readonly string[]): Promise<number> {
@@ -109,7 +108,7 @@ export class DistributeMain {
 	}
 
 	/** @returns the options, or the message of the first problem. */
-	private parseInfo(sub: 'aliases' | 'allow-set' | 'check', words: readonly string[]): InfoOptions | string {
+	private parseInfo(sub: 'aliases' | 'allow-set' | 'check', words: readonly string[]): string | InfoOptions {
 		const options: InfoOptions = { json: false, node: undefined, bin: undefined, signed: undefined };
 		const valued = sub === 'allow-set' ? [] : sub === 'check' ? ['--node', '--bin', '--signed'] : ['--node', '--bin'];
 		for (let index = 0; index < words.length; index += 1) {

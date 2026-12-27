@@ -55,19 +55,15 @@ export class CostTextRenderer {
 						])
 					) + note
 				);
-			default:
-				return (
-					table(
-						['VALUE', 'RUNS', 'TOTAL'],
-						report.rows.map(row => [
-							row.value,
-							String(row.runs.length),
-							usd(row.totalUsd, row.totalCostComplete),
-						])
-					) +
-					`\n${report.withoutInput} run(s) without this input.` +
-					note
-				);
 		}
+		// Every other grouping is `input:<name>`, a template literal type that cannot be a case label.
+		return (
+			table(
+				['VALUE', 'RUNS', 'TOTAL'],
+				report.rows.map(row => [row.value, String(row.runs.length), usd(row.totalUsd, row.totalCostComplete)])
+			) +
+			`\n${report.withoutInput} run(s) without this input.` +
+			note
+		);
 	}
 }

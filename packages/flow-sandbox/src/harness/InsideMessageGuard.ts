@@ -262,7 +262,7 @@ export class InsideMessageGuard {
 		return { action: 'forward', message: { ...header, ...picked }, terminal: true };
 	}
 
-	private translateMeta(meta: unknown): JsonObject | string {
+	private translateMeta(meta: unknown): string | JsonObject {
 		if (!isJsonObject(meta)) {
 			return 'The sandbox reported a meta that is not an object.';
 		}

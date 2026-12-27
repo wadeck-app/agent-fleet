@@ -41,7 +41,7 @@ export class WorkerLogFile {
 	constructor(
 		dir: string,
 		/** A pid (a worker the daemon forked) or a worker id (any other worker). */
-		private readonly subject: number | string,
+		private readonly subject: string | number,
 		private readonly mask: (text: string) => string,
 		private readonly log: WorkerLog,
 		options: WorkerLogFileOptions = {}

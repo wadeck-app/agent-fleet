@@ -102,9 +102,8 @@ export class PruneSelector {
 			case 'queued':
 			case 're-queued':
 				return `${record.status}: not finished. Run \`flow cancel\` on it first; if the daemon is stopped and the record is stale, start the daemon so it fails interrupted runs, then rerun.`;
-			default:
-				return `unknown status ${JSON.stringify(record.status)}: not deleted because it cannot be shown to be finished.`;
 		}
+		return `unknown status ${JSON.stringify(record.status)}: not deleted because it cannot be shown to be finished.`;
 	}
 
 	private static startedBefore(startedAt: string, beforeMs: number): boolean {

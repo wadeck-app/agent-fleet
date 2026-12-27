@@ -35,7 +35,7 @@ export interface NetworkPolicySummary {
 	deniedResourceCount: number;
 }
 
-export type SettingValue = boolean | number | string | null | readonly unknown[] | Readonly<Record<string, unknown>>;
+export type SettingValue = string | boolean | number | null | readonly unknown[] | Readonly<Record<string, unknown>>;
 
 export interface SbxIntrospection {
 	/** Does NOT enforce the pinned version: the prerequisite check reports the mismatch itself. */

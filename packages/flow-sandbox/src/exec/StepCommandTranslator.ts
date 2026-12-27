@@ -20,7 +20,7 @@ export interface StepCommandRequest {
 	command: string;
 	args: readonly string[];
 	/** The spawn option `shell`: with a command line (no args) it selects `sh -c`. */
-	shell: boolean | string | undefined;
+	shell: string | boolean | undefined;
 	cwd: string | undefined;
 	env: Readonly<Record<string, string | undefined>> | undefined;
 }

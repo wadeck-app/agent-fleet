@@ -62,9 +62,8 @@ export class RemoteResultReader {
 				return ERROR_CODES.includes(code)
 					? { kind: 'error', code, message }
 					: { kind: 'unreadable', problem: `unknown code "${code}" for type "error"`, raw };
-			default:
-				return { kind: 'unreadable', problem: `unknown type "${type}"`, raw };
 		}
+		return { kind: 'unreadable', problem: `unknown type "${type}"`, raw };
 	}
 
 	private static readResult(

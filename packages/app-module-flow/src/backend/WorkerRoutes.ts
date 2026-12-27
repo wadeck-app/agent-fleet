@@ -44,11 +44,11 @@ export type WorkerLogResponse = Partial<Omit<WorkerLogs, 'lines'>> &
 			workerId: string;
 			state: string;
 			heldBy: string;
-			pid: number | string;
+			pid: string | number;
 			version: string;
 			sourceId: string;
 			origin: string;
-			hasUserInterface: boolean | string;
+			hasUserInterface: string | boolean;
 			sizeBytes: number;
 			lastWritten: string;
 		}[];

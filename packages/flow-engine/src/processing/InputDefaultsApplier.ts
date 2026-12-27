@@ -16,8 +16,8 @@ export class InputDefaultsApplier {
 	public static apply<T>(
 		flow: Pick<FlowDefinition, 'inputs'>,
 		provided: Record<string, T>
-	): Record<string, T | string> {
-		const result: Record<string, T | string> = { ...provided };
+	): Record<string, string | T> {
+		const result: Record<string, string | T> = { ...provided };
 		const declared = new FlowAnalyzer().normalizeInputs(flow.inputs ?? {});
 		for (const [name, definition] of Object.entries(declared)) {
 			if (definition.type === 'password' || definition.default === undefined || provided[name] !== undefined) {

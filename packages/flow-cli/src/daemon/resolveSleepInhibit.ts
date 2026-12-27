@@ -37,10 +37,9 @@ export function resolveSleepInhibit(env: NodeJS.ProcessEnv, platform: NodeJS.Pla
 			return { mode: 'systemd-inhibit' };
 		case 'darwin':
 			return { mode: 'caffeinate' };
-		default:
-			return {
-				mode: 'off',
-				problem: `The keep-awake only exists on Linux and macOS (this platform: ${platform}): the machine may sleep during a run. Set ${INHIBIT_SLEEP_ENV}=0 to silence this line.`,
-			};
 	}
+	return {
+		mode: 'off',
+		problem: `The keep-awake only exists on Linux and macOS (this platform: ${platform}): the machine may sleep during a run. Set ${INHIBIT_SLEEP_ENV}=0 to silence this line.`,
+	};
 }

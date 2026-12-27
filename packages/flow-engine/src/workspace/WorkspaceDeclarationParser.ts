@@ -160,13 +160,12 @@ export class WorkspaceDeclarationParser {
 						'"workspace: { provider: pool, dir: <folder>, prefix: <name>, count: <n> }". ' +
 						'For a folder every run shares, write "workspace: in-place" (or "readonly").',
 				});
-			default:
-				return fail({
-					field: 'workspace.mode',
-					message: `Unknown workspace.mode ${JSON.stringify(mode)}: the legacy block was removed.`,
-					suggestion: `Declare a provider instead. Providers: ${PROVIDER_LIST}. Examples: ${EXAMPLES}.`,
-				});
 		}
+		return fail({
+			field: 'workspace.mode',
+			message: `Unknown workspace.mode ${JSON.stringify(mode)}: the legacy block was removed.`,
+			suggestion: `Declare a provider instead. Providers: ${PROVIDER_LIST}. Examples: ${EXAMPLES}.`,
+		});
 	}
 
 	private static isolatedIssue(gitStrategy: unknown): WorkspaceDeclarationIssue {
