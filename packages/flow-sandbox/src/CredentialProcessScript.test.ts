@@ -130,6 +130,15 @@ describe('CredentialProcessScript executed by bash', () => {
 		);
 	});
 
+	it('lets curl wait 150 s, more than the 120 s renewer limit that can run behind the request', async () => {
+		const result = await run({ args: ['claude'], token: 'flow-ph-placeholder' });
+
+		const curlArguments = result.curlArguments.split('\n');
+		const index = curlArguments.indexOf('-m');
+		expect(index).toBeGreaterThanOrEqual(0);
+		expect(curlArguments[index + 1]).toBe('150');
+	});
+
 	it('exits 1 with an actionable message on a non-200 status, an unreachable endpoint, and a missing token variable (curl is not called without a token)', async () => {
 		// Independent runs (each has its own directory): started together.
 		const [refused, unreachable, noToken] = await Promise.all([

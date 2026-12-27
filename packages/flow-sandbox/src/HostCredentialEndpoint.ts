@@ -9,18 +9,9 @@ import { SandboxError } from './SandboxError';
 import type { SandboxLog } from './SandboxLog';
 import { SandboxRequestValidator } from './SandboxRequestValidator';
 
-/** Runs the operator-configured SSO renewer (RenewingCredentialSource): never a command named by a sandbox. */
-export interface SsoRenewer {
-	/** Resolves undefined when renewed, otherwise why not. Single-flight per profile, backoff after a failure: the renewer's job. */
-	renew(hostProfile: string): Promise<string | undefined>;
-	/** Where the renewer output went, named in the failure answer. */
-	readonly logHint?: string | undefined;
-}
-
 export interface HostCredentialEndpointOptions {
+	/** Renewal of an expired SSO session, when wanted, is the source's job (RenewingCredentialSource): the endpoint only maps its failures. */
 	source: CredentialSource;
-	/** Serves `POST /renew?profile=<alias>`. Without it that route answers 404. */
-	renewer?: SsoRenewer;
 	/** alias -> host AWS profile. The sandbox only ever sees the alias. */
 	profiles: Readonly<Record<string, string>>;
 	log: SandboxLog;
@@ -53,8 +44,7 @@ interface Refusal {
 type Authorization = { granted: false; refusal: Refusal } | { granted: true; grant: SandboxGrant; alias: string };
 type Authentication = { granted: false; refusal: Refusal } | { granted: true; grant: SandboxGrant };
 
-const SERVED = 'Only GET /credentials?profile=<alias>, GET /ping and POST /renew?profile=<alias> are served.';
-const SERVED_WITHOUT_RENEW = 'Only GET /credentials?profile=<alias> and GET /ping are served.';
+const SERVED = 'Only GET /credentials?profile=<alias> and GET /ping are served.';
 
 const ALIAS = PROFILE_ALIAS_PATTERN;
 const BEARER = /^Bearer ([A-Za-z0-9._~+/=-]{16,512})$/;
@@ -78,8 +68,8 @@ const STATUS_BY_CODE: Record<AwsCredentialErrorCode, number> = {
  * - Serves `GET /credentials?profile=<alias>` with the "process" document of the mapped host profile.
  * - Serves `GET /ping` (same bearer check, no profile, no credential): the wrapper uses it at preparation time to verify
  *   that the sbx proxy substitutes the placeholder (SandboxCredentialAccess).
- * - Serves `POST /renew?profile=<alias>` only when a renewer is configured (else 404): 200 when the host SSO session is valid or was
- *   renewed, 503 naming the log when the renewer failed. The VM sends no command, only the alias; the renewer is the operator's.
+ * - Renewal of an expired SSO session happens inside `source` when it is a RenewingCredentialSource: a request can then last up to its
+ *   renewer limit (120 s). Only `requestTimeoutMs` (reading the request) applies; nothing limits the time to answer.
  * - Logs issuance (alias, sandbox, time) and refusals; never a credential, a bearer value or AWS output.
  * - Limits: header size, request time, no request body, concurrent exports.
  *
@@ -93,7 +83,6 @@ export class HostCredentialEndpoint {
 	private server: http.Server | undefined;
 	private listeningPort: number | undefined;
 	private inFlightExports = 0;
-	private inFlightRenewals = 0;
 
 	constructor(private readonly options: HostCredentialEndpointOptions) {
 		const aliases = Object.keys(options.profiles);
@@ -117,15 +106,6 @@ export class HostCredentialEndpoint {
 				);
 			}
 		}
-	}
-
-	/** True when `POST /renew` is served (a renewer is configured). */
-	get renewEnabled(): boolean {
-		return this.options.renewer !== undefined;
-	}
-
-	private get served(): string {
-		return this.renewEnabled ? SERVED : SERVED_WITHOUT_RENEW;
 	}
 
 	/** The port in use. Throws before `start()` so nobody builds a rule for port 0. */
@@ -286,7 +266,6 @@ export class HostCredentialEndpoint {
 
 	private async process(request: http.IncomingMessage): Promise<{ status: number; body: unknown }> {
 		if (this.isPing(request)) return this.ping(request);
-		if (this.isRenew(request)) return this.renew(request);
 		const authorization = this.authorize(request);
 		if (!authorization.granted) {
 			const { refusal } = authorization;
@@ -326,72 +305,6 @@ export class HostCredentialEndpoint {
 		}
 	}
 
-	private isRenew(request: http.IncomingMessage): boolean {
-		return request.method === 'POST' && new URL(request.url ?? '/', 'http://127.0.0.1').pathname === '/renew';
-	}
-
-	/** Renews the host SSO session of the alias on demand (the VM's `awsAuthRefresh` hook), only when it is expired. */
-	private async renew(request: http.IncomingMessage): Promise<{ status: number; body: unknown }> {
-		const authorization = this.authorizeAlias(request, 'POST');
-		if (!authorization.granted) {
-			const { refusal } = authorization;
-			return { status: refusal.status, body: { error: { code: refusal.code, message: refusal.message } } };
-		}
-		const { grant, alias } = authorization;
-		const { renewer } = this.options;
-		if (renewer === undefined) {
-			return {
-				status: 404,
-				body: {
-					error: {
-						code: 'renew-not-configured',
-						message:
-							'This wrapper has no SSO renewer (ssoRenewCommand option of the source). Run "aws sso login" on the host.',
-					},
-				},
-			};
-		}
-		// registerSandbox only accepts configured aliases, so the lookup cannot miss.
-		const hostProfile = this.options.profiles[alias] ?? '';
-		if (this.inFlightRenewals >= (this.options.maxConcurrentExports ?? 4)) {
-			this.options.log.warn(`renewal request refused (busy): sandbox=${grant.sandbox} alias=${alias}`);
-			return {
-				status: 429,
-				body: { error: { code: 'busy', message: 'Too many renewal requests at once. Retry in a second.' } },
-			};
-		}
-		this.inFlightRenewals += 1;
-		try {
-			try {
-				await this.options.source.export(hostProfile);
-				this.options.log.info(`renewal not needed: sandbox=${grant.sandbox} alias=${alias} (session valid)`);
-				return { status: 200, body: { ok: true, renewed: false } };
-			} catch (error) {
-				if (!(error instanceof AwsCredentialError)) throw error;
-				if (error.code !== 'sso-expired') {
-					return {
-						status: STATUS_BY_CODE[error.code],
-						body: { error: { code: error.code, message: error.message } },
-					};
-				}
-			}
-			this.options.log.info(`renewal requested: sandbox=${grant.sandbox} alias=${alias}`);
-			const failure = await renewer.renew(hostProfile);
-			if (failure === undefined) return { status: 200, body: { ok: true, renewed: true } };
-			return {
-				status: 503,
-				body: {
-					error: {
-						code: 'sso-renewal-failed',
-						message: `The configured renewer did not renew the AWS SSO session: ${failure}${renewer.logHint === undefined ? '' : ` (details: ${renewer.logHint})`}`,
-					},
-				},
-			};
-		} finally {
-			this.inFlightRenewals -= 1;
-		}
-	}
-
 	private isPing(request: http.IncomingMessage): boolean {
 		return new URL(request.url ?? '/', 'http://127.0.0.1').pathname === '/ping';
 	}
@@ -410,19 +323,19 @@ export class HostCredentialEndpoint {
 	private authorize(request: http.IncomingMessage): Authorization {
 		const url = new URL(request.url ?? '/', 'http://127.0.0.1');
 		if (request.method === 'GET' && url.pathname !== '/credentials') {
-			return { granted: false, refusal: { status: 404, code: 'not-found', message: this.served } };
+			return { granted: false, refusal: { status: 404, code: 'not-found', message: SERVED } };
 		}
-		return this.authorizeAlias(request, 'GET');
+		return this.authorizeAlias(request);
 	}
 
-	/** Method, bearer and `?profile=<alias>` checks shared by the routes that act for one alias. */
-	private authorizeAlias(request: http.IncomingMessage, method: 'GET' | 'POST'): Authorization {
+	/** Method, bearer and `?profile=<alias>` checks of a request that acts for one alias. */
+	private authorizeAlias(request: http.IncomingMessage): Authorization {
 		const refuse = (status: number, code: string, message: string): Authorization => ({
 			granted: false,
 			refusal: { status, code, message },
 		});
 		const url = new URL(request.url ?? '/', 'http://127.0.0.1');
-		const authentication = this.authenticate(request, method);
+		const authentication = this.authenticate(request);
 		if (!authentication.granted) return authentication;
 		const { grant } = authentication;
 		const alias = url.searchParams.get('profile') ?? '';
@@ -443,13 +356,13 @@ export class HostCredentialEndpoint {
 	}
 
 	/** Method, body and bearer checks shared by every route. */
-	private authenticate(request: http.IncomingMessage, method: 'GET' | 'POST' = 'GET'): Authentication {
+	private authenticate(request: http.IncomingMessage): Authentication {
 		const refuse = (status: number, code: string, message: string): Authentication => ({
 			granted: false,
 			refusal: { status, code, message },
 		});
-		if (request.method !== method) {
-			return refuse(405, 'method-not-allowed', this.served);
+		if (request.method !== 'GET') {
+			return refuse(405, 'method-not-allowed', SERVED);
 		}
 		const contentLength = request.headers['content-length'];
 		if (

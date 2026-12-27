@@ -119,17 +119,18 @@ export async function runExecWrapper(argv: readonly string[], env: NodeJS.Proces
 		cleanup.add('remove the secrets directory', () =>
 			fs.rmSync(secretsDirectory, { recursive: true, force: true })
 		);
-		// One exporter for the credential endpoint and the readiness check.
+		// The raw exporter: the readiness check uses it as is, the credential endpoint possibly wrapped (below).
 		// TEST ONLY: FLOW_SANDBOX_AWS_STUB replaces the AWS CLI by a node script (loud warning, see AwsCliStub).
 		const awsStub = AwsCliStub.fromEnvironment(env, process.execPath, message => log.warn(message));
 		const awsExporter = new AwsCredentialExporter({
 			...awsStub,
 			commandRunner: new EnvironmentCommandRunner(new NodeCommandRunner(), config.awsEnvironment),
 		});
-		// The export is NOT wrapped with the renewer: the VM asks for a renewal (POST /renew, Claude's awsAuthRefresh hook), so the export and the readiness check stay check-only.
-		const renewer =
+		// The credential endpoint renews an expired SSO session behind GET /credentials (renewer run once, export retried once)
+		// when ssoRenewCommand is set. The readiness check keeps the raw exporter: it is check-only (8 s limit), never renews.
+		const endpointSource =
 			config.ssoRenewCommand.length === 0
-				? undefined
+				? awsExporter
 				: new RenewingCredentialSource({
 						inner: awsExporter,
 						commandRunner: new EnvironmentCommandRunner(new NodeCommandRunner(), config.awsEnvironment),
@@ -138,8 +139,7 @@ export async function runExecWrapper(argv: readonly string[], env: NodeJS.Proces
 						...(config.logFile === undefined ? {} : { logHint: config.logFile }),
 					});
 		const endpoint = new HostCredentialEndpoint({
-			source: awsExporter,
-			...(renewer === undefined ? {} : { renewer }),
+			source: endpointSource,
 			profiles: config.profiles.hostProfiles(),
 			log,
 			wallClock: () => new Date(),

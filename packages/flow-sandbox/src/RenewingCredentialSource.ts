@@ -35,8 +35,8 @@ interface Renewal {
  * A failed renewal is remembered for `minIntervalAfterFailureMs`: the same refusal is answered at once, with its cause, instead of
  * starting the renewer again for every request. Without a renewer, nothing changes: the wrapper never logs in by itself.
  *
- * ExecMain does not wrap the credential export with it any more: the VM asks for the renewal on demand (POST /renew of
- * HostCredentialEndpoint, which calls `renew`); `export` stays for callers that want the decorator.
+ * ExecMain wraps the export of HostCredentialEndpoint with it (GET /credentials renews behind the request, for every harness);
+ * the readiness check keeps the raw exporter.
  * The renewer is an operator-configured command (a worker source option), never something a sandbox can name: the VM sends none.
  */
 export class RenewingCredentialSource implements CredentialSource {

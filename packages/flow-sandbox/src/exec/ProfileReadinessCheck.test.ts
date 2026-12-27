@@ -9,7 +9,10 @@ import {
 import { FakeClock } from '../FakeClock';
 import { FakeScheduler } from '../FakeScheduler';
 import { ProfileAliases } from '../ProfileAliases';
+import { RenewingCredentialSource } from '../RenewingCredentialSource';
 import { SandboxError } from '../SandboxError';
+import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
+import { ScriptedCommandRunner } from '../testing/ScriptedCommandRunner';
 import { ProfileReadinessCheck } from './ProfileReadinessCheck';
 
 const SECRET = 'super-secret-access-key-value';
@@ -93,6 +96,24 @@ describe('ProfileReadinessCheck', () => {
 			retryAfterSeconds: 30,
 		});
 		expect(ProfileReadinessCheck.RETRY_AFTER_SECONDS).toBe(30);
+	});
+
+	it('never runs a configured renewer: it is given the raw exporter, so an expired session is only reported', async () => {
+		const { source, check } = setup();
+		source.failures.set('host-claude', expired('host-claude'));
+		// The renewing decorator the credential endpoint is given; the check does not receive it.
+		const runner = new ScriptedCommandRunner();
+		new RenewingCredentialSource({
+			inner: source,
+			commandRunner: runner,
+			argv: ['/opt/sso', '--profile', '{profile}'],
+			log: new RecordingSandboxLog(),
+		});
+
+		const result = await check.check({ tool: 'claude' });
+
+		expect(result).toMatchObject({ ready: false, reason: 'sso-expired' });
+		expect(runner.requests).toEqual([]);
 	});
 
 	it.each(['profile-not-found', 'aws-missing', 'aws-failed', 'aws-output-invalid'] as const)(

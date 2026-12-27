@@ -35,7 +35,8 @@ export class CredentialProcessScript {
 			'fi',
 			'body_file="$(mktemp)"',
 			'trap \'rm -f "$body_file"\' EXIT',
-			'status="$(curl -sS -m 30 -o "$body_file" -w \'%{http_code}\' \\',
+			// 150 s > the 120 s renewer limit: an expired SSO session is renewed on the host behind this very request.
+			'status="$(curl -sS -m 150 -o "$body_file" -w \'%{http_code}\' \\',
 			`  -H "Authorization: Bearer \${${CREDENTIAL_TOKEN_VARIABLE}}" \\`,
 			`  "http://host.docker.internal:${endpointPort}/credentials?profile=\${alias_name}")" || {`,
 			`  echo "flow credential_process: cannot reach the credential endpoint on host.docker.internal:${endpointPort}. Is the wrapper running and is its network rule (localhost:${endpointPort}) still in place?" >&2`,
