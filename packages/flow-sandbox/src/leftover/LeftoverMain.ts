@@ -6,7 +6,7 @@ import { LeftoverSandboxes } from './LeftoverSandboxes';
 import { PresenceDirectory } from './PresenceDirectory';
 import { isProcessAlive } from './ProcessLiveness';
 import { SbxCliRuntime } from '../sbx/SbxCliRuntime';
-import { SystemClock } from '../SystemClock';
+import { SystemClock } from '../timing/SystemClock';
 import { WrapperPresence } from './WrapperPresence';
 
 /**

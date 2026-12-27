@@ -20,8 +20,8 @@
 import { AwsCredentialExporter } from '../../src/aws/AwsCredentialExporter.ts';
 import { NodeCommandRunner } from '../../src/runtime/NodeCommandRunner.ts';
 import { ProfileAliases } from '../../src/aws/ProfileAliases.ts';
-import { SystemClock } from '../../src/SystemClock.ts';
-import { SystemScheduler } from '../../src/SystemScheduler.ts';
+import { SystemClock } from '../../src/timing/SystemClock.ts';
+import { SystemScheduler } from '../../src/timing/SystemScheduler.ts';
 import { ProfileReadinessCheck } from '../../src/exec/ProfileReadinessCheck.ts';
 
 function refuse(message) {

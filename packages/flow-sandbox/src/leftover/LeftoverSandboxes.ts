@@ -1,6 +1,6 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import type { Clock } from '../Clock';
+import type { Clock } from '../timing/Clock';
 import { RunSandboxName } from '../lifecycle/RunSandboxName';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';

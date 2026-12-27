@@ -32,8 +32,8 @@ import { RunMounts } from '../../src/workspace/RunMounts.ts';
 import { SandboxCapacity } from '../../src/lifecycle/SandboxCapacity.ts';
 import { SandboxLifecycle } from '../../src/lifecycle/SandboxLifecycle.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
-import { SystemClock } from '../../src/SystemClock.ts';
-import { SystemScheduler } from '../../src/SystemScheduler.ts';
+import { SystemClock } from '../../src/timing/SystemClock.ts';
+import { SystemScheduler } from '../../src/timing/SystemScheduler.ts';
 import { WrapperPresence } from '../../src/leftover/WrapperPresence.ts';
 
 function refuse(message) {

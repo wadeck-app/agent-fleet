@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FakeClock } from '../FakeClock';
+import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { ProviderSecrets } from './ProviderSecrets';
 import { rejection } from '../testing/ExpectedFailures';

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { AwsProcessCredentials } from '../aws/AwsCredentialExporter';
-import { FakeClock } from '../FakeClock';
+import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { HostCredentialEndpoint } from '../credentials/HostCredentialEndpoint';
 import { ProfileAliases } from '../aws/ProfileAliases';

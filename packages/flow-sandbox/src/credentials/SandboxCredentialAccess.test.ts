@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { type AwsProcessCredentials, type CredentialSource } from '../aws/AwsCredentialExporter';
 import { CredentialGlueInstaller } from './CredentialGlueInstaller';
-import { FakeClock } from '../FakeClock';
+import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { HostCredentialEndpoint } from './HostCredentialEndpoint';
 import { PathTranslator } from '../workspace/PathTranslator';

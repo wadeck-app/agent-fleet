@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CredentialSubstitutionCheck, type CredentialSubstitutionCheckOptions } from './CredentialSubstitutionCheck';
-import { FakeClock } from '../FakeClock';
+import { FakeClock } from '../timing/FakeClock';
 import { type FakeExecHandler, FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import type { ExecRequest } from '../SandboxRuntime';
 import { rejection } from '../testing/ExpectedFailures';

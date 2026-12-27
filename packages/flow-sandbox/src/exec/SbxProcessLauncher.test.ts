@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { FakeClock } from '../FakeClock';
+import { FakeClock } from '../timing/FakeClock';
 import { type FakeExecHandler, FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../SandboxError';

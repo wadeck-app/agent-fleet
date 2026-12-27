@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { FakeClock } from '../FakeClock';
+import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { LEFTOVER_EXIT_FAILED, LEFTOVER_EXIT_OK, LEFTOVER_EXIT_USAGE, LeftoverCommand } from './LeftoverCommand';
 import { LeftoverSandboxes } from './LeftoverSandboxes';

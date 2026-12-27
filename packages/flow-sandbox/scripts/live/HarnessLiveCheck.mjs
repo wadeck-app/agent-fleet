@@ -54,7 +54,7 @@ import { LeftoverSandboxes } from '../../src/leftover/LeftoverSandboxes.ts';
 import { NodeCommandRunner } from '../../src/runtime/NodeCommandRunner.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { defaultSbxPath } from './DefaultSbxPath.mjs';
-import { SystemClock } from '../../src/SystemClock.ts';
+import { SystemClock } from '../../src/timing/SystemClock.ts';
 import { WrapperPresence } from '../../src/leftover/WrapperPresence.ts';
 
 function refuse(message) {

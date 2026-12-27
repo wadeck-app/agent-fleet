@@ -5,7 +5,7 @@ import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';
 import { MAX_IDLE_STOP_MINUTES } from '../runtime/SandboxOptionsParser';
 import type { SandboxRuntime } from '../SandboxRuntime';
-import type { CancelScheduled, Scheduler } from '../Scheduler';
+import type { CancelScheduled, Scheduler } from '../timing/Scheduler';
 import type { PresencePublisher } from '../leftover/WrapperPresence';
 
 export interface SandboxLifecycleOptions {

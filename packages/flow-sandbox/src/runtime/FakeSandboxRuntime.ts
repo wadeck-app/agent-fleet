@@ -1,4 +1,4 @@
-import type { Clock } from '../Clock';
+import type { Clock } from '../timing/Clock';
 import { SandboxError } from '../SandboxError';
 import { SandboxRequestValidator } from './SandboxRequestValidator';
 import type {

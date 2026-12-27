@@ -13,8 +13,8 @@ import {
 	type StepRequest,
 	validateLifecycleOptions,
 } from './SandboxLifecycleTypes';
-import type { CancelScheduled } from '../Scheduler';
-import { SerialQueue } from '../SerialQueue';
+import type { CancelScheduled } from '../timing/Scheduler';
+import { SerialQueue } from '../timing/SerialQueue';
 
 export type {
 	HeldSandbox,

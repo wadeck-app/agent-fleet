@@ -3,9 +3,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FakeClock } from '../FakeClock';
+import { FakeClock } from '../timing/FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
-import { FakeScheduler } from '../FakeScheduler';
+import { FakeScheduler } from '../timing/FakeScheduler';
 import { RunMounts } from '../workspace/RunMounts';
 import { SandboxCapacity } from './SandboxCapacity';
 import { SandboxError } from '../SandboxError';

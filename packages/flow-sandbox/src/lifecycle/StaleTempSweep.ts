@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import type { Clock } from '../Clock';
+import type { Clock } from '../timing/Clock';
 import { describeError } from '../ErrorText';
 import type { SandboxLog } from '../SandboxLog';
 

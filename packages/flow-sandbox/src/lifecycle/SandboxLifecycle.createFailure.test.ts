@@ -3,8 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { FakeClock } from '../FakeClock';
-import { FakeScheduler } from '../FakeScheduler';
+import { FakeClock } from '../timing/FakeClock';
+import { FakeScheduler } from '../timing/FakeScheduler';
 import { RunMounts } from '../workspace/RunMounts';
 import { SandboxCapacity } from './SandboxCapacity';
 import { SandboxLifecycle } from './SandboxLifecycle';

@@ -7,8 +7,8 @@ import {
 	type CredentialSource,
 } from '../aws/AwsCredentialExporter';
 import type { CommandRunResult } from '../runtime/CommandRunner';
-import { FakeClock } from '../FakeClock';
-import { FakeScheduler } from '../FakeScheduler';
+import { FakeClock } from '../timing/FakeClock';
+import { FakeScheduler } from '../timing/FakeScheduler';
 import { ProfileAliases } from '../aws/ProfileAliases';
 import { RenewingCredentialSource } from '../credentials/RenewingCredentialSource';
 import { SandboxError } from '../SandboxError';
