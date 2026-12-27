@@ -10,7 +10,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
-import { hardenedGit } from '../../../extension-points/src/HardenedGit.ts';
+import { hardenedGit } from '../../../extension-points/src/git/HardenedGit.ts';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cred-probe-'));
 // The user's own git configuration (a credential manager, say) must not answer in place of the planted helper: empty global and system files.

@@ -1,6 +1,6 @@
 /**
  * GATED live EXPERIMENT (not a pass/fail check): what can code in a sandbox plant in a pool slot that later runs on the HOST, and what do
- * the production protections stop (packages/extension-points/src/HardenedGit.ts and HardenedGitFilters.ts, used by GitFolderProbe)?
+ * the production protections stop (packages/extension-points/src/git/HardenedGit.ts and HardenedGitFilters.ts, used by GitFolderProbe)?
  * Never part of `npm test`, `npm run check` or CI. No flow daemon is started. Creates ONE sandbox `flow-sbx-live-slot-<random>` (image from
  * SLOT_IMAGE, default flow-sandbox:m6) whose primary read/write mount is a throw-away git clone standing in for a pool slot.
  *
@@ -25,7 +25,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
-import { hardenedGit } from '../../../extension-points/src/HardenedGit.ts';
+import { hardenedGit } from '../../../extension-points/src/git/HardenedGit.ts';
 import { GitFolderProbe } from '../../../flow-cli/src/workspace/GitFolderProbe.ts';
 import { hostHomeDirectory } from '../../../shared-common/src/utils/HostHomeDirectory.ts';
 import { PathTranslator } from '../../src/workspace/PathTranslator.ts';
