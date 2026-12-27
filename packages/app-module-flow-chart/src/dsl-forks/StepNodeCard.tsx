@@ -158,7 +158,7 @@ export function StepNodeCard({
 						<span className="text-[10px] italic text-muted">not in file</span>
 					</Tooltip>
 				) : (
-					<span className="rounded border border-border bg-surface px-1.5 text-[10px] uppercase text-muted">
+					<span className="rounded border border-border bg-surface px-1.5 text-[10px] text-muted">
 						{kind.replace('_', ' ')}
 					</span>
 				)}

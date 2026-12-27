@@ -80,7 +80,7 @@ export class NodeProcessRunner implements ProcessRunner {
 			});
 			child.on('close', exitCode => {
 				const stderr = Buffer.concat(err).toString('utf8');
-				// cmd.exe answers "is not recognized" (English) or "n'est pas reconnu" (French), exit 1, instead of ENOENT for a missing program.
+				// cmd.exe answers a localized "is not recognized" message (English, or the translation matched below), exit 1, instead of ENOENT for a missing program.
 				if (useShell && exitCode === 1 && out.length === 0 && /not recognized|pas reconnu/i.test(stderr)) {
 					reject(new ProgramNotFoundError(program));
 					return;

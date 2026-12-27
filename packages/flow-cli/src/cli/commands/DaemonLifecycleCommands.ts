@@ -132,8 +132,9 @@ export async function runStatusCommand(
 	let supervisedBy: string | null = null;
 	try {
 		supervisedBy = (await supervisor?.isSupervising()) === true ? `launchd agent ${LAUNCH_AGENT_LABEL}` : null;
-	} catch (err) {
-		process.stderr.write(`[warn] cannot tell whether the launchd agent supervises the daemon: ${describeCliFailure(err)}\n`);
+	} catch (failure) {
+		const reason = describeCliFailure(failure);
+		process.stderr.write(`[warn] cannot tell whether the launchd agent supervises the daemon: ${reason}\n`);
 	}
 	try {
 		const info = await client.version();
