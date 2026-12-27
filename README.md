@@ -43,8 +43,6 @@ Libraries
 | `packages/shared-orch-worker`      | Contract layer between orchestrator and worker processes. Typed message envelopes (`OWMessage`, `WOMessage`), task domain types (`TaskStatus`, `Task`), orchestrator event types, `StateManager`.                                                                            |
 | `packages/shared-frontend-backend` | HTTP API contract layer between web-backend and web-frontend. Typed API contracts per domain, route-builder helpers, WebSocket/SSE/polling transport protocol types.                                                                                                         |
 
----
-
 Task CLI (`task`, `@wadeck-app/task-cli`) has moved to its own repo: [wadeck-app/task](https://github.com/wadeck-app/task).
 
 _Reference content moved to [docs/reference.md](docs/reference.md)._
