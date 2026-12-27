@@ -2,6 +2,8 @@ import { type ChildProcessByStdio, spawn } from 'node:child_process';
 import type { Readable } from 'node:stream';
 import { StringDecoder } from 'node:string_decoder';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { CommandRunRequest, CommandRunResult, CommandRunner } from './CommandRunner';
 import { SandboxError } from './SandboxError';
 import { WorkerCredentialFilter } from './WorkerCredentialFilter';
@@ -96,7 +98,7 @@ export class NodeCommandRunner implements CommandRunner {
 			missing ? 'binary-missing' : 'command-failed',
 			missing
 				? `Cannot find "${request.command}" on the PATH of this process. Install it or give its full path.`
-				: `Cannot start "${request.command}": ${error.message}`,
+				: `Cannot start "${request.command}": ${getBareErrorMessage(error)}`,
 			{ cause: error }
 		);
 	}

@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { RequestDocument, type FlowRequest } from './RequestDocument.js';
 import { RequestRejectedError } from './RequestRejectedError.js';
 import type { InboxDocument, RequestInbox } from './RequestInbox.js';
@@ -294,6 +296,6 @@ export class RequestWorkerLoop {
 	}
 
 	private logFailure(what: string, error: unknown, fix: string): void {
-		this.options.log('error', `${what}: ${error instanceof Error ? error.message : String(error)}. Fix: ${fix}.`);
+		this.options.log('error', `${what}: ${getBareErrorMessage(error)}. Fix: ${fix}.`);
 	}
 }

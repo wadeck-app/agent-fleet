@@ -1,5 +1,7 @@
 import { parseArgs } from 'node:util';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { requireAwsRegion } from '../AwsRegion';
 import { HostEnvironment } from '../HostEnvironment';
 import { ImageReference } from '../ImageReference';
@@ -130,7 +132,7 @@ export class HarnessConfigParser {
 				},
 			}).values;
 		} catch (error) {
-			return fail(error instanceof Error ? error.message : String(error));
+			return fail(getBareErrorMessage(error));
 		}
 
 		const wrapperId = (values['wrapper-id'] as string | undefined) ?? 'harness';
@@ -149,7 +151,7 @@ export class HarnessConfigParser {
 		try {
 			profiles = ProfileAliases.parse(profileEntries);
 		} catch (error) {
-			return fail(`--profile: ${error instanceof Error ? error.message : String(error)}`);
+			return fail(`--profile: ${getBareErrorMessage(error)}`);
 		}
 
 		const region = values['region'] as string | undefined;
@@ -158,7 +160,7 @@ export class HarnessConfigParser {
 		try {
 			requireAwsRegion(region as string);
 		} catch (error) {
-			fail(error instanceof Error ? error.message : String(error));
+			fail(getBareErrorMessage(error));
 		}
 
 		const image = values['image'] as string | undefined;

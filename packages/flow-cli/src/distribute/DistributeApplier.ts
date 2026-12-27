@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { WorkerApplyResult } from '../requests/WorkerRegistrationApplier.js';
 import { WORKER_APPLY_EXIT, WORKER_APPLY_SCHEMAS } from '../requests/WorkerRegistrationApplier.js';
 import type { WorkerApplyRequest } from '../requests/WorkerRegistrationApplier.js';
@@ -56,12 +58,12 @@ export class DistributeApplier {
 			return { exitCode: DistributeApplier.exitCodeOf(result.exitCode), message: result.message };
 		} catch (error) {
 			if (error instanceof DistributeRefusal) {
-				return { exitCode: DISTRIBUTE_EXIT.refused, message: error.message };
+				return { exitCode: DISTRIBUTE_EXIT.refused, message: getBareErrorMessage(error) };
 			}
 			if (error instanceof DistributeUnsupported) {
-				return { exitCode: DISTRIBUTE_EXIT.unsupported, message: error.message };
+				return { exitCode: DISTRIBUTE_EXIT.unsupported, message: getBareErrorMessage(error) };
 			}
-			return { exitCode: DISTRIBUTE_EXIT.failed, message: error instanceof Error ? error.message : String(error) };
+			return { exitCode: DISTRIBUTE_EXIT.failed, message: getBareErrorMessage(error) };
 		}
 	}
 

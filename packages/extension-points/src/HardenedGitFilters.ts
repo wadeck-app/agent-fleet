@@ -1,5 +1,7 @@
 import { execFile } from 'node:child_process';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { hardenedGit } from './HardenedGit.js';
 
 /**
@@ -96,14 +98,14 @@ export async function neutralizeFilterDrivers(cwd: string, exec: FilterListingEx
 		output = await exec(args, { cwd, env });
 	} catch (error) {
 		throw new FilterDriverListingError(
-			`Could not list the filter drivers declared in the git configuration of "${cwd}" (${error instanceof Error ? error.message : String(error)}), so git was not run there: a filter driver could execute commands on this machine. Check that "git config --list" works in that folder (git 2.26 or later), or repair its .git/config.`
+			`Could not list the filter drivers declared in the git configuration of "${cwd}" (${getBareErrorMessage(error)}), so git was not run there: a filter driver could execute commands on this machine. Check that "git config --list" works in that folder (git 2.26 or later), or repair its .git/config.`
 		);
 	}
 	try {
 		return blankFilterDriverConfig(parseUntrustedFilterDriverNames(output));
 	} catch (error) {
 		if (error instanceof FilterDriverListingError) {
-			throw new FilterDriverListingError(`${error.message} (folder: "${cwd}")`);
+			throw new FilterDriverListingError(`${getBareErrorMessage(error)} (folder: "${cwd}")`);
 		}
 		throw error;
 	}

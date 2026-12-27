@@ -1,4 +1,5 @@
 import { resolveOwnBundlePath } from '@wadeck-app/shared-cli/resolveOwnBundlePath';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { spawn } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -117,7 +118,7 @@ function openDaemonStartStderr(daemonDir: string): number | null {
 		writeDaemonLog(
 			path.join(daemonDir, 'logs'),
 			'error',
-			`cannot open ${file} (${error instanceof Error ? error.message : String(error)}): the stderr of the daemon being started is not captured`
+			`cannot open ${file} (${getBareErrorMessage(error)}): the stderr of the daemon being started is not captured`
 		);
 		return null;
 	}

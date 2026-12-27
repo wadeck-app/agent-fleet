@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { DefaultProcessLauncher } from './DefaultProcessLauncher';
 import type { ProcessLauncher } from './ProcessLauncher';
 import type { StreamJsonEvent } from './StreamJsonParser';
@@ -138,7 +140,7 @@ export function runCompactHook(params: {
 		}, timeoutMs);
 
 		child.on('error', err => {
-			onWarning(`${label} could not be started: ${err.message}`);
+			onWarning(`${label} could not be started: ${getBareErrorMessage(err)}`);
 			finish();
 		});
 		child.on('close', code => {

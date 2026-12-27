@@ -1,4 +1,5 @@
 import type { Origin } from '@wadeck-app/project-sdk';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { type FlowReference, isFileLikeReference } from '../cli/commands/FlowReference.js';
 import { ProjectScopeError, type ResolvedProject } from '../config/ProjectScopeResolver.js';
@@ -108,7 +109,7 @@ export class DaemonRunGateway implements RunGateway {
 			return this.ports.resolveProject(projectRef);
 		} catch (err) {
 			if (err instanceof ProjectScopeError && (err.code === 'NO_PROJECT_IN_SCOPE' || err.code === 'PROJECT_NOT_FOUND')) {
-				throw new RunStartError('unknown-project', err.message, PROJECT_FIX);
+				throw new RunStartError('unknown-project', getBareErrorMessage(err), PROJECT_FIX);
 			}
 			throw err;
 		}

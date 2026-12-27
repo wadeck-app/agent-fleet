@@ -7,6 +7,7 @@ import {
 } from '@wadeck-app/project-sdk';
 import { ExecutionLookupError, FlowQueryService, createRegistryProjectLookup, projectLabelOf } from 'flow-core';
 import type { ProjectLookup } from 'flow-core';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
 
 import { formatCliError } from './CliErrorOutput';
@@ -121,7 +122,7 @@ export function exitOnReferenceError<T>(action: () => T): T {
 	} catch (err) {
 		// An ExecutionLookupError message is already actionable (no match, several matches).
 		if (err instanceof ExecutionReferenceError || err instanceof ExecutionLookupError) {
-			console.error(formatCliError(err.message));
+			console.error(formatCliError(getBareErrorMessage(err)));
 			return process.exit(1);
 		}
 		throw err;

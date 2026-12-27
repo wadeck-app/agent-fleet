@@ -1,4 +1,5 @@
 import { describeRegistration, describeRegistrationFailure, registerModule } from '@wadeck-app/app-core-sdk/register';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { AppModuleStagingError, pruneStagedAppModules, stageAppModule } from './AppModuleStaging';
 
@@ -40,7 +41,7 @@ export async function registerWithAppCore(
 			registeredPath = stageAppModule(manifestPath, stageInto);
 		} catch (err) {
 			// Not registering the package folder instead: that is the exposure staging removes, and a silent fallback would hide it.
-			const reason = err instanceof AppModuleStagingError ? err.message : String(err);
+			const reason = err instanceof AppModuleStagingError ? getBareErrorMessage(err) : String(err);
 			report({
 				level: 'error',
 				source: 'AppCoreRegistration',

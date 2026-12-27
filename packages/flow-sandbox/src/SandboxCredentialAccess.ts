@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { CredentialGlueInstaller } from './CredentialGlueInstaller';
 import { CredentialPlaceholder } from './CredentialPlaceholder';
 import { CREDENTIAL_TOKEN_VARIABLE } from './CredentialProcessScript';
@@ -155,7 +157,7 @@ export class SandboxCredentialAccess {
 				await step?.();
 			} catch (error) {
 				this.options.log.warn(
-					`credential access rollback step failed: sandbox=${sandbox} - ${error instanceof Error ? error.message : String(error)}`
+					`credential access rollback step failed: sandbox=${sandbox} - ${getBareErrorMessage(error)}`
 				);
 			}
 		}
@@ -170,7 +172,7 @@ export class SandboxCredentialAccess {
 			} catch (error) {
 				// The sandbox may already be gone: its rules and secrets went with it.
 				if (error instanceof SandboxError && error.kind === 'not-found') continue;
-				failures.push(error instanceof Error ? error.message : String(error));
+				failures.push(getBareErrorMessage(error));
 			}
 		}
 		if (failures.length > 0) {

@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { HostFacts } from './HostFacts';
 import {
 	describeSupportedSbxVersions,
@@ -154,12 +156,12 @@ export class SbxPrerequisiteCheck {
 		} catch (error) {
 			if (!(error instanceof SandboxError)) throw error;
 			if (error.kind === 'binary-missing') {
-				findings.push({ id: 'binary-missing', severity: 'error', message: error.message });
+				findings.push({ id: 'binary-missing', severity: 'error', message: getBareErrorMessage(error) });
 			} else {
 				findings.push({
 					id: 'version-unreadable',
 					severity: 'error',
-					message: `Cannot read the sbx version: ${error.message}`,
+					message: `Cannot read the sbx version: ${getBareErrorMessage(error)}`,
 				});
 			}
 			return undefined;
@@ -177,14 +179,14 @@ export class SbxPrerequisiteCheck {
 					id: 'daemon-unreachable',
 					severity: 'error',
 					message:
-						`\`sbx diagnose\` failed, so the sandbox daemon is probably not running: ${error.message} ` +
+						`\`sbx diagnose\` failed, so the sandbox daemon is probably not running: ${getBareErrorMessage(error)} ` +
 						'Start it with "sbx daemon start" (or "sbx daemon restart"), then run the check again; "sbx daemon status" shows its state.',
 				});
 			} else {
 				findings.push({
 					id: 'diagnose-unreadable',
 					severity: 'error',
-					message: `Cannot read \`sbx diagnose --json\`: ${error.message}`,
+					message: `Cannot read \`sbx diagnose --json\`: ${getBareErrorMessage(error)}`,
 				});
 			}
 			return;
@@ -293,7 +295,7 @@ export class SbxPrerequisiteCheck {
 			findings.push({
 				id: 'network-policy-unreadable',
 				severity: 'error',
-				message: `Cannot read the machine network policy: ${error.message}`,
+				message: `Cannot read the machine network policy: ${getBareErrorMessage(error)}`,
 			});
 		}
 	}
@@ -307,7 +309,7 @@ export class SbxPrerequisiteCheck {
 			findings.push({
 				id: 'ssh-setting-unreadable',
 				severity: 'error',
-				message: `Cannot read the sbx setting ${SSH_SETTING}: ${error.message}`,
+				message: `Cannot read the sbx setting ${SSH_SETTING}: ${getBareErrorMessage(error)}`,
 			});
 			return;
 		}
@@ -375,7 +377,7 @@ export class SbxPrerequisiteCheck {
 			findings.push({
 				id: 'plaintext-http-secret-unreadable',
 				severity: 'error',
-				message: `Cannot read the sbx setting ${PLAINTEXT_HTTP_SETTING}: ${error.message} ${why} ${fix}`,
+				message: `Cannot read the sbx setting ${PLAINTEXT_HTTP_SETTING}: ${getBareErrorMessage(error)} ${why} ${fix}`,
 			});
 			return;
 		}

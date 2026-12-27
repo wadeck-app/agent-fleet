@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { KeepAwake } from './KeepAwake.js';
 
 /** What the inhibitor needs from the child it starts. A `ChildProcess` satisfies it. */
@@ -69,7 +71,7 @@ export class SleepInhibitor implements KeepAwake {
 			];
 			child = this.options.spawn('systemd-inhibit', inhibitArguments, { windowsHide: true });
 		} catch (error) {
-			this.logFailure(error instanceof Error ? error.message : String(error));
+			this.logFailure(getBareErrorMessage(error));
 			return;
 		}
 		this.child = child;
@@ -77,7 +79,7 @@ export class SleepInhibitor implements KeepAwake {
 			// An error of a child already released (or replaced) says nothing about the current hold.
 			if (this.child === child) {
 				this.child = undefined;
-				this.logFailure(error.message);
+				this.logFailure(getBareErrorMessage(error));
 			}
 		});
 		child.on('exit', (code, signal) => {

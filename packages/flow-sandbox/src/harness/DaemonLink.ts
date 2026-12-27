@@ -1,3 +1,4 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { WebSocket } from 'ws';
 
 import { SandboxError } from '../SandboxError';
@@ -32,7 +33,7 @@ export class DaemonLink {
 				reject(
 					new SandboxError(
 						'command-failed',
-						`Cannot connect to the flow daemon at ${this.options.url}: ${error.message}. The harness is started by the daemon (built-in:command source); start it through a flow run that needs the "sandbox" label.`,
+						`Cannot connect to the flow daemon at ${this.options.url}: ${getBareErrorMessage(error)}. The harness is started by the daemon (built-in:command source); start it through a flow run that needs the "sandbox" label.`,
 						{ cause: error }
 					)
 				);

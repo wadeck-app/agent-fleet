@@ -1,3 +1,4 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import type { WebSocket } from 'ws';
 
 import { type SourceReady, WORKER_FEATURE_RUN_HOLD, type WorkerToDaemon } from '../ipc/Protocol';
@@ -19,7 +20,7 @@ function describeMessageType(message: unknown): string {
 }
 
 function errorSummary(err: unknown): string {
-	return err instanceof Error ? `${err.name}: ${err.message}` : 'a non-Error value was thrown';
+	return err instanceof Error ? `${err.name}: ${getBareErrorMessage(err)}` : 'a non-Error value was thrown';
 }
 
 /** Reacts to what connected workers and relays say, and to their sockets closing. */

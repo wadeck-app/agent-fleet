@@ -1,6 +1,8 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { StringDecoder } from 'node:string_decoder';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { BoundedText } from './BoundedText';
 import { SandboxError } from './SandboxError';
 import type { SbxBinary } from './SbxBinaryLocator';
@@ -130,7 +132,7 @@ export class SbxProcess {
 					// The child may exit before reading its input (EPIPE on POSIX, EOF on Windows): the exit code carries the real outcome.
 					if (!CLOSED_STDIN_CODES.has(error.code ?? '')) {
 						stop(
-							new SandboxError('command-failed', `Cannot write to sbx standard input: ${error.message}`, {
+							new SandboxError('command-failed', `Cannot write to sbx standard input: ${getBareErrorMessage(error)}`, {
 								cause: error,
 							})
 						);
@@ -142,7 +144,7 @@ export class SbxProcess {
 	}
 
 	private cannotStart(binary: SbxBinary, error: unknown): SandboxError {
-		const reason = error instanceof Error ? error.message : String(error);
+		const reason = getBareErrorMessage(error);
 		return new SandboxError(
 			'binary-missing',
 			`Cannot start sbx (${binary.displayPath}): ${reason}. ` +

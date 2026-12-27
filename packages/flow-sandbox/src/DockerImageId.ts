@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 const IMAGE_ID = /^sha256:[0-9a-f]{64}$/;
 
 /** The id of a built image, and the check that the archive handed to `sbx template load` holds that very image. */
@@ -28,7 +30,7 @@ export class DockerImageId {
 			entries = JSON.parse(manifestJson);
 		} catch (error) {
 			throw new Error(
-				`The manifest.json of the saved image is not JSON: ${error instanceof Error ? error.message : String(error)}`
+				`The manifest.json of the saved image is not JSON: ${getBareErrorMessage(error)}`
 			);
 		}
 		const indexHasId = DockerImageId.indexListsDigest(indexJson, id);

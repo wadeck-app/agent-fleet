@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 /** The system answered with an error that is neither "does not exist" nor "not allowed" (ENOTDIR, EIO, ELOOP, EMFILE...). */
 export interface DeviceUnreadable {
 	state: 'unreadable';
@@ -52,7 +54,7 @@ export class NodeHostFacts implements HostFacts {
 			return {
 				state: 'unreadable',
 				code: typeof code === 'string' ? code : 'unknown',
-				message: error instanceof Error ? error.message : String(error),
+				message: getBareErrorMessage(error),
 			};
 		}
 	}

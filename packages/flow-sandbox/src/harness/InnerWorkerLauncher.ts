@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { SandboxLog } from '../SandboxLog';
 import type { SandboxRuntime } from '../SandboxRuntime';
 
@@ -59,7 +61,7 @@ export class SandboxInnerWorkerLauncher implements InnerWorkerLauncher {
 				(result): InnerWorkerExit => ({ exitCode: result.exitCode }),
 				(error: unknown): InnerWorkerExit => ({
 					exitCode: undefined,
-					error: error instanceof Error ? error.message : String(error),
+					error: getBareErrorMessage(error),
 				})
 			);
 		return { exited, stop: () => controller.abort() };

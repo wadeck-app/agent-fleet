@@ -7,7 +7,5 @@
 	},
 	"include": ["src"],
 	"exclude": ["dist", "dist-types"],
-	"references": [
-		// empty on purpose
-	]
+	"references": [{ "path": "../shared-common" }]
 }

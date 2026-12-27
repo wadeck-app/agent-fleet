@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { RunMounts } from '../RunMounts';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';
@@ -195,7 +197,7 @@ export class StepCommandTranslator {
 			}
 			throw new SandboxError(
 				'path-outside-mounts',
-				`argument "${argument}" looks like a host path that is not mounted in the sandbox (the sandbox sees only the run's workspace and .meta). If it is a file, put it under the workspace and pass that path. If it is a literal value, not a file, do not pass it as a command-line argument: write it in the script text, which is never inspected. (${error.message})`
+				`argument "${argument}" looks like a host path that is not mounted in the sandbox (the sandbox sees only the run's workspace and .meta). If it is a file, put it under the workspace and pass that path. If it is a literal value, not a file, do not pass it as a command-line argument: write it in the script text, which is never inspected. (${getBareErrorMessage(error)})`
 			);
 		}
 	}

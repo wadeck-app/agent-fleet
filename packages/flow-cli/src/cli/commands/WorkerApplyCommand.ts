@@ -1,4 +1,5 @@
 import type { Command } from 'commander';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 // violations-suppress-start: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
 import { flowConfigDir } from '../../config/FlowConfigDir.js';
@@ -54,7 +55,7 @@ export function registerWorkerApplyCommand(
 				try {
 					body = readStdin();
 				} catch (err) {
-					report('[fail]', err instanceof Error ? err.message : String(err));
+					report('[fail]', getBareErrorMessage(err));
 					process.exit(WORKER_APPLY_EXIT.failed);
 				}
 			}

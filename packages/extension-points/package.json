@@ -19,6 +19,9 @@
 		"lint:fix": "eslint src --fix",
 		"clean": "rimraf dist dist-types"
 	},
+	"dependencies": {
+		"shared-common": "file:../shared-common"
+	},
 	"devDependencies": {
 		"@types/node": "^24.0.0",
 		"typescript": "^7.0.0",

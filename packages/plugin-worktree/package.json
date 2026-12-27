@@ -18,6 +18,7 @@
 	},
 	"dependencies": {
 		"extension-points": "file:../extension-points",
+		"shared-common": "file:../shared-common",
 		"execa": "^9.5.2"
 	},
 	"devDependencies": {

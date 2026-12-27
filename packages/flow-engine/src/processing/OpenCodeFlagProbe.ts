@@ -8,6 +8,8 @@
  */
 import type { ChildProcess } from 'node:child_process';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { ResolvedOpenCodeCommand } from './OpenCodeBinaryResolver';
 import type { ProcessLauncher } from './ProcessLauncher';
 
@@ -137,12 +139,12 @@ export class OpenCodeFlagProbe {
 					env,
 				});
 			} catch (error) {
-				finish({ output, exitCode: null, startError: error instanceof Error ? error.message : String(error) });
+				finish({ output, exitCode: null, startError: getBareErrorMessage(error) });
 				return;
 			}
 			child.stdout?.on('data', (data: Buffer) => (output += data.toString()));
 			child.stderr?.on('data', (data: Buffer) => (output += data.toString()));
-			child.on('error', error => finish({ output, exitCode: null, startError: error.message }));
+			child.on('error', error => finish({ output, exitCode: null, startError: getBareErrorMessage(error) }));
 			// 'close' (not 'exit') so the output is complete; --help starts no backend server holding the pipes
 			child.on('close', code => finish({ output, exitCode: code }));
 		});

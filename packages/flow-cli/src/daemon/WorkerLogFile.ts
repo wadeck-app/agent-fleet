@@ -1,4 +1,5 @@
 import { isWorkerLogFileName, workerLogFileName, workerLogFileNameOfWorkerId } from 'flow-core';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
@@ -108,7 +109,7 @@ export class WorkerLogFile {
 		this.failed = true;
 		this.log(
 			'error',
-			`worker ${typeof this.subject === 'number' ? `pid ${String(this.subject)}` : this.subject}: cannot ${action} its output file ${this.filePath}, its output will not be captured: ${err instanceof Error ? err.message : String(err)}`
+			`worker ${typeof this.subject === 'number' ? `pid ${String(this.subject)}` : this.subject}: cannot ${action} its output file ${this.filePath}, its output will not be captured: ${getBareErrorMessage(err)}`
 		);
 	}
 }

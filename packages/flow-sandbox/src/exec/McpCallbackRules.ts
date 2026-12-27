@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { NetworkResourceRule } from '../NetworkResourceRule';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';
@@ -43,7 +45,7 @@ export class McpCallbackRules {
 			} catch (error) {
 				if (error instanceof SandboxError && error.kind === 'not-found') return;
 				this.log.warn(
-					`Could not remove the MCP callback rule ${resource} of sandbox "${sandbox}": ${error instanceof Error ? error.message : String(error)}. It is scoped to this sandbox and disappears when the sandbox is removed; to remove it now: sbx policy rm network --sandbox ${sandbox} --resource ${resource}`
+					`Could not remove the MCP callback rule ${resource} of sandbox "${sandbox}": ${getBareErrorMessage(error)}. It is scoped to this sandbox and disappears when the sandbox is removed; to remove it now: sbx policy rm network --sandbox ${sandbox} --resource ${resource}`
 				);
 			}
 		};

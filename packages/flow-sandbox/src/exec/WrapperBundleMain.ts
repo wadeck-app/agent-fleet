@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { runWrapperEntry } from './WrapperEntry';
 
 // Entry of dist-plugin/plugin-sandbox/wrapper.cjs (see PluginBundler). No logic here: it only runs the entry and turns a
@@ -6,7 +8,7 @@ void (async () => {
 	try {
 		await runWrapperEntry(process.argv.slice(2), process.env);
 	} catch (error) {
-		process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+		process.stderr.write(`${getBareErrorMessage(error)}\n`);
 		process.exitCode = 1;
 	}
 })();

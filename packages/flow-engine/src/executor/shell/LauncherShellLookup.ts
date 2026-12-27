@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { ProcessLauncher } from '../../processing/ProcessLauncher';
 
 export type ShellLookupResult = { found: string } | { reason: string };
@@ -25,7 +27,7 @@ export class LauncherShellLookup {
 			const answer = this.launcher.lookupExecutable(command).trim();
 			return answer ? { found: answer } : { reason: 'empty answer' };
 		} catch (error) {
-			return { reason: error instanceof Error ? error.message : String(error) };
+			return { reason: getBareErrorMessage(error) };
 		}
 	}
 

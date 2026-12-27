@@ -1,4 +1,5 @@
 import type { ProcessLauncher, ProcessSignal } from 'flow-engine';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
 
 import { SandboxError } from '../SandboxError';
@@ -108,7 +109,7 @@ export class SbxProcessLauncher implements ProcessLauncher {
 		this.active.set(pid, { child, abort, termination: undefined, requestedSignal: undefined });
 		const run = this.run(pid, child, command, args, options).catch((error: unknown) => {
 			this.options.log.warn(
-				`process ${pid} (${command}) in "${this.options.sandbox}" ended with an unexpected launcher error: ${error instanceof Error ? error.message : String(error)}`
+				`process ${pid} (${command}) in "${this.options.sandbox}" ended with an unexpected launcher error: ${getBareErrorMessage(error)}`
 			);
 		});
 		this.running.add(run);
@@ -146,7 +147,7 @@ export class SbxProcessLauncher implements ProcessLauncher {
 			await this.terminate(pid, 'SIGKILL');
 		} catch (error) {
 			// killTreeAndWait never rejects (CompactHook relies on it): the failure is already logged and in the stderr.
-			this.options.log.warn(`killTreeAndWait: ${error instanceof Error ? error.message : String(error)}`);
+			this.options.log.warn(`killTreeAndWait: ${getBareErrorMessage(error)}`);
 		}
 	}
 
@@ -254,7 +255,7 @@ export class SbxProcessLauncher implements ProcessLauncher {
 		entry.termination = this.options
 			.stopSandbox()
 			.catch((error: unknown) => {
-				const reason = error instanceof Error ? error.message : String(error);
+				const reason = getBareErrorMessage(error);
 				log.warn(
 					`could not stop sandbox "${sandbox}": ${reason}. The process may still run in the VM; stop it with: sbx stop ${sandbox}`
 				);

@@ -1,6 +1,7 @@
 import { flowConfigDir } from 'flow-cli/src/config/FlowConfigDir';
 import { WorkerAdapter } from 'flow-cli/src/worker/WorkerAdapter';
 import { DefaultProcessLauncher, StepRunner, type StepRunnerConfig } from 'flow-engine';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -72,7 +73,7 @@ export async function runExecWrapper(argv: readonly string[], env: NodeJS.Proces
 		onSendFailure: error =>
 			fs.writeSync(
 				2,
-				`could not ship the wrapper output to the daemon (further failures are not reported, lines are counted as dropped): ${error instanceof Error ? error.message : String(error)}\n`
+				`could not ship the wrapper output to the daemon (further failures are not reported, lines are counted as dropped): ${getBareErrorMessage(error)}\n`
 			),
 	});
 	workerLogs.install(process.stdout, process.stderr);

@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { type LeftoverSandboxes, formatAge } from './LeftoverSandboxes';
 import { SandboxError } from './SandboxError';
 
@@ -101,7 +103,7 @@ export class LeftoverCommand {
 			return await action();
 		} catch (error) {
 			const prefix = error instanceof SandboxError ? `${error.kind}: ` : '';
-			this.output.err(`${prefix}${error instanceof Error ? error.message : String(error)}`);
+			this.output.err(`${prefix}${getBareErrorMessage(error)}`);
 			return LEFTOVER_EXIT_FAILED;
 		}
 	}

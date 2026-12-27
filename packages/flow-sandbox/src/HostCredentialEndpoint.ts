@@ -2,6 +2,8 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { AwsCredentialError, type AwsCredentialErrorCode, type CredentialSource } from './AwsCredentialExporter';
 import { CredentialPlaceholder } from './CredentialPlaceholder';
 import { PROFILE_ALIAS_PATTERN } from './ProfileAlias';
@@ -292,11 +294,11 @@ export class HostCredentialEndpoint {
 		} catch (error) {
 			if (error instanceof AwsCredentialError) {
 				this.options.log.warn(
-					`credentials NOT issued: sandbox=${grant.sandbox} alias=${alias} reason=${error.code} - ${error.message}`
+					`credentials NOT issued: sandbox=${grant.sandbox} alias=${alias} reason=${error.code} - ${getBareErrorMessage(error)}`
 				);
 				return {
 					status: STATUS_BY_CODE[error.code],
-					body: { error: { code: error.code, message: error.message } },
+					body: { error: { code: error.code, message: getBareErrorMessage(error) } },
 				};
 			}
 			throw error;

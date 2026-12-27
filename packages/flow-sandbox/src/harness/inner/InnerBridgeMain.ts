@@ -1,5 +1,7 @@
 import { spawn } from 'node:child_process';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { InnerBridgeShim } from './InnerBridgeShim';
 
 /**
@@ -36,7 +38,7 @@ const shim = new InnerBridgeShim({
 			onExit: callback => {
 				child.once('exit', code => callback(code));
 				child.once('error', error => {
-					process.stderr.write(`[inner-bridge] cannot start ${workerPath}: ${error.message}\n`);
+					process.stderr.write(`[inner-bridge] cannot start ${workerPath}: ${getBareErrorMessage(error)}\n`);
 					callback(1);
 				});
 			},
@@ -50,7 +52,7 @@ const shim = new InnerBridgeShim({
 shim.run().then(
 	code => process.exit(code),
 	(error: unknown) => {
-		process.stderr.write(`[inner-bridge] failed: ${error instanceof Error ? error.message : String(error)}\n`);
+		process.stderr.write(`[inner-bridge] failed: ${getBareErrorMessage(error)}\n`);
 		process.exit(1);
 	}
 );

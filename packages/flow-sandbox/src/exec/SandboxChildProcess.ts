@@ -1,4 +1,5 @@
 import type { ProcessSignal } from 'flow-engine';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import type { ChildProcess } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { PassThrough, Writable } from 'node:stream';
@@ -117,7 +118,7 @@ export class SandboxChildProcess extends EventEmitter {
 		} else {
 			// An unhandled 'error' event would throw inside the launcher. Nobody listens, so the reason goes where a
 			// caller that reads the output will see it, and the process ends with a failure code.
-			this.stderr?.write(`[flow] ${error.message}
+			this.stderr?.write(`[flow] ${getBareErrorMessage(error)}
 `);
 			this.exitCode = 1;
 		}

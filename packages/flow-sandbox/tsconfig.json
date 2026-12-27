@@ -12,6 +12,7 @@
 	"references": [
 		//
 		{ "path": "../flow-engine" },
-		{ "path": "../flow-cli" }
+		{ "path": "../flow-cli" },
+		{ "path": "../shared-common" }
 	]
 }

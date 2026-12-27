@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { SandboxError } from '../SandboxError';
 import { basenameBySyntax, flavorOf, sameHostPath } from './HostPaths';
 
@@ -45,7 +47,7 @@ export class McpConfigRewriter {
 		} catch (error) {
 			throw new SandboxError(
 				'invalid-argument',
-				`The MCP config ${source} is not valid JSON (${error instanceof Error ? error.message : String(error)}); it cannot be rewritten for the sandbox.`
+				`The MCP config ${source} is not valid JSON (${getBareErrorMessage(error)}); it cannot be rewritten for the sandbox.`
 			);
 		}
 		if (!isObject(parsed) || !isObject(parsed['mcpServers'])) {

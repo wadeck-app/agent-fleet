@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 /**
  * Runs every row of a table inside ONE test. Same rows and same checks as `it.each`, but one entry in the report: used where the
  * rows are small variations of one protected behaviour (a validator refusing each bad value). A failing row says which one it was.
@@ -20,7 +22,8 @@ export async function eachRow(rows: readonly unknown[], check: (...args: never[]
 		} catch (error) {
 			const name = rowName(row);
 			if (error instanceof Error) {
-				error.message = `[row ${name}] ${error.message}`;
+				// Redefine rather than assign: keeps the property attributes of Error.message and the same text as before.
+				Object.defineProperty(error, 'message', { value: `[row ${name}] ${getBareErrorMessage(error)}` });
 				throw error;
 			}
 			throw new Error(`[row ${name}] ${String(error)}`);

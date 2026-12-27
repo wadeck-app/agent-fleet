@@ -1,6 +1,8 @@
 import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { checkNudgeTarget, hostPortOf } from './NudgeTargetCheck.js';
 import type { ReconnectNotifier } from './ReconnectNotifier.js';
 
@@ -162,7 +164,7 @@ export class NudgeServer implements ReconnectNotifier {
 			trusted = this.resolveTrustedWsUrl();
 		} catch (err) {
 			// The reason comes from our own resolver (paths and fixes), never from the request.
-			const reason = err instanceof Error ? err.message : String(err);
+			const reason = getBareErrorMessage(err);
 			const nudged = hostPortOf(nudgedWsUrl);
 			this.refuse(
 				res,

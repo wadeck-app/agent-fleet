@@ -1,5 +1,7 @@
 import * as os from 'node:os';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { HostEnvironment } from './HostEnvironment';
 import { HostPathFormatter } from './HostPathFormatter';
 import { describeSupportedSbxVersions, isSupportedSbxVersion, supportedSbxReleaseUrls } from './PinnedSbxVersion';
@@ -169,7 +171,7 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 			if (!(error instanceof SandboxError) || !MOUNT_POLICY_DENIED.test(error.stderr ?? '')) throw error;
 			throw new SandboxError(
 				'command-failed',
-				`sbx refused the mounts of "${sandbox}" (${firstLine}); the sbx daemon was restarted ("sbx daemon restart") and the create retried once: sbx refused again (${(error.stderr ?? '').split('\n').find(line => line.startsWith('error:')) ?? error.message}). ` +
+				`sbx refused the mounts of "${sandbox}" (${firstLine}); the sbx daemon was restarted ("sbx daemon restart") and the create retried once: sbx refused again (${(error.stderr ?? '').split('\n').find(line => line.startsWith('error:')) ?? getBareErrorMessage(error)}). ` +
 					'The sbx policy denies these paths: read "sbx policy ls" and the sandboxd daemon.log (reason and matched rule are logged there).',
 				{ sandbox, argv: error.argv, exitCode: error.exitCode, stderr: error.stderr }
 			);

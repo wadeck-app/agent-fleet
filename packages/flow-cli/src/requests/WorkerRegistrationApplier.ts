@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { WorkerDirectoryStore } from './WorkerDirectoryStore.js';
 import { REGISTRATION_BODY_MAX_BYTES, WorkerDocumentParser } from './WorkerDocumentParser.js';
 import { type WorkerRegistration, WorkerDocuments } from './WorkerDocuments.js';
@@ -65,9 +67,9 @@ export class WorkerRegistrationApplier {
 			return await this.run(request);
 		} catch (error) {
 			if (error instanceof Refusal) {
-				return { exitCode: error.exitCode, message: error.message };
+				return { exitCode: error.exitCode, message: getBareErrorMessage(error) };
 			}
-			const cause = error instanceof Error ? error.message : String(error);
+			const cause = getBareErrorMessage(error);
 			return { exitCode: WORKER_APPLY_EXIT.failed, message: `the worker directory could not be updated: ${cause}. Fix: check that the flow config directory is writable; the entry stays in the log and is applied again.` };
 		}
 	}
@@ -101,7 +103,7 @@ export class WorkerRegistrationApplier {
 			const body = WorkerDocumentParser.registrationBody(request.body);
 			registration = WorkerDocuments.registration({ machine, version: body.version, flows: body.flows, registeredAt: at });
 		} catch (error) {
-			throw new Refusal(`refused: ${error instanceof Error ? error.message : String(error)}. Fix: propose a registration made by "flow" itself (requests.enabled on the worker).`);
+			throw new Refusal(`refused: ${getBareErrorMessage(error)}. Fix: propose a registration made by "flow" itself (requests.enabled on the worker).`);
 		}
 		return this.register(registration, entry, by);
 	}

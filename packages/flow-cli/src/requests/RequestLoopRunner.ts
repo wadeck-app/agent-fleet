@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { RequestLog, RequestWorkerLoop } from './RequestWorkerLoop.js';
 
 export interface RequestLoopRunnerOptions {
@@ -93,7 +95,7 @@ export class RequestLoopRunner {
 		try {
 			await task();
 		} catch (error) {
-			const cause = error instanceof Error ? error.message : String(error);
+			const cause = getBareErrorMessage(error);
 			this.options.log('error', `${what}: ${cause}. Fix: ${fix}; the next cycle retries in ${String(Math.round(this.options.pollMs / 1000))}s.`);
 		}
 	}

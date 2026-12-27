@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { Clock } from './Clock';
 import { RunSandboxName } from './RunSandboxName';
 import { SandboxError } from './SandboxError';
@@ -100,7 +102,7 @@ export class LeftoverSandboxes {
 					`Stopped stale sandbox "${leftover.name}" (run ${leftover.executionId} is not alive); it is not removed.`
 				);
 			} catch (error) {
-				const reason = error instanceof Error ? error.message : String(error);
+				const reason = getBareErrorMessage(error);
 				result.failed.push({ sandbox: leftover, reason });
 				this.log.warn(
 					`Could not stop stale sandbox "${leftover.name}": ${reason}. Stop it with \`sbx stop ${leftover.name}\`.`

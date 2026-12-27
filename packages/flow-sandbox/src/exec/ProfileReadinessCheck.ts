@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { AwsCredentialError, type CredentialSource } from '../AwsCredentialExporter';
 import type { Clock } from '../Clock';
 import { describeError } from '../ErrorText';
@@ -140,14 +142,14 @@ export class ProfileReadinessCheck {
 		if (!(error instanceof AwsCredentialError)) throw error;
 		switch (error.code) {
 			case 'sso-expired':
-				return this.expired(hostProfile, error.message);
+				return this.expired(hostProfile, getBareErrorMessage(error));
 			case 'timeout':
 				return this.timedOut(hostProfile);
 			case 'profile-not-found':
 			case 'aws-missing':
 			case 'aws-failed':
 			case 'aws-output-invalid':
-				return this.refusal('aws-credentials-unavailable', error.message);
+				return this.refusal('aws-credentials-unavailable', getBareErrorMessage(error));
 			default:
 				throw error;
 		}

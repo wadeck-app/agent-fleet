@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { CommandRunner } from './CommandRunner';
 import { AwsCredentialError, type AwsProcessCredentials, type CredentialExportOptions, type CredentialSource } from './AwsCredentialExporter';
 import { describeError } from './ErrorText';
@@ -70,7 +72,7 @@ export class RenewingCredentialSource implements CredentialSource {
 			if (failure !== undefined) {
 				throw new AwsCredentialError(
 					'sso-expired',
-					`${error.message} The configured renewer did not renew it: ${failure}${this.options.logHint === undefined ? '' : ` (details: ${this.options.logHint})`}`,
+					`${getBareErrorMessage(error)} The configured renewer did not renew it: ${failure}${this.options.logHint === undefined ? '' : ` (details: ${this.options.logHint})`}`,
 					{ cause: error }
 				);
 			}

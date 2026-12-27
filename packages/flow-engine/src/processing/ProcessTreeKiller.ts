@@ -14,6 +14,8 @@
  */
 import { spawnSync } from 'node:child_process';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 export type TreeKillSignal = 'SIGTERM' | 'SIGKILL';
 
 /**
@@ -44,7 +46,7 @@ export function killProcessTree(pid: number, signal: TreeKillSignal = 'SIGKILL')
 		});
 		if (result.error) {
 			throw new Error(
-				`Could not run taskkill to end process ${String(pid)} and its children: ${result.error.message}. Check that %SystemRoot%\\System32 is on PATH.`
+				`Could not run taskkill to end process ${String(pid)} and its children: ${getBareErrorMessage(result.error)}. Check that %SystemRoot%\\System32 is on PATH.`
 			);
 		}
 		return;
@@ -60,7 +62,7 @@ function descendantsDeepestFirst(pid: number): number[] {
 	const result = spawnSync('pgrep', ['-P', String(pid)], { encoding: 'utf8', windowsHide: true });
 	if (result.error) {
 		throw new Error(
-			`Could not run pgrep to find the children of process ${String(pid)}: ${result.error.message}. Install procps (pgrep) so a model process tree can be ended cleanly.`
+			`Could not run pgrep to find the children of process ${String(pid)}: ${getBareErrorMessage(result.error)}. Install procps (pgrep) so a model process tree can be ended cleanly.`
 		);
 	}
 	const children = result.stdout

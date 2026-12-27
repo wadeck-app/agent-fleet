@@ -1,6 +1,7 @@
 import { defaultRegistryDir } from '@wadeck-app/project-sdk';
 import type { Command } from 'commander';
 import { FlowQueryService, InvalidQueryError, createRegistryProjectLookup, describeSkippedExecutions } from 'flow-core';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
 
 // violations-suppress: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
@@ -86,7 +87,7 @@ export function registerCostCommand(program: Command, getConfigDir: () => string
 				}
 			} catch (err) {
 				if (err instanceof InvalidQueryError) {
-					console.error(err.message);
+					console.error(getBareErrorMessage(err));
 					process.exit(1);
 				}
 				const code = (err as NodeJS.ErrnoException).code;

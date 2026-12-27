@@ -1,5 +1,6 @@
 import type { Command } from 'commander';
 import { InvalidQueryError, describeSkippedExecutions, executionsDirOf, loadExecutionReport } from 'flow-core';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
 
 // violations-suppress: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
@@ -71,7 +72,7 @@ export function registerPruneCommand(program: Command, getConfigDir: () => strin
 				}
 			} catch (err) {
 				if (err instanceof InvalidQueryError) {
-					return fail(err.message);
+					return fail(getBareErrorMessage(err));
 				}
 				throw err;
 			}

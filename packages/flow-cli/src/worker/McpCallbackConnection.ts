@@ -1,6 +1,8 @@
 import * as crypto from 'node:crypto';
 import type * as net from 'node:net';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { InjectedStep } from '../ipc/Protocol';
 import type { DeclaredHostTool, HostToolCallReply, McpCallToolConfig } from './HostToolCallTypes';
 import { HOST_TOOL_ABORT_REASONS, HOST_TOOL_PROTOCOL_VERSION } from './HostToolCallTypes';
@@ -95,7 +97,7 @@ export class McpCallbackConnection {
 		socket.on('timeout', () => this.handleTimeout());
 		socket.on('data', chunk => this.handleData(chunk));
 		socket.on('error', err => {
-			this.config.log(`TCP socket error: ${err.message}`);
+			this.config.log(`TCP socket error: ${getBareErrorMessage(err)}`);
 		});
 		socket.on('close', () => {
 			this.closed = true;

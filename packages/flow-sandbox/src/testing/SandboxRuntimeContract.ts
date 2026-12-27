@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { describe, expect, it } from 'vitest';
 
 import type { SandboxRuntime } from '../SandboxRuntime';
@@ -177,7 +178,7 @@ export function describeSandboxRuntimeContract(label: string, create: () => Runt
 
 				for (const error of errors) {
 					expect(error.kind).toBe('not-found');
-					expect(error.message).toContain('ghost-1');
+					expect(getBareErrorMessage(error)).toContain('ghost-1');
 				}
 			}
 		);

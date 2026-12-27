@@ -1,5 +1,6 @@
 import type { IncomingMessage } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { type RawData, WebSocket, WebSocketServer } from 'ws';
 
 import { SandboxError } from '../SandboxError';
@@ -154,7 +155,7 @@ export class HarnessBridge {
 			this.options.onFrame(rawToText(data));
 		});
 		socket.on('error', error => {
-			this.options.log.warn(`bridge: inner connection error: ${error.message}.`);
+			this.options.log.warn(`bridge: inner connection error: ${getBareErrorMessage(error)}.`);
 		});
 		socket.on('close', (code: number) => {
 			if (this.inner === socket) this.inner = undefined;

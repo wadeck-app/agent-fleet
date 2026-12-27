@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { KeepAwake } from './KeepAwake.js';
 import { INHIBIT_SLEEP_ENV, type SleepInhibitorChild, type SleepInhibitorSpawn } from './SleepInhibitor.js';
 
@@ -48,7 +50,7 @@ export class CaffeinateKeepAwake implements KeepAwake {
 		try {
 			child = this.options.spawn(CAFFEINATE, ['-s', '-w', String(this.options.daemonPid)], { windowsHide: true });
 		} catch (error) {
-			this.logFailure(error instanceof Error ? error.message : String(error));
+			this.logFailure(getBareErrorMessage(error));
 			return;
 		}
 		this.child = child;
@@ -56,7 +58,7 @@ export class CaffeinateKeepAwake implements KeepAwake {
 			// An error of a child already released (or replaced) says nothing about the current hold.
 			if (this.child === child) {
 				this.child = undefined;
-				this.logFailure(error.message);
+				this.logFailure(getBareErrorMessage(error));
 			}
 		});
 		child.on('exit', (code, signal) => {

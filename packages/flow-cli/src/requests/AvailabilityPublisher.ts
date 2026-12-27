@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { RegistrationBroadcast } from './RegistrationBroadcast.js';
 import type { RequestLog } from './RequestWorkerLoop.js';
 import type { WorkerCatalog } from './WorkerCatalog.js';
@@ -48,7 +50,7 @@ export class AvailabilityPublisher {
 		} catch (error) {
 			this.options.log(
 				'error',
-				`Cannot unregister ${this.options.workerName} at stop: ${error instanceof Error ? error.message : String(error)}. The directories keep listing it until the next registration or an unregister from this machine; it is not a problem for the request loop.`
+				`Cannot unregister ${this.options.workerName} at stop: ${getBareErrorMessage(error)}. The directories keep listing it until the next registration or an unregister from this machine; it is not a problem for the request loop.`
 			);
 		}
 	}

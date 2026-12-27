@@ -116,7 +116,7 @@ describe('ScriptProcessSupervisor -- kill calls', () => {
 
 			const pgrepCalls = spawnSyncCalls().filter(call => call[0] === 'pgrep');
 			expect(pgrepCalls.length).toBeGreaterThan(0);
-			expect(pgrepCalls[0]).toEqual(['pgrep', ['-P', String(PID)], { encoding: 'utf8' }]);
+			expect(pgrepCalls[0]).toEqual(['pgrep', ['-P', String(PID)], { encoding: 'utf8', windowsHide: true }]);
 			expect(processKill).toHaveBeenCalledWith(PID, 'SIGTERM');
 			expect(processKill).not.toHaveBeenCalledWith(PID, 'SIGKILL');
 		});

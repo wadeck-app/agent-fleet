@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { CredentialPlaceholder } from './CredentialPlaceholder';
 import { CREDENTIAL_TOKEN_VARIABLE } from './CredentialProcessScript';
 import type { EchoOracle } from './EchoOracle';
@@ -340,5 +342,5 @@ export class SbxContractCheck {
 }
 
 function describe(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
+	return getBareErrorMessage(error);
 }

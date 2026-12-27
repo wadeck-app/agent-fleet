@@ -1,5 +1,7 @@
 import { execFile } from 'node:child_process';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 /** Outcome of one external command; a non-zero exit is data, `code: null` means the command could not be run at all. */
 export interface CommandResult {
 	code: number | null;
@@ -16,7 +18,7 @@ export function runCommand(command: string, args: string[]): Promise<CommandResu
 			} else if (typeof error.code === 'number') {
 				resolve({ code: error.code, stdout, stderr });
 			} else {
-				resolve({ code: null, stdout, stderr: `${command} ${args.join(' ')}: ${error.message}` });
+				resolve({ code: null, stdout, stderr: `${command} ${args.join(' ')}: ${getBareErrorMessage(error)}` });
 			}
 		});
 	});

@@ -1,4 +1,5 @@
 import { DaemonNotRunningError } from '@wadeck-app/singleton-daemon-kit';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { describeCliFailure } from './CliFailureText';
 
@@ -30,7 +31,7 @@ export type DaemonContactFailureKind = 'timeout' | 'not-running' | 'other';
  * the request may have been received and applied, which "not running" would wrongly rule out.
  */
 export function classifyDaemonContactFailure(err: unknown): DaemonContactFailureKind {
-	const message = err instanceof Error ? err.message : String(err);
+	const message = getBareErrorMessage(err);
 	if (/timeout|timed out/i.test(message)) {
 		return 'timeout';
 	}

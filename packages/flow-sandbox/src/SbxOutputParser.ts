@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { SandboxError } from './SandboxError';
 import type { SandboxInfo } from './SandboxRuntime';
 import type { NetworkMode, NetworkPolicySummary, SbxDiagnoseReport, SettingValue } from './SbxIntrospection';
@@ -159,7 +161,7 @@ export class SbxOutputParser {
 			throw new SandboxError(
 				'output-unparsable',
 				`\`${command}\` did not print valid JSON: "${excerpt(output)}". ` +
-					`The parser said: ${error instanceof Error ? error.message : String(error)}. ` +
+					`The parser said: ${getBareErrorMessage(error)}. ` +
 					`The output has ${output.length} characters and ends with: "${tailExcerpt(output)}". ` +
 					'sbx may have failed halfway or its output format changed; run the command by hand to see why.',
 				{ cause: error }

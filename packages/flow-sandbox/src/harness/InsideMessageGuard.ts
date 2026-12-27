@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';
 import {
@@ -241,7 +243,7 @@ export class InsideMessageGuard {
 			}
 			return result.meta;
 		} catch (error) {
-			if (error instanceof SandboxError && error.kind === 'path-outside-mounts') return error.message;
+			if (error instanceof SandboxError && error.kind === 'path-outside-mounts') return getBareErrorMessage(error);
 			throw error;
 		}
 	}

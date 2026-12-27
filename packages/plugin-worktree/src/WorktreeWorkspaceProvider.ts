@@ -6,6 +6,7 @@ import {
 	validateTaskIdForBranchName,
 	validateWorkspacePath,
 } from 'extension-points';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -137,7 +138,7 @@ export function createWorktreeProvider(options: WorktreeOptions): WorkspaceProvi
 					gitOutput,
 					request.projectDir,
 					worktreePath,
-					error instanceof Error ? error.message : String(error)
+					getBareErrorMessage(error)
 				);
 			}
 			projectByPath.set(worktreePath, request.projectDir);
@@ -171,7 +172,7 @@ export function createWorktreeProvider(options: WorktreeOptions): WorkspaceProvi
 				listing = await gitOutput(['worktree', 'list', '--porcelain'], request.projectDir);
 			} catch (error) {
 				throw new Error(
-					`Cannot check that git still knows the worktree "${worktreePath}" (git worktree list failed in "${request.projectDir}": ${redact(error instanceof Error ? error.message : String(error))}). Fix the repository, then re-run the flow.`
+					`Cannot check that git still knows the worktree "${worktreePath}" (git worktree list failed in "${request.projectDir}": ${redact(getBareErrorMessage(error))}). Fix the repository, then re-run the flow.`
 				);
 			}
 			const known = listing

@@ -2,6 +2,8 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 /** The model codex recorded for a thread, or why it cannot be known. Never a guess. */
 export type CodexSessionModel = { model: string } | { unknownReason: string };
 
@@ -42,7 +44,7 @@ export class CodexSessionModelReader {
 			filePath = this.findSessionFile(sessionsRoot, threadId);
 		} catch (error) {
 			return {
-				unknownReason: `cannot search the codex sessions folder '${sessionsRoot}': ${error instanceof Error ? error.message : String(error)}`,
+				unknownReason: `cannot search the codex sessions folder '${sessionsRoot}': ${getBareErrorMessage(error)}`,
 			};
 		}
 		if (filePath === undefined) {
@@ -61,7 +63,7 @@ export class CodexSessionModelReader {
 			content = fs.readFileSync(filePath, 'utf8');
 		} catch (error) {
 			return {
-				unknownReason: `cannot read codex session file '${filePath}': ${error instanceof Error ? error.message : String(error)}`,
+				unknownReason: `cannot read codex session file '${filePath}': ${getBareErrorMessage(error)}`,
 			};
 		}
 		return this.lastModel(filePath, content);

@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { ProcessLauncher } from './ProcessLauncher';
 
 export type ModelCliName = 'claude' | 'codex' | 'opencode';
@@ -19,7 +21,7 @@ export function whichInSandboxOrThrow(launcher: ProcessLauncher, tool: ModelCliN
 		if (answer) return answer;
 		reason = 'empty answer';
 	} catch (error) {
-		reason = error instanceof Error ? error.message : String(error);
+		reason = getBareErrorMessage(error);
 	}
 	throw new Error(
 		`${tool} not found in the sandbox launcher (lookup '${command}' failed: ${reason}). ` +

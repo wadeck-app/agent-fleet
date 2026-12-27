@@ -88,7 +88,7 @@ describe('DefaultProcessLauncher', () => {
 			[8, 'SIGTERM'],
 		]);
 		expect(launcher.snapshotDescendants(42)).toEqual([]);
-		expect(child_process.spawnSync).toHaveBeenCalledWith('pgrep', ['-P', '42'], { encoding: 'utf8' });
+		expect(child_process.spawnSync).toHaveBeenCalledWith('pgrep', ['-P', '42'], { encoding: 'utf8', windowsHide: true });
 	});
 
 	it('killTreeAndWait resolves at once when the child has no pid', async () => {

@@ -5,6 +5,7 @@ import {
 	fitStepCompleted,
 } from 'flow-cli/src/worker/StepResultFrame';
 import { serializeWorkerFrame } from 'flow-cli/src/worker/WorkerFrame';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import type { JsonObject } from './HarnessMessages';
 
@@ -35,7 +36,7 @@ export class DaemonFrameFit {
 					assignmentId: message['assignmentId'],
 					executionId: message['executionId'],
 					stepId: message['stepId'],
-					error: error.message,
+					error: getBareErrorMessage(error),
 					...(error.meta === undefined ? {} : { meta: error.meta as unknown as JsonObject }),
 					origin: error.origin,
 				};

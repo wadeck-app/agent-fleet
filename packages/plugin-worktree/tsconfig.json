@@ -7,5 +7,5 @@
 	},
 	"include": ["src"],
 	"exclude": ["dist", "dist-types"],
-	"references": [{ "path": "../extension-points" }]
+	"references": [{ "path": "../extension-points" }, { "path": "../shared-common" }]
 }

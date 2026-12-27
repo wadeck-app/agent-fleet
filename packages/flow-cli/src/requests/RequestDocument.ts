@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import { RequestRejectedError } from './RequestRejectedError.js';
 
 export interface FlowRequest {
@@ -40,7 +42,7 @@ export class RequestDocument {
 		try {
 			value = JSON.parse(raw);
 		} catch (error) {
-			throw reject(`The document is not valid JSON (${error instanceof Error ? error.message : String(error)}).`, `Send one UTF-8 JSON object, ${FORMAT_DOC}.`);
+			throw reject(`The document is not valid JSON (${getBareErrorMessage(error)}).`, `Send one UTF-8 JSON object, ${FORMAT_DOC}.`);
 		}
 		if (!RequestDocument.isRecord(value)) {
 			throw reject('The document is not a JSON object.', `Send one JSON object, ${FORMAT_DOC}.`);

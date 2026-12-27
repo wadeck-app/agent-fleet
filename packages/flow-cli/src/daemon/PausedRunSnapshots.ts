@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { LogWriter } from '../storage/LogWriter';
 import type { PausedRunSnapshotStore } from '../storage/PausedRunSnapshotStore';
 import type { PausedRunSnapshot } from '../storage/PausedRunSnapshotStore';
@@ -106,7 +108,7 @@ export class PausedRunSnapshots {
 		try {
 			store.write(executionId, snapshot);
 		} catch (err) {
-			return { ok: false, reason: err instanceof Error ? err.message : String(err) };
+			return { ok: false, reason: getBareErrorMessage(err) };
 		}
 		return { ok: true };
 	}
