@@ -15,14 +15,15 @@ type CheckOutcome = Omit<HealthCheck, 'name'>;
 
 /** Runs one check; a throw or a check slower than `timeoutMs` is a failed check named after the path or the daemon, never a 5xx. */
 async function runCheck(
+	ctx: ModuleContext,
 	name: string,
 	timeoutMs: number,
 	check: () => Promise<CheckOutcome> | CheckOutcome
 ): Promise<HealthCheck> {
-	let timer: NodeJS.Timeout | undefined;
+	let timer: ReturnType<ModuleContext['setTimeout']> | undefined;
 	try {
 		const timeout = new Promise<never>((_resolve, reject) => {
-			timer = setTimeout(
+			timer = ctx.setTimeout(
 				() => reject(new Error(`the ${name} check did not answer within ${timeoutMs} ms`)),
 				timeoutMs
 			);
@@ -32,7 +33,9 @@ async function runCheck(
 	} catch (err) {
 		return { name, ok: false, detail: errorMessage(err) };
 	} finally {
-		clearTimeout(timer);
+		if (timer !== undefined) {
+			ctx.clearTimeout(timer);
+		}
 	}
 }
 
@@ -50,7 +53,7 @@ export function registerHealthRoutes(
 
 	ctx.registerRoute('GET', '/health', async (_req, reply) => {
 		const checks = await Promise.all([
-			runCheck('config-dir', timeoutMs, () => {
+			runCheck(ctx, 'config-dir', timeoutMs, () => {
 				try {
 					readdirSync(configDir);
 				} catch (err) {
@@ -63,7 +66,7 @@ export function registerHealthRoutes(
 			}),
 			// Only the folder is listed: `service.listExecutions` reads and parses every execution file synchronously (seconds
 			// with a thousand runs), which blocks the app-core process and made the first call exceed the check timeout.
-			runCheck('executions-store', timeoutMs, () => {
+			runCheck(ctx, 'executions-store', timeoutMs, () => {
 				const { executionsDir } = service.directories;
 				try {
 					readdirSync(executionsDir);
@@ -78,7 +81,7 @@ export function registerHealthRoutes(
 				}
 				return { ok: true };
 			}),
-			runCheck('logs-dir', timeoutMs, () => {
+			runCheck(ctx, 'logs-dir', timeoutMs, () => {
 				const logsDir = logsDirOf(configDir);
 				try {
 					readdirSync(logsDir);
@@ -90,7 +93,7 @@ export function registerHealthRoutes(
 				}
 				return { ok: true };
 			}),
-			runCheck('daemon', timeoutMs, async () => {
+			runCheck(ctx, 'daemon', timeoutMs, async () => {
 				try {
 					const { daemon } = await service.listWorkers();
 					return daemon.running

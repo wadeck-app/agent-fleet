@@ -43,9 +43,10 @@ export function collectRoutes<TContext>(): { routes: Map<string, RouteHandlerDou
 	const ctx = {
 		dataDir: '/unused/data-dir',
 		setInterval: vi.fn(),
-		setTimeout: vi.fn(),
+		// Backed by the (possibly faked) global timers, read at call time so vi.useFakeTimers() applies.
+		setTimeout: vi.fn((fn: () => void, ms: number) => globalThis.setTimeout(fn, ms)),
 		clearInterval: vi.fn(),
-		clearTimeout: vi.fn(),
+		clearTimeout: vi.fn((handle: ReturnType<typeof globalThis.setTimeout>) => globalThis.clearTimeout(handle)),
 		on: vi.fn(),
 		off: vi.fn(),
 		emit: vi.fn(),
