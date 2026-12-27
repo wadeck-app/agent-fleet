@@ -1,9 +1,9 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { NetworkResourceRule } from '../network/NetworkResourceRule';
-import { SandboxError } from '../common/SandboxError';
-import type { SandboxLog } from '../common/SandboxLog';
-import type { SandboxRuntime } from '../SandboxRuntime';
+import { NetworkResourceRule } from '#network/NetworkResourceRule';
+import { SandboxError } from '#common/SandboxError';
+import type { SandboxLog } from '#common/SandboxLog';
+import type { SandboxRuntime } from '#SandboxRuntime';
 
 /**
  * The network rule that lets ONE step's MCP forwarder reach the engine's callback server on the host. The server

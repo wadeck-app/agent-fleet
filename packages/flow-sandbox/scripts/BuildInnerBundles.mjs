@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ImageMcpServerStager } from '../src/exec/ImageMcpServerStager.ts';
+import { ImageMcpServerStager } from '../src/exec/launcher/ImageMcpServerStager.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.join(here, '..');

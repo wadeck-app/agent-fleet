@@ -59,7 +59,7 @@ import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { defaultSbxPath } from './DefaultSbxPath.mjs';
 import { SystemClock } from '../../src/timing/SystemClock.ts';
 import { WrapperPresence } from '../../src/leftover/WrapperPresence.ts';
-import { McpCallbackRules } from '../../src/exec/McpCallbackRules.ts';
+import { McpCallbackRules } from '../../src/exec/launcher/McpCallbackRules.ts';
 
 function refuse(message) {
 	console.error(`ExecLiveCheck refused to run: ${message}`);

@@ -2,9 +2,9 @@ import type { ProcessLauncher, ProcessSignal } from 'flow-engine';
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { SandboxError } from '../common/SandboxError';
-import type { SandboxLog } from '../common/SandboxLog';
-import type { SandboxRuntime } from '../SandboxRuntime';
+import { SandboxError } from '#common/SandboxError';
+import type { SandboxLog } from '#common/SandboxLog';
+import type { SandboxRuntime } from '#SandboxRuntime';
 import type { McpCallbackRules } from './McpCallbackRules';
 import {
 	FIRST_SYNTHETIC_PID,
@@ -13,8 +13,8 @@ import {
 	type StandardInputMode,
 	asChildProcess,
 } from './SandboxChildProcess';
-import type { StepCommandTranslator } from './translation/StepCommandTranslator';
-import type { VmExecutableLookup } from './translation/VmExecutableLookup';
+import type { StepCommandTranslator } from '../translation/StepCommandTranslator';
+import type { VmExecutableLookup } from '../translation/VmExecutableLookup';
 
 export interface SbxProcessLauncherOptions {
 	runtime: SandboxRuntime;
