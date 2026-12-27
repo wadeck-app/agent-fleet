@@ -83,6 +83,8 @@ class FlowWorld {
 	daemon: ChildProcess | undefined;
 	/** The pid of the daemon this world started; a different one later would mean the daemon was replaced. */
 	daemonPid: number | undefined;
+	/** Numbers the output files of the blocking flow commands. */
+	private commandCount = 0;
 
 	/**
 	 * @param notReadyMaxWaitSeconds `worker.notReadyMaxWaitSeconds` of the daemon (the daemon default is 900 s), for a test that waits for it
@@ -146,14 +148,37 @@ class FlowWorld {
 		timeoutMs = 120_000,
 		cwd: string = this.projectDirectory
 	): { status: number | null; stdout: string; stderr: string } {
-		const result = spawnSync(process.execPath, ['--import', tsxUrl, flowIndex, ...args], {
-			env: this.env,
-			cwd,
-			encoding: 'utf8',
-			timeout: timeoutMs,
-			windowsHide: true,
-		});
-		return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+		// stdout and stderr go to FILES, not pipes: spawnSync waits for the pipes to close, so any process that inherited one (a
+		// grandchild of the command) would keep this blocking call, and the whole test run, alive after the timeout killed the command.
+		const outFile = path.join(this.root, `flow-${String(this.commandCount)}.out`);
+		const errFile = path.join(this.root, `flow-${String(this.commandCount++)}.err`);
+		const outFd = fs.openSync(outFile, 'w');
+		const errFd = fs.openSync(errFile, 'w');
+		const started = Date.now();
+		let result: ReturnType<typeof spawnSync>;
+		try {
+			result = spawnSync(process.execPath, ['--import', tsxUrl, flowIndex, ...args], {
+				env: this.env,
+				cwd,
+				stdio: ['ignore', outFd, errFd],
+				timeout: timeoutMs,
+				killSignal: 'SIGKILL',
+				windowsHide: true,
+			});
+		} finally {
+			fs.closeSync(outFd);
+			fs.closeSync(errFd);
+		}
+		const stdout = fs.readFileSync(outFile, 'utf8');
+		const stderr = fs.readFileSync(errFile, 'utf8');
+		if (result.error !== undefined || result.signal !== null) {
+			throw new Error(
+				`flow ${args.join(' ')} (cwd ${cwd}) did not finish: ${result.error === undefined ? `killed by ${String(result.signal)}` : String(result.error)} after ${String(Date.now() - started)} ms (bound ${String(timeoutMs)} ms, pid ${String(result.pid)}).\n` +
+					`stdout so far:\n${stdout.slice(-1500)}\nstderr so far:\n${stderr.slice(-1500)}\n` +
+					`${this.describeDaemon()}\nnode processes at that moment:\n${describeNodeProcesses()}`
+			);
+		}
+		return { status: result.status, stdout, stderr };
 	}
 
 	/**
@@ -630,6 +655,30 @@ class FlowWorld {
 			this.isolation.cleanup();
 		}
 	}
+}
+
+/** The node processes of the machine (pid, parent, age, command line), for the failure message of a command that hung. */
+function describeNodeProcesses(): string {
+	const listing =
+		process.platform === 'win32'
+			? spawnSync(
+					'powershell.exe',
+					[
+						'-NoProfile',
+						'-Command',
+						"Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { \"$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)\" }",
+					],
+					{ encoding: 'utf8', timeout: 10_000, windowsHide: true }
+				)
+			: spawnSync('ps', ['-Ao', 'pid,ppid,etime,command'], { encoding: 'utf8', timeout: 10_000 });
+	if (listing.error !== undefined || listing.status !== 0)
+		return `process listing failed: ${String(listing.error ?? listing.stderr)}`;
+	return listing.stdout
+		.split('\n')
+		.filter(line => /node/i.test(line))
+		.map(line => line.slice(0, 260))
+		.slice(0, 40)
+		.join('\n');
 }
 
 async function waitFor<T>(
