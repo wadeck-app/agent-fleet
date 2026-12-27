@@ -1,4 +1,4 @@
-import type { ProcessResult, ProcessRunner, ProcessRunOptions } from '../../cli/commands/NodeProcessRunner.js';
+import type { ProcessResult, ProcessRunner, ProcessRunOptions } from '#cli/commands/NodeProcessRunner.js';
 
 export interface RecordedRun {
 	program: string;

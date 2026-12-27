@@ -5,7 +5,7 @@ import { normalizeError } from 'shared-common/utils/getErrorMessage';
 
 // violations-suppress: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
 import { flowConfigDir } from '../../config/FlowConfigDir.js';
-import { ExecutionRecordRemover } from '../../storage/ExecutionRecordRemover';
+import { ExecutionRecordRemover } from '#storage/ExecutionRecordRemover.js';
 import { IsoDateOption } from './IsoDateOption';
 import { resolveProjectFilter } from './ProjectFilter';
 import { type PruneOutcome, PruneReport } from './PruneReport';

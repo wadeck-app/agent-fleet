@@ -3,6 +3,16 @@
 	"version": "1.0.0",
 	"private": true,
 	"type": "module",
+	"imports": {
+		"#cli/*.js": {
+			"source": "./src/cli/*.ts",
+			"default": "./dist/cli/*.js"
+		},
+		"#storage/*.js": {
+			"source": "./src/storage/*.ts",
+			"default": "./dist/storage/*.js"
+		}
+	},
 	"bin": {
 		"flow": "./bin/flow.js"
 	},

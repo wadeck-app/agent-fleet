@@ -12,6 +12,8 @@ const shared = {
 	platform: 'node',
 	target: 'node20',
 	format: 'esm',
+	// The `source` condition of the `#` imports in package.json (this build reads src/, dist/ is wiped above)
+	conditions: ['source'],
 	sourcemap: true,
 	external: ['ws', '@wadeck-app/singleton-daemon-kit', 'js-yaml'],
 };

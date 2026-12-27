@@ -89,6 +89,8 @@ export default defineConfig({
 		},
 	},
 	resolve: {
+		// The `source` condition of the `#` imports in package.json: tests run the sources, never a stale dist
+		conditions: ['source'],
 		alias: {
 			'shared-cli': path.resolve(__dirname, '../shared-cli/src'),
 			// Specific entries first: a plain 'flow-core' key would also capture 'flow-core/testing'.
@@ -102,4 +104,5 @@ export default defineConfig({
 	esbuild: {
 		target: 'es2022',
 	},
+	ssr: { resolve: { conditions: ['source'] } },
 });
