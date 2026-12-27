@@ -25,6 +25,15 @@ function make(): { store: InMemoryWorkerDirectoryStore; applier: WorkerRegistrat
 }
 
 describe('WorkerRegistrationApplier', () => {
+	// machine kills an applier after 30 s (cmdTimeoutMs): the apply itself is a pure state write, far below that.
+	it('applies a registration in well under a second (pure state write, no I/O but the store)', async () => {
+		const { applier } = make();
+		const started = performance.now();
+		const result = await applier.apply(register());
+		expect(result.exitCode).toBe(0);
+		expect(performance.now() - started).toBeLessThan(1000);
+	});
+
 	it('registers with the date of the command', async () => {
 		const { store, applier } = make();
 		expect((await applier.apply(register())).exitCode).toBe(WORKER_APPLY_EXIT.done);

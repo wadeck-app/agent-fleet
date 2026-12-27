@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { FlowConfigLoader } from '../config/FlowConfig.js';
 import { flowConfigDir } from '../config/FlowConfigDir.js';
 import { appCoreModuleOptions } from '../daemon/AppModuleLocator.js';
+import { ReplicatedApplierInvocation } from './ReplicatedApplierInvocation.js';
 import { Daemon } from '../daemon/Daemon.js';
 import { writeDaemonLog } from '../daemon/DaemonLog.js';
 import { clearDaemonStartError, recordDaemonStartError } from '../daemon/DaemonStartError.js';
@@ -188,7 +189,9 @@ async function main(): Promise<void> {
 
 	// Show update notice from a previous background update run
 	const updateManager = new UpdateManager('@wadeck-app/flow-cli');
-	const updateState = updateManager.readAndClearState();
+	// The replicated-log appliers only write state: no notice read, no updater spawned (see ReplicatedApplierInvocation).
+	const isReplicatedApplier = ReplicatedApplierInvocation.matches(process.argv.slice(2));
+	const updateState = isReplicatedApplier ? undefined : updateManager.readAndClearState();
 	if (updateState?.status === 'success') {
 		process.stderr.write(`[flow] Updated to v${updateState.targetVersion ?? updateState.newVersion}\n`);
 	}
@@ -254,7 +257,9 @@ async function main(): Promise<void> {
 		await program.parseAsync(withVersionFlagAlias(process.argv));
 	} finally {
 		// VERSION lets shared-cli refuse to spawn for a dev build (no mutating npm install -g from a repo checkout; incident 2026-10-25).
-		updateManager.scheduleBackgroundUpdate(bundlePath, 'flow-updater.cjs', VERSION);
+		if (!isReplicatedApplier) {
+			updateManager.scheduleBackgroundUpdate(bundlePath, 'flow-updater.cjs', VERSION);
+		}
 	}
 }
 

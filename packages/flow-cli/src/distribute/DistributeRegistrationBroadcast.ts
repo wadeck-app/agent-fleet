@@ -53,7 +53,9 @@ export class DistributeRegistrationBroadcast implements RegistrationBroadcast {
 	 * machine's own words, so nothing is saved and the next call proposes again.
 	 */
 	private acceptedAnswer(args: string[], answer: string): string {
-		if (/^done \(entry \d+\)$/.test(answer) || /^queued as \S+/.test(answer)) {
+		// Real answers (seen on mac-m2): "done (entry 151)\nnote: [ok] registered ...", "pending: decided at slot 153, applying here\nqueued as <id>; ...".
+		// The refusal is on the first line itself ("done (entry 32): refused by the tool: ..."), so it never matches.
+		if (/^done \(entry \d+\)$/m.test(answer.split('\n')[0] ?? '') || /^queued as \S+/m.test(answer)) {
 			return answer;
 		}
 		const shown = answer === '' ? '(machine printed nothing)' : answer;

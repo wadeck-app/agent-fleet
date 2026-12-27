@@ -92,6 +92,19 @@ describe('DistributeRegistrationBroadcast', () => {
 		expect(runner.runs).toHaveLength(2);
 	});
 
+	it('real accepted answers with extra lines are accepted and saved (seen on mac-m2)', async () => {
+		runner.answer(0, 'done (entry 151)\nnote: [ok] registered mac-m2 with 43 flow(s) at 2026-12-27T08:54:11.000Z (4d88d161).');
+		await expect(broadcast.send(registration())).resolves.toEqual({ complete: true });
+		expect(state.current).toBeDefined();
+		expect(runner.runs).toHaveLength(1);
+	});
+
+	it('a pending answer that was queued is accepted', async () => {
+		runner.answer(0, 'pending: decided at slot 153, applying here\nqueued as 74843917-eb3b-4767-a2b4-234ceaf22bde; check with: machine distribute result 74843917');
+		await expect(broadcast.send(registration())).resolves.toEqual({ complete: true });
+		expect(state.current).toBeDefined();
+	});
+
 	it('any other exit-0 text is a failure too', async () => {
 		runner.answer(0, 'something new');
 		await expect(broadcast.send(registration())).rejects.toThrow(/not applied: something new\. Fix:/);
