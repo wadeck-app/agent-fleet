@@ -3,15 +3,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import type { AwsProcessCredentials } from '../aws/AwsCredentialExporter';
-import { FakeClock } from '../timing/FakeClock';
-import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
-import { HostCredentialEndpoint } from '../credentials/HostCredentialEndpoint';
-import { ProfileAliases } from '../aws/ProfileAliases';
-import { RunMounts } from '../workspace/RunMounts';
-import { SandboxError } from '../common/SandboxError';
-import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
-import { BridgeTokenGuard } from './bridge/BridgeTokenGuard';
+import type { AwsProcessCredentials } from '#aws/AwsCredentialExporter';
+import { FakeClock } from '#timing/FakeClock';
+import { FakeSandboxRuntime } from '#runtime/FakeSandboxRuntime';
+import { HostCredentialEndpoint } from '#credentials/HostCredentialEndpoint';
+import { ProfileAliases } from '#aws/ProfileAliases';
+import { RunMounts } from '#workspace/RunMounts';
+import { SandboxError } from '#common/SandboxError';
+import { RecordingSandboxLog } from '#testing/doubles/RecordingSandboxLog';
+import { BridgeTokenGuard } from '../bridge/BridgeTokenGuard';
 import { BRIDGE_TOKEN_VARIABLE, CredentialedSandboxPreparer } from './CredentialedSandboxPreparer';
 
 const DOCUMENT: AwsProcessCredentials = { Version: 1, AccessKeyId: 'ASIAEXAMPLE', SecretAccessKey: 'example-secret' };

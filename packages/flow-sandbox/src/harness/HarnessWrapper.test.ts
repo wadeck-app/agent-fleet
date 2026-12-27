@@ -21,7 +21,7 @@ import type { JsonObject } from './protocol/HarnessMessages';
 import { type DaemonControl, type DaemonHandlers, HarnessWrapper } from './HarnessWrapper';
 import type { InnerWorkerHandle, InnerWorkerLaunch, InnerWorkerLauncher } from './bridge/InnerWorkerLauncher';
 import { RelayRegistration } from './daemon/RelayRegistration';
-import type { PreparedSandbox, SandboxPreparer } from './SandboxPreparer';
+import type { PreparedSandbox, SandboxPreparer } from './preparation/SandboxPreparer';
 
 const TOKEN = 'k'.repeat(40);
 const MINUTE = 60_000;

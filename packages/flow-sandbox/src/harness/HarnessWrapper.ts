@@ -14,7 +14,7 @@ import type { InnerWorkerHandle, InnerWorkerLauncher } from './bridge/InnerWorke
 import { InsideMessageGuard } from './protocol/InsideMessageGuard';
 import type { RelayRegistration } from './daemon/RelayRegistration';
 import { ReturnedPaths } from './protocol/ReturnedPaths';
-import type { PreparedSandbox, SandboxPreparer } from './SandboxPreparer';
+import type { PreparedSandbox, SandboxPreparer } from './preparation/SandboxPreparer';
 
 /** The bridge as the wrapper uses it (HarnessBridge, or a fake). */
 export interface BridgeControl {

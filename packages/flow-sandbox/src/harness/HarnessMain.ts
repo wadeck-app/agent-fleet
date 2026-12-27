@@ -25,7 +25,7 @@ import { SystemScheduler } from '../timing/SystemScheduler';
 import { WrapperLog } from '../common/WrapperLog';
 import { WrapperPresence } from '../leftover/WrapperPresence';
 import { BridgeTokenGuard } from './bridge/BridgeTokenGuard';
-import { CredentialedSandboxPreparer } from './CredentialedSandboxPreparer';
+import { CredentialedSandboxPreparer } from './preparation/CredentialedSandboxPreparer';
 import { DaemonLink } from './daemon/DaemonLink';
 import { EnvironmentCommandRunner } from './EnvironmentCommandRunner';
 import { HarnessBridge } from './bridge/HarnessBridge';
