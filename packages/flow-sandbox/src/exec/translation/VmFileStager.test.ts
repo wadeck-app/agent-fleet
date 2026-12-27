@@ -3,10 +3,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { FakeClock } from '../timing/FakeClock';
-import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
-import { rejection } from '../testing/checks/ExpectedFailures';
-import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
+import { FakeClock } from '#timing/FakeClock';
+import { FakeSandboxRuntime } from '#runtime/FakeSandboxRuntime';
+import { rejection } from '#testing/checks/ExpectedFailures';
+import { RecordingSandboxLog } from '#testing/doubles/RecordingSandboxLog';
 import { VmFileStager } from './VmFileStager';
 
 const NODE = process.execPath;

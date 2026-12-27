@@ -15,10 +15,10 @@ import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { McpCallbackRules } from './McpCallbackRules';
 import { FIRST_SYNTHETIC_PID } from './SandboxChildProcess';
 import { SbxProcessLauncher } from './SbxProcessLauncher';
-import { StepCommandTranslator } from './StepCommandTranslator';
-import { VmEnvironmentFilter } from './VmEnvironmentFilter';
-import { VmExecutableLookup } from './VmExecutableLookup';
-import { VmFileStager } from './VmFileStager';
+import { StepCommandTranslator } from './translation/StepCommandTranslator';
+import { VmEnvironmentFilter } from './translation/VmEnvironmentFilter';
+import { VmExecutableLookup } from './translation/VmExecutableLookup';
+import { VmFileStager } from './translation/VmFileStager';
 
 const SANDBOX = 'flow-sbx-test-run1';
 const HOST_NODE = process.execPath;

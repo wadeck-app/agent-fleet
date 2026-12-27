@@ -13,8 +13,8 @@ import {
 	type StandardInputMode,
 	asChildProcess,
 } from './SandboxChildProcess';
-import type { StepCommandTranslator } from './StepCommandTranslator';
-import type { VmExecutableLookup } from './VmExecutableLookup';
+import type { StepCommandTranslator } from './translation/StepCommandTranslator';
+import type { VmExecutableLookup } from './translation/VmExecutableLookup';
 
 export interface SbxProcessLauncherOptions {
 	runtime: SandboxRuntime;

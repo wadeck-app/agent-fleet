@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
+import { RecordingSandboxLog } from '#testing/doubles/RecordingSandboxLog';
 import { VmEnvironmentFilter } from './VmEnvironmentFilter';
 
 const HOST: NodeJS.ProcessEnv = {

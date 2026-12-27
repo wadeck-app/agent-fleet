@@ -2,9 +2,9 @@ import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { SandboxError } from '../common/SandboxError';
-import type { SandboxLog } from '../common/SandboxLog';
-import type { SandboxRuntime } from '../SandboxRuntime';
+import { SandboxError } from '#common/SandboxError';
+import type { SandboxLog } from '#common/SandboxLog';
+import type { SandboxRuntime } from '#SandboxRuntime';
 import { McpConfigRewriter } from './McpConfigRewriter';
 
 export type StagedFileKind = 'script' | 'mcp-config' | 'settings' | 'codex-hook';

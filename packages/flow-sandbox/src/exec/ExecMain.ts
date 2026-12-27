@@ -43,10 +43,10 @@ import { McpCallbackRules } from './McpCallbackRules';
 import { ProfileReadinessCheck } from './ProfileReadinessCheck';
 import { RoutingPreflight } from './RoutingPreflight';
 import { SbxProcessLauncher } from './SbxProcessLauncher';
-import { StepCommandTranslator } from './StepCommandTranslator';
-import { VmEnvironmentFilter } from './VmEnvironmentFilter';
-import { VmExecutableLookup } from './VmExecutableLookup';
-import { VmFileStager } from './VmFileStager';
+import { StepCommandTranslator } from './translation/StepCommandTranslator';
+import { VmEnvironmentFilter } from './translation/VmEnvironmentFilter';
+import { VmExecutableLookup } from './translation/VmExecutableLookup';
+import { VmFileStager } from './translation/VmFileStager';
 import { WorkerLogShipper } from './WorkerLogShipper';
 
 /** Version string the wrapper reports to the daemon (`flow worker list`). */

@@ -1,5 +1,5 @@
-import { SandboxError } from '../common/SandboxError';
-import type { SandboxRuntime } from '../SandboxRuntime';
+import { SandboxError } from '#common/SandboxError';
+import type { SandboxRuntime } from '#SandboxRuntime';
 
 /** Programs the engine looks up before it launches a step (claude, codex, opencode) plus the ones the translator maps. */
 export const DEFAULT_LOOKED_UP_PROGRAMS = ['claude', 'codex', 'opencode', 'node', 'bash', 'pwsh'] as const;

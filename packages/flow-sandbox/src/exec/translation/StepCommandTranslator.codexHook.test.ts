@@ -1,9 +1,9 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { SandboxError } from '../common/SandboxError';
-import { PureMounts } from '../testing/doubles/PureMounts';
-import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
+import { SandboxError } from '#common/SandboxError';
+import { PureMounts } from '#testing/doubles/PureMounts';
+import { RecordingSandboxLog } from '#testing/doubles/RecordingSandboxLog';
 import { StepCommandTranslator } from './StepCommandTranslator';
 import { VmEnvironmentFilter } from './VmEnvironmentFilter';
 import type { StagedFile, VmFileStager } from './VmFileStager';

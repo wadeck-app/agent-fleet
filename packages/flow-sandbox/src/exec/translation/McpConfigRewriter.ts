@@ -1,6 +1,6 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { SandboxError } from '../common/SandboxError';
+import { SandboxError } from '#common/SandboxError';
 import { basenameBySyntax, flavorOf, sameHostPath } from './HostPaths';
 
 /** Where the image keeps the MCP files (`image/Dockerfile`). */

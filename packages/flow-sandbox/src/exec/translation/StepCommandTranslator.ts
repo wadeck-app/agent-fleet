@@ -1,8 +1,8 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import type { RunMounts } from '../workspace/RunMounts';
-import { SandboxError } from '../common/SandboxError';
-import type { SandboxLog } from '../common/SandboxLog';
+import type { RunMounts } from '#workspace/RunMounts';
+import { SandboxError } from '#common/SandboxError';
+import type { SandboxLog } from '#common/SandboxLog';
 import {
 	type PathFlavor,
 	UNC,

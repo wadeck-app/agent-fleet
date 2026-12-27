@@ -11,6 +11,7 @@
 		"#SandboxRuntime": "./src/SandboxRuntime.ts",
 		"#sbx/*": "./src/sbx/*.ts",
 		"#testing/*": "./src/testing/*.ts",
+		"#timing/*": "./src/timing/*.ts",
 		"#workspace/*": "./src/workspace/*.ts"
 	},
 	"scripts": {

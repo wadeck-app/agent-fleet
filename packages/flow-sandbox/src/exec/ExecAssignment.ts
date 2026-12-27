@@ -5,7 +5,7 @@ import type { SandboxLog } from '../common/SandboxLog';
 import { AssignmentFields } from '../harness/AssignmentFields';
 import { type JsonObject, isJsonObject } from '../harness/HarnessMessages';
 import type { ExecStepType } from './ExecSandboxPreparer';
-import { UNC, WINDOWS_ABSOLUTE, flavorOf } from './HostPaths';
+import { UNC, WINDOWS_ABSOLUTE, flavorOf } from './translation/HostPaths';
 
 export interface PreparedAssignment {
 	assignmentId: string;
