@@ -15,5 +15,5 @@ Contracts between flow and its plugins, one folder per extension point, plus the
 - `workspace/`: Workspace provider contract (v1), the base directory validation and the dual-error release helper.
 - `extension-points.test.ts`: Tests only: extension-points interfaces compile correctly.
 - `index.ts`: Convenience re-export of latest extension point interfaces per spec.
-- `manifest.ts`: (no description yet)
-- `sensitiveFields.ts`: (no description yet)
+- `manifest.ts`: types of a plugin manifest (`PluginManifest`, `PluginImplementation`).
+- `sensitiveFields.ts`: `SENSITIVE_FIELDS`, the option names whose literal values are refused.

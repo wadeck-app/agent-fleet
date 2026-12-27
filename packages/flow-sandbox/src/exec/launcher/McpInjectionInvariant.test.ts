@@ -18,7 +18,7 @@ import { ImageMcpServerStager } from './ImageMcpServerStager';
  * (host.docker.internal, the sbx proxy and the per-step rule): that is the live check.
  */
 const here = path.dirname(fileURLToPath(import.meta.url));
-const packageRoot = path.resolve(here, '..', '..');
+const packageRoot = path.resolve(here, '..', '..', '..');
 const engineMcpServer = path.resolve(packageRoot, '..', 'flow-cli', 'src', 'worker', 'mcp-server.cjs');
 const forwarderSource = path.join(packageRoot, 'image', 'mcp-callback-forwarder.cjs');
 /** The image's mcp-server.cjs, produced by the code BuildInnerBundles.mjs uses for image/opt-flow, into a temp directory. */
