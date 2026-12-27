@@ -15,6 +15,8 @@ Then run `npm install` normally.
 
 **File naming**: TypeScript files MUST be PascalCase matching their exported class (e.g., `FlowExecutor.ts` -> `class FlowExecutor`). See `.agent-fleet/.claude/docs/naming-conventions.md`
 
+**Layout (LAYOUT-5):** new code goes in the right category folder; update that folder's `README.md` and the root `CODEMAP.md` in the same commit. In `flow-sandbox`, imports across category folders use `#<folder>/<Name>` (package.json `imports`), never `../../`.
+
 **Required:**
 
 - Single Responsibility - One clear purpose per class
