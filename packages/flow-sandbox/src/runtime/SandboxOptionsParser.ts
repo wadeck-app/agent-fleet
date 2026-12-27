@@ -1,5 +1,5 @@
 import { ImageReference } from '../ImageReference';
-import { NetworkResourceRule } from '../NetworkResourceRule';
+import { NetworkResourceRule } from '../network/NetworkResourceRule';
 import { SandboxError } from '../SandboxError';
 
 /** Fully resolved options of the sandbox layer: every field has a value except `image`. */

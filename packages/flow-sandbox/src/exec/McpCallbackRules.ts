@@ -1,6 +1,6 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { NetworkResourceRule } from '../NetworkResourceRule';
+import { NetworkResourceRule } from '../network/NetworkResourceRule';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';
 import type { SandboxRuntime } from '../SandboxRuntime';

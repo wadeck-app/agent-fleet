@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { FakeClock } from './FakeClock';
-import { FakeSandboxRuntime } from './runtime/FakeSandboxRuntime';
+import { FakeClock } from '../FakeClock';
+import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { SandboxNetworkRules, type SandboxNetworkRulesRequest } from './SandboxNetworkRules';
-import { failure } from './testing/ExpectedFailures';
-import { RecordingSandboxLog } from './testing/RecordingSandboxLog';
+import { failure } from '../testing/ExpectedFailures';
+import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 
 const base: SandboxNetworkRulesRequest = {
 	sandbox: 'box-1',

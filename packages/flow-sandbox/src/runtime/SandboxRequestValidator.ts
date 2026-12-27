@@ -1,4 +1,4 @@
-import { NetworkResourceRule } from '../NetworkResourceRule';
+import { NetworkResourceRule } from '../network/NetworkResourceRule';
 import { SandboxError } from '../SandboxError';
 import {
 	type CreateSandboxRequest,

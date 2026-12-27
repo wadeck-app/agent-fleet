@@ -9,7 +9,7 @@ import type { PathTranslator } from '../PathTranslator';
 import { PrivateSecretFile } from '../PrivateSecretFile';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';
-import type { SandboxNetworkRules, SandboxNetworkRulesRequest } from '../SandboxNetworkRules';
+import type { SandboxNetworkRules, SandboxNetworkRulesRequest } from '../network/SandboxNetworkRules';
 import type { SandboxRuntime } from '../SandboxRuntime';
 
 export interface SandboxCredentialAccessOptions {

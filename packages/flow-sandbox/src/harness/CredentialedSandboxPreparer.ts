@@ -8,7 +8,7 @@ import type { ProfileAliases } from '../aws/ProfileAliases';
 import type { RunMounts } from '../RunMounts';
 import { SandboxCredentialAccess } from '../credentials/SandboxCredentialAccess';
 import type { SandboxLog } from '../SandboxLog';
-import { SandboxNetworkRules } from '../SandboxNetworkRules';
+import { SandboxNetworkRules } from '../network/SandboxNetworkRules';
 import type { SandboxRuntime } from '../SandboxRuntime';
 import { ToolStoreRedirect } from '../ToolStoreRedirect';
 import type { BridgeTokenGuard } from './BridgeTokenGuard';

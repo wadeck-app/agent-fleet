@@ -4,7 +4,7 @@ import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { requireAwsRegion } from '../aws/AwsRegion';
 import { HostEnvironment } from '../HostEnvironment';
 import { ImageReference } from '../ImageReference';
-import { NetworkResourceRule } from '../NetworkResourceRule';
+import { NetworkResourceRule } from '../network/NetworkResourceRule';
 import { PresenceDirectory } from '../leftover/PresenceDirectory';
 import { ProfileAliases } from '../aws/ProfileAliases';
 import { RunSandboxName } from '../lifecycle/RunSandboxName';
