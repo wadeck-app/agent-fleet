@@ -68,6 +68,7 @@ export function probeInstalled(cliName) {
 			encoding: 'utf8',
 			timeout: 30_000,
 			stdio: ['ignore', 'pipe', 'pipe'],
+			windowsHide: true,
 		}).trim();
 		return { raw };
 	} catch (err) {
@@ -202,6 +203,7 @@ function runDriftedSuites(results) {
 		const run = spawnSync('npm', ['run', 'test', '--workspace=flow-engine', '--', cli.suite], {
 			cwd: REPO_ROOT,
 			shell: true,
+			windowsHide: true,
 			stdio: 'inherit',
 			env: { ...process.env, [cli.forceEnvVar]: '1' },
 		});

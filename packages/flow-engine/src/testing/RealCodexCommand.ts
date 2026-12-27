@@ -19,7 +19,7 @@ export class RealCodexCommand {
 	/** @throws when the codex install layout is not the one this knows how to unwrap */
 	public static resolve(): RealCodexLaunch {
 		if (process.platform === 'win32') {
-			const cmdPath = execSync('where.exe codex.cmd', { encoding: 'utf8' }).trim().split('\n')[0]!.trim();
+			const cmdPath = execSync('where.exe codex.cmd', { encoding: 'utf8', windowsHide: true }).trim().split('\n')[0]!.trim();
 			const codexJs = join(dirname(cmdPath), 'node_modules', '@openai', 'codex', 'bin', 'codex.js');
 			if (!existsSync(codexJs)) {
 				throw new Error(

@@ -355,7 +355,7 @@ if (!isExec) {
 
 for (const [name, server] of mcpServers) {
 	if (server.required !== true) continue;
-	const probe = spawnSync(String(server.command), [], { input: '', timeout: 15000, shell: false });
+	const probe = spawnSync(String(server.command), [], { input: '', timeout: 15000, shell: false, windowsHide: true });
 	if (probe.error && probe.error.code === 'ENOENT') {
 		process.stderr.write(
 			`Error: thread/start: thread/start failed: error creating thread: Fatal error: Failed to initialize session: required MCP servers failed to initialize: ${name}: program not found (code -32603)\n`
@@ -434,6 +434,7 @@ function runHooks(event, toolName, toolInput, toolResponse) {
 				input: JSON.stringify(payload),
 				encoding: 'utf8',
 				timeout: (hook.timeout ?? 600) * 1000,
+				windowsHide: true,
 			});
 			if (result.status === 2) {
 				const reason = (result.stderr ?? '').trim();
@@ -595,6 +596,7 @@ if (mcpMatch) {
 		cwd: server.cwd,
 		env: { ...process.env, ...(server.env ?? {}) },
 		stdio: ['pipe', 'pipe', 'inherit'],
+		windowsHide: true,
 	});
 	const pending = new Map();
 	createInterface({ input: child.stdout }).on('line', line => {

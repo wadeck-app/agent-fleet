@@ -292,7 +292,7 @@ ${mcpModel ? INJECT_STEP : ''}${park ? parkedStep() : ''}
 /** JSON-RPC driver run INSIDE the VM: the forwarder + the unmodified mcp-server.cjs, one provideSteps call. */
 const VM_MCP_DRIVER = [
 	"const { spawn } = require('node:child_process')",
-	"const child = spawn('node', ['/opt/flow/mcp-callback-forwarder.cjs'], { stdio: ['pipe', 'pipe', 'inherit'], env: process.env })",
+	"const child = spawn('node', ['/opt/flow/mcp-callback-forwarder.cjs'], { windowsHide: true, stdio: ['pipe', 'pipe', 'inherit'], env: process.env })",
 	"let buffer = ''",
 	"const timer = setTimeout(() => { console.log('driver-timeout'); child.kill(); process.exit(3) }, 25000)",
 	"child.stdout.on('data', data => { buffer += data; let index; while ((index = buffer.indexOf('\\n')) >= 0) { const line = buffer.slice(0, index); buffer = buffer.slice(index + 1); if (!line) continue; const message = JSON.parse(line); if (message.id === 2) { clearTimeout(timer); console.log(JSON.stringify(message)); setTimeout(() => { child.kill(); process.exit(0) }, 2000) } } })",

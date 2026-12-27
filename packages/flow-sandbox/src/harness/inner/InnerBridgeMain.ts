@@ -31,7 +31,7 @@ const shim = new InnerBridgeShim({
 		delete env['FLOW_BRIDGE_URL'];
 		delete env['FLOW_BRIDGE_TOKEN'];
 		delete env['FLOW_INNER_WORKER'];
-		const child = spawn(process.execPath, [workerPath], { env, stdio: ['ignore', 'inherit', 'inherit'] });
+		const child = spawn(process.execPath, [workerPath], { env, stdio: ['ignore', 'inherit', 'inherit'], windowsHide: true });
 		return {
 			onExit: callback => {
 				child.once('exit', code => callback(code));

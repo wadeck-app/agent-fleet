@@ -410,7 +410,7 @@ async function startOwningDaemon(
 				);
 				if (options.keepAwake !== undefined && options.keepAwake !== 'off') {
 					const keepAwakeOptions = {
-						spawn: (command: string, args: string[]) => spawn(command, args, { stdio: 'ignore' }),
+						spawn: (command: string, args: string[]) => spawn(command, args, { stdio: 'ignore', windowsHide: true }),
 						daemonPid: process.pid,
 						log: (level: 'info' | 'error', message: string) => {
 							writeDaemonLog(logsDir, level, message);

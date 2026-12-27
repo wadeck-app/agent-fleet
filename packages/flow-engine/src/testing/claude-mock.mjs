@@ -157,7 +157,7 @@ const afterResult = process.env.CLAUDE_MOCK_AFTER_RESULT ?? '';
 async function hangLikeBackgroundTask() {
 	const { spawn } = await import('node:child_process');
 	const { writeFileSync } = await import('node:fs');
-	const grandchild = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'inherit' });
+	const grandchild = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'inherit', windowsHide: true });
 	if (process.env.CLAUDE_MOCK_PIDFILE) {
 		writeFileSync(process.env.CLAUDE_MOCK_PIDFILE, String(grandchild.pid));
 	}

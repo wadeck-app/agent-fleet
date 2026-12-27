@@ -259,6 +259,7 @@ function getTrackedProcessCount() {
 function assertMocksUpToDate() {
 	const check = spawnSync(process.execPath, [path.join(import.meta.dirname, 'check-mock-drift.js')], {
 		stdio: 'inherit',
+		windowsHide: true,
 	});
 	if (check.status !== 0) {
 		console.error('✗ Tests not started: mock-vs-real verification required first (see above).');

@@ -62,8 +62,9 @@ export class NodeProcessRunner implements ProcessRunner {
 				? spawn([/\s/.test(program) ? `"${program}"` : program, ...finalArgs].join(' '), {
 						...options,
 						shell: true,
+						windowsHide: true,
 					})
-				: spawn(program, finalArgs, options);
+				: spawn(program, finalArgs, { ...options, windowsHide: true });
 			if (runOptions.stdin !== undefined) {
 				// A program that exits before reading everything breaks the pipe: its exit code and stderr (reported below) tell why.
 				child.stdin?.on('error', () => undefined);

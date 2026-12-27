@@ -331,6 +331,7 @@ function runPseudoCommand(sandbox, command, cwd, env) {
 			}
 			const result = spawnSync(process.execPath, [script, ...rest], {
 				stdio: 'inherit',
+				windowsHide: true,
 				// A VM does not see the environment of the host process: only the exec environment (the step env), plus what node itself needs to start.
 				env: {
 					...(process.env.SystemRoot === undefined ? {} : { SystemRoot: process.env.SystemRoot }),

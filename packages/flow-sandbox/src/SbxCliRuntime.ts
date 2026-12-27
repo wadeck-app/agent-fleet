@@ -377,7 +377,7 @@ export class SbxCliRuntime implements SandboxRuntime, SbxIntrospection {
 	}
 
 	/**
-	 * One info line with what the child of `sbx secret set-custom` really gets, to compare with a hand-made spawn (FLOW-62).
+	 * One info line with what the child of `sbx secret set-custom` really gets, to compare with a hand-made child process launch, see FLOW-62.
 	 * Environment values are never printed except the SPAWN_LOG_VALUE_VARIABLES, the PATH length and SBX_* as <set>.
 	 */
 	private logSetCustomSpawn(sandbox: string, binary: SbxBinary, args: readonly string[]): void {

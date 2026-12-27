@@ -38,9 +38,9 @@ export class HostScriptLauncher implements ProcessLauncher {
 		options?: SpawnOptions
 	): ChildProcess {
 		if (options === undefined) {
-			return this.options.inner.spawn(command, this.restricted(argsOrOptions as SpawnOptions));
+			return this.options.inner.spawn(command, { ...this.restricted(argsOrOptions as SpawnOptions), windowsHide: true });
 		}
-		return this.options.inner.spawn(command, argsOrOptions as string[], this.restricted(options));
+		return this.options.inner.spawn(command, argsOrOptions as string[], { ...this.restricted(options), windowsHide: true });
 	}
 
 	public killTree(pid: number, signal: ProcessSignal): void {

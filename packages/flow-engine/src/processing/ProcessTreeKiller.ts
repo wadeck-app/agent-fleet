@@ -57,7 +57,7 @@ export function killProcessTree(pid: number, signal: TreeKillSignal = 'SIGKILL')
 
 function descendantsDeepestFirst(pid: number): number[] {
 	// pgrep exits 1 when there is no match, which is the normal "no children" answer.
-	const result = spawnSync('pgrep', ['-P', String(pid)], { encoding: 'utf8' });
+	const result = spawnSync('pgrep', ['-P', String(pid)], { encoding: 'utf8', windowsHide: true });
 	if (result.error) {
 		throw new Error(
 			`Could not run pgrep to find the children of process ${String(pid)}: ${result.error.message}. Install procps (pgrep) so a model process tree can be ended cleanly.`

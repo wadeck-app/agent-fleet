@@ -9,7 +9,7 @@ class FakeChild extends EventEmitter implements SleepInhibitorChild {
 
 function build(options: { spawnThrows?: Error } = {}) {
 	const children: FakeChild[] = [];
-	const spawn = vi.fn((_command: string, _args: string[]) => {
+	const spawn = vi.fn((_command: string, _args: string[], _options: { windowsHide: true }) => {
 		if (options.spawnThrows !== undefined) {
 			throw options.spawnThrows;
 		}
@@ -38,7 +38,7 @@ describe('SleepInhibitor', () => {
 			'--pid=4242',
 			'-f',
 			'/dev/null',
-		]);
+		], { windowsHide: true });
 		expect(log).toHaveBeenCalledWith('info', expect.stringContaining('acquired'));
 	});
 

@@ -10,7 +10,7 @@ export interface CommandResult {
 /** Runs `command args` and never rejects: failures to run it are reported as `code: null`. */
 export function runCommand(command: string, args: string[]): Promise<CommandResult> {
 	return new Promise(resolve => {
-		execFile(command, args, { encoding: 'utf8' }, (error, stdout, stderr) => {
+		execFile(command, args, { encoding: 'utf8', windowsHide: true }, (error, stdout, stderr) => {
 			if (error === null) {
 				resolve({ code: 0, stdout, stderr });
 			} else if (typeof error.code === 'number') {

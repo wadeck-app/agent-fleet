@@ -29,7 +29,7 @@ export interface IsolatedCliEnv {
 	/** Value of FLOW_CONFIG_DIR, also where ConfigDir resolves under the overridden XDG_CONFIG_HOME. */
 	configDir: string;
 	npmPrefix: string;
-	/** Full env for spawn(): parent env minus steering vars, plus the isolation overrides and `extra`. */
+	/** Full env for a spawned process: parent env minus steering vars, plus the isolation overrides and `extra`. */
 	env: NodeJS.ProcessEnv;
 	/** Removes the whole tree. Call from a finally / afterEach. */
 	cleanup(): void;

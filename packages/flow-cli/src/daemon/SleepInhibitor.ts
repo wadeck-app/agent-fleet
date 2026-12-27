@@ -8,7 +8,7 @@ export interface SleepInhibitorChild {
 }
 
 /** `child_process.spawn` reduced to what is used: a command and its arguments, no shell. */
-export type SleepInhibitorSpawn = (command: string, args: string[]) => SleepInhibitorChild;
+export type SleepInhibitorSpawn = (command: string, args: string[], options: { windowsHide: true }) => SleepInhibitorChild;
 
 export interface SleepInhibitorOptions {
 	spawn: SleepInhibitorSpawn;
@@ -57,7 +57,7 @@ export class SleepInhibitor implements KeepAwake {
 	private acquire(count: number): void {
 		let child: SleepInhibitorChild;
 		try {
-			child = this.options.spawn('systemd-inhibit', [
+			const inhibitArguments = [
 				'--what=sleep',
 				'--who=flow',
 				`--why=flow: ${String(count)} active execution(s)`,
@@ -66,7 +66,8 @@ export class SleepInhibitor implements KeepAwake {
 				`--pid=${String(this.options.daemonPid)}`,
 				'-f',
 				'/dev/null',
-			]);
+			];
+			child = this.options.spawn('systemd-inhibit', inhibitArguments, { windowsHide: true });
 		} catch (error) {
 			this.logFailure(error instanceof Error ? error.message : String(error));
 			return;

@@ -10,7 +10,7 @@ class FakeChild extends EventEmitter implements SleepInhibitorChild {
 
 function build(options: { spawnThrows?: Error } = {}) {
 	const children: FakeChild[] = [];
-	const spawn = vi.fn((_command: string, _args: string[]) => {
+	const spawn = vi.fn((_command: string, _args: string[], _options: { windowsHide: true }) => {
 		if (options.spawnThrows !== undefined) {
 			throw options.spawnThrows;
 		}
@@ -30,7 +30,7 @@ describe('CaffeinateKeepAwake', () => {
 
 		keepAwake.setActiveCount(1);
 
-		expect(spawn).toHaveBeenCalledExactlyOnceWith('/usr/bin/caffeinate', ['-s', '-w', '4242']);
+		expect(spawn).toHaveBeenCalledExactlyOnceWith('/usr/bin/caffeinate', ['-s', '-w', '4242'], { windowsHide: true });
 		expect(log).toHaveBeenCalledWith('info', expect.stringContaining('acquired'));
 	});
 

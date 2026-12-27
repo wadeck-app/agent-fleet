@@ -35,7 +35,7 @@ export class NodeHostFacts implements HostFacts {
 	loginSession(): string | undefined {
 		if (this.platform !== 'darwin') return undefined;
 		try {
-			return execFileSync('launchctl', ['managername'], { encoding: 'utf8', timeout: 5000 }).trim();
+			return execFileSync('launchctl', ['managername'], { encoding: 'utf8', timeout: 5000, windowsHide: true }).trim();
 		} catch {
 			return undefined;
 		}

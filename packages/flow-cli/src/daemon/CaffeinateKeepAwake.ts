@@ -46,7 +46,7 @@ export class CaffeinateKeepAwake implements KeepAwake {
 	private acquire(count: number): void {
 		let child: SleepInhibitorChild;
 		try {
-			child = this.options.spawn(CAFFEINATE, ['-s', '-w', String(this.options.daemonPid)]);
+			child = this.options.spawn(CAFFEINATE, ['-s', '-w', String(this.options.daemonPid)], { windowsHide: true });
 		} catch (error) {
 			this.logFailure(error instanceof Error ? error.message : String(error));
 			return;

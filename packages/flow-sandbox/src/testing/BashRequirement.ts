@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
  */
 export class BashRequirement {
 	static assertAvailable(): void {
-		const probe = spawnSync('bash', ['-c', 'exit 0'], { encoding: 'utf8' });
+		const probe = spawnSync('bash', ['-c', 'exit 0'], { encoding: 'utf8', windowsHide: true });
 		if (probe.error || probe.status !== 0) {
 			const reason = probe.error
 				? probe.error.message

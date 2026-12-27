@@ -368,6 +368,7 @@ function preflight(parsed, sourceId) {
 		);
 	}
 	const result = spawnSync(process.execPath, [wrapper, 'preflight', ...wrapperArguments(parsed, sourceId)], {
+		windowsHide: true,
 		env: childEnvironment(
 			{
 				FLOW_DAEMON_WS_URL: 'ws://127.0.0.1:0',
@@ -378,7 +379,6 @@ function preflight(parsed, sourceId) {
 		),
 		encoding: 'utf8',
 		timeout: PREFLIGHT_TIMEOUT_MS,
-		windowsHide: true,
 	});
 	if (result.error !== undefined) {
 		throw fail(
@@ -493,6 +493,7 @@ function createInstance(context) {
 				}
 				const token = request.authToken;
 				const started = spawnProcess(process.execPath, [wrapperPath(), ...wrapperArguments(parsed, sourceId)], {
+					windowsHide: true,
 					env: childEnvironment(
 						{
 							FLOW_DAEMON_WS_URL: request.daemonEndpoint,
@@ -503,9 +504,8 @@ function createInstance(context) {
 						parsed
 					),
 					stdio: ['ignore', 'ignore', 'pipe'],
-					windowsHide: true,
 				});
-				// Handlers BEFORE anything can throw: Node reports a failed spawn as an 'error' event after spawn() returned, and an
+				// Handlers BEFORE anything can throw: Node reports a failed spawn as an 'error' event after the spawn call returned, and an
 				// 'error' event nobody listens to is an uncaught exception IN THE DAEMON.
 				const mine = () => child === started;
 				stderrRaw = '';
