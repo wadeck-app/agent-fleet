@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import { PrivateAcl } from './PrivateAcl';
-import { SandboxError } from './SandboxError';
+import { SandboxError } from '../SandboxError';
 
 /** Characters a POSIX shell would treat specially inside the double quotes of the `cat` command. */
 const UNSAFE_IN_POSIX_COMMAND = /["$`\\\0\r\n]/;

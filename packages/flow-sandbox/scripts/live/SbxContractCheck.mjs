@@ -27,7 +27,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { EchoOracle } from '../../src/sbx-contract/EchoOracle.ts';
-import { PrivateSecretFile } from '../../src/PrivateSecretFile.ts';
+import { PrivateSecretFile } from '../../src/secret-files/PrivateSecretFile.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { SbxContractCheck } from '../../src/sbx-contract/SbxContractCheck.ts';
 import { requireDefaultSbxPath } from './DefaultSbxPath.mjs';

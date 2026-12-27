@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { PrivateSecretFile } from './PrivateSecretFile';
-import { failure } from './testing/ExpectedFailures';
+import { failure } from '../testing/ExpectedFailures';
 
 const roots: string[] = [];
 

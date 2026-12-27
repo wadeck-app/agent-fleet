@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import * as path from 'node:path';
 
-import { SandboxError } from './SandboxError';
+import { SandboxError } from '../SandboxError';
 
 export type AclCommandRunner = (
 	command: string,

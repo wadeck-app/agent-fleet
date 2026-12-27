@@ -11,7 +11,7 @@ import { hostFactsFor } from '../workspace/HostFacts';
 import { LeftoverSandboxes } from '../leftover/LeftoverSandboxes';
 import { NodeCommandRunner } from '../runtime/NodeCommandRunner';
 import { PresenceDirectory } from '../leftover/PresenceDirectory';
-import { PrivateAcl } from '../PrivateAcl';
+import { PrivateAcl } from '../secret-files/PrivateAcl';
 import { isProcessAlive } from '../leftover/ProcessLiveness';
 import { RunMounts } from '../workspace/RunMounts';
 import { SandboxCapacity } from '../lifecycle/SandboxCapacity';

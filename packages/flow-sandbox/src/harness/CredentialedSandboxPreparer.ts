@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { CredentialGlueInstaller } from '../credentials/CredentialGlueInstaller';
 import { describeError } from '../ErrorText';
 import type { HostCredentialEndpoint } from '../credentials/HostCredentialEndpoint';
-import { PrivateSecretFile } from '../PrivateSecretFile';
+import { PrivateSecretFile } from '../secret-files/PrivateSecretFile';
 import type { ProfileAliases } from '../aws/ProfileAliases';
 import type { RunMounts } from '../workspace/RunMounts';
 import { SandboxCredentialAccess } from '../credentials/SandboxCredentialAccess';

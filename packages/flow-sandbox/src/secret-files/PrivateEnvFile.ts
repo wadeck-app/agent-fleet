@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import { PrivateAcl } from './PrivateAcl';
-import { SandboxRequestValidator } from './runtime/SandboxRequestValidator';
+import { SandboxRequestValidator } from '../runtime/SandboxRequestValidator';
 
 /**
  * A `KEY=value` file in a private temporary directory, handed to `sbx exec --env-file` so that values

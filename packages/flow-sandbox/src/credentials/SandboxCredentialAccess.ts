@@ -6,7 +6,7 @@ import { CREDENTIAL_TOKEN_VARIABLE } from './CredentialProcessScript';
 import { CredentialSubstitutionCheck, type CredentialSubstitutionCheckOptions } from './CredentialSubstitutionCheck';
 import type { HostCredentialEndpoint } from './HostCredentialEndpoint';
 import type { PathTranslator } from '../workspace/PathTranslator';
-import { PrivateSecretFile } from '../PrivateSecretFile';
+import { PrivateSecretFile } from '../secret-files/PrivateSecretFile';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';
 import type { SandboxNetworkRules, SandboxNetworkRulesRequest } from '../network/SandboxNetworkRules';

@@ -23,7 +23,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { WebSocketServer } from 'ws';
 
-import { PrivateSecretFile } from '../../src/PrivateSecretFile.ts';
+import { PrivateSecretFile } from '../../src/secret-files/PrivateSecretFile.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 
 if (process.env.SBX_LIVE !== '1') {
