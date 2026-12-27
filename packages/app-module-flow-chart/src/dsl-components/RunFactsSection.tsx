@@ -1,21 +1,7 @@
-import { KeyValueList, Section, Text, VerticalStack } from '@wadeck-app/dsl-ui';
+import { KeyValueList, VerticalStack } from '@wadeck-app/dsl-ui';
 
+import { LineList } from './LineList.js';
 import type { IOView } from './StepIODetails.js';
-
-/** A titled list of recorded lines (attempts, relaunch feedback). */
-function LineList({ title, lines }: { title: string; lines: readonly string[] }) {
-	return (
-		<Section level={3} title={title}>
-			<VerticalStack as="ul" gap="gap-1">
-				{lines.map(line => (
-					<VerticalStack as="li" key={line}>
-						<Text text={line} size="xs" wrap="words" />
-					</VerticalStack>
-				))}
-			</VerticalStack>
-		</Section>
-	);
-}
 
 /** Facts the record kept about the run of the step (exit code, session, tokens, cost, turns, tools, files), the attempts of a retried step and relaunch feedback. */
 export function RunFactsSection({ view }: { view: IOView }) {

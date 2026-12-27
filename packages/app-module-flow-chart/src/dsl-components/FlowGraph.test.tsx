@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { FlowGraphByTarget } from './FlowGraph.js';
+import { FlowGraphByTarget } from './FlowGraphByTarget.js';
 import entries from './index.js';
 import { BUILD_GRAPH } from './testing/GraphFixtures.js';
 
