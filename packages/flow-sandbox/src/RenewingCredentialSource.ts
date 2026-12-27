@@ -25,6 +25,12 @@ export interface RenewingCredentialSourceOptions {
 	logHint?: string;
 }
 
+/** Renewer state of one profile: running, refused for `remainingMs` after a failure (`cause`), or free to start. */
+export type RenewalStatus =
+	| { state: 'idle' }
+	| { state: 'running' }
+	| { state: 'backoff'; cause: string; remainingMs: number };
+
 interface Renewal {
 	promise: Promise<string | undefined>;
 }
@@ -36,7 +42,7 @@ interface Renewal {
  * starting the renewer again for every request. Without a renewer, nothing changes: the wrapper never logs in by itself.
  *
  * ExecMain wraps the export of HostCredentialEndpoint with it (GET /credentials renews behind the request, for every harness);
- * the readiness check keeps the raw exporter.
+ * the readiness check keeps the raw exporter but shares this instance's `renew()` / `status()` (one single-flight and one backoff).
  * The renewer is an operator-configured command (a worker source option), never something a sandbox can name: the VM sends none.
  */
 export class RenewingCredentialSource implements CredentialSource {
@@ -76,6 +82,17 @@ export class RenewingCredentialSource implements CredentialSource {
 	/** Where the renewer output went (the wrapper log), for failure messages. */
 	get logHint(): string | undefined {
 		return this.options.logHint;
+	}
+
+	/** What the renewer of the profile is doing right now, without starting anything (readiness check). */
+	status(hostProfile: string): RenewalStatus {
+		if (this.running.has(hostProfile)) return { state: 'running' };
+		const previous = this.failedAt.get(hostProfile);
+		if (previous !== undefined) {
+			const remainingMs = this.minIntervalMs - (this.now() - previous.at);
+			if (remainingMs > 0) return { state: 'backoff', cause: previous.cause, remainingMs };
+		}
+		return { state: 'idle' };
 	}
 
 	/** Runs the renewer once for the profile (single-flight, 60 s backoff after a failure). undefined = renewed; a text = why not. */

@@ -6,6 +6,7 @@ import {
 	type CredentialExportOptions,
 	type CredentialSource,
 } from '../AwsCredentialExporter';
+import type { CommandRunResult } from '../CommandRunner';
 import { FakeClock } from '../FakeClock';
 import { FakeScheduler } from '../FakeScheduler';
 import { ProfileAliases } from '../ProfileAliases';
@@ -15,7 +16,8 @@ import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 import { ScriptedCommandRunner } from '../testing/ScriptedCommandRunner';
 import { ProfileReadinessCheck } from './ProfileReadinessCheck';
 
-const SECRET = 'super-secret-access-key-value';
+const OK: CommandRunResult = { exitCode: 0, stdout: '', stderr: '' };
+const SECRET ='super-secret-access-key-value';
 const CREDENTIALS: AwsProcessCredentials = {
 	Version: 1,
 	AccessKeyId: 'ASIAFAKEKEYID',
@@ -98,7 +100,7 @@ describe('ProfileReadinessCheck', () => {
 		expect(ProfileReadinessCheck.RETRY_AFTER_SECONDS).toBe(30);
 	});
 
-	it('never runs a configured renewer: it is given the raw exporter, so an expired session is only reported', async () => {
+	it('never runs a renewer it was not given (the option is absent): an expired session is only reported', async () => {
 		const { source, check } = setup();
 		source.failures.set('host-claude', expired('host-claude'));
 		// The renewing decorator the credential endpoint is given; the check does not receive it.
@@ -211,6 +213,144 @@ describe('ProfileReadinessCheck', () => {
 			expect(everything).not.toContain(value);
 		}
 		expect(logs.length).toBeGreaterThan(0);
+	});
+
+	describe('SSO renewal in the background', () => {
+		const FAILED = { exitCode: 2, stdout: '', stderr: 'denied by policy' };
+
+		function renewerSetup() {
+			const source = new FakeSource();
+			const clock = new FakeClock(1000);
+			const scheduler = new FakeScheduler(clock);
+			const releases: Array<(result: CommandRunResult) => void> = [];
+			// Every renewer run waits until the test finishes it: no real process, no real sleep.
+			const runner = new ScriptedCommandRunner(
+				[],
+				() => new Promise<CommandRunResult>(resolve => releases.push(resolve))
+			);
+			const renewing = new RenewingCredentialSource({
+				inner: source,
+				commandRunner: runner,
+				argv: ['/opt/sso', '--profile', '{profile}'],
+				log: new RecordingSandboxLog(),
+				now: () => clock.now(),
+			});
+			const check = new ProfileReadinessCheck({
+				aliases: ProfileAliases.parse(['claude=host-claude', 'codex=host-codex']),
+				credentialSource: source,
+				clock,
+				scheduler,
+				log: () => undefined,
+				renewer: renewing,
+			});
+			source.failures.set('host-claude', expired('host-claude'));
+			/** Ends the oldest running renewer; a success also makes the session valid. */
+			const finishRenewer = async (result: CommandRunResult): Promise<void> => {
+				if (result.exitCode === 0) source.failures.delete('host-claude');
+				releases.shift()?.(result);
+				await flush();
+			};
+			return { source, clock, scheduler, runner, check, finishRenewer };
+		}
+
+		it('answers sso-renewing, then ready once the renewer succeeded', async () => {
+			const { runner, check, finishRenewer } = renewerSetup();
+
+			const first = await check.check({ tool: 'claude' });
+			expect(first).toMatchObject({
+				ready: false,
+				reason: 'sso-renewing',
+				retryAfterSeconds: 30,
+			});
+			expect((first as { message: string }).message).toContain('"host-claude"');
+			expect(runner.requests).toHaveLength(1);
+			expect(runner.requests[0]).toMatchObject({ command: '/opt/sso', args: ['--profile', 'host-claude'] });
+
+			await finishRenewer(OK);
+			expect(await check.check({ tool: 'claude' })).toEqual({ ready: true });
+			expect(runner.requests).toHaveLength(1);
+		});
+
+		it('runs one renewer for N polls while it renews, and does not ask the AWS CLI again meanwhile', async () => {
+			const { source, clock, runner, check } = renewerSetup();
+			await check.check({ tool: 'claude' });
+			for (let poll = 0; poll < 5; poll++) {
+				clock.advance(30_000);
+				expect(await check.check({ tool: 'claude' })).toMatchObject({ reason: 'sso-renewing' });
+			}
+			expect(runner.requests).toHaveLength(1);
+			expect(source.calls).toEqual(['host-claude']);
+		});
+
+		it('answers sso-renewal-failed with the cause, the backoff left and the login hint after a renewer failure', async () => {
+			const { clock, check, finishRenewer } = renewerSetup();
+			await check.check({ tool: 'claude' });
+			await finishRenewer(FAILED);
+
+			clock.advance(20_000);
+			const failed = (await check.check({ tool: 'claude' })) as { reason: string; message: string; retryAfterSeconds: number };
+			expect(failed.reason).toBe('sso-renewal-failed');
+			expect(failed.retryAfterSeconds).toBe(30);
+			expect(failed.message).toContain('"host-claude"');
+			expect(failed.message).toContain('exit code 2: denied by policy');
+			expect(failed.message).toContain('aws sso login --profile host-claude');
+			expect(failed.message).toContain('not started again for 40 s');
+		});
+
+		it('starts no new renewer before 60 s after a failure, and one after', async () => {
+			const { clock, runner, check, finishRenewer } = renewerSetup();
+			await check.check({ tool: 'claude' });
+			await finishRenewer(FAILED);
+
+			clock.advance(59_999);
+			expect(await check.check({ tool: 'claude' })).toMatchObject({ reason: 'sso-renewal-failed' });
+			expect(runner.requests).toHaveLength(1);
+
+			clock.advance(1);
+			expect(await check.check({ tool: 'claude' })).toMatchObject({ reason: 'sso-renewing' });
+			expect(runner.requests).toHaveLength(2);
+		});
+
+		it('does not rerun the renewer per poll when it succeeded but the session is still expired', async () => {
+			const { source, clock, runner, check, finishRenewer } = renewerSetup();
+			await check.check({ tool: 'claude' });
+			// Succeeds without fixing the session: the failure stays in place.
+			await finishRenewer(OK);
+			source.failures.set('host-claude', expired('host-claude'));
+
+			const answer = (await check.check({ tool: 'claude' })) as { reason: string; message: string };
+			expect(answer.reason).toBe('sso-renewal-failed');
+			expect(answer.message).toContain('still expired');
+			expect(answer.message).toContain('aws sso login --profile host-claude');
+			expect(runner.requests).toHaveLength(1);
+
+			clock.advance(ProfileReadinessCheck.RENEWED_GRACE_MS);
+			expect(await check.check({ tool: 'claude' })).toMatchObject({ reason: 'sso-renewing' });
+			expect(runner.requests).toHaveLength(2);
+		});
+
+		it('answers within the 8 s limit of fake time while the renewer is still running (never awaited)', async () => {
+			const { clock, scheduler, check } = renewerSetup();
+			const started = clock.now();
+			const answer = await check.check({ tool: 'claude' });
+			expect(answer).toMatchObject({ reason: 'sso-renewing' });
+			expect(clock.now() - started).toBeLessThanOrEqual(ProfileReadinessCheck.CHECK_TIMEOUT_MS);
+			expect(scheduler.pendingCount).toBe(0);
+		});
+
+		it('leaves another profile alone: an expired claude renewal does not block codex', async () => {
+			const { check } = renewerSetup();
+			await check.check({ tool: 'claude' });
+			expect(await check.check({ tool: 'codex' })).toEqual({ ready: true });
+		});
+
+		it('without a renewer the answer stays sso-expired with the exporter text, whatever the number of polls', async () => {
+			const { source, check } = setup();
+			source.failures.set('host-claude', expired('host-claude'));
+			for (let poll = 0; poll < 3; poll++) {
+				expect(await check.check({ tool: 'claude' })).toMatchObject({ reason: 'sso-expired' });
+			}
+		});
 	});
 
 	describe('time bound', () => {

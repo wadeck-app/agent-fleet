@@ -1,5 +1,7 @@
 import { AwsCredentialError, type CredentialSource } from '../AwsCredentialExporter';
 import type { Clock } from '../Clock';
+import { describeError } from '../ErrorText';
+import type { RenewingCredentialSource } from '../RenewingCredentialSource';
 import type { ModelTool } from '../ModelTool';
 import type { ProfileAliases } from '../ProfileAliases';
 import type { Scheduler } from '../Scheduler';
@@ -16,13 +18,21 @@ export interface ProfileReadinessCheckOptions {
 	log: (line: string) => void;
 	/** Limit of one credential resolution. Default {@link ProfileReadinessCheck.CHECK_TIMEOUT_MS}. */
 	timeoutMs?: number;
+	/**
+	 * The SSO renewer (ssoRenewCommand), shared with the credential endpoint. Absent = an expired session is only reported.
+	 * Its `renew` is started in the background, never awaited by the check.
+	 */
+	renewer?: Pick<RenewingCredentialSource, 'renew' | 'status'>;
 }
 
 /**
  * "Are you ready for this step?": a model step is ready when the credentials of its tool's host profile resolve
  * (`aws configure export-credentials`, through the injected source). The check itself starts nothing: it only calls the source.
- * The check never logs in and never renews: an expired session is reported as `sso-expired`. Renewal (ssoRenewCommand option)
- * happens behind GET /credentials of HostCredentialEndpoint, not here: the check is given the raw exporter.
+ * The check never logs in itself. An expired session is reported as `sso-expired`; when a `renewer` (ssoRenewCommand) is given,
+ * the first `sso-expired` starts it IN THE BACKGROUND (never awaited: the 8 s limit holds; single-flight, 120 s limit and 60 s
+ * backoff are RenewingCredentialSource's) and the answers become `sso-renewing` while it runs, then ready once the export works,
+ * or `sso-renewal-failed` (cause, backoff left, `aws sso login --profile <p>` hint) during the backoff. A session still expired
+ * within {@link RENEWED_GRACE_MS} of a successful renewal is also `sso-renewal-failed` (no renewer run per poll).
  *
  * - A script step (no tool) is ready without any AWS call.
  * - A tool without alias makes `ProfileAliases.aliasFor` throw a SandboxError; it propagates unchanged (that
@@ -45,9 +55,17 @@ export class ProfileReadinessCheck {
 	 * The flow owner caps one check at 8 s; the `timeoutMs` option overrides it.
 	 */
 	static readonly CHECK_TIMEOUT_MS = 8000;
+	static readonly SSO_EXPIRED = 'sso-expired';
+	/** The configured renewer is running: wait. */
+	static readonly SSO_RENEWING = 'sso-renewing';
+	/** The renewer failed (or did not help): the message names the cause, the backoff left and the `aws sso login` fix. */
+	static readonly SSO_RENEWAL_FAILED = 'sso-renewal-failed';
+	/** After a successful renewal, a session still expired is a failure for this long (ms), not a new renewer run. */
+	static readonly RENEWED_GRACE_MS = 60_000;
 
 	private readonly timeoutMs: number;
 	private readonly readyUntil = new Map<string, number>();
+	private readonly renewedAt = new Map<string, number>();
 	private readonly inFlight = new Map<string, Promise<ReadinessAnswer>>();
 
 	constructor(private readonly options: ProfileReadinessCheckOptions) {
@@ -66,6 +84,9 @@ export class ProfileReadinessCheck {
 		}
 		const running = this.inFlight.get(hostProfile);
 		if (running !== undefined) return running;
+		// A renewal already running or refused (backoff) is answered at once, without asking the AWS CLI again.
+		const renewalAnswer = this.renewalAnswer(hostProfile);
+		if (renewalAnswer !== undefined) return renewalAnswer;
 
 		const started = this.resolve(hostProfile).finally(() => {
 			if (this.inFlight.get(hostProfile) === started) this.inFlight.delete(hostProfile);
@@ -119,7 +140,7 @@ export class ProfileReadinessCheck {
 		if (!(error instanceof AwsCredentialError)) throw error;
 		switch (error.code) {
 			case 'sso-expired':
-				return this.refusal('sso-expired', error.message);
+				return this.expired(hostProfile, error.message);
 			case 'timeout':
 				return this.timedOut(hostProfile);
 			case 'profile-not-found':
@@ -130,6 +151,65 @@ export class ProfileReadinessCheck {
 			default:
 				throw error;
 		}
+	}
+
+	/** The exporter says `sso-expired`: without renewer the answer is that; with one, the renewal starts in the background. */
+	private expired(hostProfile: string, exporterMessage: string): ReadinessAnswer {
+		const renewer = this.options.renewer;
+		if (renewer === undefined) return this.refusal(ProfileReadinessCheck.SSO_EXPIRED, exporterMessage);
+		const renewedAt = this.renewedAt.get(hostProfile);
+		if (renewedAt !== undefined) {
+			const remainingMs = ProfileReadinessCheck.RENEWED_GRACE_MS - (this.options.clock.now() - renewedAt);
+			if (remainingMs > 0) {
+				return this.renewalFailed(
+					hostProfile,
+					'the renewer succeeded but the session is still expired',
+					remainingMs
+				);
+			}
+			this.renewedAt.delete(hostProfile);
+		}
+		// Not awaited: the check keeps its limit. RenewingCredentialSource is single-flight and backs off after a failure.
+		renewer.renew(hostProfile).then(
+			failure => {
+				if (failure === undefined) this.renewedAt.set(hostProfile, this.options.clock.now());
+				this.options.log(
+					`SSO renewal of profile "${hostProfile}": ${failure === undefined ? 'renewed' : 'failed'}`
+				);
+			},
+			(error: unknown) => this.options.log(`SSO renewal of profile "${hostProfile}" crashed: ${describeError(error)}`)
+		);
+		return this.renewalAnswer(hostProfile) ?? this.renewing(hostProfile);
+	}
+
+	/** The answer of a renewal that runs or is in backoff, undefined when the renewer is absent or free. */
+	private renewalAnswer(hostProfile: string): ReadinessAnswer | undefined {
+		const status = this.options.renewer?.status(hostProfile);
+		if (status === undefined) return undefined;
+		switch (status.state) {
+			case 'idle':
+				return undefined;
+			case 'running':
+				return this.renewing(hostProfile);
+			case 'backoff':
+				return this.renewalFailed(hostProfile, status.cause, status.remainingMs);
+			default:
+				throw new Error(`Unknown renewal state: ${JSON.stringify(status)}`);
+		}
+	}
+
+	private renewing(hostProfile: string): ReadinessAnswer {
+		return this.refusal(
+			ProfileReadinessCheck.SSO_RENEWING,
+			`The AWS SSO session of profile "${hostProfile}" has expired: the configured renewer is renewing it. The step starts as soon as it succeeds; nothing to do unless it fails.`
+		);
+	}
+
+	private renewalFailed(hostProfile: string, cause: string, remainingMs: number): ReadinessAnswer {
+		return this.refusal(
+			ProfileReadinessCheck.SSO_RENEWAL_FAILED,
+			`The AWS SSO session of profile "${hostProfile}" has expired and the configured renewer did not renew it: ${cause}. Run "aws sso login --profile ${hostProfile}" in a terminal; the renewer is not started again for ${Math.ceil(remainingMs / 1000)} s.`
+		);
 	}
 
 	private timedOut(hostProfile: string): ReadinessAnswer {

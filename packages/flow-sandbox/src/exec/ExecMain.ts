@@ -127,10 +127,11 @@ export async function runExecWrapper(argv: readonly string[], env: NodeJS.Proces
 			commandRunner: new EnvironmentCommandRunner(new NodeCommandRunner(), config.awsEnvironment),
 		});
 		// The credential endpoint renews an expired SSO session behind GET /credentials (renewer run once, export retried once)
-		// when ssoRenewCommand is set. The readiness check keeps the raw exporter: it is check-only (8 s limit), never renews.
-		const endpointSource =
+		// when ssoRenewCommand is set. The readiness check keeps the raw exporter (8 s limit) but starts the same renewer in the
+		// background (shared instance: one single-flight, one backoff) when it finds the session expired.
+		const renewingSource =
 			config.ssoRenewCommand.length === 0
-				? awsExporter
+				? undefined
 				: new RenewingCredentialSource({
 						inner: awsExporter,
 						commandRunner: new EnvironmentCommandRunner(new NodeCommandRunner(), config.awsEnvironment),
@@ -139,7 +140,7 @@ export async function runExecWrapper(argv: readonly string[], env: NodeJS.Proces
 						...(config.logFile === undefined ? {} : { logHint: config.logFile }),
 					});
 		const endpoint = new HostCredentialEndpoint({
-			source: endpointSource,
+			source: renewingSource ?? awsExporter,
 			profiles: config.profiles.hostProfiles(),
 			log,
 			wallClock: () => new Date(),
@@ -256,6 +257,7 @@ export async function runExecWrapper(argv: readonly string[], env: NodeJS.Proces
 				clock: new SystemClock(),
 				scheduler: new SystemScheduler(),
 				log: line => log.info(line),
+				...(renewingSource === undefined ? {} : { renewer: renewingSource }),
 			}),
 			createDaemon: handlers => new DaemonLink({ url: config.daemonUrl, log, ...handlers }),
 			requireGuarantees: config.requireGuarantees,
