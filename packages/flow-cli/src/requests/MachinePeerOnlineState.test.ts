@@ -40,6 +40,15 @@ describe('MachinePeerOnlineState', () => {
 		expect([...onlineNames(peers)]).toEqual(['a']);
 	});
 
+	it('this machine (self, absent from peers) is online: seen on mac-m2, which listed itself offline', async () => {
+		runner.answer(0, JSON.stringify({ self: { name: 'mac-m2' }, peers: [{ name: 'yoga6', reachable: { state: 'direct' } }] }));
+		const peers = await make().peers();
+		expect(peers).toEqual([
+			{ name: 'yoga6', online: true },
+			{ name: 'mac-m2', online: true },
+		]);
+	});
+
 	it.each([
 		['text that is not JSON', 'not json'],
 		['JSON without peers', '{"self":{}}'],

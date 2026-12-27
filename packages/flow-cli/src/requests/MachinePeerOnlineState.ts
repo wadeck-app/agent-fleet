@@ -6,7 +6,8 @@ const EXCERPT_LENGTH = 200;
 
 /**
  * Peers from `machine list --json`. A peer is online only when `reachable.state` is `direct`; a peer without a `reachable`
- * entry (not probed yet) is not online. Output that is not the expected JSON throws: guessing would route requests wrongly.
+ * entry (not probed yet) is not online. This machine (`self`, absent from `peers`) is always online: it is the one answering.
+ * Output that is not the expected JSON throws: guessing would route requests wrongly.
  */
 export class MachinePeerOnlineState implements PeerOnlineState {
 	constructor(private readonly machine: MachineCli) {}
@@ -36,7 +37,7 @@ export class MachinePeerOnlineState implements PeerOnlineState {
 		if (!Array.isArray(peers)) {
 			throw fail('no "peers" array');
 		}
-		return peers.map((item: unknown, index): PeerState => {
+		const states = peers.map((item: unknown, index): PeerState => {
 			const peer = (item ?? {}) as { name?: unknown; reachable?: unknown };
 			if (typeof peer.name !== 'string' || peer.name === '') {
 				throw fail(`"peers[${String(index)}].name" is not a non-empty string`);
@@ -53,5 +54,10 @@ export class MachinePeerOnlineState implements PeerOnlineState {
 				online: reachable.state === 'direct',
 			};
 		});
+		const selfName = (value as { self?: { name?: unknown } | null }).self?.name;
+		if (typeof selfName === 'string' && selfName !== '' && !states.some(state => state.name === selfName)) {
+			states.push({ name: selfName, online: true });
+		}
+		return states;
 	}
 }
