@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { FakeClock } from '../timing/FakeClock';
-import { FakeScheduler } from '../timing/FakeScheduler';
+import { FakeClock } from '#timing/FakeClock';
+import { FakeScheduler } from '#timing/FakeScheduler';
 import {
 	SHIPPER_BACKLOG_MAX_CHARS,
 	SHIPPER_FLUSH_INTERVAL_MS,

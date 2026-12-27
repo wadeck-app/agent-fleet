@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { JsonObject } from '../harness/HarnessMessages';
+import type { JsonObject } from '#harness/HarnessMessages';
 import { RunHoldAnnouncer, WORKER_FEATURE_RUN_HOLD } from './RunHoldAnnouncer';
 
 let held: string | undefined;

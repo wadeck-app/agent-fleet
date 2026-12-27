@@ -20,10 +20,10 @@ import { ObservedList } from '../testing/doubles/ObservedList';
 import { RecordingPresence } from '../testing/doubles/RecordingPresence';
 import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
 import { ExecWrapper, type StepExecutor, type StepExecutorContext } from './ExecWrapper';
-import type { ReadinessAnswer } from './ProfileReadinessCheck';
-import { WORKER_FEATURE_READINESS } from './ReadinessResponder';
-import { WORKER_FEATURE_RUN_HOLD } from './RunHoldAnnouncer';
-import { WORKER_FEATURE_WORKER_LOGS, type WorkerLogMessage } from './WorkerLogShipper';
+import type { ReadinessAnswer } from './reporting/ProfileReadinessCheck';
+import { WORKER_FEATURE_READINESS } from './reporting/ReadinessResponder';
+import { WORKER_FEATURE_RUN_HOLD } from './reporting/RunHoldAnnouncer';
+import { WORKER_FEATURE_WORKER_LOGS, type WorkerLogMessage } from './reporting/WorkerLogShipper';
 
 class FakeDaemon implements DaemonControl {
 	/** What the wrapper sent, awaitable: `arrivals.waitFor(...)` resolves in the turn of the message that matters. */

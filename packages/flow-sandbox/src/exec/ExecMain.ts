@@ -36,18 +36,18 @@ import { HarnessConfigParser } from '../harness/HarnessConfig';
 import { RelayRegistration } from '../harness/RelayRegistration';
 import { ExecSandboxPreparer } from './ExecSandboxPreparer';
 import { ExecWrapper, type StepExecutor } from './ExecWrapper';
-import { FlowSourceLookup } from './FlowSourceLookup';
+import { FlowSourceLookup } from './reporting/FlowSourceLookup';
 import { HostScriptEnvironment } from './launcher/HostScriptEnvironment';
 import { HostScriptLauncher } from './launcher/HostScriptLauncher';
 import { McpCallbackRules } from './launcher/McpCallbackRules';
-import { ProfileReadinessCheck } from './ProfileReadinessCheck';
-import { RoutingPreflight } from './RoutingPreflight';
+import { ProfileReadinessCheck } from './reporting/ProfileReadinessCheck';
+import { RoutingPreflight } from './reporting/RoutingPreflight';
 import { SbxProcessLauncher } from './launcher/SbxProcessLauncher';
 import { StepCommandTranslator } from './translation/StepCommandTranslator';
 import { VmEnvironmentFilter } from './translation/VmEnvironmentFilter';
 import { VmExecutableLookup } from './translation/VmExecutableLookup';
 import { VmFileStager } from './translation/VmFileStager';
-import { WorkerLogShipper } from './WorkerLogShipper';
+import { WorkerLogShipper } from './reporting/WorkerLogShipper';
 
 /** Version string the wrapper reports to the daemon (`flow worker list`). */
 const EXEC_VERSION = 'sandbox-exec-m7';

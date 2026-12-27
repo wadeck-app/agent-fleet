@@ -1,5 +1,5 @@
-import { describeError } from '../common/ErrorText';
-import type { SandboxLog } from '../common/SandboxLog';
+import { describeError } from '#common/ErrorText';
+import type { SandboxLog } from '#common/SandboxLog';
 import type { SourceFacts } from './FlowSourceLookup';
 
 export interface RoutingPreflightOptions {

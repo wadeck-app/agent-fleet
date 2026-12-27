@@ -5,7 +5,10 @@
 	"type": "module",
 	"main": "./src/SandboxRuntime.ts",
 	"imports": {
+		"#aws/*": "./src/aws/*.ts",
 		"#common/*": "./src/common/*.ts",
+		"#credentials/*": "./src/credentials/*.ts",
+		"#harness/*": "./src/harness/*.ts",
 		"#leftover/*": "./src/leftover/*.ts",
 		"#network/*": "./src/network/*.ts",
 		"#runtime/*": "./src/runtime/*.ts",

@@ -1,7 +1,7 @@
 import { WORKER_FEATURE_WORKER_LOGS, WORKER_LOG_CHUNK_MAX_CHARS } from 'flow-cli/src/ipc/Protocol';
 
-import type { Clock } from '../timing/Clock';
-import type { CancelScheduled, Scheduler } from '../timing/Scheduler';
+import type { Clock } from '#timing/Clock';
+import type { CancelScheduled, Scheduler } from '#timing/Scheduler';
 
 // The `worker-logs` protocol of the flow daemon (message `worker_log`) is defined in flow-cli `Protocol.ts`.
 export { WORKER_FEATURE_WORKER_LOGS, WORKER_LOG_CHUNK_MAX_CHARS };

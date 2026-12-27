@@ -1,12 +1,12 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { AwsCredentialError, type CredentialSource } from '../aws/AwsCredentialExporter';
-import type { Clock } from '../timing/Clock';
-import { describeError } from '../common/ErrorText';
-import type { ModelTool } from '../runtime/ModelTool';
-import type { ProfileAliases } from '../aws/ProfileAliases';
-import type { RenewingCredentialSource } from '../credentials/RenewingCredentialSource';
-import type { Scheduler } from '../timing/Scheduler';
+import { AwsCredentialError, type CredentialSource } from '#aws/AwsCredentialExporter';
+import type { Clock } from '#timing/Clock';
+import { describeError } from '#common/ErrorText';
+import type { ModelTool } from '#runtime/ModelTool';
+import type { ProfileAliases } from '#aws/ProfileAliases';
+import type { RenewingCredentialSource } from '#credentials/RenewingCredentialSource';
+import type { Scheduler } from '#timing/Scheduler';
 
 export type ReadinessAnswer =
 	{ ready: true } | { ready: false; reason: string; message: string; retryAfterSeconds: number };

@@ -5,15 +5,15 @@ import {
 	type AwsProcessCredentials,
 	type CredentialExportOptions,
 	type CredentialSource,
-} from '../aws/AwsCredentialExporter';
-import type { CommandRunResult } from '../runtime/CommandRunner';
-import { FakeClock } from '../timing/FakeClock';
-import { FakeScheduler } from '../timing/FakeScheduler';
-import { ProfileAliases } from '../aws/ProfileAliases';
-import { RenewingCredentialSource } from '../credentials/RenewingCredentialSource';
-import { SandboxError } from '../common/SandboxError';
-import { RecordingSandboxLog } from '../testing/doubles/RecordingSandboxLog';
-import { ScriptedCommandRunner } from '../testing/doubles/ScriptedCommandRunner';
+} from '#aws/AwsCredentialExporter';
+import type { CommandRunResult } from '#runtime/CommandRunner';
+import { FakeClock } from '#timing/FakeClock';
+import { FakeScheduler } from '#timing/FakeScheduler';
+import { ProfileAliases } from '#aws/ProfileAliases';
+import { RenewingCredentialSource } from '#credentials/RenewingCredentialSource';
+import { SandboxError } from '#common/SandboxError';
+import { RecordingSandboxLog } from '#testing/doubles/RecordingSandboxLog';
+import { ScriptedCommandRunner } from '#testing/doubles/ScriptedCommandRunner';
 import { ProfileReadinessCheck } from './ProfileReadinessCheck';
 
 const OK: CommandRunResult = { exitCode: 0, stdout: '', stderr: '' };

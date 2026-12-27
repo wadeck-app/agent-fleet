@@ -18,11 +18,11 @@ import { ReturnedPaths } from '../harness/ReturnedPaths';
 import { ExecAssignment, type PreparedAssignment } from './ExecAssignment';
 import { ExecRunEnd } from './ExecRunEnd';
 import type { ExecPreparedSandbox, ExecSandboxPreparer } from './ExecSandboxPreparer';
-import type { ProfileReadinessCheck } from './ProfileReadinessCheck';
-import { ReadinessResponder, WORKER_FEATURE_READINESS } from './ReadinessResponder';
+import type { ProfileReadinessCheck } from './reporting/ProfileReadinessCheck';
+import { ReadinessResponder, WORKER_FEATURE_READINESS } from './reporting/ReadinessResponder';
 import { READ_ONLY_GUARANTEE, RequiresGuard } from './RequiresGuard';
-import { RunHoldAnnouncer, WORKER_FEATURE_RUN_HOLD } from './RunHoldAnnouncer';
-import { WORKER_FEATURE_WORKER_LOGS, type WorkerLogShipper } from './WorkerLogShipper';
+import { RunHoldAnnouncer, WORKER_FEATURE_RUN_HOLD } from './reporting/RunHoldAnnouncer';
+import { WORKER_FEATURE_WORKER_LOGS, type WorkerLogShipper } from './reporting/WorkerLogShipper';
 
 /** What the engine reports for a step that ran (the shape of flow-cli's `WorkerAdapter.execute` result). */
 export interface StepOutcome {

@@ -22,7 +22,7 @@ import { NodeCommandRunner } from '../../src/runtime/NodeCommandRunner.ts';
 import { ProfileAliases } from '../../src/aws/ProfileAliases.ts';
 import { SystemClock } from '../../src/timing/SystemClock.ts';
 import { SystemScheduler } from '../../src/timing/SystemScheduler.ts';
-import { ProfileReadinessCheck } from '../../src/exec/ProfileReadinessCheck.ts';
+import { ProfileReadinessCheck } from '../../src/exec/reporting/ProfileReadinessCheck.ts';
 
 function refuse(message) {
 	console.error(`REFUSED: ${message}`);
