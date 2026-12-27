@@ -1,4 +1,4 @@
-import type { RunMounts } from '../RunMounts';
+import type { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';
 import { UNC, WINDOWS_ABSOLUTE, flavorOf } from '../exec/HostPaths';

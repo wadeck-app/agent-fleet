@@ -1,8 +1,8 @@
 import * as os from 'node:os';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import { HostEnvironment } from '../HostEnvironment';
-import { HostPathFormatter } from '../HostPathFormatter';
+import { HostEnvironment } from '../workspace/HostEnvironment';
+import { HostPathFormatter } from '../workspace/HostPathFormatter';
 import { describeSupportedSbxVersions, isSupportedSbxVersion, supportedSbxReleaseUrls } from './PinnedSbxVersion';
 import { PrivateEnvFile } from '../PrivateEnvFile';
 import { SandboxError } from '../SandboxError';

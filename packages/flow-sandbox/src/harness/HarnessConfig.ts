@@ -2,7 +2,7 @@ import { parseArgs } from 'node:util';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
 import { requireAwsRegion } from '../aws/AwsRegion';
-import { HostEnvironment } from '../HostEnvironment';
+import { HostEnvironment } from '../workspace/HostEnvironment';
 import { ImageReference } from '../ImageReference';
 import { NetworkResourceRule } from '../network/NetworkResourceRule';
 import { PresenceDirectory } from '../leftover/PresenceDirectory';

@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { PathTranslator } from './PathTranslator';
-import { SandboxError } from './SandboxError';
-import type { SandboxLog } from './SandboxLog';
-import type { SandboxMount } from './SandboxRuntime';
+import { SandboxError } from '../SandboxError';
+import type { SandboxLog } from '../SandboxLog';
+import type { SandboxMount } from '../SandboxRuntime';
 
 export interface RunMountsOptions {
 	/** Host directory of the run's workspace. */

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeClock } from '../FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { FakeScheduler } from '../FakeScheduler';
-import { RunMounts } from '../RunMounts';
+import { RunMounts } from '../workspace/RunMounts';
 import { SandboxCapacity } from './SandboxCapacity';
 import { SandboxError } from '../SandboxError';
 import { SandboxLifecycle, type SandboxLifecycleOptions } from './SandboxLifecycle';

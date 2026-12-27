@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PathTranslator } from './PathTranslator';
-import { failure } from './testing/ExpectedFailures';
+import { failure } from '../testing/ExpectedFailures';
 
 // Explicit Windows fixtures: these tests run the same on Linux CI because the platform is injected.
 const WORKSPACE = 'C:\\Users\\me\\flow\\ws one';

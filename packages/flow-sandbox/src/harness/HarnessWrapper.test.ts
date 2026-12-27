@@ -8,7 +8,7 @@ import { WebSocket } from 'ws';
 import { FakeClock } from '../FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { FakeScheduler } from '../FakeScheduler';
-import { RunMounts } from '../RunMounts';
+import { RunMounts } from '../workspace/RunMounts';
 import { SandboxCapacity } from '../lifecycle/SandboxCapacity';
 import { SandboxError } from '../SandboxError';
 import { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';

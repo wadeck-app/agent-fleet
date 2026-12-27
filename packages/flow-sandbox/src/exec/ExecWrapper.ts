@@ -3,11 +3,11 @@ import { declaredOutputNames } from 'flow-cli/src/worker/StepResultFrame';
 
 import { describeError } from '../ErrorText';
 import type { ModelTool } from '../runtime/ModelTool';
-import type { RunMounts } from '../RunMounts';
+import type { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
 import type { SandboxLog } from '../SandboxLog';
-import { type DirectoryResolver, SandboxableWorkspace, realDirectoryResolver } from '../SandboxableWorkspace';
+import { type DirectoryResolver, SandboxableWorkspace, realDirectoryResolver } from '../workspace/SandboxableWorkspace';
 import { DaemonFrameFit } from '../harness/DaemonFrameFit';
 import { DaemonReporter } from '../harness/DaemonReporter';
 import { type JsonObject, isJsonObject, isNonEmptyString } from '../harness/HarnessMessages';

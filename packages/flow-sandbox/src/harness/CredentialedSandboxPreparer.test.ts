@@ -8,7 +8,7 @@ import { FakeClock } from '../FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { HostCredentialEndpoint } from '../credentials/HostCredentialEndpoint';
 import { ProfileAliases } from '../aws/ProfileAliases';
-import { RunMounts } from '../RunMounts';
+import { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../SandboxError';
 import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';
 import { BridgeTokenGuard } from './BridgeTokenGuard';

@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 import { DockerImageId } from '../src/DockerImageId.ts';
 import { ImageBuildPlan } from '../src/ImageBuildPlan.ts';
-import { PathTranslator } from '../src/PathTranslator.ts';
+import { PathTranslator } from '../src/workspace/PathTranslator.ts';
 import { SbxBinaryLocator } from '../src/sbx/SbxBinaryLocator.ts';
 import { SbxCliRuntime } from '../src/sbx/SbxCliRuntime.ts';
 import { SbxProcess } from '../src/sbx/SbxProcess.ts';

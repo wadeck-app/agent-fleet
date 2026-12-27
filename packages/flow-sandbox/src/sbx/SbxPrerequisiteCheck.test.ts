@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import type { DeviceAccess, HostFacts } from '../HostFacts';
+import type { DeviceAccess, HostFacts } from '../workspace/HostFacts';
 import { SandboxError } from '../SandboxError';
 import type {
 	NetworkPolicySummary,

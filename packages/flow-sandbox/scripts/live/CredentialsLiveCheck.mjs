@@ -39,13 +39,13 @@ import { CodexBedrockSettings } from '../../src/aws/CodexBedrockSettings.ts';
 import { CredentialGlueInstaller } from '../../src/credentials/CredentialGlueInstaller.ts';
 import { HostCredentialEndpoint } from '../../src/credentials/HostCredentialEndpoint.ts';
 import { NodeCommandRunner } from '../../src/runtime/NodeCommandRunner.ts';
-import { PathTranslator } from '../../src/PathTranslator.ts';
+import { PathTranslator } from '../../src/workspace/PathTranslator.ts';
 import { ProviderSecrets } from '../../src/credentials/ProviderSecrets.ts';
 import { SandboxCredentialAccess } from '../../src/credentials/SandboxCredentialAccess.ts';
 import { SandboxNetworkRules } from '../../src/network/SandboxNetworkRules.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 import { SbxPrerequisiteCheck } from '../../src/sbx/SbxPrerequisiteCheck.ts';
-import { ToolStoreRedirect } from '../../src/ToolStoreRedirect.ts';
+import { ToolStoreRedirect } from '../../src/workspace/ToolStoreRedirect.ts';
 
 function refuse(message) {
 	console.error(`CredentialsLiveCheck refused to run: ${message}`);

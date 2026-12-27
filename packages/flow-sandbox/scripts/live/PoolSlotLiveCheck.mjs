@@ -28,7 +28,7 @@ import path from 'node:path';
 import { hardenedGit } from '../../../extension-points/src/HardenedGit.ts';
 import { GitFolderProbe } from '../../../flow-cli/src/workspace/GitFolderProbe.ts';
 import { hostHomeDirectory } from '../../../shared-common/src/utils/HostHomeDirectory.ts';
-import { PathTranslator } from '../../src/PathTranslator.ts';
+import { PathTranslator } from '../../src/workspace/PathTranslator.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 
 if (process.env.SBX_LIVE !== '1') {

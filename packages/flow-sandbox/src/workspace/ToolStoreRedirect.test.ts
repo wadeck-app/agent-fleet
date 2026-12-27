@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { PathTranslator } from './PathTranslator';
 import { ToolStoreRedirect } from './ToolStoreRedirect';
-import { failure } from './testing/ExpectedFailures';
+import { failure } from '../testing/ExpectedFailures';
 
 const thrown = failure;
 

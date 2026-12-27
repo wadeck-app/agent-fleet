@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { FakeClock } from '../FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
-import { RunMounts } from '../RunMounts';
+import { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../SandboxError';
 import { eachRow } from '../testing/EachRow';
 import { PureMounts } from '../testing/PureMounts';

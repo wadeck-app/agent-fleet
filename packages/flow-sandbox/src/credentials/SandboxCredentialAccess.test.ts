@@ -8,7 +8,7 @@ import { CredentialGlueInstaller } from './CredentialGlueInstaller';
 import { FakeClock } from '../FakeClock';
 import { FakeSandboxRuntime } from '../runtime/FakeSandboxRuntime';
 import { HostCredentialEndpoint } from './HostCredentialEndpoint';
-import { PathTranslator } from '../PathTranslator';
+import { PathTranslator } from '../workspace/PathTranslator';
 import { type CredentialAccessRequest, SandboxCredentialAccess } from './SandboxCredentialAccess';
 import { SandboxError } from '../SandboxError';
 import { SandboxNetworkRules } from '../network/SandboxNetworkRules';

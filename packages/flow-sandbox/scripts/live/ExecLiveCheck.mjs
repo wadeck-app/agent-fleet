@@ -51,7 +51,7 @@ import { createIsolatedCliEnv } from '../../../flow-cli/src/test-utils/IsolatedC
 import { hostHomeDirectory } from '../../../shared-common/src/utils/HostHomeDirectory.ts';
 import { McpServer } from '../../../flow-cli/src/worker/McpServer.ts';
 import { AwsCredentialExporter } from '../../src/aws/AwsCredentialExporter.ts';
-import { HostEnvironment } from '../../src/HostEnvironment.ts';
+import { HostEnvironment } from '../../src/workspace/HostEnvironment.ts';
 import { DaemonIsolationGuard } from '../../src/testing/DaemonIsolationGuard.ts';
 import { LeftoverSandboxes } from '../../src/leftover/LeftoverSandboxes.ts';
 import { NodeCommandRunner } from '../../src/runtime/NodeCommandRunner.ts';

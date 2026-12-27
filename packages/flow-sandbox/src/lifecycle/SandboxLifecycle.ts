@@ -1,6 +1,6 @@
 import { describeError } from '../ErrorText';
 import { FailedCreateCleanup } from './FailedCreateCleanup';
-import type { RunMounts } from '../RunMounts';
+import type { RunMounts } from '../workspace/RunMounts';
 import { RunSandboxName } from './RunSandboxName';
 import { SandboxError } from '../SandboxError';
 import {

@@ -7,12 +7,12 @@ import { describeError } from '../ErrorText';
 import type { HostCredentialEndpoint } from '../credentials/HostCredentialEndpoint';
 import type { ModelTool } from '../runtime/ModelTool';
 import type { ProfileAliases } from '../aws/ProfileAliases';
-import type { RunMounts } from '../RunMounts';
+import type { RunMounts } from '../workspace/RunMounts';
 import { SandboxCredentialAccess } from '../credentials/SandboxCredentialAccess';
 import type { SandboxLog } from '../SandboxLog';
 import { SandboxNetworkRules } from '../network/SandboxNetworkRules';
 import type { SandboxRuntime } from '../SandboxRuntime';
-import { ToolStoreRedirect } from '../ToolStoreRedirect';
+import { ToolStoreRedirect } from '../workspace/ToolStoreRedirect';
 
 type AttachedAccess = Awaited<ReturnType<SandboxCredentialAccess['attach']>>;
 

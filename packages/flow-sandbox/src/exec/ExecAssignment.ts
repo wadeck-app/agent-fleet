@@ -1,5 +1,5 @@
 import { type ModelTool, requireModelTool } from '../runtime/ModelTool';
-import type { RunMounts } from '../RunMounts';
+import type { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLog } from '../SandboxLog';
 import { AssignmentFields } from '../harness/AssignmentFields';

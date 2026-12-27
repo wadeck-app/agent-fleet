@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { RunMounts } from '../RunMounts';
+import { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../SandboxError';
 import { eachRow } from '../testing/EachRow';
 import { RecordingSandboxLog } from '../testing/RecordingSandboxLog';

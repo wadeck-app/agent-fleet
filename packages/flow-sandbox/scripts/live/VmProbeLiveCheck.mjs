@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { PathTranslator } from '../../src/PathTranslator.ts';
+import { PathTranslator } from '../../src/workspace/PathTranslator.ts';
 import { SbxCliRuntime } from '../../src/sbx/SbxCliRuntime.ts';
 
 if (process.env.SBX_LIVE !== '1') {

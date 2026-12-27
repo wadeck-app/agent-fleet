@@ -1,7 +1,7 @@
 import path from 'node:path';
 
-import { PathTranslator } from '../PathTranslator';
-import type { RunMounts } from '../RunMounts';
+import { PathTranslator } from '../workspace/PathTranslator';
+import type { RunMounts } from '../workspace/RunMounts';
 
 /**
  * Stand-in for {@link RunMounts} that touches no file system: the two mounts exist only as strings, in the path syntax of the

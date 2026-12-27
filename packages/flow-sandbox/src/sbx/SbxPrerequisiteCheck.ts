@@ -1,6 +1,6 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-import type { HostFacts } from '../HostFacts';
+import type { HostFacts } from '../workspace/HostFacts';
 import {
 	describeSupportedSbxVersions,
 	isSbxVersionAtLeast,

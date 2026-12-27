@@ -1,6 +1,6 @@
 import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
-import { hostFactsFor } from '../HostFacts';
+import { hostFactsFor } from '../workspace/HostFacts';
 import { runLeftover } from '../leftover/LeftoverMain';
 import { PresenceDirectory } from '../leftover/PresenceDirectory';
 import { SbxBinaryLocator } from '../sbx/SbxBinaryLocator';

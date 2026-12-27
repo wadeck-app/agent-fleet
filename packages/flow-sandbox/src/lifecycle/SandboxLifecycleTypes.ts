@@ -1,4 +1,4 @@
-import type { RunMounts } from '../RunMounts';
+import type { RunMounts } from '../workspace/RunMounts';
 import { RunSandboxName } from './RunSandboxName';
 import type { SandboxCapacity } from './SandboxCapacity';
 import { SandboxError } from '../SandboxError';

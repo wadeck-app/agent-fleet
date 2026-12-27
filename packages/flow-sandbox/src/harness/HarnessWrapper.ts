@@ -1,11 +1,11 @@
 import { declaredOutputNames } from 'flow-cli/src/worker/StepResultFrame';
 
 import { describeError } from '../ErrorText';
-import type { RunMounts } from '../RunMounts';
+import type { RunMounts } from '../workspace/RunMounts';
 import { SandboxError } from '../SandboxError';
 import type { SandboxLifecycle } from '../lifecycle/SandboxLifecycle';
 import type { SandboxLog } from '../SandboxLog';
-import { SandboxableWorkspace } from '../SandboxableWorkspace';
+import { SandboxableWorkspace } from '../workspace/SandboxableWorkspace';
 import { AssignmentRewriter } from './AssignmentRewriter';
 import { type AssignmentWait, newAssignmentWait, withTimeout } from './AssignmentWait';
 import { DaemonReporter } from './DaemonReporter';

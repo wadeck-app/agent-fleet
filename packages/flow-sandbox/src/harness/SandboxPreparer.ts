@@ -1,4 +1,4 @@
-import type { RunMounts } from '../RunMounts';
+import type { RunMounts } from '../workspace/RunMounts';
 import type { SandboxStepType } from './HarnessMessages';
 
 /** What the wrapper needs from a sandbox that was set up for a run. */
