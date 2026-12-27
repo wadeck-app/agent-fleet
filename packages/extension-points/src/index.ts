@@ -39,7 +39,7 @@ export {
 	resolveWorkspaceFolder,
 	validateTaskIdForBranchName,
 	validateBranchNamePrefix,
-} from './pathValidation.js';
+} from './workspace/pathValidation.js';
 export { hardenedGit, HARDENED_GIT_MUTATING_CONFIG, HARDENED_GIT_READING_CONFIG } from './git/HardenedGit.js';
 export type { HardenedGitCommand, HardenedGitOptions } from './git/HardenedGit.js';
 export {
@@ -50,4 +50,4 @@ export {
 	parseUntrustedFilterDriverNames,
 } from './git/HardenedGitFilters.js';
 export type { FilterListingExec } from './git/HardenedGitFilters.js';
-export { releaseWorkspace } from './releaseWorkspace.js';
+export { releaseWorkspace } from './workspace/releaseWorkspace.js';

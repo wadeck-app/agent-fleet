@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { HARDENED_GIT_READING_CONFIG } from './git/HardenedGit.js';
+import { HARDENED_GIT_READING_CONFIG } from '../git/HardenedGit.js';
 import { validateBaseDir } from './pathValidation.js';
 
 const execFileSync = vi.hoisted(() => vi.fn());

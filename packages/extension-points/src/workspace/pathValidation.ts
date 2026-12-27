@@ -3,7 +3,7 @@ import { lstatSync, statSync } from 'node:fs';
 import type { Stats } from 'node:fs';
 import { normalize, parse, resolve, sep } from 'node:path';
 
-import { hardenedGit } from './git/HardenedGit.js';
+import { hardenedGit } from '../git/HardenedGit.js';
 
 const UNIX_SYSTEM_DIRS = ['/etc', '/usr', '/bin', '/sbin', '/lib', '/lib64', '/boot', '/sys', '/proc', '/dev', '/var'];
 

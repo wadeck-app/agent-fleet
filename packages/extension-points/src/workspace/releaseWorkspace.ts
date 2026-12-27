@@ -1,4 +1,4 @@
-import type { WorkspaceHandle, WorkspaceProvider } from './workspace/v1.js';
+import type { WorkspaceHandle, WorkspaceProvider } from './v1.js';
 
 /**
  * Implements the release() dual-error contract from the workspace-provider spec:

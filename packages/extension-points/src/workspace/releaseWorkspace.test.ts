@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { releaseWorkspace } from './releaseWorkspace.js';
-import type { WorkspaceHandle, WorkspaceProvider } from './workspace/v1.js';
+import type { WorkspaceHandle, WorkspaceProvider } from './v1.js';
 
 const HANDLE: WorkspaceHandle = { path: '/tmp/test-workspace', id: 'test:handle-1' };
 
