@@ -23,7 +23,7 @@ export interface ReadinessResponderOptions {
  * check), then `readiness_answer` with the same requestId. The question is ALWAYS answered, whatever the check does:
  * - a tool without alias is answered `ready` (the step then reaches the wrapper, whose early alias check fails it
  *   at once with the actionable text), logged as a warning;
- * - any other error of the check is `not_ready` / `readiness-check-failed` with the error's message (never a stack);
+ * - any other error of the check (other sandbox errors included) is `not_ready` / `readiness-check-failed` with the error's message (never a stack);
  * - an invalid request is `not_ready` / `invalid-readiness-request` when it carries a requestId, else only a warning.
  * Requests are independent (no shared state). A failing `send` (connection closed) is logged once.
  */
@@ -75,7 +75,8 @@ export class ReadinessResponder {
 				this.notReady(id, result.reason, result.message, result.retryAfterSeconds);
 			}
 		} catch (error) {
-			if (error instanceof SandboxError) {
+			// Only the alias lookup's error: any other sandbox failure is a real one and must not be answered ready.
+			if (error instanceof SandboxError && error.kind === 'invalid-options') {
 				this.options.log.warn(
 					`readiness check of tool "${String(message['tool'])}" could not run (${describeError(error)}); answered ready, the step will fail at once with this reason.`
 				);

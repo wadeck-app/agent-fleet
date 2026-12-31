@@ -102,6 +102,15 @@ describe('ReadinessResponder', () => {
 		expect(h.log.text()).toContain('No profile for tool codex');
 	});
 
+	it('answers not_ready on a sandbox error that is not about the options', async () => {
+		const h = new Harness();
+		h.check = () => Promise.reject(new SandboxError('timeout', 'sbx did not answer'));
+
+		await h.responder.handle(request());
+
+		expect(h.sent[1]).toMatchObject({ result: 'not_ready', reason: 'readiness-check-failed' });
+	});
+
 	it('answers not_ready readiness-check-failed with the message (no stack) on an unexpected error', async () => {
 		const h = new Harness();
 		h.check = () => Promise.reject(new Error('boom'));
