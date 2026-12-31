@@ -1,6 +1,6 @@
-import type { MachineCli } from './MachineCli.js';
-import type { OutgoingResult, ResultOutbox } from './ResultOutbox.js';
-import type { RequestLog } from './RequestWorkerLoop.js';
+import { CARRIER_ARGS, type CarrierCli } from './CarrierCli.js';
+import type { OutgoingResult, ResultOutbox } from '../requests/ResultOutbox.js';
+import type { RequestLog } from '../requests/RequestWorkerLoop.js';
 
 const TOPIC = 'flow-result';
 /** `machine send` exit code: handed over but not acknowledged by the peer yet. */
@@ -10,9 +10,9 @@ const EXIT_NOT_ACKNOWLEDGED = 1;
  * Results carried by `machine send <peer> flow-result`, keyed by the requestId: machine deduplicates a resend after a crash.
  * Exit 1 (not acknowledged yet) counts as sent, because the message waits in the machine outbox and a second send would duplicate it.
  */
-export class MachineResultOutbox implements ResultOutbox {
+export class DistributeResultOutbox implements ResultOutbox {
 	constructor(
-		private readonly machine: MachineCli,
+		private readonly carrier: CarrierCli,
 		private readonly log: RequestLog,
 	) {}
 
@@ -23,8 +23,8 @@ export class MachineResultOutbox implements ResultOutbox {
 				throw new Error(`The ${name} ${JSON.stringify(value)} would be read as an option by machine send. Fix: use a machine name / requestId that does not start with "-".`);
 			}
 		}
-		const args = ['send', peer, TOPIC, '--stdin', '--key', result.requestId, '--json'];
-		const outcome = await this.machine.run(args, JSON.stringify(result));
+		const args = CARRIER_ARGS.send(peer, TOPIC, result.requestId);
+		const outcome = await this.carrier.run(args, JSON.stringify(result));
 		if (outcome.exitCode === 0) {
 			return;
 		}
@@ -36,6 +36,6 @@ export class MachineResultOutbox implements ResultOutbox {
 			);
 			return;
 		}
-		throw this.machine.failure(args, outcome);
+		throw this.carrier.failure(args, outcome);
 	}
 }

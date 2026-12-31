@@ -1,4 +1,4 @@
-import { type RemoteAction, RemoteCommandLine, RemoteUsageError } from './RemoteCommandLine';
+import { type RemoteAction, RemoteCommandLine, RemoteUsageError } from './RemoteCommandLine.js';
 
 const build = (action: RemoteAction, extra: { machine?: string; shell?: string } = {}) =>
 	RemoteCommandLine.build({
@@ -32,9 +32,9 @@ describe('RemoteCommandLine', () => {
 
 		it('builds the machine arguments with the command as the last argument after --', () => {
 			const invocation = build({ kind: 'status' }, { shell: 'sh', machine: 'my-box' });
-			expect(invocation.machineArgs).toEqual(['run', 'my-box', '--shell', 'sh', '--json', '--', 'flow status']);
+			expect(invocation.carrierArgs).toEqual(['run', 'my-box', '--shell', 'sh', '--json', '--', 'flow status']);
 			expect(invocation.kind).toBe('status');
-			expect(build({ kind: 'status' }).machineArgs).toEqual(['run', 'box', '--json', '--', 'flow status']);
+			expect(build({ kind: 'status' }).carrierArgs).toEqual(['run', 'box', '--json', '--', 'flow status']);
 		});
 	});
 

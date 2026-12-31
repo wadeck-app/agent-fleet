@@ -163,6 +163,18 @@ async function startOwningDaemon(
 	let keepAwakeSources: KeepAwakeSources | undefined;
 	/** Only when `requests.enabled`; built and started by onStart, stopped at shutdown. Not a run: keep-awake ignores it. */
 	let requestLoop: RequestLoopRunner | undefined;
+	const requestLog = (level: 'info' | 'error', message: string): void => {
+		writeDaemonLog(logsDir, level, `Requests: ${message}`);
+	};
+	const requestTransportDeps = {
+		settings: config.requests,
+		configDir: resolvedDaemonDir,
+		processRunner: new NodeProcessRunner(),
+		now: () => new Date(),
+		log: requestLog,
+	};
+	// Built here for the same reason as the plugins above: onStart is synchronous.
+	const requestTransport = config.requests.enabled ? await DaemonRequestLoopFactory.openTransport(requestTransportDeps) : undefined;
 
 	const startupTasks = new DaemonStartupTasks(logsDir, eventPublisher);
 	const shutdown = new DaemonShutdownSequence({
@@ -188,7 +200,7 @@ async function startOwningDaemon(
 			keepAwakeSources?.dispose();
 		},
 		// Returned: the shutdown waits for the unregister proposed at stop.
-		stopRequestLoop: () => requestLoop?.stop(),
+		stopRequestLoop: () => requestLoop?.stop().then(() => requestTransport?.dispose()),
 		terminateForkedWorkers: graceMs => terminateForkedWorkers?.(graceMs),
 		getWorkerListenerPort: () => workerListener?.boundPort,
 	});
@@ -467,14 +479,10 @@ async function startOwningDaemon(
 				}
 
 				const requestSettings = config.requests;
-				if (requestSettings.enabled) {
-					const log = (level: 'info' | 'error', message: string): void => {
-						writeDaemonLog(logsDir, level, `Requests: ${message}`);
-					};
+				if (requestTransport !== undefined) {
 					const loop = DaemonRequestLoopFactory.create({
-						settings: requestSettings,
-						configDir: resolvedDaemonDir,
-						processRunner: new NodeProcessRunner(),
+						...requestTransportDeps,
+						transport: requestTransport,
 						gatewayPorts: DaemonRunGatewayPortsFactory.create({
 							configDir: resolvedDaemonDir,
 							registryDir: DaemonRunGatewayPortsFactory.defaultRegistryDir(),
@@ -485,12 +493,10 @@ async function startOwningDaemon(
 						}),
 						catalog: new RegistryWorkerCatalog(DaemonRunGatewayPortsFactory.defaultRegistryDir()),
 						version: VERSION,
-						now: () => new Date(),
-						log,
 					});
 					requestLoop = loop;
 					loop.start();
-					log(
+					requestLog(
 						'info',
 						`started for worker "${String(requestSettings.workerName)}", polling every ${String(requestSettings.pollSeconds)}s; idle stop is off`
 					);

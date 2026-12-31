@@ -1,7 +1,7 @@
-import type { MachineCli } from './MachineCli.js';
-import type { PeerOnlineState, PeerState } from './PeerOnlineState.js';
+import { CARRIER_ARGS, type CarrierCli } from './CarrierCli.js';
+import type { PeerOnlineState, PeerState } from '../requests/PeerOnlineState.js';
 
-const LIST_ARGS = ['list', '--json'];
+const LIST_ARGS = CARRIER_ARGS.listPeers();
 const EXCERPT_LENGTH = 200;
 
 /**
@@ -9,13 +9,13 @@ const EXCERPT_LENGTH = 200;
  * entry (not probed yet) is not online. This machine (`self`, absent from `peers`) is always online: it is the one answering.
  * Output that is not the expected JSON throws: guessing would route requests wrongly.
  */
-export class MachinePeerOnlineState implements PeerOnlineState {
-	constructor(private readonly machine: MachineCli) {}
+export class DistributePeerOnlineState implements PeerOnlineState {
+	constructor(private readonly carrier: CarrierCli) {}
 
 	async peers(): Promise<PeerState[]> {
-		const outcome = await this.machine.run(LIST_ARGS);
+		const outcome = await this.carrier.run(LIST_ARGS);
 		if (outcome.exitCode !== 0) {
-			throw this.machine.failure(LIST_ARGS, outcome);
+			throw this.carrier.failure(LIST_ARGS, outcome);
 		}
 		return this.parse(outcome.stdout);
 	}
@@ -24,7 +24,7 @@ export class MachinePeerOnlineState implements PeerOnlineState {
 		const excerpt = stdout.length > EXCERPT_LENGTH ? `${stdout.slice(0, EXCERPT_LENGTH)}...` : stdout;
 		const fail = (reason: string): Error =>
 			new Error(
-				`Cannot read the peers from "${this.machine.commandText(LIST_ARGS)}": ${reason}. Output: ${JSON.stringify(excerpt)}. ` +
+				`Cannot read the peers from "${this.carrier.commandText(LIST_ARGS)}": ${reason}. Output: ${JSON.stringify(excerpt)}. ` +
 					'Fix: run the command by hand; if the output is as expected, update flow-cli to the version that matches this machine CLI.'
 			);
 		let value: unknown;

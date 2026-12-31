@@ -74,8 +74,8 @@ Discovery inventory (rule LAYOUT-3). Paths relative to repo root. Details live i
 | Step dispatch and routing | `packages/flow-cli/src/daemon/StepDispatcher.ts`, `StepRouter.ts` |
 | Workspace providers | `packages/flow-cli/src/workspace/WorkspaceProviders.ts` |
 | Flow hooks | `packages/flow-cli/src/daemon/ExecutionHooks.ts`, `loadFlowHooks.ts` |
-| Request/result files, inbox/outbox | `packages/flow-cli/src/requests/` (`RequestTransport.ts`, `MachineRequestInbox.ts`) |
-| Distribution to machines | `packages/flow-cli/src/distribute/DistributeMain.ts`; docs `docs/flow-distribute.md`, `docs/flow-request-format.md`, `docs/flow-worker-directory.md` |
+| Request/result files, inbox/outbox | `packages/flow-cli/src/requests/` (`RequestTransport.ts` is the extension point, `LocalRequestTransport.ts` its default) |
+| Distribution to machines, `flow remote` | `packages/flow-cli/src/distribute/` (`DistributeRequestTransport.ts`, `CarrierCli.ts`, `DistributeMain.ts`); docs `docs/flow-distribute.md`, `docs/flow-request-format.md`, `docs/flow-worker-directory.md` |
 | Sandbox runtime port | `packages/flow-sandbox/src/SandboxRuntime.ts` |
 | Web API | `packages/web-backend/src/routes.ts`, `services/`, `controllers/` |
 | Web UI | `packages/web-frontend/src/app/` |

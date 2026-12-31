@@ -1,19 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { MachineCli } from './MachineCli.js';
-import { MachineRequestInbox } from './MachineRequestInbox.js';
-import type { RequestLog } from './RequestWorkerLoop.js';
-import { FakeProcessRunner } from './testing/FakeProcessRunner.js';
+import { CarrierCli } from './CarrierCli.js';
+import { DistributeRequestInbox } from './DistributeRequestInbox.js';
+import type { RequestLog } from '../requests/RequestWorkerLoop.js';
+import { FakeProcessRunner } from '../requests/testing/FakeProcessRunner.js';
 
 const b64 = (text: string): string => Buffer.from(text, 'utf8').toString('base64');
 
 function build() {
 	const runner = new FakeProcessRunner();
 	const log = vi.fn<RequestLog>();
-	return { runner, log, inbox: new MachineRequestInbox(new MachineCli(runner), log) };
+	return { runner, log, inbox: new DistributeRequestInbox(new CarrierCli(runner), log) };
 }
 
-describe('MachineRequestInbox', () => {
+describe('DistributeRequestInbox', () => {
 	describe('next()', () => {
 		it('lists the flow-request topic as JSON and decodes each payload with its id and sender', async () => {
 			const { runner, inbox } = build();
@@ -25,7 +25,7 @@ describe('MachineRequestInbox', () => {
 
 		it('reads the topic it was given (worker documents)', async () => {
 			const runner = new FakeProcessRunner();
-			const inbox = new MachineRequestInbox(new MachineCli(runner), vi.fn<RequestLog>(), 'flow-other');
+			const inbox = new DistributeRequestInbox(new CarrierCli(runner), vi.fn<RequestLog>(), 'flow-other');
 			runner.answer(0, '{"messages":[]}');
 			await inbox.next();
 			expect(runner.runs[0].args).toEqual(['inbox', '--topic', 'flow-other', '--json']);

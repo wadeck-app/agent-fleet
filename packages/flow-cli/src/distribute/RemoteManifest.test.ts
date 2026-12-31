@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { type RemoteAction, RemoteCommandLine } from './RemoteCommandLine';
-import { buildRemoteManifest, formatRemoteManifest } from './RemoteManifest';
+import { type RemoteAction, RemoteCommandLine } from './RemoteCommandLine.js';
+import { buildRemoteManifest, formatRemoteManifest } from './RemoteManifest.js';
 
 // Turns a typed template of the machine (`<label:type>`) into a regex accepting exactly the values of the types the manifest uses.
 function templateToRegex(template: string): RegExp {

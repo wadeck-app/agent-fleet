@@ -1,11 +1,12 @@
+import { CARRIER_LOG_ENVIRONMENT } from './CarrierCli.js';
 import { DistributeRefusal } from './DistributeRefusal.js';
 
 /**
  * What `machine distribute` tells the command it runs for a log entry: environment variables, never part of the replicated text
  * (machine: tool-applier-contract.md, section 9). This class is the ONLY reader of `MACHINE_LOG_*` in flow (guarded by
- * `NoMachineLogOutsideDistribute.test.ts`): everything below this plugin receives plain flags.
+ * `LogContextOnlyInDistribute.test.ts`): everything below this plugin receives plain flags.
  */
-export interface MachineLogContext {
+export interface DistributeLogContext {
 	/** MACHINE_LOG_PROPOSAL_ID: the id of the decided command, the same on every machine. */
 	proposalId: string;
 	/** MACHINE_LOG_AT (epoch seconds) as an ISO 8601 UTC date: the date set by the proposer, not a certified clock. */
@@ -31,22 +32,22 @@ function optional(env: NodeJS.ProcessEnv, name: string): string | undefined {
 	return value === undefined || value === '' ? undefined : value;
 }
 
-export class MachineLogContextReader {
+export class DistributeLogContextReader {
 	/**
 	 * Never guesses: a missing or malformed variable is a refusal naming it. MACHINE_LOG_ORIGIN is never read (not authenticated).
 	 * @throws DistributeRefusal
 	 */
-	static read(env: NodeJS.ProcessEnv): MachineLogContext {
-		const proposalId = required(env, 'MACHINE_LOG_PROPOSAL_ID');
-		const seconds = required(env, 'MACHINE_LOG_AT');
+	static read(env: NodeJS.ProcessEnv): DistributeLogContext {
+		const proposalId = required(env, CARRIER_LOG_ENVIRONMENT.proposalId);
+		const seconds = required(env, CARRIER_LOG_ENVIRONMENT.at);
 		if (!/^\d{1,12}$/.test(seconds) || Number(seconds) === 0) {
-			throw new DistributeRefusal(`MACHINE_LOG_AT is ${JSON.stringify(seconds.slice(0, 40))}, epoch seconds (a whole number above 0) were expected. ${WHERE}`);
+			throw new DistributeRefusal(`${CARRIER_LOG_ENVIRONMENT.at} is ${JSON.stringify(seconds.slice(0, 40))}, epoch seconds (a whole number above 0) were expected. ${WHERE}`);
 		}
 		return {
 			proposalId,
 			at: new Date(Number(seconds) * 1000).toISOString(),
-			proposer: optional(env, 'MACHINE_LOG_PROPOSER'),
-			self: optional(env, 'MACHINE_LOG_SELF'),
+			proposer: optional(env, CARRIER_LOG_ENVIRONMENT.proposer),
+			self: optional(env, CARRIER_LOG_ENVIRONMENT.self),
 		};
 	}
 }

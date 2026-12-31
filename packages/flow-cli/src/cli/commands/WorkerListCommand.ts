@@ -3,28 +3,26 @@ import { LiveRegion } from '@wadeck-app/shared-cli/LiveRegion';
 import type { Command } from 'commander';
 import { FlowQueryService, WorkerListError, formatWorkerLine } from 'flow-core';
 import type { WorkerListResult } from 'flow-core';
-import { normalizeError } from 'shared-common/utils/getErrorMessage';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-// violations-suppress-start: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
-import { flowConfigDir } from '../../config/FlowConfigDir.js';
-import { FileWorkerDirectoryStore } from '../../requests/FileWorkerDirectoryStore.js';
-import { MachineCli } from '../../requests/MachineCli.js';
-import { MachinePeerOnlineState } from '../../requests/MachinePeerOnlineState.js';
-import { WorkerMachineListing } from '../../requests/WorkerMachineListing.js';
-// violations-suppress-end: ts/no-deep-relative
-import { NodeProcessRunner } from './NodeProcessRunner';
+import { flowConfigDir } from '#config/FlowConfigDir.js';
+import { FileWorkerDirectoryStore } from '#requests/FileWorkerDirectoryStore.js';
+import { WorkerMachineListing } from '#requests/WorkerMachineListing.js';
+import { type ProcessRunner, NodeProcessRunner } from './NodeProcessRunner';
+import { WorkerRequestTransport } from './WorkerRequestTransport';
 import { report, ts } from './WorkerReport';
 
 /** `flow worker list --machines`: the machines the coordinator heard of, not the live connections of the daemon. */
-async function runWorkerListMachines(): Promise<void> {
+async function runWorkerListMachines(configDir: string, processRunner: ProcessRunner): Promise<void> {
 	try {
-		const store = new FileWorkerDirectoryStore(FileWorkerDirectoryStore.defaultDirectory(flowConfigDir()));
-		const peers = new MachinePeerOnlineState(new MachineCli(new NodeProcessRunner()));
-		for (const line of await WorkerMachineListing.read(store, peers, new Date())) {
+		const store = new FileWorkerDirectoryStore(FileWorkerDirectoryStore.defaultDirectory(configDir));
+		const transport = await WorkerRequestTransport.open(configDir, processRunner, store);
+		for (const line of await WorkerMachineListing.read(store, transport.onlineState, new Date())) {
 			console.log(line);
 		}
+		await transport.dispose();
 	} catch (err) {
-		report('[fail]', normalizeError(err).message);
+		report('[fail]', getBareErrorMessage(err));
 		process.exit(1);
 	}
 }
@@ -38,7 +36,7 @@ async function runWorkerListOnce(service: FlowQueryService, json: boolean): Prom
 		if (!(err instanceof WorkerListError)) {
 			throw err;
 		}
-		report('[fail]', normalizeError(err).message);
+		report('[fail]', getBareErrorMessage(err));
 		process.exit(1);
 	}
 	warnIfSourcesUnreadable(result);
@@ -84,7 +82,7 @@ async function runWorkerListFollow(service: FlowQueryService, json: boolean): Pr
 			// A condition that stays fatal (e.g. the daemon staying too old) must not spam
 			// the identical line every tick -- report it once per distinct failure only. The
 			// region itself is left showing the last known-good state rather than cleared.
-			const failureMessage = normalizeError(err).message;
+			const failureMessage = getBareErrorMessage(err);
 			if (failureMessage !== lastFailureMessage) {
 				report('[fail]', failureMessage);
 			}
@@ -125,7 +123,11 @@ async function runWorkerListFollow(service: FlowQueryService, json: boolean): Pr
  * (D#4), so a declared source with nothing attached is absent rather than shown as idle
  * capacity. Use `flow worker source list` to see what has been declared.
  */
-export function registerWorkerListCommand(worker: Command): void {
+export function registerWorkerListCommand(
+	worker: Command,
+	getConfigDir: () => string = flowConfigDir,
+	processRunner: ProcessRunner = new NodeProcessRunner()
+): void {
 	worker
 		.command('list')
 		.description('List the workers currently connected to the daemon')
@@ -136,7 +138,7 @@ export function registerWorkerListCommand(worker: Command): void {
 		)
 		.option(
 			'--machines',
-			'List the machines that registered their flows (online/offline, from "machine list") from the worker directory of this machine (filled by the replicated registrations, docs/flow-distribute.md), instead of the daemon connections'
+			'List the machines that registered their flows (online/offline, as the configured request transport reports it) from the worker directory of this machine (filled by the replicated registrations, docs/flow-distribute.md), instead of the daemon connections'
 		)
 		.action(async (options: { json?: boolean; follow?: boolean; machines?: boolean }) => {
 			if (options.machines === true) {
@@ -144,7 +146,7 @@ export function registerWorkerListCommand(worker: Command): void {
 					report('[fail]', '--machines cannot be combined with --json or --follow (not supported yet). Fix: run "flow worker list --machines" alone.');
 					process.exit(1);
 				}
-				await runWorkerListMachines();
+				await runWorkerListMachines(getConfigDir(), processRunner);
 				return;
 			}
 			const service = FlowQueryService.forConfigDir(flowConfigDir());

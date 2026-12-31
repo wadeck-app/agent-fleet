@@ -11,13 +11,15 @@ function deferred(): { promise: Promise<void>; resolve: () => void } {
 	return { promise, resolve };
 }
 
+const FIXES = { cycle: 'check the cycle', publication: 'check the publication' };
+
 describe('RequestLoopRunner', () => {
 	const journal: string[] = [];
 	const log = vi.fn<RequestLog>();
 	let recover: ReturnType<typeof vi.fn<() => Promise<void>>>;
 	let processOnce: ReturnType<typeof vi.fn<() => Promise<void>>>;
 
-	const makeRunner = (): RequestLoopRunner => new RequestLoopRunner({ loop: { recover, process: processOnce }, pollMs: 1000, log });
+	const makeRunner = (): RequestLoopRunner => new RequestLoopRunner({ loop: { recover, process: processOnce }, pollMs: 1000, log, fixes: FIXES });
 
 	beforeEach(() => {
 		vi.useFakeTimers();
@@ -120,7 +122,7 @@ describe('RequestLoopRunner', () => {
 			journal.push('publish');
 			return Promise.resolve();
 		});
-		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, availability: { publish, withdraw: () => Promise.resolve() }, pollMs: 1000, log });
+		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, availability: { publish, withdraw: () => Promise.resolve() }, pollMs: 1000, log, fixes: FIXES });
 		runner.start();
 		await vi.advanceTimersByTimeAsync(1000);
 
@@ -131,12 +133,12 @@ describe('RequestLoopRunner', () => {
 	it('logs a failing publication with a fix about the machine daemon and keeps cycling', async () => {
 		const publish = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error('unknown peer'));
 		publish.mockResolvedValue();
-		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, availability: { publish, withdraw: () => Promise.resolve() }, pollMs: 1000, log });
+		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, availability: { publish, withdraw: () => Promise.resolve() }, pollMs: 1000, log, fixes: FIXES });
 		runner.start();
 		await vi.advanceTimersByTimeAsync(1000);
 
 		expect(log).toHaveBeenCalledTimes(1);
-		expect(log).toHaveBeenCalledWith('error', expect.stringMatching(/Availability publication failed: unknown peer.*Fix: check that the "machine" CLI and its daemon run/));
+		expect(log).toHaveBeenCalledWith('error', expect.stringMatching(/Availability publication failed: unknown peer.*Fix: check the publication/));
 		expect(publish).toHaveBeenCalledTimes(2);
 		await runner.stop();
 	});
@@ -146,7 +148,7 @@ describe('RequestLoopRunner', () => {
 			journal.push('withdraw');
 			return Promise.resolve();
 		});
-		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, availability: { publish: () => Promise.resolve(), withdraw }, pollMs: 1000, log });
+		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, availability: { publish: () => Promise.resolve(), withdraw }, pollMs: 1000, log, fixes: FIXES });
 		runner.start();
 		await vi.advanceTimersByTimeAsync(0);
 		await runner.stop();
@@ -158,7 +160,7 @@ describe('RequestLoopRunner', () => {
 
 	it('does not withdraw a machine that never started', async () => {
 		const withdraw = vi.fn(() => Promise.resolve());
-		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, availability: { publish: () => Promise.resolve(), withdraw }, pollMs: 1000, log });
+		const runner = new RequestLoopRunner({ loop: { recover, process: processOnce }, availability: { publish: () => Promise.resolve(), withdraw }, pollMs: 1000, log, fixes: FIXES });
 		await runner.stop();
 
 		expect(withdraw).not.toHaveBeenCalled();
@@ -171,7 +173,7 @@ describe('RequestLoopRunner', () => {
 	});
 
 	it('refuses a non-positive poll period', () => {
-		expect(() => new RequestLoopRunner({ loop: { recover, process: processOnce }, pollMs: 0, log })).toThrow('pollMs');
+		expect(() => new RequestLoopRunner({ loop: { recover, process: processOnce }, pollMs: 0, log, fixes: FIXES })).toThrow('pollMs');
 	});
 
 	it('stop() without start is a no-op', async () => {

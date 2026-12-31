@@ -1,15 +1,12 @@
 import type { Command } from 'commander';
-import { normalizeError } from 'shared-common/utils/getErrorMessage';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-// violations-suppress-start: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
-import { flowConfigDir } from '../../config/FlowConfigDir.js';
-import { FileWorkerDirectoryStore } from '../../requests/FileWorkerDirectoryStore.js';
-import { MachineCli } from '../../requests/MachineCli.js';
-import { MachinePeerOnlineState } from '../../requests/MachinePeerOnlineState.js';
-import type { PeerOnlineState } from '../../requests/PeerOnlineState.js';
-import { WorkerSelectionReport } from '../../requests/WorkerSelectionReport.js';
-// violations-suppress-end: ts/no-deep-relative
-import { NodeProcessRunner } from './NodeProcessRunner';
+import { flowConfigDir } from '#config/FlowConfigDir.js';
+import { FileWorkerDirectoryStore } from '#requests/FileWorkerDirectoryStore.js';
+import type { PeerOnlineState } from '#requests/PeerOnlineState.js';
+import { WorkerSelectionReport } from '#requests/WorkerSelectionReport.js';
+import { type ProcessRunner, NodeProcessRunner } from './NodeProcessRunner';
+import { WorkerRequestTransport } from './WorkerRequestTransport';
 import { report } from './WorkerReport';
 
 interface WorkerSelectOptions {
@@ -25,15 +22,16 @@ function usageError(message: string): never {
 /**
  * `flow worker select <flow> <project>` -- the interface a dispatcher calls to choose the machine for a request: the
  * selection rule of docs/flow-worker-directory.md applied to the directory filled by the replicated registrations (`flow worker apply`, docs/flow-distribute.md)
- * and to the online peers reported by `machine list --json`.
+ * and to the online peers reported by the request transport of `requests.transport`.
  *
  * @exits 0 for a worker and for "pending" (a pending request is an answer, not a failure); 2 on a usage error; 1 when the
- *        directory is empty or cannot be read, or `machine` cannot say who is online.
+ *        directory is empty or cannot be read, or the transport cannot say who is online.
  */
 export function registerWorkerSelectCommand(
 	worker: Command,
 	getConfigDir: () => string = flowConfigDir,
-	getPeers: () => PeerOnlineState = () => new MachinePeerOnlineState(new MachineCli(new NodeProcessRunner()))
+	getPeers?: () => PeerOnlineState,
+	processRunner: ProcessRunner = new NodeProcessRunner()
 ): void {
 	worker
 		.command('select')
@@ -51,16 +49,24 @@ export function registerWorkerSelectCommand(
 				usageError('--exclude needs a machine name.');
 			}
 			try {
+				const store = new FileWorkerDirectoryStore(FileWorkerDirectoryStore.defaultDirectory(getConfigDir()));
+				// Injected peers (tests) replace the configured transport.
+				const transport = getPeers === undefined ? await WorkerRequestTransport.open(getConfigDir(), processRunner, store) : undefined;
+				const peers = transport?.onlineState ?? getPeers?.();
+				if (peers === undefined) {
+					throw new Error('No online state to select with. This is a bug in flow: please report it.');
+				}
 				const selection = await WorkerSelectionReport.read({
-					store: new FileWorkerDirectoryStore(FileWorkerDirectoryStore.defaultDirectory(getConfigDir())),
-					peers: getPeers(),
+					store,
+					peers,
 					flow,
 					project,
 					excluded: new Set(excluded),
 				});
+				await transport?.dispose();
 				console.log(options.json === true ? WorkerSelectionReport.json(selection) : WorkerSelectionReport.text(selection));
 			} catch (err) {
-				report('[fail]', normalizeError(err).message);
+				report('[fail]', getBareErrorMessage(err));
 				process.exit(1);
 			}
 		});

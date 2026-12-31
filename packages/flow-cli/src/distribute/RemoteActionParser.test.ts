@@ -1,5 +1,5 @@
-import { RemoteActionParser } from './RemoteActionParser';
-import { RemoteUsageError } from './RemoteCommandLine';
+import { RemoteActionParser } from './RemoteActionParser.js';
+import { RemoteUsageError } from './RemoteCommandLine.js';
 
 describe('RemoteActionParser', () => {
 	it('parses status, show and versions', () => {

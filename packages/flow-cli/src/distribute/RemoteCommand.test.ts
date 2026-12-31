@@ -1,7 +1,8 @@
 import { Command } from 'commander';
 
-import { type ProcessResult, type ProcessRunner, ProgramNotFoundError } from './NodeProcessRunner';
-import { registerRemoteCommand } from './RemoteCommand';
+import { type ProcessResult, type ProcessRunner, ProgramNotFoundError } from '#cli/commands/NodeProcessRunner.js';
+import type { RequestTransportName } from '../config/FlowConfig.js';
+import { registerRemoteCommand } from './RemoteCommand.js';
 
 const result = (overrides: Record<string, unknown> = {}) => ({
 	type: 'result',
@@ -45,6 +46,8 @@ describe('RemoteCommand', () => {
 	let err: string;
 	let exits: number[];
 
+	let transport: RequestTransportName;
+
 	const invoke = async (runner: ProcessRunner, ...args: string[]): Promise<void> => {
 		const program = new Command();
 		program.exitOverride();
@@ -52,7 +55,8 @@ describe('RemoteCommand', () => {
 			program,
 			runner,
 			{ stdout: text => void (out += text), stderr: text => void (err += text) },
-			code => void exits.push(code)
+			code => void exits.push(code),
+			() => transport
 		);
 		await program.parseAsync(['node', 'test', 'remote', ...args]);
 	};
@@ -61,6 +65,16 @@ describe('RemoteCommand', () => {
 		out = '';
 		err = '';
 		exits = [];
+		transport = 'distribute';
+	});
+
+	it('with the local transport, fails with the fix and spawns nothing', async () => {
+		transport = 'local';
+		const runner = answering(result());
+		await invoke(runner, 'mac-m2', 'status');
+		expect(runner.calls).toEqual([]);
+		expect(err).toContain('requests.transport: distribute');
+		expect(exits).toEqual([1]);
 	});
 
 	it('manifest prints one JSON document on stdout, spawns nothing and says on stderr that the image build entry is left out', async () => {

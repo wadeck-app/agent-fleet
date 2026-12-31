@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { InMemoryAnnouncementStateStore } from '../requests/InMemoryAnnouncementStateStore.js';
-import { MachineCli } from '../requests/MachineCli.js';
+import { CarrierCli } from './CarrierCli.js';
 import { FakeProcessRunner } from '../requests/testing/FakeProcessRunner.js';
 import { WorkerDocuments } from '../requests/WorkerDocuments.js';
 import { DistributeRegistrationBroadcast } from './DistributeRegistrationBroadcast.js';
@@ -19,7 +19,7 @@ describe('DistributeRegistrationBroadcast', () => {
 		runner = new FakeProcessRunner();
 		state = new InMemoryAnnouncementStateStore();
 		logs = [];
-		broadcast = new DistributeRegistrationBroadcast(new MachineCli(runner), state, (_level, message) => logs.push(message), () => new Date('2026-12-25T10:00:05Z'));
+		broadcast = new DistributeRegistrationBroadcast(new CarrierCli(runner), state, (_level, message) => logs.push(message), () => new Date('2026-12-25T10:00:05Z'));
 	});
 
 	it('proposes one replicated register command with the registration on stdin', async () => {

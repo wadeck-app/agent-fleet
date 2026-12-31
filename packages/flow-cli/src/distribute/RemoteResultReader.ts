@@ -1,3 +1,5 @@
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 /** What a `flow remote` call ended with, read from the one JSON document of `machine run --json`. */
 import { isRecord } from 'shared-common/utils/isRecord';
 
@@ -39,7 +41,7 @@ export class RemoteResultReader {
 		} catch (err) {
 			return {
 				kind: 'unreadable',
-				problem: `stdout of machine is not a JSON document (${(err as Error).message})`,
+				problem: `stdout of machine is not a JSON document (${getBareErrorMessage(err)})`,
 				raw,
 			};
 		}

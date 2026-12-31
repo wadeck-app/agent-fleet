@@ -1,3 +1,5 @@
+import { CARRIER_ARGS } from './CarrierCli.js';
+
 /** Shells `machine run --shell` accepts. */
 export const REMOTE_SHELLS = ['sh', 'bash', 'cmd', 'ps'] as const;
 export type RemoteShell = (typeof REMOTE_SHELLS)[number];
@@ -25,7 +27,7 @@ export interface RemoteRequest {
 /** What to hand to the `machine` binary, and what the answer is about (drives the truncation advice). */
 export interface RemoteInvocation {
 	/** Arguments of `machine`, the command string being the last one (after `--`). */
-	machineArgs: string[];
+	carrierArgs: string[];
 	/** The single command string, matched byte-exact by the allow entries of the target. */
 	command: string;
 	kind: RemoteAction['kind'];
@@ -67,18 +69,15 @@ const INPUT_KEY_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$/;
 export class RemoteCommandLine {
 	static build(request: RemoteRequest): RemoteInvocation {
 		const machine = RemoteCommandLine.machineReference(request.machine);
-		const machineArgs: string[] = ['run', machine];
-		if (request.shell !== undefined) {
-			machineArgs.push('--shell', RemoteCommandLine.shell(request.shell));
-		}
+		const shell = request.shell === undefined ? undefined : RemoteCommandLine.shell(request.shell);
 		const command = RemoteCommandLine.command(request.action);
 		if (command.length > REMOTE_MAX_COMMAND_LENGTH) {
 			throw new RemoteUsageError(
 				`The command is ${command.length} characters, above the ${REMOTE_MAX_COMMAND_LENGTH} the machine accepts: use shorter values.`
 			);
 		}
-		machineArgs.push('--json', '--', command);
-		return { machineArgs, command, kind: request.action.kind };
+		const carrierArgs = CARRIER_ARGS.runRemote(machine, shell, command);
+		return { carrierArgs, command, kind: request.action.kind };
 	}
 
 	private static command(action: RemoteAction): string {

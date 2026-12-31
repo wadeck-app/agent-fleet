@@ -1,20 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { MachineCli } from './MachineCli.js';
-import { MachineResultOutbox } from './MachineResultOutbox.js';
-import type { RequestLog } from './RequestWorkerLoop.js';
-import type { FlowResult } from './ResultDocument.js';
-import { FakeProcessRunner } from './testing/FakeProcessRunner.js';
+import { CarrierCli } from './CarrierCli.js';
+import { DistributeResultOutbox } from './DistributeResultOutbox.js';
+import type { RequestLog } from '../requests/RequestWorkerLoop.js';
+import type { FlowResult } from '../requests/ResultDocument.js';
+import { FakeProcessRunner } from '../requests/testing/FakeProcessRunner.js';
 
 const RESULT: FlowResult = { v: 1, kind: 'flow-result', requestId: 'k1', status: 'completed', comment: 'ok', executionId: 'e1', by: 'mac-m2', finishedAt: '2026-12-25T11:03:00Z' };
 
 function build() {
 	const runner = new FakeProcessRunner();
 	const log = vi.fn<RequestLog>();
-	return { runner, log, outbox: new MachineResultOutbox(new MachineCli(runner), log) };
+	return { runner, log, outbox: new DistributeResultOutbox(new CarrierCli(runner), log) };
 }
 
-describe('MachineResultOutbox', () => {
+describe('DistributeResultOutbox', () => {
 	it('sends the result JSON on stdin to the peer, keyed by the requestId', async () => {
 		const { runner, outbox } = build();
 		runner.answer(0, '{"status":"acked"}');

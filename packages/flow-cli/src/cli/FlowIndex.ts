@@ -20,6 +20,7 @@ import { resolveIdleCheckInterval } from '../daemon/resolveIdleCheckInterval.js'
 import { resolveIdleStopDisabled } from '../daemon/resolveIdleStopDisabled.js';
 import { resolveSleepInhibit } from '../daemon/resolveSleepInhibit.js';
 import { registerDistributeCommand } from '../distribute/DistributeCommand.js';
+import { registerRemoteCommand } from '../distribute/RemoteCommand.js';
 import { createFlowEventPublisher } from '../events/createFlowEventPublisher.js';
 import { describeCommandLine } from './CommandLineLog';
 import { consumeDaemonModeFlag } from './DaemonModeFlag';
@@ -37,7 +38,6 @@ import { registerHistoryCommand } from './commands/HistoryCommand';
 import { registerPauseCommand, registerUnpauseCommand } from './commands/PauseCommand';
 import { registerPluginsCommand } from './commands/PluginsCommand';
 import { registerPruneCommand } from './commands/PruneCommand';
-import { registerRemoteCommand } from './commands/RemoteCommand';
 import { registerResumeCommand } from './commands/ResumeCommand';
 import { registerRunCommand } from './commands/RunCommand';
 import { registerShowCommand } from './commands/ShowCommand';

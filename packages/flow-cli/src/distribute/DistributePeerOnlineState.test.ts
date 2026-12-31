@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { MachineCli } from './MachineCli.js';
-import { MachinePeerOnlineState } from './MachinePeerOnlineState.js';
-import { onlineNames } from './PeerOnlineState.js';
-import { FakeProcessRunner } from './testing/FakeProcessRunner.js';
+import { CarrierCli } from './CarrierCli.js';
+import { DistributePeerOnlineState } from './DistributePeerOnlineState.js';
+import { onlineNames } from '../requests/PeerOnlineState.js';
+import { FakeProcessRunner } from '../requests/testing/FakeProcessRunner.js';
 
-describe('MachinePeerOnlineState', () => {
+describe('DistributePeerOnlineState', () => {
 	let runner: FakeProcessRunner;
-	const make = (): MachinePeerOnlineState => new MachinePeerOnlineState(new MachineCli(runner));
+	const make = (): DistributePeerOnlineState => new DistributePeerOnlineState(new CarrierCli(runner));
 	const list = (peers: unknown[]): string => JSON.stringify({ peers });
 
 	beforeEach(() => {

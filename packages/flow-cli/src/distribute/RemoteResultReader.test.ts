@@ -1,4 +1,4 @@
-import { RemoteResultReader } from './RemoteResultReader';
+import { RemoteResultReader } from './RemoteResultReader.js';
 
 const result = (overrides: Record<string, unknown> = {}) =>
 	JSON.stringify({

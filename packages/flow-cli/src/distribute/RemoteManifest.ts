@@ -1,4 +1,4 @@
-import { RemoteCommandLine } from './RemoteCommandLine';
+import { RemoteCommandLine } from './RemoteCommandLine.js';
 
 /**
  * The manifest `flow remote manifest` prints for `machine batch-allow` (machine README, section batch-allow): the exact commands that

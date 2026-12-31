@@ -4,7 +4,8 @@ import type { WorkerApplyResult } from '../requests/WorkerRegistrationApplier.js
 import { WORKER_APPLY_EXIT, WORKER_APPLY_SCHEMAS } from '../requests/WorkerRegistrationApplier.js';
 import type { WorkerApplyRequest } from '../requests/WorkerRegistrationApplier.js';
 import { DISTRIBUTE_EXIT, DistributeRefusal, DistributeUnsupported } from './DistributeRefusal.js';
-import { MachineLogContextReader } from './MachineLogContextReader.js';
+import { CARRIER_LOG_ENVIRONMENT } from './CarrierCli.js';
+import { DistributeLogContextReader } from './DistributeLogContextReader.js';
 
 export interface DistributeApplierDeps {
 	env: NodeJS.ProcessEnv;
@@ -41,10 +42,10 @@ export class DistributeApplier {
 			// First: a schema this flow does not know is "unsupported", whatever else a newer flow added to the command.
 			DistributeApplier.checkSchemaKnown(words);
 			const parsed = DistributeApplier.parse(words);
-			const context = MachineLogContextReader.read(this.deps.env);
+			const context = DistributeLogContextReader.read(this.deps.env);
 			if (context.proposer === undefined) {
 				throw new DistributeRefusal(
-					'MACHINE_LOG_PROPOSER is not set: the proposer of the entry (the owner of the name) is unknown. This command is meant to be run by `machine distribute`; it cannot be run by hand.'
+					`${CARRIER_LOG_ENVIRONMENT.proposer} is not set: the proposer of the entry (the owner of the name) is unknown. This command is meant to be run by \`machine distribute\`; it cannot be run by hand.`
 				);
 			}
 			// Which proposer may change which name is decided by the generic layer from the log alone: the first register binds name -> proposer.

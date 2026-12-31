@@ -22,6 +22,6 @@ describe('MACHINE_LOG_ is read only by the distribute plugin', () => {
 			.filter(file => !file.startsWith(PLUGIN_ROOT + path.sep))
 			.filter(file => fs.readFileSync(file, 'utf8').includes('MACHINE_LOG_'))
 			.map(file => path.relative(SRC_ROOT, file));
-		expect(offenders, 'read MACHINE_LOG_* only in src/distribute (MachineLogContextReader); pass plain flags to the generic commands').toEqual([]);
+		expect(offenders, 'read MACHINE_LOG_* only in src/distribute (DistributeLogContextReader); pass plain flags to the generic commands').toEqual([]);
 	});
 });

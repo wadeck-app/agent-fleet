@@ -447,10 +447,11 @@ describe('FlowConfigLoader.loadForDaemon - one config location (D#58)', () => {
 
 describe('FlowConfigLoader.load - requests', () => {
 	const load = (yamlText: string): ReturnType<typeof FlowConfigLoader.load> => FlowConfigLoader.load(writeConfig('requests.yaml', yamlText));
-	const enabled = 'requests:\n  enabled: true\n  workerName: mac-m2\n';
+	const enabled = 'requests:\n  transport: distribute\n  enabled: true\n  workerName: mac-m2\n';
 
 	it('is off by default, with a 30 s poll and no worker name', () => {
 		expect(FlowConfigLoader.DEFAULT.requests).toEqual({
+			transport: 'local',
 			enabled: false,
 			workerName: undefined,
 			pollSeconds: 30,
@@ -460,11 +461,19 @@ describe('FlowConfigLoader.load - requests', () => {
 
 	it('reads every key', () => {
 		const config = load(`${enabled}  pollSeconds: 5\n  storeDir: ${JSON.stringify(path.join(tmpDir, 'store'))}\n`);
-		expect(config.requests).toEqual({ enabled: true, workerName: 'mac-m2', pollSeconds: 5, storeDir: path.join(tmpDir, 'store') });
+		expect(config.requests).toEqual({ transport: 'distribute', enabled: true, workerName: 'mac-m2', pollSeconds: 5, storeDir: path.join(tmpDir, 'store') });
 	});
 
 	it('expands a leading ~ in storeDir', () => {
 		expect(load(`${enabled}  storeDir: ~/requests\n`).requests.storeDir).toBe(path.join(os.homedir(), 'requests'));
+	});
+
+	it('defaults the transport to local when requests are off', () => {
+		expect(load('requests:\n  enabled: false\n').requests.transport).toBe('local');
+	});
+
+	it('accepts the distribute transport', () => {
+		expect(load('requests:\n  transport: distribute\n').requests.transport).toBe('distribute');
 	});
 
 	it('accepts a disabled section without a worker name', () => {
@@ -476,7 +485,11 @@ describe('FlowConfigLoader.load - requests', () => {
 		['an unknown key', 'requests:\n  poll: 5\n', 'requests.poll in'],
 		['a non-boolean enabled', 'requests:\n  enabled: "yes"\n', 'requests.enabled in'],
 		['the removed collectWorkers key', 'requests:\n  collectWorkers: true\n', 'requests.collectWorkers was removed'],
-		['enabled without workerName', 'requests:\n  enabled: true\n', 'requests.workerName is not set'],
+		['enabled without workerName', 'requests:\n  transport: distribute\n  enabled: true\n', 'requests.workerName is not set'],
+		['enabled with the local transport', 'requests:\n  enabled: true\n  workerName: mac-m2\n', 'requests.transport is local'],
+		['enabled with an explicit local transport', 'requests:\n  transport: local\n  enabled: true\n  workerName: mac-m2\n', 'set requests.transport: distribute'],
+		['an unknown transport', 'requests:\n  transport: carrier-pigeon\n', 'requests.transport in'],
+		['a non-string transport', 'requests:\n  transport: 3\n', 'requests.transport in'],
 		['the removed coordinator key', `${enabled}  coordinator: thinkcentre\n`, 'requests.coordinator in'],
 		['a blank workerName','requests:\n  workerName: " "\n', 'requests.workerName in'],
 		['a non-string workerName', 'requests:\n  workerName: 12\n', 'requests.workerName in'],

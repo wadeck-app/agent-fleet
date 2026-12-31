@@ -1,5 +1,6 @@
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
+import type { RequestTransportFixes } from './RequestTransport.js';
 import type { RequestLog, RequestWorkerLoop } from './RequestWorkerLoop.js';
 
 export interface RequestLoopRunnerOptions {
@@ -13,6 +14,8 @@ export interface RequestLoopRunnerOptions {
 	 */
 	availability?: { publish(): Promise<void>; withdraw(): Promise<void> };
 	log: RequestLog;
+	/** From the request transport. */
+	fixes: RequestTransportFixes;
 }
 
 /**
@@ -70,11 +73,7 @@ export class RequestLoopRunner {
 		await this.attempt('Request cycle failed', () => loop.process());
 		const availability = this.options.availability;
 		if (availability !== undefined && !this.stopped) {
-			await this.attempt(
-				'Availability publication failed',
-				() => availability.publish(),
-				'check that the "machine" CLI and its daemon run ("machine distribute status") and that the alias <@flow-apply> and the allow-set are signed on every machine (flow distribute check, docs/flow-distribute.md)'
-			);
+			await this.attempt('Availability publication failed', () => availability.publish(), this.options.fixes.publication);
 		}
 		if (this.stopped) {
 			return;
@@ -87,11 +86,7 @@ export class RequestLoopRunner {
 		this.timer.unref();
 	}
 
-	private async attempt(
-		what: string,
-		task: () => Promise<void>,
-		fix = 'check that the "machine" CLI works ("machine --version") and the request store is readable'
-	): Promise<void> {
+	private async attempt(what: string, task: () => Promise<void>, fix = this.options.fixes.cycle): Promise<void> {
 		try {
 			await task();
 		} catch (error) {

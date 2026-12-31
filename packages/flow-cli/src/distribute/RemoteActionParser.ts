@@ -1,4 +1,4 @@
-import { type RemoteAction, RemoteUsageError } from './RemoteCommandLine';
+import { type RemoteAction, RemoteUsageError } from './RemoteCommandLine.js';
 
 /** What each unsupported command is refused for. */
 const UNSUPPORTED_REASONS: Record<string, string> = {

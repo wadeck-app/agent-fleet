@@ -1,6 +1,6 @@
 # flow distribute (replicated commands)
 
-Worker registration is a command of `machine distribute`: one ordered log, applied on every machine by the alias `<@flow-apply>`. Flow keeps no transport; only `src/distribute/` reads `MACHINE_LOG_*` (guard test `NoMachineLogOutsideDistribute.test.ts`).
+Worker registration is a command of `machine distribute`: one ordered log, applied on every machine by the alias `<@flow-apply>`. This is the `distribute` request transport (`requests.transport: distribute`); the default, `local`, never calls `machine`. Without that line `flow remote` fails, and so do `flow worker select` and `flow worker list --machines` once the directory names another machine. Code: `packages/flow-cli/src/distribute/`.
 
 ## Commands
 
@@ -34,7 +34,7 @@ A name belongs to the proposer of its first register (`--by`, kept in the direct
 1. `flow distribute check` (exit 0).
 2. Sign the alias: `flow distribute aliases`, then `machine admin alias ...` with name `flow-apply` (the name `flow` is already signed on some machines for other entries) and that text (same procedure as the queue alias).
 3. Allow the commands on each peer: `flow distribute allow-set | machine batch-allow <peer> --manifest -`, then the `machine admin ...` approval as in the queue doc.
-4. Worker: `requests.enabled: true` and `requests.workerName: <machine name>`.
+4. Every machine using distribution: `requests.transport: distribute`. A worker also needs `requests.enabled: true` and `requests.workerName: <machine name>`.
 
 After an upgrade that moves the bin path, run `flow distribute check --signed "<signed text>"` and sign again.
 

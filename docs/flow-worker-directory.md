@@ -56,7 +56,7 @@ Each is a whole number of seconds, at least 1; an invalid value or unknown key s
 
 Flow does not send requests, read results or send `flow-withdraw`: the coordinator's task-cli sends `flow-request`, reads `flow-result`, and calls `flow worker select` to choose the machine.
 
-- `PeerOnlineState` (port; `MachinePeerOnlineState` calls `machine list --json`) says which peers are online. Output that is not the expected JSON fails with the output excerpt and a fix, never a guess.
+- `PeerOnlineState` (port; `DistributePeerOnlineState` calls `machine list --json`) says which peers are online. Output that is not the expected JSON fails with the output excerpt and a fix, never a guess.
 - `WorkerSelector.select` is pure: it takes the directory and the set of online machines, and returns `{ kind: 'worker', worker, asleep }` (`asleep`: not online, the caller asks machine to wake it) or `{ kind: 'pending', reason }`.
 - Workers the caller excludes (no answer) are skipped. When every candidate is excluded the reason is `every registered worker for <flow> was asked and did not answer`.
 
@@ -87,7 +87,7 @@ Reads the directory store and `machine list --json` (not the daemon connections)
 
 ## `flow worker select`
 
-Works on every machine with no configuration (`requests.collectWorkers` was removed; setting it stops the config load with a message).
+Needs no configuration while the directory names only this machine; otherwise `requests.transport: distribute` (`requests.collectWorkers` was removed; setting it stops the config load with a message).
 
 `flow worker select <flow> <project> [--exclude <worker>]... [--json]` applies the selection rule to the store and the online peers, and prints one line:
 

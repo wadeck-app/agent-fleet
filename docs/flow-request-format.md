@@ -69,6 +69,7 @@ Opt-in: with `enabled: false` the daemon reads no inbox. Any invalid value stops
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `requests.enabled` | `false` | Starts the request loop in the daemon. While on, the daemon never idle-stops. |
+| `requests.transport` | `local` | `local` (this machine only: no inbox, no broadcast, never calls `machine`) or `distribute`. `enabled: true` needs `distribute`. |
 | `requests.workerName` | none, required when enabled | This machine's name as known by `machine`; reported as `by`. No hostname fallback. |
 | `requests.pollSeconds` | `30` | Seconds between inbox reads. Whole number, at least 5. |
 | `requests.storeDir` | `<flow config dir>/requests` | Request records (idempotency memory). Absolute path or `~/...`. |

@@ -8,6 +8,14 @@
 			"source": "./src/cli/*.ts",
 			"default": "./dist/cli/*.js"
 		},
+		"#config/*.js": {
+			"source": "./src/config/*.ts",
+			"default": "./dist/config/*.js"
+		},
+		"#requests/*.js": {
+			"source": "./src/requests/*.ts",
+			"default": "./dist/requests/*.js"
+		},
 		"#storage/*.js": {
 			"source": "./src/storage/*.ts",
 			"default": "./dist/storage/*.js"

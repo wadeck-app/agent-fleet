@@ -1,16 +1,20 @@
 import type { Command } from 'commander';
+import * as path from 'node:path';
 
-import { NodeProcessRunner, type ProcessResult, type ProcessRunner, ProgramNotFoundError } from './NodeProcessRunner';
-import { RemoteActionParser } from './RemoteActionParser';
-import { RemoteCommandLine, type RemoteInvocation, type RemoteRequest, RemoteUsageError } from './RemoteCommandLine';
-import { buildRemoteManifest, formatRemoteManifest } from './RemoteManifest';
-import { type RemoteOutcome, RemoteResultReader } from './RemoteResultReader';
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 
-const MACHINE_PROGRAM = 'machine';
+import { FlowConfigLoader, type RequestTransportName } from '../config/FlowConfig.js';
+import { flowConfigDir } from '../config/FlowConfigDir.js';
+import { NodeProcessRunner, type ProcessResult, type ProcessRunner, ProgramNotFoundError } from '#cli/commands/NodeProcessRunner.js';
+import { CARRIER_PROGRAM } from './CarrierCli.js';
+import { RemoteActionParser } from './RemoteActionParser.js';
+import { RemoteCommandLine, type RemoteInvocation, type RemoteRequest, RemoteUsageError } from './RemoteCommandLine.js';
+import { buildRemoteManifest, formatRemoteManifest } from './RemoteManifest.js';
+import { type RemoteOutcome, RemoteResultReader } from './RemoteResultReader.js';
 
-const MACHINE_MISSING_TEXT =
-	`The "${MACHINE_PROGRAM}" CLI was not found on PATH. flow remote runs the command through it: install it ` +
-	`(see the install guide of the machine project, .claude/specs/2026-11-13_machine-network/install.md) and check with "${MACHINE_PROGRAM} --version".`;
+const CARRIER_MISSING_TEXT =
+	`The "${CARRIER_PROGRAM}" CLI was not found on PATH. flow remote runs the command through it: install it ` +
+	`(see the install guide of the machine project, .claude/specs/2026-11-13_machine-network/install.md) and check with "${CARRIER_PROGRAM} --version".`;
 
 /** Exit code of a usage or validation problem (nothing was sent). */
 export const REMOTE_EXIT_USAGE = 2;
@@ -87,17 +91,17 @@ export class RemoteExecutor {
 			invocation = RemoteCommandLine.build(request);
 		} catch (err) {
 			if (err instanceof RemoteUsageError) {
-				this.output.stderr(`[flow remote] ${err.message}\n`);
+				this.output.stderr(`[flow remote] ${getBareErrorMessage(err)}\n`);
 				return REMOTE_EXIT_USAGE;
 			}
 			throw err;
 		}
 		let result: ProcessResult;
 		try {
-			result = await this.runner.run(MACHINE_PROGRAM, invocation.machineArgs);
+			result = await this.runner.run(CARRIER_PROGRAM, invocation.carrierArgs);
 		} catch (err) {
 			if (err instanceof ProgramNotFoundError) {
-				this.output.stderr(`[flow remote] ${MACHINE_MISSING_TEXT}\n`);
+				this.output.stderr(`[flow remote] ${CARRIER_MISSING_TEXT}\n`);
 				return REMOTE_EXIT_FAILURE;
 			}
 			throw err;
@@ -158,7 +162,7 @@ export class RemoteExecutor {
 			case 'unreadable': {
 				const hint =
 					result.stdout === ''
-						? ` No output at all: check that "${MACHINE_PROGRAM}" is installed (${MACHINE_PROGRAM} --version).`
+						? ` No output at all: check that "${CARRIER_PROGRAM}" is installed (${CARRIER_PROGRAM} --version).`
 						: '';
 				this.output.stderr(
 					`[flow remote] Cannot read the answer of machine: ${outcome.problem}.${hint}\n` +
@@ -178,11 +182,24 @@ export class RemoteExecutor {
 	}
 }
 
+function flowConfigFile(): string {
+	return path.join(flowConfigDir(), 'config.yml');
+}
+
+/** What `flow remote` prints when the configured transport is not `distribute`. */
+export function remoteNeedsDistributeText(configFile: string): string {
+	return (
+		'[flow remote] flow remote needs requests.transport: distribute (it is "local"). ' +
+		`Fix: add the line "  transport: distribute" under "requests:" in "${configFile}" (docs/flow-distribute.md).\n`
+	);
+}
+
 export function registerRemoteCommand(
 	program: Command,
 	runner: ProcessRunner = new NodeProcessRunner(),
 	output: RemoteOutput = processOutput,
-	exit: (code: number) => void = code => void process.exit(code)
+	exit: (code: number) => void = code => void process.exit(code),
+	getTransport: () => RequestTransportName = () => FlowConfigLoader.load(flowConfigFile()).requests.transport
 ): void {
 	program
 		.command('remote <machine> [command] [args...]')
@@ -205,6 +222,12 @@ export function registerRemoteCommand(
 				args: string[],
 				opts: { shell?: string; json?: boolean; project?: string }
 			) => {
+				// The command is registered before the config is read: the transport is checked here, before anything is parsed or spawned.
+				if (getTransport() !== 'distribute') {
+					output.stderr(remoteNeedsDistributeText(flowConfigFile()));
+					exit(REMOTE_EXIT_FAILURE);
+					return;
+				}
 				// `flow remote manifest` (no command): the allow-set manifest for `machine batch-allow`, JSON only on stdout.
 				if (command === undefined) {
 					if (machine === 'manifest') {
@@ -213,7 +236,7 @@ export function registerRemoteCommand(
 							manifest = buildRemoteManifest(opts.project === undefined ? {} : { project: opts.project });
 						} catch (err) {
 							if (err instanceof RemoteUsageError) {
-								output.stderr(`[flow remote] ${err.message}\n`);
+								output.stderr(`[flow remote] ${getBareErrorMessage(err)}\n`);
 								exit(REMOTE_EXIT_USAGE);
 								return;
 							}
@@ -238,7 +261,7 @@ export function registerRemoteCommand(
 					action = RemoteActionParser.parse(command, args);
 				} catch (err) {
 					if (err instanceof RemoteUsageError) {
-						output.stderr(`[flow remote] ${err.message}\n`);
+						output.stderr(`[flow remote] ${getBareErrorMessage(err)}\n`);
 						exit(REMOTE_EXIT_USAGE);
 						return;
 					}

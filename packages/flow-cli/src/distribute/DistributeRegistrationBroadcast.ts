@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 
+import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
+
 import type { AnnouncementStateStore } from '../requests/AnnouncementStateStore.js';
-import type { MachineCli } from '../requests/MachineCli.js';
+import { CARRIER_ARGS, type CarrierCli } from './CarrierCli.js';
 import type { BroadcastOutcome, RegistrationBroadcast } from '../requests/RegistrationBroadcast.js';
 import type { RequestLog } from '../requests/RequestWorkerLoop.js';
 import { type WorkerRegistration, WorkerDocuments } from '../requests/WorkerDocuments.js';
@@ -18,7 +20,7 @@ import { DistributeCommands } from './DistributeCommands.js';
  */
 export class DistributeRegistrationBroadcast implements RegistrationBroadcast {
 	constructor(
-		private readonly machine: MachineCli,
+		private readonly carrier: CarrierCli,
 		private readonly state: AnnouncementStateStore,
 		private readonly log: RequestLog,
 		private readonly now: () => Date
@@ -31,7 +33,7 @@ export class DistributeRegistrationBroadcast implements RegistrationBroadcast {
 			return { complete: true };
 		}
 		const body = JSON.stringify({ version: registration.version, flows: registration.flows });
-		const args = ['distribute', '--stdin', '--', ...DistributeCommands.registerWords(registration.machine)];
+		const args = CARRIER_ARGS.propose(DistributeCommands.registerWords(registration.machine), true);
 		const answer = await this.propose(args, body);
 		// Saved only after machine accepted it: a failure is proposed again by the next call.
 		await this.state.save({ contentHash, proposedAt: this.now().toISOString() });
@@ -42,7 +44,7 @@ export class DistributeRegistrationBroadcast implements RegistrationBroadcast {
 	/** Best effort: the caller logs a rejection. The saved content is forgotten so the next start registers again. */
 	async withdraw(machine: string): Promise<void> {
 		// No body: the unregister entry declares no input, so no --stdin.
-		const answer = await this.propose(['distribute', '--', ...DistributeCommands.unregisterWords(machine)]);
+		const answer = await this.propose(CARRIER_ARGS.propose(DistributeCommands.unregisterWords(machine), false));
 		await this.state.clear();
 		this.log('info', `Proposed the unregister of ${machine} to the replicated log: ${answer}`);
 	}
@@ -62,21 +64,21 @@ export class DistributeRegistrationBroadcast implements RegistrationBroadcast {
 		const fix = /refused by the tool/.test(answer)
 			? 'the entry is in the replicated log but the registration was refused on this machine; read the cause above (a name can only be changed by the machine that registered it first), then check "flow distribute check" (docs/flow-distribute.md)'
 			: 'check the state with "machine distribute status" and "flow distribute check" (docs/flow-distribute.md)';
-		throw new Error(`"${this.machine.commandText(args)}" was not applied: ${shown}. Fix: ${fix}.`);
+		throw new Error(`"${this.carrier.commandText(args)}" was not applied: ${shown}. Fix: ${fix}.`);
 	}
 
 	/** @returns what machine printed (`done (entry n)` or `queued as <id>; ...`). */
 	private async propose(args: string[], stdin?: string): Promise<string> {
-		const outcome = await this.machine.run(args, stdin);
+		const outcome = await this.carrier.run(args, stdin);
 		if (outcome.exitCode === 0) {
 			return this.acceptedAnswer(args, outcome.stdout.trim());
 		}
-		const failure = this.machine.failure(args, outcome);
+		const failure = this.carrier.failure(args, outcome);
 		// machine's own cause and fix (daemon not running, not allowed on a peer, ...) are kept as they are.
 		if (/Fix:/.test(outcome.stderr)) {
 			throw failure;
 		}
-		const cause = failure.message.replace(/ Fix: run the command by hand to see the cause\.$/, '');
+		const cause = getBareErrorMessage(failure).replace(/ Fix: run the command by hand to see the cause\.$/, '');
 		const fix =
 			outcome.exitCode === 2
 				? 'the installed machine does not accept these arguments: update it ("machine cli update"), see docs/flow-distribute.md'

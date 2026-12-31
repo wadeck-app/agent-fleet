@@ -16,8 +16,8 @@
  */
 import * as yaml from 'js-yaml';
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
+import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
 import { HOST_TOOLS_MODES, type HostToolsMode } from './HostToolsMode.js';
 
@@ -62,7 +62,9 @@ function describeDifferences(legacy: FlowConfigData, inUse: FlowConfigData): str
 	const differences: string[] = [];
 	for (const setting of COMPARED_SETTINGS) {
 		const legacyValue = setting.read(legacy);
-		if (JSON.stringify(legacyValue) === JSON.stringify(setting.read(inUse))) continue;
+		if (JSON.stringify(legacyValue) === JSON.stringify(setting.read(inUse))) {
+			continue;
+		}
 		differences.push(`${setting.path}=${JSON.stringify(legacyValue)}`);
 	}
 	return differences;
@@ -182,8 +184,13 @@ export interface FlowConfigData {
 		 */
 		hostToolsUnderConfinedProfile: HostToolsMode | undefined;
 	};
-	/** Worker side of the flow requests received through `machine` (docs/flow-request-format.md). Opt-in. */
+	/** Worker side of the flow requests received from other machines (docs/flow-request-format.md). Opt-in. */
 	requests: {
+		/**
+		 * How requests, results and worker registrations reach other machines. Default: `local` (flow never calls `machine`).
+		 * `distribute`: through the `machine` CLI (docs/flow-distribute.md). `enabled: true` needs `distribute`.
+		 */
+		transport: RequestTransportName;
 		/** Starts the request loop in the daemon. Default: false. Nothing runs, nothing is read, when false. */
 		enabled: boolean;
 		/** The name of this machine as known by `machine` (reported as `by`). Required when enabled; no hostname fallback. */
@@ -206,12 +213,16 @@ export interface FlowConfigData {
  * Expands a leading `~` to the user's home directory. No-op for any other path shape.
  *
  * Matches the convention `defaultOpenCodeConfigPath` (flow-engine's OpenCodeModelProvider) already
- * uses to build its own default path -- `path.join(os.homedir(), ...)` -- rather than inventing a
+ * uses to build its own default path -- `path.join(hostHomeDirectory(), ...)` -- rather than inventing a
  * separate expansion rule for this one setting.
  */
 function expandHome(value: string): string {
-	if (value === '~') return os.homedir();
-	if (value.startsWith('~/') || value.startsWith('~\\')) return path.join(os.homedir(), value.slice(2));
+	if (value === '~') {
+		return hostHomeDirectory();
+	}
+	if (value.startsWith('~/') || value.startsWith('~\\')) {
+		return path.join(hostHomeDirectory(), value.slice(2));
+	}
 	return value;
 }
 
@@ -235,11 +246,15 @@ const MAX_READINESS_ANSWER_SECONDS = 60;
 const MIN_NOT_READY_MAX_WAIT_SECONDS = 1;
 const MAX_NOT_READY_MAX_WAIT_SECONDS = 7200;
 
+/** Values of `requests.transport`. */
+export const REQUEST_TRANSPORT_NAMES = ['local', 'distribute'] as const;
+export type RequestTransportName = (typeof REQUEST_TRANSPORT_NAMES)[number];
+
 /** Smallest `requests.pollSeconds`: each poll starts the `machine` program. */
 const MIN_REQUEST_POLL_SECONDS = 5;
 
 /** Keys accepted under `requests`. */
-const REQUESTS_KEYS: readonly string[] = ['enabled', 'workerName', 'pollSeconds', 'storeDir'];
+const REQUESTS_KEYS: readonly string[] = ['transport', 'enabled', 'workerName', 'pollSeconds', 'storeDir'];
 
 /** Keys accepted under `dispatch`; each is a whole number of seconds, at least 1. */
 const DISPATCH_KEYS: readonly string[] = ['answerTimeoutSeconds', 'retrySeconds'];
@@ -273,7 +288,7 @@ export class FlowConfigLoader {
 		workspace: { retainDays: 30, maxWorkspaces: 50 },
 		opencode: { configAnthropic: undefined, configOpenai: undefined },
 		validation: { hostToolsUnderConfinedProfile: undefined },
-		requests: { enabled: false, workerName: undefined, pollSeconds: 30, storeDir: undefined },
+		requests: { transport: 'local', enabled: false, workerName: undefined, pollSeconds: 30, storeDir: undefined },
 		dispatch: { answerTimeoutSeconds: 600, retrySeconds: 30 },
 	};
 
@@ -295,12 +310,14 @@ export class FlowConfigLoader {
 	 */
 	static loadForDaemon(
 		daemonDir: string,
-		// violations-suppress: shared/no-out-of-repo-path the legacy file being warned about really did live in the user's home; looking anywhere else would never find it
-		legacyConfigFile: string = path.join(os.homedir(), LEGACY_CONFIG_FILE)
+		// The legacy file really did live in the user's home: looking anywhere else would never find it.
+		legacyConfigFile: string = path.join(hostHomeDirectory(), LEGACY_CONFIG_FILE)
 	): { config: FlowConfigData; legacyWarning?: string } {
 		const configFile = path.join(daemonDir, 'config.yml');
 		const config = FlowConfigLoader.load(configFile);
-		if (!fs.existsSync(legacyConfigFile)) return { config };
+		if (!fs.existsSync(legacyConfigFile)) {
+			return { config };
+		}
 
 		const legacy = FlowConfigLoader.load(legacyConfigFile);
 		const differences = describeDifferences(legacy, config);
@@ -322,7 +339,9 @@ export class FlowConfigLoader {
 	 * Unknown keys are ignored; missing keys fall back to defaults.
 	 */
 	static load(configFile: string): FlowConfigData {
-		if (!fs.existsSync(configFile)) return FlowConfigLoader.DEFAULT;
+		if (!fs.existsSync(configFile)) {
+			return FlowConfigLoader.DEFAULT;
+		}
 		let merged: FlowConfigData;
 		try {
 			const loaded = yaml.load(fs.readFileSync(configFile, 'utf8'), {
@@ -428,7 +447,12 @@ export class FlowConfigLoader {
 				);
 			}
 		}
-		const { enabled, workerName, pollSeconds, storeDir } = config.requests;
+		const { transport, enabled, workerName, pollSeconds, storeDir } = config.requests;
+		if (!(REQUEST_TRANSPORT_NAMES as readonly unknown[]).includes(transport)) {
+			throw new Error(
+				`requests.transport in "${configFile}" must be one of ${REQUEST_TRANSPORT_NAMES.join(', ')}, got ${JSON.stringify(transport)}. Fix or remove the key (default: local).`
+			);
+		}
 		if (typeof enabled !== 'boolean') {
 			throw new Error(
 				`requests.enabled in "${configFile}" must be true or false, got ${JSON.stringify(enabled)}. Fix or remove the key (default: false).`
@@ -436,12 +460,17 @@ export class FlowConfigLoader {
 		}
 		if (workerName !== undefined && (typeof workerName !== 'string' || workerName.trim() === '')) {
 			throw new Error(
-				`requests.workerName in "${configFile}" must be a non-empty string (the machine name as known by "machine"), got ${JSON.stringify(workerName)}. Fix or remove the key.`
+				`requests.workerName in "${configFile}" must be a non-empty string (the name of this machine as the request transport knows it), got ${JSON.stringify(workerName)}. Fix or remove the key.`
+			);
+		}
+		if (enabled && transport === 'local') {
+			throw new Error(
+				`requests.enabled is true in "${configFile}" but requests.transport is local: a local-only worker cannot receive remote requests. Fix: set requests.transport: distribute by adding the line "  transport: distribute" under "requests:" in that file (docs/flow-distribute.md), or set requests.enabled to false.`
 			);
 		}
 		if (enabled && workerName === undefined) {
 			throw new Error(
-				`requests.enabled is true in "${configFile}" but requests.workerName is not set. Set requests.workerName to the name of this machine as known by "machine" (no hostname is guessed), or set requests.enabled to false.`
+				`requests.enabled is true in "${configFile}" but requests.workerName is not set. Set requests.workerName to the name of this machine as the request transport knows it (no hostname is guessed), or set requests.enabled to false.`
 			);
 		}
 		if (typeof pollSeconds !== 'number' || !Number.isInteger(pollSeconds) || pollSeconds < MIN_REQUEST_POLL_SECONDS) {
@@ -583,7 +612,9 @@ export class FlowConfigLoader {
 		configuredPath: string | undefined,
 		env: NodeJS.ProcessEnv
 	): void {
-		if (configuredPath === undefined || env[envVar] !== undefined) return;
+		if (configuredPath === undefined || env[envVar] !== undefined) {
+			return;
+		}
 		if (!fs.existsSync(configuredPath)) {
 			process.stderr.write(
 				`[flow] ${configKey} in config.yml points to '${configuredPath}', but that file does not exist -- ${envVar} will not be set\n`
