@@ -18,7 +18,7 @@ describe('SharedFolderWorkspaceProvider', () => {
 	}
 
 	beforeEach(() => {
-		root = fs.mkdtempSync(path.join(os.tmpdir(), 'shared-folder-'));
+		root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'shared-folder-')));
 		project = path.join(root, 'project');
 		fs.mkdirSync(project);
 		state = { isRepository: true, dirty: false };

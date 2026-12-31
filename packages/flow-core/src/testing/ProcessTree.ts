@@ -37,7 +37,16 @@ export async function killProcessTree(child: ChildProcess, timeoutMs = 10_000): 
 		});
 		killReport = `taskkill status ${String(result.status)}: ${result.stdout}${result.stderr}`;
 	} else {
-		process.kill(-pid, 'SIGKILL');
+		try {
+			process.kill(-pid, 'SIGKILL');
+		} catch (error) {
+			// The group ended by itself: ESRCH, or EPERM on macOS when only unreaped processes are left. The wait below decides.
+			const code = (error as NodeJS.ErrnoException).code;
+			if (code !== 'ESRCH' && code !== 'EPERM') {
+				throw error;
+			}
+			killReport = `kill of the process group: ${code}`;
+		}
 	}
 	if (hasExited(child)) {
 		return;
