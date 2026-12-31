@@ -6,7 +6,7 @@ export const FLOW_HOME_DIR_ENV = 'FLOW_HOME_DIR';
 
 /**
  * The home directory of the user running the process: `FLOW_HOME_DIR` when set (must be an absolute path, otherwise
- * this throws), else `os.homedir()` (which itself honours HOME / USERPROFILE). Resolved on each call so a test or a
+ * this throws), else the OS home directory (which itself honours HOME / USERPROFILE). Resolved on each call so a test or a
  * wrapper that changes the environment is honoured. This is the one place that reads the OS home directory.
  */
 export function hostHomeDirectory(env: NodeJS.ProcessEnv = process.env): string {

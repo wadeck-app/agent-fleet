@@ -39,3 +39,4 @@ Library.
 - `src/ports/` -- port calculator so each service resolves its own port deterministically
 - `src/shutdown/` -- shutdown interface implemented by long-running processes
 - `src/errors/` -- typed error helpers
+- `vitest.shared.config.ts` -- Vitest setup shared with flow-engine

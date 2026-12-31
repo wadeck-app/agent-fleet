@@ -26,8 +26,9 @@ type MergedRoutes = typeof MERGED_ROUTES;
  * UNIFIED WORKSPACES + SCRIPTS CONTROLLER
  * ===========================================================================================
  *
- * Combines WorkspacesController and WorkspaceScriptsController to handle both:
+ * Serves everything under /api/workspaces:
  * - Base workspace routes (/api/workspaces/, /api/workspaces/:id)
+ * - File routes (/api/workspaces/:workspaceId/files/*)
  * - Script routes (/api/workspaces/:workspaceId/scripts/*)
  *
  * ===========================================================================================

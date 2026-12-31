@@ -63,6 +63,7 @@ export interface ViewDataTableProps<T = Product> {
 	features: DataTableFeature[];
 	enableRowClick?: boolean;
 	onRowClick?: (item: T) => void;
+	getRowClassName?: (item: T) => string;
 }
 
 export function ViewDataTable<T extends Product = Product>({
@@ -70,6 +71,7 @@ export function ViewDataTable<T extends Product = Product>({
 	features,
 	enableRowClick = false,
 	onRowClick,
+	getRowClassName,
 }: ViewDataTableProps<T>) {
 	const context = useProductDomain();
 	const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -245,6 +247,7 @@ export function ViewDataTable<T extends Product = Product>({
 				loading={context.loading}
 				emptyMessage="No items found"
 				onRowClick={enableRowClick ? onRowClick : undefined}
+				getRowClassName={getRowClassName}
 				pagination={
 					paginationConfig
 						? {

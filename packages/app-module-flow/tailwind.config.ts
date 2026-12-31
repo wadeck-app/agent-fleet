@@ -8,7 +8,16 @@ import type { Config } from 'tailwindcss';
  * dsl-ui are required, not optional: the shell loads this sheet after its own, and a sheet that lacks the dsl-ui
  * utilities would override its longhands (see module-authoring.md, "Shipping components").
  */
+/** dsl-ui's glob also matches its own test files, whose strings would become rules of the shipped sheet. */
+const withoutTests = (dslUiContent as string[]).map(glob => `!${glob.replace('*.{', '*.test.{')}`);
+
 export default {
 	presets: [dslUiPreset],
-	content: ['./src/**/*.{ts,tsx}', './src/dsl-views/*.yaml', ...(dslUiContent as string[])],
+	content: [
+		'./src/**/*.{ts,tsx}',
+		'./src/dsl-views/*.yaml',
+		...(dslUiContent as string[]),
+		...withoutTests,
+		'!./src/**/*.test.{ts,tsx}',
+	],
 } satisfies Config;

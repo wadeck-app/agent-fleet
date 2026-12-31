@@ -992,14 +992,6 @@ export class DataStoreFactory {
 		return new IngredientsController(service);
 	}
 
-	async getWorkspaceScriptsController() {
-		const { default: WorkspaceScriptsController } = await import('../controllers/WorkspaceScriptsController');
-		const workspaceScriptsService = this.getWorkspaceScriptsService();
-		const scriptProcessService = this.getScriptProcessService();
-		const scriptLogsStorage = this.getScriptLogsStorage();
-		return new WorkspaceScriptsController(workspaceScriptsService, scriptProcessService, scriptLogsStorage);
-	}
-
 	async getBooksController() {
 		const { default: BooksController } = await import('../controllers/BooksController');
 		const service = this.getBooksService();
