@@ -14,10 +14,14 @@ import { buildForkedWorkerReady } from './WorkerLaunch.js';
 vi.mock('node:fs');
 vi.mock('node:child_process');
 
+// The Windows variables the lookups read, so the mocked platform behaves the same on every host.
+const WINDOWS_ENV = { SystemRoot: 'C:\\Windows', ProgramFiles: 'C:\\Program Files' };
+
 describe('buildForkedWorkerReady', () => {
 	let originalPlatform: PropertyDescriptor | undefined;
 
 	beforeEach(() => {
+		vi.stubEnv('ProgramFiles', WINDOWS_ENV.ProgramFiles);
 		originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
 		Object.defineProperty(process, 'platform', { value: 'win32', configurable: true });
 	});
@@ -25,6 +29,7 @@ describe('buildForkedWorkerReady', () => {
 	afterEach(() => {
 		if (originalPlatform) Object.defineProperty(process, 'platform', originalPlatform);
 		vi.restoreAllMocks();
+		vi.unstubAllEnvs();
 	});
 
 	it('declares the shells the forked worker can run, so a `shell:` step can be routed to it', () => {
@@ -35,7 +40,7 @@ describe('buildForkedWorkerReady', () => {
 			throw new Error('not found');
 		});
 
-		const ready = buildForkedWorkerReady({}, 4242);
+		const ready = buildForkedWorkerReady(WINDOWS_ENV, 4242);
 
 		expect(ready.pid).toBe(4242);
 		expect(ready.shellCapabilities).toEqual(['bash', 'cmd']);
@@ -47,7 +52,7 @@ describe('buildForkedWorkerReady', () => {
 			throw new Error('not found');
 		});
 
-		const ready = buildForkedWorkerReady({}, 1);
+		const ready = buildForkedWorkerReady(WINDOWS_ENV, 1);
 
 		expect(ready.features).toEqual([
 			WORKER_FEATURE_SUB_STEP_SESSION_RESUME,

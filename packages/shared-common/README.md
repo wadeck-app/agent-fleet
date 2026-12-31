@@ -40,3 +40,4 @@ Library.
 - `src/shutdown/` -- shutdown interface implemented by long-running processes
 - `src/errors/` -- typed error helpers
 - `vitest.shared.config.ts` -- Vitest setup shared with flow-engine
+- `vitest.module.config.ts` -- Vitest setup of app-module-flow and app-module-flow-chart

@@ -7,6 +7,9 @@ import { probeShellCapabilities } from './WorkerLaunch.js';
 vi.mock('node:fs');
 vi.mock('node:child_process');
 
+// The Windows variables the lookups read, so the mocked platform behaves the same on every host.
+const WINDOWS_ENV = { SystemRoot: 'C:\\Windows', ProgramFiles: 'C:\\Program Files' };
+
 /** Isolated from WorkerLaunch.test.ts, which uses the real node:fs for its own fixtures. */
 function mockPlatform(platform: NodeJS.Platform): () => void {
 	const original = Object.getOwnPropertyDescriptor(process, 'platform');
@@ -20,19 +23,21 @@ describe('probeShellCapabilities', () => {
 	let restorePlatform: () => void;
 
 	beforeEach(() => {
+		vi.stubEnv('ProgramFiles', WINDOWS_ENV.ProgramFiles);
 		restorePlatform = mockPlatform('win32');
 	});
 
 	afterEach(() => {
 		restorePlatform();
 		vi.restoreAllMocks();
+		vi.unstubAllEnvs();
 	});
 
 	it('returns all three when every strategy resolves', () => {
 		vi.mocked(fs.existsSync).mockReturnValue(true);
 		vi.mocked(execSync).mockReturnValue('C:\\pwsh\\pwsh.exe\n');
 
-		expect(probeShellCapabilities({})).toEqual(['bash', 'cmd', 'pwsh']);
+		expect(probeShellCapabilities(WINDOWS_ENV)).toEqual(['bash', 'cmd', 'pwsh']);
 	});
 
 	it('omits a shell whose strategy throws, keeping the others', () => {
@@ -45,7 +50,7 @@ describe('probeShellCapabilities', () => {
 			throw new Error('not found');
 		});
 
-		expect(probeShellCapabilities({})).toEqual(['bash', 'cmd']);
+		expect(probeShellCapabilities(WINDOWS_ENV)).toEqual(['bash', 'cmd']);
 	});
 
 	it('never throws, even when every strategy fails to resolve', () => {
@@ -54,7 +59,7 @@ describe('probeShellCapabilities', () => {
 			throw new Error('not found');
 		});
 
-		expect(() => probeShellCapabilities({})).not.toThrow();
-		expect(probeShellCapabilities({})).toEqual([]);
+		expect(() => probeShellCapabilities(WINDOWS_ENV)).not.toThrow();
+		expect(probeShellCapabilities(WINDOWS_ENV)).toEqual([]);
 	});
 });
