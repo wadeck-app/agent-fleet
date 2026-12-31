@@ -32,8 +32,8 @@ export function defineModuleVitestConfig(alias: Record<string, string>) {
 		resolve: { alias },
 		esbuild: { jsx: 'automatic' },
 		test: {
-			// Never more than 4 test workers: parallel runs slowed the desktop (user order, 2026-12-11).
-			maxWorkers: 4,
+			// At most 2 workers locally, so a run cannot saturate the desktop (user rule); CI keeps the vitest default.
+			maxWorkers: process.env.CI ? undefined : 2,
 			globals: true,
 			restoreMocks: true,
 			// An integration test may start a real app-core server and run `app-core-cli package`.

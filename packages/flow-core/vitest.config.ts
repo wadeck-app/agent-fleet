@@ -23,8 +23,8 @@ function resolveJsToTs(): Plugin {
 export default defineConfig({
 	plugins: [resolveJsToTs()],
 	test: {
-		// Never more than 4 test workers: parallel runs slowed the desktop (user order, 2026-12-11).
-		maxWorkers: 4,
+		// At most 2 workers locally, so a run cannot saturate the desktop (user rule); CI keeps the vitest default.
+		maxWorkers: process.env.CI ? undefined : 2,
 		globals: true,
 		environment: 'node',
 		include: ['src/**/*.test.ts'],
