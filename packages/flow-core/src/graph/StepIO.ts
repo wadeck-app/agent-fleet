@@ -96,6 +96,20 @@ const NOT_RECORDED = {
 	outputs: 'Outputs not recorded for this run (older record). Look in the logs of the run.',
 };
 
+const NOT_RECORDED_YET = {
+	inputs: 'This step has not finished: the references are shown as written in the flow file.',
+	outputs: 'This step has not finished: no outputs yet.',
+};
+
+/** Why the record holds no values: nothing to say when it does. */
+function notesOf(state: StepState | undefined): StepIO['notes'] {
+	if (state?.io !== undefined) {
+		return { inputs: '', outputs: '' };
+	}
+	const unfinished = state?.status === 'pending' || state?.status === 'running';
+	return { ...(unfinished ? NOT_RECORDED_YET : NOT_RECORDED) };
+}
+
 const EXPRESSION = /\$\{\{([\s\S]*?)\}\}/g;
 const TEMPLATE_BLOCK = /\$\{\{([\s\S]*?)\}\}|\{%([\s\S]*?)%\}/g;
 const INPUT_REFERENCE = /(?<![\w.])inputs\.([A-Za-z0-9_-]+)/g;
@@ -335,7 +349,7 @@ export function describeStepIO(step: FlowStep | undefined, state: StepState | un
 		recorded: recordedOf(state),
 		usesOutputOf: [],
 		usedBy: [],
-		notes: state?.io !== undefined ? { inputs: '', outputs: '' } : { ...NOT_RECORDED },
+		notes: notesOf(state),
 	};
 }
 

@@ -295,6 +295,14 @@ describe('describeStepIO: recorded inputs and outputs', () => {
 		expect(recorded.io?.truncated).toBe(true);
 	});
 
+	it('does not call a step that has not finished an older record', () => {
+		for (const status of ['pending', 'running'] as const) {
+			const { notes } = describeStepIO(step('plan'), { status });
+			expect(notes.inputs).toMatch(/has not finished/);
+			expect(notes.outputs).toMatch(/has not finished/);
+		}
+	});
+
 	it('has no notes about missing values when they were recorded', () => {
 		expect(describeStepIO(undefined, { status: 'completed', io }).notes).toEqual({ inputs: '', outputs: '' });
 	});
