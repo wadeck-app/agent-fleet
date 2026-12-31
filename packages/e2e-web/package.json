@@ -17,8 +17,6 @@
 		"test:functional": "npm run test:app && playwright test --config=playwright.config.storybook.ts --project=functional-*",
 		"test:report": "playwright show-report test-integration/_results/html",
 		"test:report:components": "playwright show-report test-storybook/_results/storybook-html",
-		"test:manual": "playwright test --config=playwright.config.manual.ts",
-		"test:manual:ui": "playwright test --config=playwright.config.manual.ts --ui",
 		"test:visual:generate": "node ../../scripts/generate-visual-regression-tests.js",
 		"test:visual": "npm run test:visual:generate && playwright test --config=playwright.config.visual.ts --project=visual-*",
 		"test:visual:ui": "npm run test:visual:generate && playwright test --config=playwright.config.visual.ts --project=visual-* --ui",

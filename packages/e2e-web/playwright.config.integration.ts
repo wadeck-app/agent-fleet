@@ -44,7 +44,8 @@ export default defineConfig({
 
 	// Enable full parallelism
 	fullyParallel: true,
-	workers: process.env.CI ? 2 : 4,
+	// At most 2 workers, so a local run cannot saturate the desktop (user rule).
+	workers: 2,
 
 	// No retries - fix flaky tests instead
 	retries: 0,
