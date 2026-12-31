@@ -1,5 +1,6 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { DEAD_APP_CORE_PORT, type IsolatedCliEnv, UNREACHABLE_REGISTRY, createIsolatedCliEnv } from './IsolatedCliEnv';
@@ -136,6 +137,19 @@ describe('createIsolatedCliEnv daemon port', () => {
 		} finally {
 			iso.cleanup();
 			overridden.cleanup();
+		}
+	});
+});
+
+describe('createIsolatedCliEnv on macOS', () => {
+	it('puts a fake launchctl first on PATH', () => {
+		const isolation = createIsolatedCliEnv({ platform: 'darwin' });
+		try {
+			const binDir = join(isolation.root, 'fake-bin');
+			expect(isolation.env['PATH']?.startsWith(binDir)).toBe(true);
+			expect(readFileSync(join(binDir, 'launchctl'), 'utf8')).toContain('echo Aqua');
+		} finally {
+			isolation.cleanup();
 		}
 	});
 });

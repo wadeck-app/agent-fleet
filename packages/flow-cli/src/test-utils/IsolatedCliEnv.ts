@@ -6,7 +6,7 @@
 // vanished. Every spawned CLI or updater in a test must use this env.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 
 /** Nothing listens on the discard port: any npm network access fails fast instead of installing. */
 export const UNREACHABLE_REGISTRY = 'http://127.0.0.1:9';
@@ -22,6 +22,24 @@ const STRIPPED =
  * instead of registering a source-checkout module with the user's real app-core (dev 4860 by default, prod 4850).
  */
 export const DEAD_APP_CORE_PORT = '1';
+
+// A spawned CLI must not depend on the session the tests run in (ssh is not the graphical one) nor reach the real launchd:
+// it is told it runs in the graphical session, and every other verb fails.
+const FAKE_LAUNCHCTL = `#!/bin/sh
+if [ "$1" = "managername" ]; then
+	echo Aqua
+	exit 0
+fi
+echo "fake launchctl of the test environment: verb '$1' is not allowed" >&2
+exit 1
+`;
+
+function withFakeLaunchctl(root: string, path: string | undefined): string {
+	const binDir = join(root, 'fake-bin');
+	mkdirSync(binDir);
+	writeFileSync(join(binDir, 'launchctl'), FAKE_LAUNCHCTL, { mode: 0o755 });
+	return path === undefined ? binDir : `${binDir}${delimiter}${path}`;
+}
 
 export interface IsolatedCliEnv {
 	/** Root of the throwaway tree (config, home, npm prefix, npm cache). */
@@ -41,9 +59,10 @@ export interface IsolatedCliEnv {
  *   against a FAKE queue. Default false: FLOW_QUEUE_EVENTS=0, because a daemon that publishes would declare its events to
  *   the developer's real queue (observed: "declared to the queue (6 events)" from a test run).
  * @param opts.extra extra env entries, applied last.
+ * @param opts.platform defaults to the host's. 'darwin' puts a fake `launchctl` first on PATH.
  */
 export function createIsolatedCliEnv(
-	opts: { registry?: string; queueEvents?: boolean; extra?: NodeJS.ProcessEnv } = {}
+	opts: { registry?: string; queueEvents?: boolean; extra?: NodeJS.ProcessEnv; platform?: NodeJS.Platform } = {}
 ): IsolatedCliEnv {
 	const registry = opts.registry ?? UNREACHABLE_REGISTRY;
 	const root = mkdtempSync(join(tmpdir(), 'flow-test-iso-'));
@@ -105,6 +124,7 @@ export function createIsolatedCliEnv(
 			// only this env variable beats it (otherwise `npm view` from a test reaches npm.pkg.github.com).
 			'npm_config_@wadeck-app:registry': registry,
 		},
+		(opts.platform ?? process.platform) === 'darwin' ? { PATH: withFakeLaunchctl(root, env['PATH']) } : {},
 		opts.extra
 	);
 
