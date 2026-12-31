@@ -11,7 +11,6 @@ import { fileURLToPath } from 'node:url';
 import { FlowConfigLoader } from '../config/FlowConfig.js';
 import { flowConfigDir } from '../config/FlowConfigDir.js';
 import { appCoreModuleOptions } from '../daemon/AppModuleLocator.js';
-import { ReplicatedApplierInvocation } from './ReplicatedApplierInvocation.js';
 import { Daemon } from '../daemon/Daemon.js';
 import { writeDaemonLog } from '../daemon/DaemonLog.js';
 import { clearDaemonStartError, recordDaemonStartError } from '../daemon/DaemonStartError.js';
@@ -24,7 +23,9 @@ import { registerRemoteCommand } from '../distribute/RemoteCommand.js';
 import { createFlowEventPublisher } from '../events/createFlowEventPublisher.js';
 import { describeCommandLine } from './CommandLineLog';
 import { consumeDaemonModeFlag } from './DaemonModeFlag';
+import { EntryPoint } from './EntryPoint';
 import { FLOW_BUNDLE_NAME } from './FlowBundleName.js';
+import { ReplicatedApplierInvocation } from './ReplicatedApplierInvocation.js';
 import { withVersionFlagAlias } from './VersionFlagAlias.js';
 import { registerCancelCommand } from './commands/CancelCommand';
 import { buildCliCommand } from './commands/CliCommand.js';
@@ -264,10 +265,9 @@ async function main(): Promise<void> {
 }
 
 const isEntryPoint =
-	process.argv[1] !== undefined &&
-	(process.argv[1] === fileURLToPath(import.meta.url) ||
-		process.argv[1].endsWith('FlowIndex.js') ||
-		process.argv[1].endsWith('FlowIndex.ts'));
+	EntryPoint.isInvoked(process.argv[1], fileURLToPath(import.meta.url)) ||
+	process.argv[1]?.endsWith('FlowIndex.js') === true ||
+	process.argv[1]?.endsWith('FlowIndex.ts') === true;
 
 if (isEntryPoint) {
 	main().catch((error: unknown) => {

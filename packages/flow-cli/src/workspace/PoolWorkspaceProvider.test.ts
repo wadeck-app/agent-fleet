@@ -61,7 +61,7 @@ describe('PoolWorkspaceProvider', () => {
 	}
 
 	beforeEach(() => {
-		root = fs.mkdtempSync(path.join(os.tmpdir(), 'pool-provider-'));
+		root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'pool-provider-')));
 		project = path.join(root, 'project');
 		pool = path.join(root, 'pool');
 		fs.mkdirSync(project);

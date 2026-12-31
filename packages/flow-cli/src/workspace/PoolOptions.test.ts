@@ -9,7 +9,7 @@ describe('PoolOptions', () => {
 	let project: string;
 
 	beforeEach(() => {
-		root = fs.mkdtempSync(path.join(os.tmpdir(), 'pool-options-'));
+		root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'pool-options-')));
 		project = path.join(root, 'project');
 		fs.mkdirSync(project);
 	});
