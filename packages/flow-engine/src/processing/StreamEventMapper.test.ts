@@ -1,7 +1,7 @@
 /**
  * StreamEventMapper Tests
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { StreamEventMapper } from './StreamEventMapper';
 import type { StreamJsonEvent } from './StreamJsonParser';
@@ -506,5 +506,38 @@ describe('StreamEventMapper', () => {
 			expect(result[0].id).toBe('id-200');
 			expect(result[999].id).toBe('id-1199');
 		});
+	});
+});
+
+describe('StreamEventMapper: other SDK message types', () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	const map = (type: string, data: Record<string, unknown> = {}) =>
+		new StreamEventMapper('s').map({ type, data: { type, ...data } });
+
+	it.each([
+		['tool_progress', { heartbeat: true }],
+		['rate_limit_event', { rate_limit_info: { status: 'allowed' } }],
+		['auth_status', { isAuthenticating: true }],
+		['stream_event', {}],
+		['prompt_suggestion', {}],
+		['conversation_reset', {}],
+	])('drops a healthy %s without any warning', (type, data) => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+		expect(map(type, data)).toEqual([]);
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['tool_progress', { subagent_retry: { attempt: 2, max_retries: 5, error_category: 'overloaded' } }, '2/5'],
+		['rate_limit_event', { rate_limit_info: { status: 'rejected', resetsAt: 0 } }, 'rejected, resets at 1970'],
+		['auth_status', { error: 'expired' }, 'expired'],
+	])('reports a %s problem as a warning line', (type, data, expected) => {
+		const entries = map(type, data);
+
+		expect(entries).toHaveLength(1);
+		expect(entries[0]!.level).toBe('warning');
+		expect(entries[0]!.message).toContain(expected);
 	});
 });

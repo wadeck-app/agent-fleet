@@ -108,6 +108,19 @@ export class StreamEventMapper {
 				}
 				return entries;
 			}
+			// The other top-level types of the Agent SDK's SDKMessage union: shown only when they tell the reader something
+			case 'tool_progress':
+				return this.mapToolProgressEvent(event);
+			case 'rate_limit_event':
+				return this.mapRateLimitEvent(event);
+			case 'auth_status':
+				return this.mapAuthStatusEvent(event);
+			case 'tool_use_summary':
+				return [this.entry('debug', String(event.data.summary), 'system')];
+			case 'stream_event':
+			case 'prompt_suggestion':
+			case 'conversation_reset':
+				return [];
 			// Deliberate exception to the "switch default must throw" rule: event.type comes from
 			// the Claude/OpenCode CLI stream-json output, i.e. an external schema we do not own.
 			// New event types appear as those CLIs evolve. Throwing would kill the stdout handler
@@ -144,6 +157,37 @@ export class StreamEventMapper {
 
 		// Even non-debug exceeds cap -- keep most recent entries
 		return entries.slice(-MAX_LIVE_LOG_ENTRIES);
+	}
+
+	private entry(level: LiveLogEntry['level'], message: string, eventType: LiveLogEntry['eventType']): LiveLogEntry {
+		return { id: this.nextId(), timestamp: Date.now(), level, message, eventType };
+	}
+
+	/** Heartbeats only say the tool is still running; a subagent waiting on an API retry is worth a line. */
+	private mapToolProgressEvent(event: StreamJsonEvent): LiveLogEntry[] {
+		const retry = event.data.subagent_retry as
+			| { attempt?: number; max_retries?: number; error_category?: string }
+			| undefined;
+		if (!retry) {
+			return [];
+		}
+		const message = `Subagent waiting to retry (attempt ${String(retry.attempt)}/${String(retry.max_retries)}): ${String(retry.error_category)}`;
+		return [this.entry('warning', message, 'system')];
+	}
+
+	private mapRateLimitEvent(event: StreamJsonEvent): LiveLogEntry[] {
+		const info = event.data.rate_limit_info as { status?: string; resetsAt?: number } | undefined;
+		if (info?.status === 'allowed') {
+			return [];
+		}
+		// resetsAt is in seconds since the epoch
+		const reset = info?.resetsAt === undefined ? '' : `, resets at ${new Date(info.resetsAt * 1000).toISOString()}`;
+		return [this.entry('warning', `Rate limit: ${String(info?.status)}${reset}`, 'system')];
+	}
+
+	private mapAuthStatusEvent(event: StreamJsonEvent): LiveLogEntry[] {
+		const error = event.data.error as string | undefined;
+		return error ? [this.entry('warning', `Authentication failed: ${error}`, 'system')] : [];
 	}
 
 	private nextId(): string {
