@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { hostHomeDirectory } from 'shared-common/utils/HostHomeDirectory';
 
 import { type CommandResult, runCommand } from './CommandRunner';
-import { buildLaunchAgentPlist } from './MacLaunchAgentPlist';
+import { buildLaunchAgentPlist, readLaunchAgentConfigHome } from './MacLaunchAgentPlist';
 
 /** Label of the flow-owned launchd agent that keeps the flow daemon alive in the graphical session. */
 export const LAUNCH_AGENT_LABEL = 'com.wadeck-app.flow-daemon';
@@ -58,7 +58,7 @@ export class MacLaunchAgent {
 	constructor(private readonly deps: MacLaunchAgentDeps) {}
 
 	get plistPath(): string {
-		return path.join(this.deps.homeDirectory, 'Library', 'LaunchAgents', `${LAUNCH_AGENT_LABEL}.plist`);
+		return path.posix.join(this.deps.homeDirectory, 'Library', 'LaunchAgents', `${LAUNCH_AGENT_LABEL}.plist`);
 	}
 
 	private get domain(): string {
@@ -92,9 +92,10 @@ export class MacLaunchAgent {
 		throw this.failure(['print', this.service], result);
 	}
 
-	/** Is the daemon kept alive by THIS home's agent: its plist exists and launchd has it loaded. */
+	/** Is the daemon of THIS config folder kept alive by the agent: its plist exists, names this folder and is loaded. */
 	async isSupervising(): Promise<boolean> {
-		return this.deps.fileSystem.read(this.plistPath) !== null && (await this.isLoaded());
+		const plist = this.deps.fileSystem.read(this.plistPath);
+		return plist !== null && this.configHomeOf(readLaunchAgentConfigHome(plist)) === this.ownConfigHome && (await this.isLoaded());
 	}
 
 	/**
@@ -105,8 +106,11 @@ export class MacLaunchAgent {
 		this.assertAccountHome('install');
 		const wanted = this.buildPlist();
 		const existing = this.deps.fileSystem.read(this.plistPath);
+		if (existing !== null) {
+			this.assertSameConfigHome(existing);
+		}
 		if (existing !== wanted) {
-			this.deps.fileSystem.makeDirectory(path.dirname(this.plistPath));
+			this.deps.fileSystem.makeDirectory(path.posix.dirname(this.plistPath));
 			this.deps.fileSystem.makeDirectory(this.logsDirectory);
 			this.deps.fileSystem.write(this.plistPath, wanted);
 			this.deps.notify(
@@ -154,13 +158,33 @@ export class MacLaunchAgent {
 	}
 
 	private get logsDirectory(): string {
-		return path.join(this.deps.daemonDirectory, 'logs');
+		return path.posix.join(this.deps.daemonDirectory, 'logs');
 	}
 
 	private assertAccountHome(action: string): void {
 		if (this.deps.homeDirectory !== this.deps.accountHomeDirectory) {
 			throw new Error(
 				`Refusing to ${action} the launchd agent ${LAUNCH_AGENT_LABEL}: HOME is ${this.deps.homeDirectory} but the account home is ${this.deps.accountHomeDirectory}. The agent belongs to the account (launchd is shared by every HOME): run flow with the account's own HOME.`
+			);
+		}
+	}
+
+	private get ownConfigHome(): string {
+		return this.configHomeOf(this.deps.environment.XDG_CONFIG_HOME);
+	}
+
+	/** The config folder an XDG_CONFIG_HOME value stands for; unset or empty is the account's default. */
+	private configHomeOf(value: string | undefined): string {
+		return path.posix.resolve(value || path.posix.join(this.deps.accountHomeDirectory, '.config'));
+	}
+
+	/** The account has ONE agent: repointing it to another config folder would replace the daemon everything else uses. */
+	private assertSameConfigHome(plist: string): void {
+		const installed = this.configHomeOf(readLaunchAgentConfigHome(plist));
+		if (installed !== this.ownConfigHome) {
+			throw new Error(
+				`Refusing to change the launchd agent ${LAUNCH_AGENT_LABEL} (${this.plistPath}): it runs the daemon of the config folder ${installed}, this command uses ${this.ownConfigHome}. ` +
+					`Unset XDG_CONFIG_HOME to use the installed daemon; to move the agent to this folder, run \`${UNINSTALL_AGENT_COMMAND}\` first.`
 			);
 		}
 	}
@@ -186,8 +210,8 @@ export class MacLaunchAgent {
 			programArguments: [this.deps.nodePath, this.deps.bundlePath],
 			workingDirectory: this.deps.homeDirectory,
 			environment,
-			standardOutPath: path.join(this.logsDirectory, 'launchd-agent.out.log'),
-			standardErrorPath: path.join(this.logsDirectory, 'launchd-agent.err.log'),
+			standardOutPath: path.posix.join(this.logsDirectory, 'launchd-agent.out.log'),
+			standardErrorPath: path.posix.join(this.logsDirectory, 'launchd-agent.err.log'),
 		});
 	}
 

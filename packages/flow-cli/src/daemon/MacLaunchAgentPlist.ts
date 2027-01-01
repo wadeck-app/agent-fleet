@@ -12,6 +12,16 @@ function escapeXml(value: string): string {
 	return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+function unescapeXml(value: string): string {
+	return value.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+}
+
+/** The XDG_CONFIG_HOME written in a plist of `buildLaunchAgentPlist`, or undefined when it has none (default config folder). */
+export function readLaunchAgentConfigHome(plist: string): string | undefined {
+	const value = /<key>XDG_CONFIG_HOME<\/key>\s*<string>([^<]*)<\/string>/.exec(plist)?.[1];
+	return value === undefined ? undefined : unescapeXml(value);
+}
+
 /** The launchd property list of a user agent that starts at load and is restarted after ANY exit. Deterministic: same input, same bytes. */
 export function buildLaunchAgentPlist(input: LaunchAgentPlistInput): string {
 	const environment = Object.entries(input.environment)

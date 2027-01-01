@@ -177,6 +177,26 @@ describe('MacLaunchAgent', () => {
 		});
 	});
 
+	describe('agent of another config folder', () => {
+		const otherFolderPlist = (): Map<string, string> =>
+			new Map([[PLIST, '<key>XDG_CONFIG_HOME</key>\n\t\t<string>/tmp/probe</string>']]);
+
+		it('install refuses, names the folder and the fix, and changes nothing', async () => {
+			const context = setup({ files: otherFolderPlist(), loaded: true });
+			const before = context.files.get(PLIST);
+			await expect(context.agent.install()).rejects.toThrow(/probe.*uninstall-agent/s);
+			expect(context.files.get(PLIST)).toBe(before);
+			expect(context.calls.filter(call => call[0] !== 'print')).toEqual([]);
+		});
+
+		it('is not supervising this folder, so a stop leaves it loaded', async () => {
+			const context = setup({ files: otherFolderPlist(), loaded: true });
+			expect(await context.agent.isSupervising()).toBe(false);
+			expect(await context.agent.stopSupervision()).toBe(false);
+			expect(context.calls.filter(call => call[0] === 'bootout')).toEqual([]);
+		});
+	});
+
 	describe('uninstall', () => {
 		it('boots out and deletes the plist', async () => {
 			const { agent, files, calls } = setup({ files: new Map([[PLIST, 'x']]), loaded: true });
