@@ -1,3 +1,4 @@
+import { removeTempDirectory } from 'flow-core/testing';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import * as fs from 'node:fs';
@@ -69,5 +70,6 @@ describe('Worker losing its daemon', () => {
 		await workerExited;
 		await vi.waitFor(() => expect(isAlive(pid)).toBe(false), { timeout: 5_000 });
 		server.close();
+		removeTempDirectory(dir);
 	}, 40_000);
 });
