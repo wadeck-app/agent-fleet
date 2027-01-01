@@ -322,6 +322,26 @@ describe('DependencyOrderValidator', () => {
 			expect(collector.issues[0].location?.field).toBe('inputs');
 		});
 
+		it('lets a sub-step read its parent, and what the parent depends on, in when and script', () => {
+			const flow = createFlow([
+				{ type: 'script', id: 'first', name: 'First', script: 'true' },
+				{ type: 'model', id: 'agent', name: 'Agent', model: 'haiku', prompt: 'x', depends: ['first'] },
+				{
+					type: 'script',
+					id: 'check',
+					name: 'Check',
+					parent: 'agent',
+					when: "${{ steps.agent.outputs.outcome === 'changed' }}",
+					script: 'echo ${{ steps.agent.outputs.outcome }} ${{ steps.first.outputs.x }}',
+				},
+			]);
+
+			const collector = new MockIssueCollector();
+			new DependencyOrderValidator(collector).validateDependencyOrder(flow);
+
+			expect(collector.issues).toEqual([]);
+		});
+
 		it('should validate when conditions', () => {
 			const flow = createFlow([
 				{

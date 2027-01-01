@@ -44,7 +44,8 @@ export class DependencyOrderValidator {
 
 		// Build direct dependency map
 		for (const step of steps) {
-			directDeps.set(step.id, new Set(step.depends || []));
+			// `parent:` is a dependency at run time (see FlowOrchestrator), and declaring it twice is refused
+			directDeps.set(step.id, new Set([...(step.depends || []), ...(step.parent ? [step.parent] : [])]));
 		}
 
 		// Compute transitive closure using DFS for each step
