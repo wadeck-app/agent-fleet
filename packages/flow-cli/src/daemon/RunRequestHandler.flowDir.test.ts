@@ -125,6 +125,27 @@ describe('RunRequestHandler -- context.flowDir', () => {
 		expect(flowsDir).not.toContain(definitionsDirOf(daemonDir));
 	});
 
+	it('renders context.executionId in the flow-level env with the own id of each of two runs of one flow', async () => {
+		fs.writeFileSync(flowFile, writeFlow().replace('${{ context.flowDir }}"', '${{ context.executionId }}"'));
+		const handler = newHandler();
+
+		const ids: string[] = [];
+		for (let run = 0; run < 2; run++) {
+			const response = await handler.handleRun({ type: 'run', flowFile, cwd: tmpDir } as never);
+			if (response.type !== 'execution_started') {
+				throw new Error(`expected execution_started, got ${JSON.stringify(response)}`);
+			}
+			ids.push(response.executionId);
+			// The pool holds one folder: free it for the second run
+			handler.tryDispatch();
+		}
+
+		expect(ids[0]).not.toBe(ids[1]);
+		for (const assign of assigns()) {
+			expect(assign.stepConfig.env).toEqual({ FLOW_DIR: assign.executionContext.executionId });
+		}
+	});
+
 	it('runs a flow id of a flows.yml kept outside the repository (entry reached through a relative include): flowDir is the directory of that flows.yml', async () => {
 		const configFolder = path.join(tmpDir, 'registry', 'projects', 'ab12cd34', 'flow', 'config');
 		fs.mkdirSync(path.join(configFolder, 'shared'), { recursive: true });

@@ -110,7 +110,7 @@ export class RunStepPreparer {
 		return prepared;
 	}
 
-	/** Resolves global flow env templates (context.* available: cwd, projectDir, workspaceDir, flowDir). */
+	/** Resolves global flow env templates (context.* available: executionId, cwd, projectDir, workspaceDir, flowDir). */
 	private resolveGlobalEnv(
 		flow: FlowDefinition,
 		cwd: string,
@@ -125,6 +125,7 @@ export class RunStepPreparer {
 			stepOutputs: new Map<string, Record<string, unknown>>(),
 			taskMetadata: {},
 			context: {
+				executionId: context.executionId,
 				cwd,
 				projectDir: cwd,
 				workspaceDir: context.workspaceDir,

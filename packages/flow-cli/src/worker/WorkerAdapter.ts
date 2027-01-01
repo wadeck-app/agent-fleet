@@ -175,6 +175,7 @@ export class WorkerAdapter {
 			stepMeta: new Map(Object.entries(context.stepMeta)) as unknown as Map<string, Record<string, unknown>>,
 			taskMetadata: {},
 			context: {
+				executionId: context.executionId,
 				cwd: context.cwd,
 				projectDir: context.cwd,
 				workspaceDir: context.workspaceDir,
