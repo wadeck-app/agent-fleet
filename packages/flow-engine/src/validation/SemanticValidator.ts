@@ -26,6 +26,9 @@ import type { GraphValidator } from './GraphValidator';
 import type { IssueCollector } from './ValidationTypes';
 import { ValidationCode } from './ValidationTypes';
 
+// Values accepted by a model step's session.mode
+const SESSION_MODES: readonly string[] = ['append', 'fork', 'compact'];
+
 /**
  * Semantic Validator - validates semantic correctness of flows
  */
@@ -236,6 +239,19 @@ export class SemanticValidator {
 						context: { actual: modelStep.model, related: [provider] },
 					});
 				}
+			}
+
+			// A mistyped mode would otherwise start a new session
+			const mode: unknown = step.type === 'model' ? (step as import('../types').ModelFlowStep).session?.mode : undefined;
+			if (step.type === 'model' && (step as import('../types').ModelFlowStep).session && !SESSION_MODES.includes(mode as string)) {
+				this.issueCollector.addIssue({
+					severity: 'error',
+					code: ValidationCode.INVALID_VALUE,
+					message: `Step '${step.id}' has an invalid session.mode: ${JSON.stringify(mode)}`,
+					location: { stepId: step.id, field: 'session.mode' },
+					suggestion: `Use one of: ${SESSION_MODES.join(', ')}`,
+					context: { actual: String(mode), expected: SESSION_MODES.join(' | ') },
+				});
 			}
 
 			// Validate session.continue (model steps only)

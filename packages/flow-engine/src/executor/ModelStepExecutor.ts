@@ -279,6 +279,20 @@ export async function executeModelStep(
 			return rejectedBeforeLaunch(stepTrace, effectiveModel, actualProvider, normalizeError(err).message);
 		}
 	}
+	// `session.continue` with nothing to resume must not start a new session without saying so.
+	if (relaunchSessionId === undefined && step.session?.continue) {
+		const previous = context.stepMeta?.get(step.session.continue);
+		const file = previous?.['session_file'] as string | undefined;
+		const forkable = step.session.mode === 'fork' && !!file && fs.existsSync(file);
+		if (!previous?.['session_id'] && !forkable) {
+			return rejectedBeforeLaunch(
+				stepTrace,
+				effectiveModel,
+				actualProvider,
+				`Step '${step.id}' has session.continue: '${step.session.continue}' but that step left no session id in this run (skipped, not run yet or its provider reported none). Add it to depends, make sure it runs whenever this step runs, or remove session.continue.`
+			);
+		}
+	}
 	// Awaited before the step returns so no hook command outlives its step; each is bounded by its
 	// own timeout. Never awaited mid-step, so a slow hook cannot delay the next model call.
 	const pendingCompactHooks: Promise<void>[] = [];

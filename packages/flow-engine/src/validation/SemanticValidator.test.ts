@@ -35,6 +35,20 @@ describe('SemanticValidator', () => {
 		semanticValidator = new SemanticValidator(issueCollector, graphValidator, registry);
 	});
 
+	describe('session.mode', () => {
+		test.each(['apend', undefined])('refuses %s', mode => {
+			const steps = [
+				{ type: 'model', id: 'a', name: 'A', model: 'sonnet', prompt: 'x' },
+				{ type: 'model', id: 'b', name: 'B', model: 'sonnet', prompt: 'y', session: { continue: 'a', mode } },
+			] as unknown as FlowStep[];
+			const flow: FlowDefinition = { id: 'f', name: 'F', version: '1.0.0', steps };
+
+			semanticValidator.validateSemantics(flow, new Set(['a', 'b']));
+
+			expect(issueCollector.issues.map(issue => issue.message)).toEqual([expect.stringContaining('session.mode')]);
+		});
+	});
+
 	describe('Step Reference Validation', () => {
 		test('should error when depends references non-existent step', () => {
 			const steps: FlowStep[] = [

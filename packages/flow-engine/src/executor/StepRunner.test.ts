@@ -1530,5 +1530,27 @@ describe('StepRunner', () => {
 			// Falls back to parent session_id (append behavior)
 			expect(capturedResumeId).toBe('parent-id');
 		});
+
+		it.each(['append', 'fork', 'compact'] as const)(
+			'session mode:%s fails before launch when the previous step left no session id',
+			async mode => {
+				const step: ModelFlowStep = {
+					id: 'lost',
+					name: 'Lost session',
+					type: 'model',
+					model: 'haiku',
+					prompt: 'Continue.',
+					session: { continue: 'prev', mode },
+				};
+				const context = { inputs: {}, stepOutputs: new Map(), taskMetadata: {}, stepMeta: new Map() };
+				vi.mocked(TemplateRenderer.prototype.render).mockReturnValue('Continue.');
+				vi.mocked(ClaudeModelProvider.prototype.launchBackground).mockClear();
+
+				const result = await runner.executeStep(step, testWorkspace, context);
+
+				expect(JSON.stringify(result)).toContain('left no session id');
+				expect(ClaudeModelProvider.prototype.launchBackground).not.toHaveBeenCalled();
+			}
+		);
 	});
 });
