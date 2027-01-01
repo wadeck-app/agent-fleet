@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { StepRunner } from 'flow-engine';
+import { DefaultProcessLauncher, StepRunner } from 'flow-engine';
 import type { StepRunnerConfig } from 'flow-engine';
 import type { StepMeta } from 'flow-engine/types';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
@@ -65,12 +65,15 @@ ws.on('message', (data: Buffer) => {
 
 ws.on('error', (err: Error) => {
 	process.stderr.write(`WebSocket error: ${String(err)}\n`);
+	DefaultProcessLauncher.killRunning();
 	process.exit(1);
 });
 ws.on('close', (code: number, reason: Buffer) => {
 	process.stderr.write(
 		`[worker] daemon connection closed (code ${String(code)}, reason "${reason.toString()}"), exiting\n`
 	);
+	// A step still running would keep writing the workspace after the daemon stopped counting it
+	DefaultProcessLauncher.killRunning();
 	process.exit(0);
 });
 

@@ -23,10 +23,36 @@ export class DefaultProcessLauncher implements ProcessLauncher {
 	): ChildProcess {
 		if (options === undefined) {
 			// violations-suppress: cli/no-spawn-without-windows-hide the caller decides: windowsHide strips the console handle, so grandchildren allocate a visible console -- see d032e7e
-			return spawn(command, argsOrOptions as SpawnOptions);
+			return DefaultProcessLauncher.track(spawn(command, argsOrOptions as SpawnOptions));
 		}
 		// violations-suppress: cli/no-spawn-without-windows-hide the caller decides: windowsHide strips the console handle, so grandchildren allocate a visible console -- see d032e7e
-		return spawn(command, argsOrOptions as string[], options);
+		return DefaultProcessLauncher.track(spawn(command, argsOrOptions as string[], options));
+	}
+
+	/** Children started by any instance that have not exited yet. */
+	private static readonly running = new Set<ChildProcess>();
+
+	private static track(child: ChildProcess): ChildProcess {
+		if (child.pid !== undefined) {
+			DefaultProcessLauncher.running.add(child);
+			child.once('exit', () => DefaultProcessLauncher.running.delete(child));
+		}
+		return child;
+	}
+
+	/**
+	 * Ends every process still running with everything it started. For a worker that lost its daemon:
+	 * the daemon no longer counts the step as running, so nothing of it may keep writing the workspace.
+	 */
+	public static killRunning(): void {
+		for (const child of DefaultProcessLauncher.running) {
+			try {
+				killProcessTree(child.pid as number);
+			} catch (error) {
+				process.stderr.write(`[worker] could not end process ${String(child.pid)}: ${String(error)}\n`);
+			}
+		}
+		DefaultProcessLauncher.running.clear();
 	}
 
 	public killTree(pid: number, signal: ProcessSignal): void {

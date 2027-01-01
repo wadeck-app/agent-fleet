@@ -1,5 +1,5 @@
 import type { ApprovalProvider } from 'extension-points';
-import { StepRunner } from 'flow-engine';
+import { DefaultProcessLauncher, StepRunner } from 'flow-engine';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
 import { WebSocket } from 'ws';
 
@@ -116,6 +116,8 @@ export class WorkerConnection {
 		});
 
 		ws.on('close', () => {
+			// A step still running would keep writing the workspace after the daemon stopped counting it
+			DefaultProcessLauncher.killRunning();
 			// Output printed while disconnected is kept for the next connection (the line below is part of it).
 			this.config.outputShipper?.detach();
 			const delay = reconnectDelayMs(attempt + 1);
