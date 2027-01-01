@@ -27,6 +27,20 @@ plugin, so it always reports `interactive=false`.
 
 It is also a built-in worker type, `fork.default` (`plugins.fork.default`), a registration stub: the daemon builds its fork fallback directly (from its own ports, log and masker), and the registered plugin exists to refuse a declared source. It is **not declarable**: `flow worker source add` refuses `--plugin fork.default` and `--provider built-in:fork`, because fork is the daemon's fallback, not a source. To add capacity declare a `built-in:command` source (or `command.default`) or an inbound source.
 
+### Only the workers you start (no fork)
+
+In the daemon config (`~/.config/flow/config.yml`), then restart the daemon:
+
+```yaml
+queue:
+  concurrency: 0
+```
+
+- The daemon never forks; a run stays queued until a worker you started (`flow worker`) takes it. The limit does not apply to that worker.
+- Daemon-wide: every project and run of this machine, not one of them.
+- Declare no `built-in:command` or plugin source: the daemon still asks those for a worker.
+- A daemon restart (or reboot) fails a run that is still queued (`InterruptedExecutionReconciler`): run it again.
+
 ### Terminal
 
 ```
