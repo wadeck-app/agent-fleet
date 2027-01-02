@@ -197,12 +197,16 @@ export class WebSocketServer {
 				);
 			}
 		});
+		// Set when the oversized frame is one this daemon received; a 1009 without it is the worker refusing one of ours.
+		let receivedTooBig = false;
 		ws.on('close', (code: number, reason: Buffer) => {
 			const reasonText = reason.toString();
-			const hint =
-				code === CLOSE_CODE_MESSAGE_TOO_BIG
+			let hint = '';
+			if (code === CLOSE_CODE_MESSAGE_TOO_BIG) {
+				hint = receivedTooBig
 					? `; a frame exceeded the ${String(MAX_WORKER_FRAME_BYTES)}-byte limit`
-					: '';
+					: '; the worker refused a message sent BY the daemon as too big (an assignment carries the outputs of the earlier steps): update the worker, or output less from those steps';
+			}
 			this.log(
 				NORMAL_CLOSE_CODES.has(code) ? 'info' : 'error',
 				`worker connection closed (code ${String(code)}, reason "${reasonText}")${hint}`
@@ -211,6 +215,7 @@ export class WebSocketServer {
 		});
 		ws.on('error', (err: Error) => {
 			const tooBig = (err as NodeJS.ErrnoException).code === 'WS_ERR_UNSUPPORTED_MESSAGE_LENGTH';
+			receivedTooBig ||= tooBig;
 			this.log(
 				'error',
 				`connection error: ${String(err)}${tooBig ? ` (a frame exceeded the ${String(MAX_WORKER_FRAME_BYTES)}-byte limit; the worker sent too much data in one message)` : ''}`

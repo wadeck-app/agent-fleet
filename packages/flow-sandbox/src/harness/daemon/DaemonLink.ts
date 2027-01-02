@@ -3,7 +3,7 @@ import { WebSocket } from 'ws';
 
 import { SandboxError } from '#common/SandboxError';
 import type { SandboxLog } from '#common/SandboxLog';
-import { type JsonObject, MAX_FRAME_BYTES, isJsonObject } from '../protocol/HarnessMessages';
+import { type JsonObject, MAX_DAEMON_FRAME_BYTES, MAX_FRAME_BYTES, isJsonObject } from '../protocol/HarnessMessages';
 
 export interface DaemonLinkOptions {
 	/** `FLOW_DAEMON_WS_URL`, given by the built-in:command source. */
@@ -26,7 +26,7 @@ export class DaemonLink {
 
 	connect(): Promise<void> {
 		return new Promise<void>((resolve, reject) => {
-			const socket = new WebSocket(this.options.url, { maxPayload: MAX_FRAME_BYTES });
+			const socket = new WebSocket(this.options.url, { maxPayload: MAX_DAEMON_FRAME_BYTES });
 			this.socket = socket;
 			socket.once('open', () => resolve());
 			socket.once('error', error => {

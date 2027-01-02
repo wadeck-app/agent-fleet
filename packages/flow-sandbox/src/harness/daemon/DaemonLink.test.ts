@@ -103,6 +103,19 @@ describe('DaemonLink', () => {
 		expect(() => daemon.send({ type: 'step_failed' })).toThrow('Cannot send a "step_failed" message');
 	});
 
+	it('receives an assignment bigger than the limit of what a worker may send (it carries earlier outputs)', async () => {
+		const daemon = link();
+		await connected(daemon);
+		const stdout = 'x'.repeat(MAX_FRAME_BYTES + 1);
+
+		serverSocket().send(JSON.stringify({ type: 'assign', stdout }));
+
+		await messages.waitForCount(1);
+		expect(messages.items).toEqual([{ type: 'assign', stdout }]);
+		expect(closes.items).toEqual([]);
+		daemon.close();
+	});
+
 	it('refuses a frame above the daemon limit', async () => {
 		const daemon = link();
 		await connected(daemon);
