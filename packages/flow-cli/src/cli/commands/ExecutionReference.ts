@@ -5,7 +5,13 @@ import {
 	loadRegistry,
 	resolveQualifiedId,
 } from '@wadeck-app/project-sdk';
-import { ExecutionLookupError, FlowQueryService, createRegistryProjectLookup, projectLabelOf } from 'flow-core';
+import {
+	ExecutionLookupError,
+	FlowQueryService,
+	ProjectIdentity,
+	createRegistryProjectLookup,
+	projectLabelOf,
+} from 'flow-core';
 import type { ProjectLookup } from 'flow-core';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
@@ -99,9 +105,10 @@ function labelOf(projectId: string, lookup: ProjectLookup): string {
 export function assertExecutionInProject(
 	record: { executionId: string; projectId?: string; projectRoot?: string },
 	projectId: string | undefined,
-	lookup: ProjectLookup
+	lookup: ProjectLookup,
+	identity: ProjectIdentity
 ): void {
-	if (projectId === undefined || record.projectId === projectId) {
+	if (projectId === undefined || (record.projectId !== undefined && identity.same(record.projectId, projectId))) {
 		return;
 	}
 	const owner = projectLabelOf(record, lookup) ?? 'no project recorded';
@@ -144,7 +151,12 @@ export function assertStoredExecutionInProject(
 		return;
 	}
 	const { record } = service.getExecution(reference.executionId);
-	assertExecutionInProject(record, reference.projectId, createRegistryProjectLookup(defaultRegistryDir(env)));
+	assertExecutionInProject(
+		record,
+		reference.projectId,
+		createRegistryProjectLookup(defaultRegistryDir(env)),
+		ProjectIdentity.fromEnv(env)
+	);
 }
 
 /**

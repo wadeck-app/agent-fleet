@@ -1,5 +1,5 @@
 import type { ModuleContext } from '@wadeck-app/app-core-sdk';
-import { FlowQueryService, type ProjectFinder, type ProjectFinding } from 'flow-core';
+import { FlowQueryService, ProjectIdentity, type ProjectFinder, type ProjectFinding } from 'flow-core';
 import { FlowConfigFixture, callRoute, collectRoutes } from 'flow-core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -18,7 +18,7 @@ beforeEach(() => {
 	const finder: ProjectFinder = () => finding;
 	const collected = collectRoutes<ModuleContext>();
 	routes = collected.routes;
-	registerProjectRelatedRoutes(collected.ctx, FlowQueryService.forConfigDir(fixture.configDir), finder);
+	registerProjectRelatedRoutes(collected.ctx, FlowQueryService.forConfigDir(fixture.configDir, undefined, undefined, new ProjectIdentity('no-such-registry-dir')), finder);
 });
 
 afterEach(() => fixture.dispose());
@@ -185,7 +185,7 @@ describe('GET /related/project/:projectId', () => {
 
 	it('answers an error reply, never throws, when a finder bug throws', async () => {
 		const collected = collectRoutes<ModuleContext>();
-		registerProjectRelatedRoutes(collected.ctx, FlowQueryService.forConfigDir(fixture.configDir), () => {
+		registerProjectRelatedRoutes(collected.ctx, FlowQueryService.forConfigDir(fixture.configDir, undefined, undefined, new ProjectIdentity('no-such-registry-dir')), () => {
 			throw new Error('bug');
 		});
 		const { status } = await callRoute(collected.routes, ROUTE, { params: { projectId: PROJECT } });

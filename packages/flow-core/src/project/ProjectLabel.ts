@@ -1,16 +1,21 @@
 import { defaultRegistryDir, findProjectIncludingDeleted } from '@wadeck-app/project-sdk';
 
 import { errorMessage } from '../errors.js';
+import { ProjectIdentity } from './ProjectIdentity.js';
 
 /** What the registry says about a project id recorded on an execution. */
-export type ProjectLookupResult = { kind: 'known'; name: string } | { kind: 'removed'; name: string } | { kind: 'unknown' } | { kind: 'unavailable' };
+export type ProjectLookupResult =
+	// `id`: the current id of the project, present only when the one asked for is a former id.
+	| { kind: 'known'; name: string; id?: string }
+	| { kind: 'removed'; name: string; id?: string }
+	| { kind: 'unknown' } | { kind: 'unavailable' };
 
 /** Answers for a project id; must not throw (a lookup failure may never break a listing). */
 export type ProjectLookup = (projectId: string) => ProjectLookupResult;
 
 /**
  * The text that names the project of an execution: `name (id)` when the registry knows the id (live),
- * `name (id, removed)` when it was soft-deleted, the bare id when the registry never knew it, cannot be read or no lookup is given, and
+ * `name (id, removed)` when it was soft-deleted (`id` is the current one, also for a record holding a former id), the bare id when the registry never knew it, cannot be read or no lookup is given, and
  * `<projectRoot> (-)` for a record written before project ids existed. Undefined when the record has neither.
  */
 export function projectLabelOf(
@@ -24,9 +29,9 @@ export function projectLabelOf(
 	const found = lookup?.(projectId);
 	switch (found?.kind) {
 		case 'known':
-			return `${found.name} (${projectId})`;
+			return `${found.name} (${found.id ?? projectId})`;
 		case 'removed':
-			return `${found.name} (${projectId}, removed)`;
+			return `${found.name} (${found.id ?? projectId}, removed)`;
 		case 'unknown':
 		case 'unavailable':
 		case undefined:
@@ -44,13 +49,20 @@ export function projectLabelOf(
  */
 export function createRegistryProjectLookup(registryDir: string): ProjectLookup {
 	let reported = false;
+	const identity = new ProjectIdentity(registryDir);
 	return projectId => {
 		try {
-			const found = findProjectIncludingDeleted(registryDir, projectId.trim().toLowerCase());
+			const wanted = projectId.trim().toLowerCase();
+			const id = identity.canonical(wanted);
+			const found = findProjectIncludingDeleted(registryDir, id);
 			if (found === undefined) {
 				return { kind: 'unknown' };
 			}
-			return found.deleted ? { kind: 'removed', name: found.project.name } : { kind: 'known', name: found.project.name };
+			return {
+				kind: found.deleted ? 'removed' : 'known',
+				name: found.project.name,
+				...(id === wanted ? {} : { id }),
+			};
 		} catch (error) {
 			if (!reported) {
 				reported = true;

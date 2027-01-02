@@ -1,4 +1,4 @@
-import { formatStepCost, sumStepCosts, summarizeStepCost } from 'flow-core';
+import { ProjectIdentity, formatStepCost, sumStepCosts, summarizeStepCost } from 'flow-core';
 
 import type { ExecutionState, StepState } from '../ipc/Protocol';
 import type { ExecutionTransition, ExecutionTransitionListener, StepDeferral } from '../storage/ExecutionTransition';
@@ -46,15 +46,30 @@ export class FlowEventMapper implements ExecutionTransitionListener {
 	constructor(
 		private readonly publisher: FlowEventPublisher,
 		/** Where a publisher failure is reported; it never reaches the run. */
-		private readonly onError: (error: unknown) => void
+		private readonly onError: (error: unknown) => void,
+		/** An event names the current id of the project, also for a record (a restored run) that holds a former one. */
+		private readonly identity: Pick<ProjectIdentity, 'canonical'> = ProjectIdentity.fromEnv(process.env)
 	) {}
 
 	onTransition(transition: ExecutionTransition): void {
 		try {
 			const { event, payload } = this.map(transition);
-			this.publisher.publish(event, payload);
+			this.publisher.publish(event, this.withCurrentProjectId(payload));
 		} catch (err) {
 			this.onError(err);
+		}
+	}
+
+	// An unreadable registry is reported and the event still goes out, with the recorded id.
+	private withCurrentProjectId(payload: FlowEventPayload): FlowEventPayload {
+		if (payload.projectId === undefined) {
+			return payload;
+		}
+		try {
+			return { ...payload, projectId: this.identity.canonical(payload.projectId) };
+		} catch (err) {
+			this.onError(err);
+			return payload;
 		}
 	}
 

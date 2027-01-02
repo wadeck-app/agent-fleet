@@ -28,6 +28,7 @@ import {
 	formatPluginTable,
 	listPlugins,
 } from '../plugins/PluginCatalog.js';
+import type { ProjectIdentity } from '../project/ProjectIdentity.js';
 import type { ProjectLookup } from '../project/ProjectLabel.js';
 import {
 	type RenderOptions,
@@ -82,6 +83,8 @@ export interface FlowQueryServiceOptions extends FlowQueryDirectories {
 	 * Hosts that build views themselves pass `service.projectLookup` to toExecutionSummary/toExecutionDetail.
 	 */
 	projectLookup?: ProjectLookup;
+	/** Which project ids are the same project (former ids). Required only to filter by project, which is refused without it. */
+	projectIdentity?: ProjectIdentity;
 }
 
 /** A page of executions plus the execution files that could not be read, so no host has to hide them. */
@@ -151,7 +154,8 @@ export class FlowQueryService {
 	static forConfigDir(
 		configDir: string,
 		pluginManifests?: Record<string, PluginCatalogSource>,
-		projectLookup?: ProjectLookup
+		projectLookup?: ProjectLookup,
+		projectIdentity?: ProjectIdentity
 	): FlowQueryService {
 		assertDirectory('configDir', configDir);
 		return new FlowQueryService({
@@ -160,6 +164,7 @@ export class FlowQueryService {
 			daemonDir: configDir,
 			pluginManifests,
 			...(projectLookup === undefined ? {} : { projectLookup }),
+			...(projectIdentity === undefined ? {} : { projectIdentity }),
 		});
 	}
 
@@ -170,6 +175,7 @@ export class FlowQueryService {
 	readonly directories: Readonly<FlowQueryDirectories>;
 	private readonly pluginManifests: Record<string, PluginCatalogSource> | undefined;
 	private readonly now: () => number;
+	private readonly projectIdentity: ProjectIdentity | undefined;
 
 	constructor(options: FlowQueryServiceOptions) {
 		assertDirectory('executionsDir', options.executionsDir);
@@ -183,12 +189,13 @@ export class FlowQueryService {
 		this.pluginManifests = options.pluginManifests;
 		this.now = options.now ?? Date.now;
 		this.projectLookup = options.projectLookup;
+		this.projectIdentity = options.projectIdentity;
 	}
 
 	/** Executions, newest first, filtered and paginated by {@link filterExecutions}. */
 	listExecutions(filter: ExecutionFilterOptions): QueriedExecutions {
 		const { executions, skipped } = loadExecutionReport(this.directories.executionsDir);
-		return { ...filterExecutions(executions, filter), skipped };
+		return { ...filterExecutions(executions, filter, this.projectIdentity), skipped };
 	}
 
 	/** Distinct flows that have run, with their counts: the values `listExecutions({ flow })` accepts. */
@@ -215,7 +222,7 @@ export class FlowQueryService {
 	renderHistoryReport(filter: ExecutionFilterOptions): RenderedHistory {
 		const { executions, skipped } = loadExecutionReport(this.directories.executionsDir);
 		return {
-			text: buildHistoryTable(executions, filter, this.projectLookup),
+			text: buildHistoryTable(executions, filter, this.projectLookup, this.projectIdentity),
 			skipped,
 			skippedWarning: describeSkippedExecutions(skipped),
 		};

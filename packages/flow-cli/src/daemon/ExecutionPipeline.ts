@@ -1,4 +1,5 @@
 import type { InteractivityPolicyProvider, WorkspaceProvider } from 'extension-points';
+import { ProjectIdentity } from 'flow-core';
 import type { FlowDefinitionResolver } from 'flow-core';
 import type { FlowPluginOverrides, HostToolsConfinementPolicy } from 'flow-engine';
 import type { WebSocket } from 'ws';
@@ -169,7 +170,9 @@ export class ExecutionPipeline {
 			this.runEnd,
 			pausedSnapshots
 		);
+		const identity = ProjectIdentity.fromEnv(process.env);
 		this.canceller = new ExecutionCanceller({
+			identity,
 			executions,
 			queue,
 			store: executionStore,
@@ -184,6 +187,7 @@ export class ExecutionPipeline {
 			tryDispatch: () => this.tryDispatch(),
 		});
 		this.pauser = new ExecutionPauser({
+			identity,
 			executions,
 			store: executionStore,
 			logWriter,

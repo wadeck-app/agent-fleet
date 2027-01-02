@@ -120,7 +120,7 @@ describe('explainDefaultRefusal agrees with the default acceptance rule', () => 
 
 		for (const placement of steps) {
 			for (const candidate of workers) {
-				expect(explainDefaultRefusal(placement, candidate) === undefined).toBe(
+				expect(explainDefaultRefusal(placement, candidate, acceptance.identity) === undefined).toBe(
 					acceptance.accepts({ step: placement, worker: candidate })
 				);
 			}
@@ -153,7 +153,8 @@ describe('the reason text', () => {
 		const long = 'x'.repeat(200);
 		const reason = explainDefaultRefusal(
 			step({ labels: ['a"b\nc', long, 'l3', 'l4', 'l5', 'l6', 'l7'] }),
-			worker()
+			worker(),
+			new DefaultWorkerAcceptance().identity
 		);
 
 		expect(reason).toBe(`it lacks the labels "a\\"b\\nc", "${'x'.repeat(79)}...", "l3", "l4", "l5" and 2 more`);
@@ -161,7 +162,7 @@ describe('the reason text', () => {
 	});
 
 	it('quotes and caps the shell', () => {
-		const reason = explainDefaultRefusal(step({ shellKind: ('bash"' + 'y'.repeat(200)) as never }), worker());
+		const reason = explainDefaultRefusal(step({ shellKind: ('bash"' + 'y'.repeat(200)) as never }), worker(), new DefaultWorkerAcceptance().identity);
 
 		expect(reason).toBe(`it cannot run the shell "bash\\"${'y'.repeat(74)}..."`);
 	});
@@ -186,7 +187,7 @@ describe('the reason text', () => {
 				if (acceptance.accepts({ step: placement, worker: candidate })) continue;
 				refused++;
 				const reason = router().refusalOf(placement, registered(candidate));
-				expect(reason).toBe(explainDefaultRefusal(placement, candidate));
+				expect(reason).toBe(explainDefaultRefusal(placement, candidate, acceptance.identity));
 				expect(reason).not.toBe('the worker-acceptance plugin refused it');
 			}
 		}

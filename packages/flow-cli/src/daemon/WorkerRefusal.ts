@@ -1,4 +1,5 @@
 import type { StepPlacement, WorkerCandidate } from 'extension-points';
+import type { ProjectIdentity } from 'flow-core';
 
 /** The longest label or shell name printed in a reason, and how many labels are listed before "and N more". */
 const MAX_NAME_LENGTH = 80;
@@ -16,7 +17,11 @@ function quoted(name: string): string {
  * message: it never decides anything, and mirrors `DefaultWorkerAcceptance.accepts` check for check (a test runs both over
  * a grid, reason text included, so they cannot drift apart).
  */
-export function explainDefaultRefusal(step: StepPlacement, worker: WorkerCandidate): string | undefined {
+export function explainDefaultRefusal(
+	step: StepPlacement,
+	worker: WorkerCandidate,
+	identity: ProjectIdentity
+): string | undefined {
 	if (step.requiresUserInterface && !worker.hasUserInterface) {
 		return 'the step needs a terminal and this worker has none';
 	}
@@ -32,7 +37,7 @@ export function explainDefaultRefusal(step: StepPlacement, worker: WorkerCandida
 	if (worker.ephemeral) {
 		return undefined;
 	}
-	if (step.projectId === undefined || !worker.attachedProjectIds.includes(step.projectId)) {
+	if (step.projectId === undefined || !identity.includes(worker.attachedProjectIds, step.projectId)) {
 		return "it does not serve this step's project";
 	}
 	return undefined;

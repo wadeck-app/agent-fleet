@@ -1,4 +1,5 @@
 import { type ExecutionState, InvalidQueryError, PAUSED_STATUS, RECOVERED_STATUS, filterExecutions } from 'flow-core';
+import type { ProjectIdentity } from 'flow-core';
 
 /** What `flow prune` was asked to select. */
 export interface PruneCriteria {
@@ -65,12 +66,17 @@ export class PruneSelector {
 	}
 
 	/** `records` in any order. An execution whose start time cannot be read never matches `--before` (it is not guessed). */
-	static select(records: readonly ExecutionState[], criteria: PruneCriteria): PruneSelection {
-		const { items } = filterExecutions([...records], {
+	static select(
+		records: readonly ExecutionState[],
+		criteria: PruneCriteria,
+		identity: ProjectIdentity
+	): PruneSelection {
+		const options = {
 			limit: Number.MAX_SAFE_INTEGER,
 			...(criteria.status === undefined ? {} : { status: criteria.status }),
 			...(criteria.projectId === undefined ? {} : { projectId: criteria.projectId }),
-		});
+		};
+		const { items } = filterExecutions([...records], options, identity);
 		const matched = items.filter(
 			record =>
 				(criteria.flows.length === 0 || criteria.flows.includes(record.flowId)) &&

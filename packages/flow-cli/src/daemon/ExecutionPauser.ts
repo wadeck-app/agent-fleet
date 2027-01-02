@@ -1,4 +1,5 @@
 import { isExecutionId } from 'flow-core';
+import type { ProjectIdentity } from 'flow-core';
 
 import type { DaemonResponse } from '../ipc/Protocol';
 import type { ExecutionStore } from '../storage/ExecutionStore';
@@ -11,6 +12,8 @@ export const MAX_PAUSE_REASON_CHARS = 500;
 
 /** What the pauser changes, each as the narrowest view of the collaborator that owns it. */
 export interface ExecutionPauserParts {
+	/** Which project ids are the same project: the record may hold a former id. */
+	identity: Pick<ProjectIdentity, 'same'>;
 	executions: Pick<ExecutionRegistry, 'isActive' | 'resumable' | 'pause' | 'unpause' | 'isPaused'>;
 	store: Pick<ExecutionStore, 'exists' | 'read' | 'markExecutionPaused' | 'markExecutionUnpaused'>;
 	logWriter: Pick<LogWriter, 'writeExecution'>;
@@ -159,7 +162,10 @@ export class ExecutionPauser {
 			};
 		}
 		const state = store.read(executionId);
-		if (projectId !== undefined && state.projectId !== projectId) {
+		if (
+			projectId !== undefined &&
+			(state.projectId === undefined || !this.parts.identity.same(state.projectId, projectId))
+		) {
 			return {
 				type: 'error',
 				code: 'PROJECT_MISMATCH',

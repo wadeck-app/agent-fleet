@@ -9,6 +9,7 @@ import type { ExecutionState } from '../execution/ExecutionState.js';
 import { ExecutionLookupError } from '../show/ExecutionDetail.js';
 import { makeExec } from '../testing/makeExec.js';
 import { WORKER_SOURCE_REGISTRY_FILE } from '../worker/WorkerSources.js';
+import { ProjectIdentity } from '../project/ProjectIdentity.js';
 import { FlowQueryService } from './FlowQueryService.js';
 
 // vi.hoisted: the mock factory below runs before module-level consts exist.
@@ -403,7 +404,8 @@ describe('FlowQueryService project lookup', () => {
 	});
 
 	it('filters by project id', () => {
-		const service = FlowQueryService.forConfigDir(root);
+		const identity = new ProjectIdentity('no-such-registry-dir');
+		const service = FlowQueryService.forConfigDir(root, undefined, undefined, identity);
 		expect(service.listExecutions({ projectId: 'a1b2c3d4' }).items).toHaveLength(1);
 		expect(service.listExecutions({ projectId: 'ffffffff' }).items).toHaveLength(0);
 	});

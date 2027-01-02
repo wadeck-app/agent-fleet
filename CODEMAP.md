@@ -8,7 +8,7 @@ Discovery inventory (rule LAYOUT-3). Paths relative to repo root. Details live i
 | --- | --- | --- |
 | `flow-cli` | `flow` CLI, daemon, workers, plugin host | `flow-cli/bin/flow.js` (bin `flow`), `flow-cli/src/cli/FlowIndex.ts` |
 | `flow-engine` | Pure library: parse and run agent flows | `flow-engine/src/index.ts` |
-| `flow-core` | Read-only logic shared by CLI and web side | `flow-core/src/index.ts` |
+| `flow-core` | Read-only logic shared by CLI and web side; project id equivalence (`src/project/ProjectIdentity.ts`) | `flow-core/src/index.ts` |
 | `flow-sandbox` | Docker Sandboxes (`sbx`) layer | `flow-sandbox/src/SandboxRuntime.ts` |
 | `extension-points` | Typed contracts for flow-cli plugins | `extension-points/src/index.ts` |
 | `plugin-cli-approval` | `ApprovalProvider`: terminal prompts | `plugin-cli-approval/plugin.config.ts` |

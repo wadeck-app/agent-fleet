@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { makeExec } from '../testing/makeExec.js';
+import { ProjectIdentity } from '../project/ProjectIdentity.js';
 import { filterExecutions } from './ExecutionFilter.js';
 
 const execs = [
@@ -97,7 +98,7 @@ describe('filterExecutions by project', () => {
 	];
 
 	it('keeps only the executions of that project id; old records without an id never match', () => {
-		const result = filterExecutions(mixed, { projectId: 'aaaaaaaa' });
+		const result = filterExecutions(mixed, { projectId: 'aaaaaaaa' }, new ProjectIdentity('no-such-registry-dir'));
 		expect(result.items.map(e => e.executionId)).toEqual(['p1']);
 		expect(result.total).toBe(1);
 	});

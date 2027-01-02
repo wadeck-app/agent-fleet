@@ -1,5 +1,6 @@
-import { InvalidQueryError } from '../errors.js';
+import { FlowCoreError, InvalidQueryError } from '../errors.js';
 import type { ExecutionState } from '../execution/ExecutionState.js';
+import type { ProjectIdentity } from '../project/ProjectIdentity.js';
 import { isPaused } from '../view/PausedText.js';
 
 export interface ExecutionFilterOptions {
@@ -15,7 +16,7 @@ export interface ExecutionFilterOptions {
 	flowContains?: string;
 	/** Execution id prefix. A lookup, not a page: pagination is not applied. */
 	id?: string;
-	/** Exact registry id of the project; records written before project ids existed never match. */
+	/** Registry id of the project, current or former; records written before project ids existed never match. */
 	projectId?: string;
 }
 
@@ -45,8 +46,14 @@ function assertNonNegativeInteger(name: string, value: number): void {
 /**
  * The one place that decides which executions a history query returns, for the table and the
  * JSON output alike. `execs` must already be in display order (see loadExecutions).
+ *
+ * @param identity required with `opts.projectId`: a record may hold a former id of the project.
  */
-export function filterExecutions(execs: ExecutionState[], opts: ExecutionFilterOptions): FilteredExecutions {
+export function filterExecutions(
+	execs: ExecutionState[],
+	opts: ExecutionFilterOptions,
+	identity?: ProjectIdentity
+): FilteredExecutions {
 	const limit = opts.limit ?? DEFAULT_HISTORY_LIMIT;
 	const offset = opts.offset ?? 0;
 	assertNonNegativeInteger('limit', limit);
@@ -64,7 +71,14 @@ export function filterExecutions(execs: ExecutionState[], opts: ExecutionFilterO
 		filtered = filtered.filter(e => e.flowId === opts.flow);
 	}
 	if (opts.projectId) {
-		filtered = filtered.filter(e => e.projectId === opts.projectId);
+		if (identity === undefined) {
+			throw new FlowCoreError(
+				'Filtering executions by project needs a ProjectIdentity: pass `projectIdentity` to FlowQueryService (or to filterExecutions).',
+				'not-configured'
+			);
+		}
+		const ids = identity.idsOf(opts.projectId);
+		filtered = filtered.filter(e => e.projectId !== undefined && ids.has(e.projectId));
 	}
 	if (opts.flowContains) {
 		const needle = opts.flowContains.toLowerCase();

@@ -1,4 +1,5 @@
 import { cacheFilePath, readCache } from '@wadeck-app/shared-updater';
+import { ProjectIdentity } from 'flow-core';
 import type {
 	StepDistributionProvider,
 	StepPlacement,
@@ -46,6 +47,9 @@ export interface RoutingCandidate {
  * runs with that worker's privileges whichever way this answers.
  */
 export class DefaultWorkerAcceptance implements WorkerAcceptanceProvider {
+	/** @param identity which project ids are the same project: a step or a worker may hold a former id. */
+	constructor(readonly identity: ProjectIdentity = ProjectIdentity.fromEnv(process.env)) {}
+
 	accepts({ step, worker }: { step: StepPlacement; worker: WorkerCandidate }): boolean {
 		// Only a worker with a terminal can prompt a human (D#32).
 		if (step.requiresUserInterface && !worker.hasUserInterface) {
@@ -72,7 +76,7 @@ export class DefaultWorkerAcceptance implements WorkerAcceptanceProvider {
 		if (step.projectId === undefined) {
 			return false;
 		}
-		return worker.attachedProjectIds.includes(step.projectId);
+		return this.identity.includes(worker.attachedProjectIds, step.projectId);
 	}
 }
 
@@ -209,10 +213,11 @@ export class StepRouter {
 		if (this.acceptsSafely(step, worker)) {
 			return undefined;
 		}
-		const isDefault = this.acceptance instanceof DefaultWorkerAcceptance;
-		return (
-			(isDefault ? explainDefaultRefusal(step, worker) : undefined) ?? 'the worker-acceptance plugin refused it'
-		);
+		const reason =
+			this.acceptance instanceof DefaultWorkerAcceptance
+				? explainDefaultRefusal(step, worker, this.acceptance.identity)
+				: undefined;
+		return reason ?? 'the worker-acceptance plugin refused it';
 	}
 
 	/**

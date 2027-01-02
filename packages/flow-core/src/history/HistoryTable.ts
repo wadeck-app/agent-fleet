@@ -1,6 +1,7 @@
 import { versionColumnOf, versionDetailLineOf } from '../definitions/RecordedVersion.js';
 import type { ExecutionState } from '../execution/ExecutionState.js';
 import { SKIPPED_LABEL, skipReasonOf } from '../execution/StepSkip.js';
+import type { ProjectIdentity } from '../project/ProjectIdentity.js';
 import { type ProjectLookup, projectLabelOf } from '../project/ProjectLabel.js';
 import { renderStepCostLines, renderTotalCostLine } from '../show/StepCostLines.js';
 import { pausedLines } from '../view/PausedText.js';
@@ -108,9 +109,10 @@ export function renderDetailView(exec: ExecutionState, projectLookup?: ProjectLo
 export function buildHistoryTable(
 	execs: ExecutionState[],
 	opts: ExecutionFilterOptions,
-	projectLookup?: ProjectLookup
+	projectLookup?: ProjectLookup,
+	identity?: ProjectIdentity
 ): string {
-	const { items, total } = filterExecutions(execs, opts);
+	const { items, total } = filterExecutions(execs, opts, identity);
 
 	if (opts.id) {
 		if (items.length > 1) {

@@ -1,6 +1,6 @@
 import { defaultRegistryDir } from '@wadeck-app/project-sdk';
 import type { Command } from 'commander';
-import { FlowQueryService, InvalidQueryError, createRegistryProjectLookup, describeSkippedExecutions } from 'flow-core';
+import { FlowQueryService, ProjectIdentity, InvalidQueryError, createRegistryProjectLookup, describeSkippedExecutions } from 'flow-core';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
 
@@ -47,7 +47,8 @@ export function registerCostCommand(program: Command, getConfigDir: () => string
 			const service = FlowQueryService.forConfigDir(
 				getConfigDir(),
 				undefined,
-				createRegistryProjectLookup(defaultRegistryDir(process.env))
+				createRegistryProjectLookup(defaultRegistryDir(process.env)),
+				ProjectIdentity.fromEnv(process.env)
 			);
 			const { projectId } = exitOnReferenceError(() => resolveExecutionReference('', opts.project, process.env));
 			try {

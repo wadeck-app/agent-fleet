@@ -1,3 +1,5 @@
+import { ProjectIdentity } from 'flow-core';
+
 import { SourceOptionNames, type UnknownOption } from './SourceOptionNames.js';
 import type { WorkerSourceEntry } from './WorkerSourceRegistry.js';
 
@@ -30,6 +32,7 @@ export class DeclaredGuarantees {
 	 * @param reader reads the static declaration of one source's plugin (`WorkerTypeInstances.declaredGuarantees`, and
 	 *        `declaredWorkspaces` for the workspace kinds it accepts: a reader without it declares no restriction)
 	 * @param log told, with the fix, of each source whose declaration cannot be read
+	 * @param identity which project ids are the same project: a \`projects\` option may name a former id
 	 */
 	constructor(
 		private readonly sources: { list(): WorkerSourceEntry[] },
@@ -39,7 +42,8 @@ export class DeclaredGuarantees {
 			/** The option names the source accepts (`options` of the manifest); a reader without it checks no names. */
 			declaredOptions?(entry: WorkerSourceEntry): Promise<string[] | undefined>;
 		},
-		private readonly log: (message: string) => void
+		private readonly log: (message: string) => void,
+		private readonly identity: ProjectIdentity = ProjectIdentity.fromEnv(process.env)
 	) {}
 
 	/** Reads the declarations not read yet. Never throws: a source that cannot be read is logged and stays {@link unread}. */
@@ -110,12 +114,25 @@ export class DeclaredGuarantees {
 			if (projectId === undefined) {
 				return !machineRestricted;
 			}
-			return projects === undefined || projects.includes(projectId);
+			return projects === undefined || this.servesProject(sourceId, projects, projectId);
 		};
 		return {
 			serving: providers.filter(serves),
 			elsewhere: providers.filter(sourceId => !serves(sourceId)),
 		};
+	}
+
+	// An unreadable registry cannot tell whether a listed id is a former one: the source counts as serving, so a model step
+	// stays confined (it waits or is refused) instead of running unconfined.
+	private servesProject(sourceId: string, projects: readonly string[], projectId: string): boolean {
+		try {
+			return this.identity.includes(projects, projectId);
+		} catch (err) {
+			this.log(
+				`worker source "${sourceId}": cannot tell whether it serves project ${projectId}, so it is treated as serving it: ${(err as Error).message}`
+			);
+			return true;
+		}
 	}
 
 	/** What each declared source lacks of the set, the ones lacking the least first (then by id): for a failure message. */

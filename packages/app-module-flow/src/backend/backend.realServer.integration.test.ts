@@ -276,9 +276,10 @@ describe('the packaged module through a real app-core server', () => {
 		// ~252 KB (b3c71a51); raised to 330 KB for a measured 303.6 KB. The +52 KB is served-text and view code that moved into
 		// flow-core and the backend routes (step cost, log timeline, recorded definition versions, step I/O lines, retry
 		// badges, project routes, not-found notice); js-yaml (~104 KB) and singleton-daemon-kit (~44 KB) did not grow.
+		// Raised to 340 KB for a measured 332.8 KB: former project ids (FLOW-127) and the project-sdk that records them.
 		const size = statSync(backendBundle).size;
 		expect(size, `backend.cjs is ${size} bytes; see the budget history above before raising it again`).toBeLessThan(
-			330_000
+			340_000
 		);
 	});
 });

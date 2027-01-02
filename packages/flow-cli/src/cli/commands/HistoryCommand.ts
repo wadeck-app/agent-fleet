@@ -2,6 +2,7 @@ import { defaultRegistryDir } from '@wadeck-app/project-sdk';
 import type { Command } from 'commander';
 import {
 	FlowQueryService,
+	ProjectIdentity,
 	InvalidQueryError,
 	createRegistryProjectLookup,
 	describeSkippedExecutions,
@@ -53,7 +54,8 @@ export function registerHistoryCommand(program: Command, getConfigDir: () => str
 			const service = FlowQueryService.forConfigDir(
 				getConfigDir(),
 				undefined,
-				createRegistryProjectLookup(defaultRegistryDir(process.env))
+				createRegistryProjectLookup(defaultRegistryDir(process.env)),
+				ProjectIdentity.fromEnv(process.env)
 			);
 			// `--id <project>/<id>`: the project part is resolved like -p, and the execution must belong to it.
 			const qualified = rest.id !== undefined && rest.id.includes('/');

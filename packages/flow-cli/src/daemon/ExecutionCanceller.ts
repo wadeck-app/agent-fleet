@@ -1,4 +1,5 @@
 import { isExecutionId } from 'flow-core';
+import type { ProjectIdentity } from 'flow-core';
 import type { WebSocket } from 'ws';
 
 import type { DaemonResponse } from '../ipc/Protocol';
@@ -16,6 +17,8 @@ export const CANCELLED_BY_USER = 'cancelled by user';
 
 /** What the canceller changes, each as the narrowest view of the collaborator that owns it. */
 export interface ExecutionCancellerParts {
+	/** Which project ids are the same project: the record may hold a former id. */
+	identity: Pick<ProjectIdentity, 'same'>;
 	executions: Pick<ExecutionRegistry, 'isActive' | 'resumable'>;
 	queue: Pick<ReadyStepQueue, 'purge'>;
 	store: Pick<ExecutionStore, 'exists' | 'read' | 'update' | 'markStepSkipped' | 'markExecutionFailed'>;
@@ -57,7 +60,10 @@ export class ExecutionCanceller {
 			};
 		}
 		const state = store.read(executionId);
-		if (projectId !== undefined && state.projectId !== projectId) {
+		if (
+			projectId !== undefined &&
+			(state.projectId === undefined || !this.parts.identity.same(state.projectId, projectId))
+		) {
 			return {
 				type: 'error',
 				code: 'PROJECT_MISMATCH',

@@ -103,6 +103,7 @@ export {
 	projectLabelOf,
 } from './project/ProjectLabel.js';
 export type { ProjectLookup, ProjectLookupResult } from './project/ProjectLabel.js';
+export { ProjectIdentity } from './project/ProjectIdentity.js';
 export { createRegistryProjectFinder, createRegistryProjectFinderFromEnv } from './project/ProjectRegistryFinder.js';
 export type { ProjectFinder, ProjectFinding } from './project/ProjectRegistryFinder.js';
 export { countByStatus } from './history/StatusCounts.js';

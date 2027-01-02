@@ -1,5 +1,5 @@
 import type { ModuleContext } from '@wadeck-app/app-core-sdk';
-import { FlowQueryService } from 'flow-core';
+import { FlowQueryService, ProjectIdentity } from 'flow-core';
 import { FlowConfigFixture, callRoute, collectRoutes } from 'flow-core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,7 +12,7 @@ beforeEach(() => {
 	fixture = new FlowConfigFixture();
 	const collected = collectRoutes<ModuleContext>();
 	routes = collected.routes;
-	registerExecutionRoutes(collected.ctx, FlowQueryService.forConfigDir(fixture.configDir));
+	registerExecutionRoutes(collected.ctx, FlowQueryService.forConfigDir(fixture.configDir, undefined, undefined, new ProjectIdentity('no-such-registry-dir')));
 });
 
 afterEach(() => fixture.dispose());

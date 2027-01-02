@@ -1,5 +1,11 @@
 import type { Command } from 'commander';
-import { InvalidQueryError, describeSkippedExecutions, executionsDirOf, loadExecutionReport } from 'flow-core';
+import {
+	InvalidQueryError,
+	ProjectIdentity,
+	describeSkippedExecutions,
+	executionsDirOf,
+	loadExecutionReport,
+} from 'flow-core';
 import { getBareErrorMessage } from 'shared-common/utils/getBareErrorMessage';
 import { normalizeError } from 'shared-common/utils/getErrorMessage';
 
@@ -105,7 +111,7 @@ export function registerPruneCommand(program: Command, getConfigDir: () => strin
 					`[flow] warning: ${warning} (flow prune never deletes a file it cannot read as an execution)`
 				);
 			}
-			const selection = PruneSelector.select(report.executions, criteria);
+			const selection = PruneSelector.select(report.executions, criteria, ProjectIdentity.fromEnv(process.env));
 			const dryRun = opts.dryRun === true || opts.yes !== true;
 			const confirmationMissing = opts.dryRun !== true && opts.yes !== true;
 			let outcome: PruneOutcome;

@@ -10,6 +10,8 @@ Rules:
 
 Entry point: `FlowQueryService` (`src/query/FlowQueryService.ts`), built with `FlowQueryService.forConfigDir(configDir)`. It covers executions, flows, logs, workers and plugins.
 
+Two project ids are compared with `ProjectIdentity` (`src/project/ProjectIdentity.ts`), never `===` alone: a project keeps its old ids in `formerIds`.
+
 Other exports are in `src/index.ts`; `createRemoteDaemonClient` is the only way hosts should talk to the daemon (no in-process fallback).
 
 ```

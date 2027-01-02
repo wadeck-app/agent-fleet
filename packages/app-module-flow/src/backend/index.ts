@@ -5,6 +5,7 @@ import {
 	BUILTIN_PLUGIN_CATALOG,
 	FLOW_CONFIG_DIR_NAME,
 	FlowQueryService,
+	ProjectIdentity,
 	createRegistryProjectFinderFromEnv,
 	createRegistryProjectLookupFromEnv,
 } from 'flow-core';
@@ -29,7 +30,8 @@ export default function (ctx: ModuleContext): void {
 	const service = FlowQueryService.forConfigDir(
 		ConfigDir.get(FLOW_CONFIG_DIR_NAME),
 		BUILTIN_PLUGIN_CATALOG,
-		createRegistryProjectLookupFromEnv(process.env)
+		createRegistryProjectLookupFromEnv(process.env),
+		ProjectIdentity.fromEnv(process.env)
 	);
 
 	registerExecutionRoutes(ctx, service);

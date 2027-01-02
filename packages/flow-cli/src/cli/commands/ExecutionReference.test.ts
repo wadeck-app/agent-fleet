@@ -1,3 +1,4 @@
+import { ProjectIdentity } from 'flow-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // violations-suppress: ts/no-deep-relative no path alias configured for intra-package imports in flow-cli
@@ -85,23 +86,25 @@ describe('ExecutionReference', () => {
 
 	describe('assertExecutionInProject', () => {
 		const lookup = fixtureLookup();
+		// A registry folder that does not exist holds no project: ids are compared as written.
+		const identity = new ProjectIdentity('no-such-registry-dir');
 		function fixtureLookup() {
 			return (id: string) => ({ kind: 'known' as const, name: id === 'p1' ? 'shop' : 'blog' });
 		}
 
 		it('passes when the execution belongs to the project, or no project is required', () => {
-			expect(() => assertExecutionInProject({ executionId: 'a', projectId: 'p1' }, 'p1', lookup)).not.toThrow();
-			expect(() => assertExecutionInProject({ executionId: 'a', projectId: 'p1' }, undefined, lookup)).not.toThrow();
+			expect(() => assertExecutionInProject({ executionId: 'a', projectId: 'p1' }, 'p1', lookup, identity)).not.toThrow();
+			expect(() => assertExecutionInProject({ executionId: 'a', projectId: 'p1' }, undefined, lookup, identity)).not.toThrow();
 		});
 
 		it('names both projects when it belongs to another one', () => {
-			expect(() => assertExecutionInProject({ executionId: 'abc12345', projectId: 'p2' }, 'p1', lookup)).toThrow(
+			expect(() => assertExecutionInProject({ executionId: 'abc12345', projectId: 'p2' }, 'p1', lookup, identity)).toThrow(
 				/abc12345.*blog \(p2\).*shop \(p1\)/s
 			);
 		});
 
 		it('says no project is recorded for an old record', () => {
-			expect(() => assertExecutionInProject({ executionId: 'abc12345' }, 'p1', lookup)).toThrow(/no project recorded/);
+			expect(() => assertExecutionInProject({ executionId: 'abc12345' }, 'p1', lookup, identity)).toThrow(/no project recorded/);
 		});
 	});
 });
