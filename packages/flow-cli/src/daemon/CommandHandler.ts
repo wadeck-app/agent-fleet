@@ -208,6 +208,11 @@ export class CommandHandler {
 		return this.pipeline.idleState.isQueueEmpty();
 	}
 
+	/** See {@link ExecutionRegistry.activeExecutions}. */
+	activeExecutions(): { executionId: string; paused: boolean }[] {
+		return this.executions.activeExecutions();
+	}
+
 	/** See {@link SchedulerIdleState.hasActiveExecutions}. */
 	hasActiveExecutions(): boolean {
 		return this.pipeline.idleState.hasActiveExecutions();

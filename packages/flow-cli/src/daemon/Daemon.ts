@@ -250,6 +250,7 @@ async function startOwningDaemon(
 			buildDaemonHealth({
 				isIdle: () => idleShutdown.isIdle(),
 				isDraining: () => getRuntime().commandHandler.isDraining(),
+				activeExecutions: () => getRuntime().commandHandler.activeExecutions(),
 			}),
 		hooks: {
 			// Fires on every stop() path (idle, signal, command, error, update -- see

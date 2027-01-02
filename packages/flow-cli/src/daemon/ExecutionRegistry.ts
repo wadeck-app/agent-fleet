@@ -115,6 +115,11 @@ export class ExecutionRegistry {
 		return this.schedulers.has(executionId);
 	}
 
+	/** The executions counted by {@link activeExecutionCount}, as shown to a user who waits on them. */
+	activeExecutions(): { executionId: string; paused: boolean }[] {
+		return [...this.schedulers.keys()].map(executionId => ({ executionId, paused: this.pausedExecutions.has(executionId) }));
+	}
+
 	activeExecutionCount(): number {
 		return this.activeCount;
 	}

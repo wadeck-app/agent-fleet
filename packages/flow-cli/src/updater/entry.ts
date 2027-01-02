@@ -184,7 +184,7 @@ function reportOutcome(startedAt: number, logEntries: LogEntry[]): void {
 	if (state && state.timestamp >= startedAt) {
 		// This run wrote a terminal state -- it is authoritative over any older state file left
 		// over from a previous run.
-		status = describeUpdateState(state);
+		status = describeUpdateState(state, daemonHealth);
 	} else if (cache && cache.lastCheckedAt >= startedAt) {
 		// Cache was refreshed this run but no state was written: the only code path that does
 		// that is "latest version is not newer than current".
@@ -221,6 +221,9 @@ const startedAt = Date.now();
 // this, so the gate still applies there.
 const skipThrottle = process.env['UPDATER_SKIP_THROTTLE'] === '1';
 
+// The health body this run judged the update on: a deferral names the runs it lists.
+let daemonHealth: Record<string, unknown> | null = null;
+
 runUpdater({
 	pkgName: PKG_NAME,
 	configDir,
@@ -232,7 +235,8 @@ runUpdater({
 			const portJson = readFileSync(join(configDir, 'config.port'), 'utf8');
 			const { port } = JSON.parse(portJson) as { port: number };
 			const token = readFileSync(join(configDir, 'health_token'), 'utf8').trim();
-			return decideUpdate(await queryDaemonHealth(port, token, 3_000));
+			daemonHealth = await queryDaemonHealth(port, token, 3_000);
+			return decideUpdate(daemonHealth);
 		} catch {
 			// Daemon unreachable, config files missing, or JSON parse error -> apply now.
 		}

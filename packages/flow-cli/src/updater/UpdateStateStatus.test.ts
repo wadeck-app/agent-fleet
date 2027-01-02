@@ -19,6 +19,20 @@ describe('describeUpdateState', () => {
 		);
 	});
 
+	it('names the runs that hold a deferred update, with the command that releases each', () => {
+		const text = describeUpdateState(
+			{ ...BASE, status: 'deferred', retryAt: 1_000_000 + 60_000 },
+			{
+				active_executions: [
+					{ executionId: 'aaa', paused: true },
+					{ executionId: 'bbb', paused: false },
+				],
+			}
+		);
+		expect(text).toContain('aaa is paused and stays so until `flow unpause aaa` or `flow cancel aaa`');
+		expect(text).toContain('bbb is running (wait, or `flow cancel bbb`)');
+	});
+
 	it('reports a failure with its error', () => {
 		expect(describeUpdateState({ ...BASE, status: 'failed', error: 'boom' })).toBe('update failed -- boom');
 	});
